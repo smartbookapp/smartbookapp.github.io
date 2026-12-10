@@ -377,7 +377,7 @@ var L = {
     dayAdd:"＋ Nayi Entry", entryType:"Entry ki type", sale:"Sale", income:"Aamdani (Income)", gaveUdhar:"Udhaar diya", gotPayment:"Paisa mila", paidSupplier:"Supplier ko diya", tookUdhar:"Supplier se udhaar liya",
     partyPick:"Customer/Supplier chunein (khata auto update hoga)",
     noneYet:"Abhi kuch nahi hai", statement:"Statement", history:"Poori History", edit:"Edit", del:"Delete",
-    billFor:"Bill — Customer", walkin:"Walk-in Customer", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
+    billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ Naya Customer", newCustName:"Naye customer ka naam", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
     ptCash:"Cash", ptCard:"Card", ptCredit:"Udhaar (Credit)", addLine:"＋ Item add karein", itemSearchPh:"Item chunein…",
     blockNeg:"Stock khatam hai! Is item ki quantity kam karein.", billSaved:"Bill save ho gaya ✓",
     supplierPick:"Supplier chunein", purchaseSaved:"Purchase save ho gaya ✓, stock barh gaya",
@@ -447,7 +447,7 @@ var L = {
     dayAdd:"＋ New Entry", entryType:"Entry type", sale:"Sale", income:"Income", gaveUdhar:"Gave credit (Udhar diya)", gotPayment:"Payment received", paidSupplier:"Paid supplier", tookUdhar:"Took credit from supplier",
     partyPick:"Choose customer/supplier (their ledger updates automatically)",
     noneYet:"Nothing here yet", statement:"Statement", history:"Full History", edit:"Edit", del:"Delete",
-    billFor:"Bill — Customer", walkin:"Walk-in Customer", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
+    billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ New Customer", newCustName:"New customer name", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
     ptCash:"Cash", ptCard:"Card", ptCredit:"Credit (Udhar)", addLine:"＋ Add item", itemSearchPh:"Choose item…",
     blockNeg:"Not enough stock! Reduce the quantity for that item.", billSaved:"Bill saved ✓",
     supplierPick:"Choose supplier", purchaseSaved:"Purchase saved ✓, stock increased",
@@ -1090,7 +1090,8 @@ function openBillForm(){
   var lineId = 0;
   openSheet(
     "<h3>🧾 "+t("newBill")+"</h3>"+
-    "<label class='fl'>"+t("billFor")+"</label><select class='f' id='blCust'><option value=''>"+t("walkin")+"</option>"+ DB.customers.map(function(c){ return "<option value='"+c.id+"'>"+esc(c.name)+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("billFor")+"</label><select class='f' id='blCust'><option value=''>"+t("walkin")+"</option><option value='__new'>"+t("newCustomer")+"</option>"+ DB.customers.map(function(c){ return "<option value='"+c.id+"'>"+esc(c.name)+"</option>"; }).join("") +"</select>"+
+    "<div id='blNewCust' style='display:none'><label class='fl'>"+t("newCustName")+"</label><input class='f' id='blNewName' type='text' placeholder='"+t("name")+"' /><label class='fl'>"+t("phone")+"</label><input class='f' id='blNewPhone' type='tel' placeholder='03xx xxxxxxx' /></div>"+
     "<label class='fl'>"+t("date")+"</label><input class='f' id='blDate' type='date' value='"+todayStr()+"' />"+
     "<div id='blLines'></div>"+
     "<button class='btn ghost block' id='blAddLine' type='button'>"+t("addLine")+"</button>"+
@@ -1132,6 +1133,7 @@ function openBillForm(){
     $("blTotals").innerHTML = "Subtotal: <b>"+money(sub)+"</b> · "+t("discount")+": <b>"+money(disc)+"</b> · "+esc(DB.settings.taxName)+" ("+DB.settings.taxRate+"%): <b>"+money(taxAmt)+"</b><br>"+t("total")+": <b style='font-size:18px'>"+money(total)+"</b>";
     return { lines:lines, sub:sub, disc:disc, taxAmt:taxAmt, total:total };
   }
+  $("blCust").addEventListener("change", function(){ $("blNewCust").style.display = this.value==="__new" ? "block" : "none"; if(this.value==="__new") $("blNewName").focus(); });
   $("blAddLine").onclick = function(){ addLine(); };
   $("blDisc").addEventListener("input", calc);
   $("blPayType").addEventListener("change", function(){ if(this.value==="credit") $("blPaid").value = 0; });
@@ -1145,6 +1147,13 @@ function openBillForm(){
       if(itemQty(it) < c.lines[i].qty){ toast(t("blockNeg")+" ("+it.name+")", true); return; }
     }
     var custId = $("blCust").value;
+    if(custId==="__new"){
+      var nn = $("blNewName").value.trim();
+      if(!nn){ toast(t("newCustName"), true); $("blNewName").focus(); return; }
+      var exist = DB.customers.filter(function(x){ return x.name.trim().toLowerCase()===nn.toLowerCase(); })[0];
+      if(exist){ custId = exist.id; }
+      else { var nc = { id: uid("p"), name: nn, phone: $("blNewPhone").value.trim(), opening: 0, created: todayStr() }; DB.customers.push(nc); custId = nc.id; }
+    }
     var paid = num($("blPaid").value);
     if($("blPayType").value==="credit") paid = 0;
     if(paid > c.total) paid = c.total;
