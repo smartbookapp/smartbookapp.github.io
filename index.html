@@ -379,7 +379,7 @@ var L = {
     dayAdd:"＋ Nayi Entry", entryType:"Entry ki type", sale:"Sale", income:"Aamdani (Income)", gaveUdhar:"Udhaar diya", gotPayment:"Paisa mila", paidSupplier:"Supplier ko diya", tookUdhar:"Supplier se udhaar liya",
     partyPick:"Customer/Supplier chunein (khata auto update hoga)",
     noneYet:"Abhi kuch nahi hai", statement:"Statement", history:"Poori History", edit:"Edit", del:"Delete",
-    billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ Naya Customer", newCustName:"Naye customer ka naam", partyCurrency:"Account ki currency", refTitle:"🎁 Dost ko bhejein, Premium FREE payein!", refBody:"Apna link 3 dost dukaan daron ko bhejein. Jab 3 dost app chalana shuru karein to aap ko 1 mahina Premium bilkul FREE milega — aur har dost ko bhi pehla mahina free!", refShare:"WhatsApp par bhejein", refCopy:"Link copy karein", refCopied:"Link copy ho gaya ✓", refCode:"Aap ka code", rateLbl:"Rate — 1 {cur} = kitne {shop}?", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
+    billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ Naya Customer", newCustName:"Naye customer ka naam", partyCurrency:"Account ki currency", refTitle:"🎁 Dost ko bhejein, Premium FREE payein!", refBody:"Apna link 3 dost dukaan daron ko bhejein. Jab 3 dost app chalana shuru karein to aap ko 1 mahina Premium bilkul FREE milega — aur har dost ko bhi pehla mahina free!", refShare:"WhatsApp par bhejein", refCopy:"Link copy karein", refCopied:"Link copy ho gaya ✓", refCode:"Aap ka code", refClaim:"🎁 Mera bonus claim karein", refWelcome:"🎁 Khush amdeed! Aap dost ke link se aaye hain — pehla mahina Premium FREE aap ka bonus hai.", refWelcomeBtn:"WhatsApp par bonus activate karein", rateLbl:"Rate — 1 {cur} = kitne {shop}?", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
     ptCash:"Cash", ptCard:"Card", ptCredit:"Udhaar (Credit)", addLine:"＋ Item add karein", itemSearchPh:"Item chunein…",
     blockNeg:"Stock khatam hai! Is item ki quantity kam karein.", billSaved:"Bill save ho gaya ✓",
     supplierPick:"Supplier chunein", purchaseSaved:"Purchase save ho gaya ✓, stock barh gaya",
@@ -449,7 +449,7 @@ var L = {
     dayAdd:"＋ New Entry", entryType:"Entry type", sale:"Sale", income:"Income", gaveUdhar:"Gave credit (Udhar diya)", gotPayment:"Payment received", paidSupplier:"Paid supplier", tookUdhar:"Took credit from supplier",
     partyPick:"Choose customer/supplier (their ledger updates automatically)",
     noneYet:"Nothing here yet", statement:"Statement", history:"Full History", edit:"Edit", del:"Delete",
-    billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ New Customer", newCustName:"New customer name", partyCurrency:"Account currency", refTitle:"🎁 Share with friends, get Premium FREE!", refBody:"Send your link to 3 shopkeeper friends. When 3 friends start using the app, you get 1 month of Premium completely FREE — and each friend also gets the first month free!", refShare:"Send on WhatsApp", refCopy:"Copy link", refCopied:"Link copied ✓", refCode:"Your code", rateLbl:"Rate — 1 {cur} = how many {shop}?", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
+    billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ New Customer", newCustName:"New customer name", partyCurrency:"Account currency", refTitle:"🎁 Share with friends, get Premium FREE!", refBody:"Send your link to 3 shopkeeper friends. When 3 friends start using the app, you get 1 month of Premium completely FREE — and each friend also gets the first month free!", refShare:"Send on WhatsApp", refCopy:"Copy link", refCopied:"Link copied ✓", refCode:"Your code", refClaim:"🎁 Claim my bonus", refWelcome:"🎁 Welcome! You came from a friend's link — your first month of Premium is FREE as your bonus.", refWelcomeBtn:"Activate bonus on WhatsApp", rateLbl:"Rate — 1 {cur} = how many {shop}?", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
     ptCash:"Cash", ptCard:"Card", ptCredit:"Credit (Udhar)", addLine:"＋ Add item", itemSearchPh:"Choose item…",
     blockNeg:"Not enough stock! Reduce the quantity for that item.", billSaved:"Bill saved ✓",
     supplierPick:"Choose supplier", purchaseSaved:"Purchase saved ✓, stock increased",
@@ -759,12 +759,29 @@ function referralLink(){ return "https://smartbookapp.github.io/?ref=" + referra
 function referralText(){
   return "Assalam-o-Alaikum! Maine dukaan ke hisaab ke liye ek free app istemal karna shuru ki hai — *Smart Book*. Udhaar khata, bill, stock aur roz ka hisaab phone par asaan ho jata hai, copy ki zaroorat nahi.\n\nMere link se shuru karein, aap ko *pehla mahina Premium bilkul FREE* milega:\n" + referralLink() + "\n\nTry kar ke dekhein, bilkul free hai.";
 }
+function captureReferral(){
+  try{
+    var ref = new URLSearchParams(location.search).get("ref");
+    if(ref && ref !== DB.settings.referralCode && !DB.settings.referredBy){ DB.settings.referredBy = ref.slice(0,30); save(); }
+  }catch(e){}
+}
 function renderReferral(){
   var el = $("dashReferral"); if(!el) return;
-  el.innerHTML = "<div class='card' style='border:2px solid var(--sky)'><div class='nm' style='font-size:17px'>"+t("refTitle")+"</div>"+
+  captureReferral();
+  var welcome = DB.settings.referredBy ? "<div class='card' style='border:2px solid var(--green)'><div class='nm' style='font-size:16px'>"+t("refWelcome")+"</div><div class='sub' style='margin:6px 0 10px'>Code: <b>"+esc(DB.settings.referredBy)+"</b></div><button class='btn wa block' id='refWelcomeBtn' type='button'>"+t("refWelcomeBtn")+"</button></div>" : "";
+  el.innerHTML = welcome + "<div class='card' style='border:2px solid var(--sky)'><div class='nm' style='font-size:17px'>"+t("refTitle")+"</div>"+
     "<div class='sub' style='margin:6px 0 10px;font-size:14px'>"+t("refBody")+"</div>"+
     "<div class='sub' style='margin-bottom:10px'>"+t("refCode")+": <b>"+esc(referralCode())+"</b></div>"+
-    "<div class='btnrow'><button class='btn wa' id='refWa' type='button'>"+t("refShare")+"</button><button class='btn ghost' id='refCp' type='button'>"+t("refCopy")+"</button></div></div>";
+    "<div class='btnrow'><button class='btn wa' id='refWa' type='button'>"+t("refShare")+"</button><button class='btn ghost' id='refCp' type='button'>"+t("refCopy")+"</button></div>"+
+    "<button class='btn block' id='refClaim' type='button' style='margin-top:8px'>"+t("refClaim")+"</button></div>";
+  if($("refWelcomeBtn")) $("refWelcomeBtn").onclick = function(){
+    var msg = "Assalam o Alaikum! Main dost ke link se Smart Book par aaya hoon. Mera bonus code: " + DB.settings.referredBy + " — pehla mahina Premium FREE activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—");
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  };
+  $("refClaim").onclick = function(){
+    var msg = "Assalam o Alaikum! Mere Smart Book link se 3 dost dukaan dar app chalana shuru kar chuke hain. Mera code: " + referralCode() + " — mera 1 mahina Premium FREE bonus activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—");
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  };
   $("refWa").onclick = function(){ window.open("https://wa.me/?text=" + encodeURIComponent(referralText()), "_blank", "noopener"); };
   $("refCp").onclick = function(){
     var link = referralLink();
