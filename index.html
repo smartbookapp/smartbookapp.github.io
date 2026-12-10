@@ -1341,14 +1341,14 @@ function renderPlans(){
 }
 
 /* ================= SETTINGS ================= */
-var COUNTRIES = { "Pakistan":{cur:"PKR",tax:"Sales Tax"}, "UAE":{cur:"AED",tax:"VAT"}, "India":{cur:"INR",tax:"GST"}, "USA":{cur:"USD",tax:"Sales Tax"}, "UK":{cur:"GBP",tax:"VAT"} };
+var COUNTRIES = { "Pakistan":{cur:"PKR",tax:"Sales Tax"}, "Afghanistan":{cur:"AFN",tax:"Tax"}, "UAE":{cur:"AED",tax:"VAT"}, "India":{cur:"INR",tax:"GST"}, "USA":{cur:"USD",tax:"Sales Tax"}, "UK":{cur:"GBP",tax:"VAT"} };
 function renderSettings(){
   var s = DB.settings;
   $("settingsForm").innerHTML =
     "<h3 style='margin-top:0'>⚙️ "+t("settings")+"</h3>"+
     "<label class='fl'>"+t("shopName")+"</label><input class='f' id='stShop' value='"+esc(s.shopName)+"' />"+
     "<label class='fl'>"+t("country")+"</label><select class='f' id='stCountry'>"+ Object.keys(COUNTRIES).map(function(c){ return "<option"+(c===s.country?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
-    "<label class='fl'>"+t("currency")+"</label><select class='f' id='stCur'>"+ ["PKR","AED","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("currency")+"</label><select class='f' id='stCur'>"+ ["PKR","AFN","AED","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
     "<label class='fl'>"+t("taxName")+"</label><input class='f' id='stTaxName' value='"+esc(s.taxName)+"' />"+
     "<label class='fl'>"+t("taxRate")+"</label><input class='f' id='stTaxRate' type='number' inputmode='decimal' value='"+s.taxRate+"' />"+
     "<label class='fl'>"+t("shopPhone")+"</label><input class='f' id='stPhone' inputmode='tel' value='"+esc(s.phone)+"' />"+
@@ -1733,7 +1733,7 @@ function openSetup(){
     "<div class='note'>"+t("dataNote")+"</div>"+
     "<label class='fl'>"+t("shopName")+" *</label><input class='f' id='suShop' value='"+esc(s.shopName)+"' />"+
     "<label class='fl'>"+t("country")+"</label><select class='f' id='suCountry'>"+ Object.keys(COUNTRIES).map(function(c){ return "<option"+(c===s.country?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
-    "<label class='fl'>"+t("currency")+"</label><select class='f' id='suCur'>"+ ["PKR","AED","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("currency")+"</label><select class='f' id='suCur'>"+ ["PKR","AFN","AED","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
     "<label class='fl'>"+t("taxName")+"</label><input class='f' id='suTaxName' value='"+esc(s.taxName)+"' />"+
     "<label class='fl'>"+t("taxRate")+"</label><input class='f' id='suTaxRate' type='number' inputmode='decimal' value='"+s.taxRate+"' />"+
     "<label class='fl'>"+t("shopPhone")+"</label><input class='f' id='suPhone' inputmode='tel' value='"+esc(s.phone)+"' />"+
