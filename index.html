@@ -315,7 +315,7 @@
 
   <footer style="text-align:center;padding:18px 10px 6px;color:var(--muted);font-size:13px">
     <div style="font-weight:800;color:var(--sky)">Smart Book · Zabi App</div>
-    <div style="margin-top:4px">Dukaan ka hisaab, aap ke phone me mehfooz 🔒</div>
+    <div style="margin-top:4px" id="footerTag">Dukaan ka hisaab, aap ke phone me mehfooz 🔒</div>
     <div style="margin-top:6px"><a href="privacy-policy.html" style="color:var(--sky);text-decoration:none;font-weight:700">Privacy Policy</a></div>
   </footer>
 </main>
@@ -429,6 +429,13 @@ var L = {
     restoreBtn:"Purana hisaab wapas layein (Restore)", restoreHelp:"Agar aap pehle se Smart Book istemal kar rahe thay aur aap ke paas backup file hai (phone gum gaya, app delete ho gayi, ya phone badal liya), to nayi setup ki bajaye pehle wahi file yahan chunein — poora hisaab wapas aa jayega.",
     restoreTitle:"📥 Purana hisaab wapas layein", restorePinHelp:"Ye backup file PIN se band (encrypted) hai. Wahi PIN likhein jo us waqt laga tha jab backup banaya tha.", restorePinLbl:"Backup ka PIN", restoreGo:"Restore karein", restoreWrong:"PIN galat hai — backup nahi khula",
     restoreNote:"Phone gum jaye ya app delete ho jaye to ghabrayein nahi: naye phone par Smart Book kholein, pehli screen par 'Purana hisaab wapas layein' dabakar apni backup file chunein — poora hisaab wapas aa jayega. Abhi restore backup file se hota hai; sign-in karte hi hisaab khud wapas aane wala cloud restore paid version mein aayega — abhi aisa koi sign-in/cloud system nahi hai.",
+    hdrSub:"Shop Khata · Hisab Kitab", footerTag:"Dukaan ka hisaab, aap ke phone me mehfooz 🔒",
+    cogsNote:"COGS = bechi hui cheezon ki asal lagat (purchase price) — sales − purchases wala galat hisab nahi.",
+    addPartyFirst:" — pehle customer/supplier add karein", addSupplierFirst:" — pehle supplier add karein",
+    stockReturnNote:"Stock auto wapas ho jayega jab aap neeche item + qty chunein (optional):",
+    errRetry:"Error — dobara koshish karein", pdfLibFail:"PDF library load nahi hui — internet check karein",
+    snoozeSuffix:" (7 din / days)", balRecv:"lena hai", balPay:"dena hai", balClear:"clear",
+    stmtWaThanks:"\nMeherbani karke adaigi kar dein. Shukriya!",
     dpRestoreBtn:"Backup / Restore kholein"
   },
   en: {
@@ -455,11 +462,11 @@ var L = {
     party:"Customer / Supplier", saved:"Saved ✓", deleted:"Deleted",
     itemName:"Item name", sku:"SKU / Code", qty:"Quantity", purPrice:"Purchase price (cost)", sellPrice:"Selling price", minLevel:"Minimum stock level", expiry:"Expiry date (optional)",
     stockVal:"Total stock value (at cost)", items:"items",
-    dayAdd:"＋ New Entry", entryType:"Entry type", sale:"Sale", income:"Income", gaveUdhar:"Gave credit (Udhar diya)", gotPayment:"Payment received", paidSupplier:"Paid supplier", tookUdhar:"Took credit from supplier",
+    dayAdd:"＋ New Entry", entryType:"Entry type", sale:"Sale", income:"Income", gaveUdhar:"Gave credit", gotPayment:"Payment received", paidSupplier:"Paid supplier", tookUdhar:"Took credit from supplier",
     partyPick:"Choose customer/supplier (their ledger updates automatically)",
     noneYet:"Nothing here yet", statement:"Statement", history:"Full History", edit:"Edit", del:"Delete",
     billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ New Customer", newCustName:"New customer name", partyCurrency:"Account currency", refTitle:"🎁 Share with friends, get Premium FREE!", refBody:"Send your link to 3 shopkeeper friends. When 3 friends start using the app, you get 1 month of Premium completely FREE — and each friend also gets the first month free!", refShare:"Send on WhatsApp", refCopy:"Copy link", refCopied:"Link copied ✓", refCode:"Your code", refClaim:"🎁 Claim my bonus", refWelcome:"🎁 Welcome! You came from a friend's link — your first month of Premium is FREE as your bonus.", refWelcomeBtn:"Activate bonus on WhatsApp", rateLbl:"Rate — 1 {cur} = how many {shop}?", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
-    ptCash:"Cash", ptCard:"Card", ptCredit:"Credit (Udhar)", addLine:"＋ Add item", newItem:"➕ New Item", newItemStock:"How much in stock?", itemSearchPh:"Choose item…",
+    ptCash:"Cash", ptCard:"Card", ptCredit:"Credit", addLine:"＋ Add item", newItem:"➕ New Item", newItemStock:"How much in stock?", itemSearchPh:"Choose item…",
     blockNeg:"Not enough stock! Reduce the quantity for that item.", billSaved:"Bill saved ✓",
     supplierPick:"Choose supplier", purchaseSaved:"Purchase saved ✓, stock increased",
     expCat:"Category", expSaved:"Expense saved ✓",
@@ -488,15 +495,15 @@ var L = {
     expirySoon:"Expiring soon", stockAdjNote:"Difference (+ add / − remove)",
     importOk:"Backup imported ✓", importBad:"That file is not valid", shareFail:"Could not share — PDF opened instead",
     setupLater:"You can also change this later in Settings.",
-    secTitle:"🔒 Security — PIN Lock", secNote:"All your data stays ONLY on this phone — it never goes to any server or cloud, and there is no tracking or analytics. With a PIN set, if the phone is lost or someone else picks it up, your khata cannot be opened. Data is saved encrypted with your PIN. Keep your backup file in a safe place — it is a key to your khata.",
+    secTitle:"🔒 Security — PIN Lock", secNote:"All your data stays ONLY on this phone — it never goes to any server or cloud, and there is no tracking or analytics. With a PIN set, if the phone is lost or someone else picks it up, your ledger cannot be opened. Data is saved encrypted with your PIN. Keep your backup file in a safe place — it is a key to your ledger.",
     pinWarn:"⚠️ IMPORTANT: If you forget the PIN, your data CANNOT be recovered in any way — not even by us — because it is encrypted with your PIN. Remember the PIN and keep a backup file safe. Set the PIN for sure?",
     pinOld:"Current PIN", pinNew:"New PIN (4–6 digits)", pinConfirm:"Re-enter PIN (confirm)", pinSetBtn:"Set PIN", pinChangeBtn:"Change PIN", pinRemoveBtn:"Remove PIN", lockNow:"🔒 Lock now",
     autoLockLbl:"Auto-lock (when idle)", al1:"1 minute", al5:"5 minutes", al15:"15 minutes", alOff:"Off (never)",
     pinSetOk:"PIN set ✓ — data will now be saved encrypted", pinRemoved:"PIN removed — data is now unlocked", pinChanged:"PIN changed ✓", pinWrong:"Wrong PIN", pinShort:"PIN must be 4–6 digits", pinMismatch:"The two PINs do not match", hideOn:"Balances hidden 👁", hideOff:"Balances shown 👁",
-    dpTitle:"🛡️ Data Protection", dpPhone:"Your data lives only on this phone — on no server. If the phone changes, browser data is cleared, or (on iPhone) the app is not opened for a long time, the khata can be lost. This protection system guards against that:",
+    dpTitle:"🛡️ Data Protection", dpPhone:"Your data lives only on this phone — on no server. If the phone changes, browser data is cleared, or (on iPhone) the app is not opened for a long time, the ledger can be lost. This protection system guards against that:",
     dpLastBackup:"Last backup", dpNever:"Never taken", dpDaysAgo:"days ago", dpToday:"today",
     dpBackupRule:"Backup: at least once every month (30 days), download the backup file and keep it somewhere safe — send it to your own WhatsApp number, Google Drive or email.",
-    dpBackupDueTitle:"💾 Backup due", dpBackupDueTxt:"Your khata lives only on this phone. Make a backup file — if the phone changes or data is cleared, this file brings the whole khata back.",
+    dpBackupDueTitle:"💾 Backup due", dpBackupDueTxt:"Your ledger lives only on this phone. Make a backup file — if the phone changes or data is cleared, this file brings the whole ledger back.",
     dpBackupOkTxt:"Backup is up to date ✓", dpDownload:"⬇ Download backup", dpShare:"📤 Share backup", dpLater:"Remind me later",
     dpInstallTitleTxt:"📲 Add to Home Screen", dpInstallWhy:"Adding to the Home Screen makes Smart Book open like a real app and stops iPhone from deleting its data over time — your data stays safe.",
     dpInstallBtn:"📲 Add to Home Screen", dpInstalledTxt:"Added ✓", dpNotInstalledTxt:"Not added yet",
@@ -505,13 +512,21 @@ var L = {
     dpCloudLbl:"☁️ Cloud Backup", dpCloudTxt:"Cloud backup is coming in the paid plans (Business / Premium) — it is NOT available yet, so there is no fake button. Until then, the monthly backup file is your real protection.",
     dpPlansBtn:"See plans", dpInstTitle:"📲 How to add to Home Screen", dpInstIos:"iPhone (Safari): tap the Share button below → choose “Add to Home Screen” → tap Add.", dpInstAnd:"Android (Chrome): tap the ⋮ menu above → choose “Install app” or “Add to Home screen” → tap Install.", dpInstNote:"If your phone shows its own install button, that is the easiest way — the button on this card opens the same thing.",
     dpBackupSaved:"Backup saved ✓ — keep the file somewhere safe", dpShareFail:"Could not share — downloaded instead",
-    restoreBtn:"Restore my data (purana hisaab wapas)", restoreHelp:"If you already used Smart Book and have a backup file (phone lost, app deleted, or phone changed), choose that file here first instead of a new setup — your whole khata comes back.",
+    restoreBtn:"Restore my data", restoreHelp:"If you already used Smart Book and have a backup file (phone lost, app deleted, or phone changed), choose that file here first instead of a new setup — your whole ledger comes back.",
     restoreTitle:"📥 Restore my data", restorePinHelp:"This backup file is locked (encrypted) with a PIN. Enter the same PIN that was set when the backup was made.", restorePinLbl:"Backup PIN", restoreGo:"Restore", restoreWrong:"Wrong PIN — backup could not be opened",
-    restoreNote:"If your phone is lost or the app is deleted, do not worry: open Smart Book on the new phone, tap 'Restore my data' on the first screen and choose your backup file — the whole khata comes back. Right now restore works from the backup file; sign-in cloud restore (data returns automatically when you sign in) is coming in the paid version — there is no sign-in/cloud system yet.",
+    restoreNote:"If your phone is lost or the app is deleted, do not worry: open Smart Book on the new phone, tap 'Restore my data' on the first screen and choose your backup file — the whole ledger comes back. Right now restore works from the backup file; sign-in cloud restore (data returns automatically when you sign in) is coming in the paid version — there is no sign-in/cloud system yet.",
+    hdrSub:"Shop Ledger · Accounts", footerTag:"Your shop accounts, safe on your phone 🔒",
+    cogsNote:"COGS = the real cost (purchase price) of items sold — not the incorrect sales − purchases calculation.",
+    addPartyFirst:" — add a customer/supplier first", addSupplierFirst:" — add a supplier first",
+    stockReturnNote:"Stock will be returned automatically when you choose an item + qty below (optional):",
+    errRetry:"Error — please try again", pdfLibFail:"PDF library did not load — check your internet",
+    snoozeSuffix:" (7 days)", balRecv:"to receive", balPay:"to pay", balClear:"settled",
+    stmtWaThanks:"\nPlease make the payment when convenient. Thank you!",
     dpRestoreBtn:"Open Backup / Restore"
   }
 };
 function t(k){ var lang = DB.settings.lang || "ru"; return (L[lang] && L[lang][k]) || L.ru[k] || k; }
+function isEn(){ return DB.settings.lang === "en"; }
 
 /* ================= STATE ================= */
 var KEY = "smartbook_public_v1";
@@ -635,9 +650,11 @@ function partyRate(p){ if(!p || partyCur(p)===shopCur()) return 1; return num(p.
 function toShop(amount, cur, rate){ return num(amount) * ((cur && cur!==shopCur() && num(rate)>0) ? num(rate) : 1); }
 function money(n, cur){
   cur = cur || shopCur();
-  if(hideBal) return cur + " ••••••";
+  if(hideBal) return (cur==="USD" ? "$" : cur) + " ••••••";
   n = Math.round((Number(n)||0)*100)/100;
-  return cur + " " + n.toLocaleString("en-US",{maximumFractionDigits:2});
+  var amt = Math.abs(n).toLocaleString("en-US",{maximumFractionDigits:2});
+  if(cur==="USD") return (n<0 ? "-$" : "$") + amt;
+  return cur + " " + (n<0 ? "-" : "") + amt;
 }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function num(v){ var n = parseFloat(v); return isNaN(n)?0:n; }
@@ -705,6 +722,8 @@ function confirmBox(msg, cb){
 function applyI18n(){
   document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = t(el.getAttribute("data-t")); });
   $("hdrShop").textContent = DB.settings.shopName || "Smart Book";
+  $("hdrSub").textContent = t("hdrSub");
+  $("footerTag").textContent = t("footerTag");
   document.querySelectorAll("#dashSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-range")); });
   document.querySelectorAll("#dbSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-range")); });
   document.querySelectorAll("#khataSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-tab")); });
@@ -775,6 +794,7 @@ function referralCode(){
 }
 function referralLink(){ return "https://smartbookapp.github.io/?ref=" + referralCode(); }
 function referralText(){
+  if(isEn()) return "Hi! I started using a free app for my shop accounts — *Smart Book*. Credit ledger, bills, stock and daily accounts on your phone, no paper copy needed.\n\nStart with my link and you will get *the first month of Premium completely FREE*:\n" + referralLink() + "\n\nGive it a try, it is completely free.";
   return "Assalam-o-Alaikum! Maine dukaan ke hisaab ke liye ek free app istemal karna shuru ki hai — *Smart Book*. Udhaar khata, bill, stock aur roz ka hisaab phone par asaan ho jata hai, copy ki zaroorat nahi.\n\nMere link se shuru karein, aap ko *pehla mahina Premium bilkul FREE* milega:\n" + referralLink() + "\n\nTry kar ke dekhein, bilkul free hai.";
 }
 function captureReferral(){
@@ -793,11 +813,13 @@ function renderReferral(){
     "<div class='btnrow'><button class='btn wa' id='refWa' type='button'>"+t("refShare")+"</button><button class='btn ghost' id='refCp' type='button'>"+t("refCopy")+"</button></div>"+
     "<button class='btn block' id='refClaim' type='button' style='margin-top:8px'>"+t("refClaim")+"</button></div>";
   if($("refWelcomeBtn")) $("refWelcomeBtn").onclick = function(){
-    var msg = "Assalam o Alaikum! Main dost ke link se Smart Book par aaya hoon. Mera bonus code: " + DB.settings.referredBy + " — pehla mahina Premium FREE activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—");
+    var msg = isEn() ? "Hi! I joined Smart Book through a friend's link. My bonus code: " + DB.settings.referredBy + " — please activate my first month of Premium FREE. My shop: " + (DB.settings.shopName||"—")
+      : "Assalam o Alaikum! Main dost ke link se Smart Book par aaya hoon. Mera bonus code: " + DB.settings.referredBy + " — pehla mahina Premium FREE activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—");
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };
   $("refClaim").onclick = function(){
-    var msg = "Assalam o Alaikum! Mere Smart Book link se 3 dost dukaan dar app chalana shuru kar chuke hain. Mera code: " + referralCode() + " — mera 1 mahina Premium FREE bonus activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
+    var msg = isEn() ? "Hi! 3 shopkeeper friends have started using the app through my Smart Book link. My code: " + referralCode() + " — please activate my 1 month Premium FREE bonus. My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
+      : "Assalam o Alaikum! Mere Smart Book link se 3 dost dukaan dar app chalana shuru kar chuke hain. Mera code: " + referralCode() + " — mera 1 mahina Premium FREE bonus activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };
   $("refWa").onclick = function(){ window.open("https://wa.me/?text=" + encodeURIComponent(referralText()), "_blank", "noopener"); };
@@ -870,10 +892,14 @@ function payDetailsText(){
 function reminderWhatsApp(p, bal){
   var _hb = hideBal; hideBal = false; /* explicit tap: message shows real amount */
   var s = DB.settings;
-  var txt = "Assalam-o-Alaikum " + p.name + " bhai,\n" +
-    (s.shopName ? s.shopName + " ki taraf se " : "") + "ek chhoti si yaad-dehani hai. Aap ke khata me *" + money(Math.abs(bal), partyCur(p)) + "* baqi hai." +
-    "\nMeherbani kar ke jab asani ho adaigi kar dein, bohat shukriya." + payDetailsText() +
-    (s.shopName ? "\n— " + s.shopName : "");
+  var txt = isEn()
+    ? "Hello " + p.name + ",\n" + (s.shopName ? "A friendly reminder from " + s.shopName + ": " : "A friendly reminder: ") + "your balance of *" + money(Math.abs(bal), partyCur(p)) + "* is due." +
+      "\nPlease pay whenever it is convenient. Thank you very much." + payDetailsText() +
+      (s.shopName ? "\n— " + s.shopName : "")
+    : "Assalam-o-Alaikum " + p.name + " bhai,\n" +
+      (s.shopName ? s.shopName + " ki taraf se " : "") + "ek chhoti si yaad-dehani hai. Aap ke khata me *" + money(Math.abs(bal), partyCur(p)) + "* baqi hai." +
+      "\nMeherbani kar ke jab asani ho adaigi kar dein, bohat shukriya." + payDetailsText() +
+      (s.shopName ? "\n— " + s.shopName : "");
   var ph = (p.phone||"").replace(/[^0-9]/g,"");
   window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
   hideBal = _hb;
@@ -905,7 +931,7 @@ function renderDash(){
   var expSoon = DB.items.filter(function(it){ return it.expiry && new Date(it.expiry+"T00:00:00") <= soon; });
   var alerts = planWarnHtml("customers") + planWarnHtml("items");
   if(typeof backupBannerVisible === "function" && backupBannerVisible()){
-    alerts += "<div class='card' style='border:2px solid var(--amber)'><div class='nm'>"+t("dpBackupDueTitle")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpBackupDueTxt")+"<br/>"+t("dpLastBackup")+": <b>"+esc(fmtBackupDate())+"</b></div><div class='btnrow'><button class='btn' id='dashBkBtn' type='button'>"+t("dpDownload")+"</button><button class='btn ghost' id='dashBkShare' type='button'>"+t("dpShare")+"</button></div><button class='btn ghost block' id='dashBkLater' type='button' style='margin-top:8px'>"+t("dpLater")+" (7 din / days)</button></div>";
+    alerts += "<div class='card' style='border:2px solid var(--amber)'><div class='nm'>"+t("dpBackupDueTitle")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpBackupDueTxt")+"<br/>"+t("dpLastBackup")+": <b>"+esc(fmtBackupDate())+"</b></div><div class='btnrow'><button class='btn' id='dashBkBtn' type='button'>"+t("dpDownload")+"</button><button class='btn ghost' id='dashBkShare' type='button'>"+t("dpShare")+"</button></div><button class='btn ghost block' id='dashBkLater' type='button' style='margin-top:8px'>"+t("dpLater")+t("snoozeSuffix")+"</button></div>";
   }
   if(typeof installBannerVisible === "function" && installBannerVisible()){
     alerts += "<div class='card'><div class='nm'>"+t("dpInstallTitleTxt")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpInstallWhy")+"</div><div class='btnrow'><button class='btn' id='dashInstBtn' type='button'>"+t("dpInstallBtn")+"</button><button class='btn ghost' id='dashInstLater' type='button'>"+t("dpLater")+"</button></div></div>";
@@ -1063,7 +1089,7 @@ function openMoneyForm(kind, preset){
     "<label class='fl'>"+t("note")+"</label><input class='f' id='mfNote' />"+
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='mfCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='mfSave' type='button'>"+t("save")+"</button></div></div>"
   );
-  if(!parties.length){ toast(t("noneYet")+" — pehle customer/supplier add karein", true); }
+  if(!parties.length){ toast(t("noneYet")+t("addPartyFirst"), true); }
   function mfParty(){ var v=$("mfParty").value.split(":"); var arr=v[0]==="supplier"?DB.suppliers:DB.customers; return arr.filter(function(x){ return x.id===v[1]; })[0]; }
   function syncMf(){ var p=mfParty(); var c=partyCur(p); $("mfAmtLbl").textContent = t("amount")+" ("+c+") *"; $("mfRateWrap").style.display = c!==shopCur() ? "block":"none"; $("mfRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur()); if(p && num(p.rate)>0) $("mfRate").value = p.rate; }
   $("mfParty").addEventListener("change", syncMf); syncMf();
@@ -1370,7 +1396,7 @@ function openPurchaseForm(){
     "<label class='fl'>"+t("method")+"</label><select class='f' id='puMethod'><option value='cash'>"+t("cash")+"</option><option value='bank'>"+t("bank")+"</option></select>"+
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='puCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='puSave' type='button'>"+t("save")+"</button></div></div>"
   );
-  if(!DB.suppliers.length){ toast(t("noneYet")+" — pehle supplier add karein", true); }
+  if(!DB.suppliers.length){ toast(t("noneYet")+t("addSupplierFirst"), true); }
   function addLine(){
     var div = document.createElement("div"); div.className="billline";
     div.innerHTML = "<select class='f grow2 puItem'>"+itemOptions("")+"</select><input class='f grow1 puQty' type='number' inputmode='decimal' placeholder='Qty' value='1' /><input class='f grow1 puRate' type='number' inputmode='decimal' placeholder='Cost' /><button class='del' type='button'>×</button><div class='blTotal'></div>";
@@ -1462,7 +1488,7 @@ $("returnNew").addEventListener("click", function(){
     "<label class='fl'>"+t("retType")+"</label><select class='f' id='rtKind'><option value='sale'>"+t("saleRet")+"</option><option value='purchase'>"+t("purRet")+"</option></select>"+
     "<label class='fl'>"+t("billPick")+"</label><select class='f' id='rtRef'></select>"+
     "<label class='fl'>"+t("amount")+" *</label><input class='f' id='rtAmt' type='number' inputmode='decimal' />"+
-    "<div class='sub' style='margin-bottom:10px'>Stock auto wapas ho jayega jab aap neeche item + qty chunein (optional):</div>"+
+    "<div class='sub' style='margin-bottom:10px'>"+t("stockReturnNote")+"</div>"+
     "<div class='billline'><select class='f grow2' id='rtItem'>"+itemOptions("")+"</select><input class='f grow1' id='rtQty' type='number' inputmode='decimal' placeholder='Qty' /></div>"+
     "<label class='fl'>"+t("date")+"</label><input class='f' id='rtDate' type='date' value='"+todayStr()+"' />"+
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='rtCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='rtSave' type='button'>"+t("save")+"</button></div></div>"
@@ -1508,7 +1534,7 @@ function renderReports(){
   $("reportBody").innerHTML =
     "<div class='card'><h3 style='margin-top:0'>📊 "+t("plTitle")+"</h3><table class='mini'>"+
     row(t("salesRev"), P.sales) + row(t("cogs"), P.cogs) + row(t("gross"), gross, true) + row(t("tExpenses"), P.exp) + row(t("netProfit"), net, true) +
-    "</table><p class='sub'>COGS = bechi hui cheezon ki asal lagat (purchase price) — sales − purchases wala galat hisab nahi.</p></div>"+
+    "</table><p class='sub'>"+t("cogsNote")+"</p></div>"+
     "<div class='grid2'><div class='stat'><div class='lbl'>"+t("receivables")+"</div><div class='val green'>"+money(recv)+"</div></div><div class='stat'><div class='lbl'>"+t("payables")+"</div><div class='val amber'>"+money(paya)+"</div></div></div>"+
     "<div class='card' style='margin-top:12px'><h3 style='margin-top:0'>📦 "+t("stockReport")+"</h3><table class='mini'>"+
     DB.items.map(function(it){ return "<tr><td>"+esc(it.name)+"</td><td class='r'>"+itemQty(it)+" × "+money(it.purchasePrice)+"</td><td class='r'>"+money(itemQty(it)*num(it.purchasePrice))+"</td></tr>"; }).join("") +
@@ -1690,7 +1716,8 @@ function renderPlans(){
     "<button class='btn block' id='actBtn' type='button' style='margin-top:10px'>"+esc(t("actBtn"))+"</button></div>";
   $("planCards").querySelectorAll("[data-plan]").forEach(function(b){
     b.addEventListener("click", function(){
-      var msg = "Assalam o Alaikum! Main Smart Book ka " + b.getAttribute("data-plan") + " plan (" + (annual?"Annual":"Monthly") + ") activate karna chahta hoon. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
+      var msg = isEn() ? "Hi! I want to activate the Smart Book " + b.getAttribute("data-plan") + " plan (" + (annual?"Annual":"Monthly") + "). My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
+        : "Assalam o Alaikum! Main Smart Book ka " + b.getAttribute("data-plan") + " plan (" + (annual?"Annual":"Monthly") + ") activate karna chahta hoon. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     });
   });
@@ -1837,7 +1864,7 @@ function renderSecurity(){
             $("hdrLock").style.display = "";
             toast(t("pinSetOk")); render();
           });
-        }).catch(function(){ toast("Error — dobara koshish karein", true); });
+        }).catch(function(){ toast(t("errRetry"), true); });
       });
     };
   } else {
@@ -1924,7 +1951,7 @@ function pdfHeader(doc, title){
 }
 function billPDF(b){
   var _hb = hideBal; hideBal = false; /* explicit tap: PDF always shows real amounts */
-  if(!window.jspdf){ hideBal = _hb; toast("PDF library load nahi hui — internet check karein", true); return; }
+  if(!window.jspdf){ hideBal = _hb; toast(t("pdfLibFail"), true); return; }
   var doc = new window.jspdf.jsPDF();
   var y = pdfHeader(doc, "Invoice — Bill #"+b.no);
   doc.setFontSize(10.5);
@@ -1964,7 +1991,7 @@ function billPDF(b){
 }
 function statementPDF(p, type, rows, bal){
   var _hb = hideBal; hideBal = false; /* explicit tap: PDF always shows real amounts */
-  if(!window.jspdf){ hideBal = _hb; toast("PDF library load nahi hui — internet check karein", true); return; }
+  if(!window.jspdf){ hideBal = _hb; toast(t("pdfLibFail"), true); return; }
   var doc = new window.jspdf.jsPDF();
   var y = pdfHeader(doc, "Statement — " + p.name);
   doc.setFontSize(10.5);
@@ -1979,7 +2006,7 @@ function statementPDF(p, type, rows, bal){
   });
   y += 3; doc.line(14, y, 196, y); y += 8;
   doc.setFont("helvetica","bold"); doc.setFontSize(12);
-  doc.text("Balance: " + money(Math.abs(bal), partyCur(p)) + (bal>0 ? (type==="customer" ? " (lena hai)" : " (dena hai)") : " (clear)"), 14, y);
+  doc.text("Balance: " + money(Math.abs(bal), partyCur(p)) + (bal>0 ? (type==="customer" ? " ("+t("balRecv")+")" : " ("+t("balPay")+")") : " ("+t("balClear")+")"), 14, y);
   sharePDF(doc, "statement-" + p.name.replace(/\s+/g,"-") + ".pdf");
   hideBal = _hb;
 }
@@ -1997,7 +2024,7 @@ function billWhatsApp(b){
 function statementWhatsApp(p, type, bal){
   var _hb = hideBal; hideBal = false;
   var s = DB.settings;
-  var txt = "*" + (s.shopName||"Smart Book") + "*\n" + p.name + " — Balance: *" + money(Math.abs(bal), partyCur(p)) + "* " + (bal>0 ? (type==="customer"?"(lena hai)":"(dena hai)") : "(clear)") + "\nMeherbani karke adaigi kar dein. Shukriya!";
+  var txt = "*" + (s.shopName||"Smart Book") + "*\n" + p.name + " — Balance: *" + money(Math.abs(bal), partyCur(p)) + "* " + (bal>0 ? (type==="customer"?"("+t("balRecv")+")":"("+t("balPay")+")") : "("+t("balClear")+")") + t("stmtWaThanks");
   var ph = (p.phone||"").replace(/[^0-9]/g,"");
   window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
   hideBal = _hb;
