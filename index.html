@@ -1402,16 +1402,25 @@ function renderReports(){
 document.querySelectorAll("#planSeg button").forEach(function(b){
   b.addEventListener("click", function(){ planCycle=b.getAttribute("data-cycle"); document.querySelectorAll("#planSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderPlans(); });
 });
+var PLAN_PRICES = {
+  "Pakistan":{ cur:"PKR", bizM:499, bizY:4999, premM:799, premY:7999 },
+  "Afghanistan":{ cur:"AFN", bizM:149, bizY:1499, premM:249, premY:2499 },
+  "UAE":{ cur:"AED", bizM:59, bizY:699, premM:89, premY:999 },
+  "India":{ cur:"INR", bizM:299, bizY:2999, premM:499, premY:4999 },
+  "USA":{ cur:"USD", bizM:9, bizY:89, premM:15, premY:149 },
+  "UK":{ cur:"GBP", bizM:7, bizY:69, premM:12, premY:119 }
+};
 function renderPlans(){
   var annual = planCycle==="annual";
+  var pp = PLAN_PRICES[DB.settings.country] || PLAN_PRICES["UAE"];
   var plans = [
-    { name:t("planBusiness"), amt: annual?699:59, per: annual?t("perYear"):t("perMonth"), feats:t("bizF"), hot:false },
-    { name:t("planPremium"), amt: annual?999:89, per: annual?t("perYear"):t("perMonth"), feats:t("premF"), hot:true }
+    { name:t("planBusiness"), amt: annual?pp.bizY:pp.bizM, per: annual?t("perYear"):t("perMonth"), feats:t("bizF"), hot:false },
+    { name:t("planPremium"), amt: annual?pp.premY:pp.premM, per: annual?t("perYear"):t("perMonth"), feats:t("premF"), hot:true }
   ];
   $("planCards").innerHTML =
     "<div class='card' style='text-align:center'><b>🆓 "+t("freePlan")+"</b></div>" +
     plans.map(function(p){
-      return "<div class='price-card"+(p.hot?" hot":"")+"'><div class='nm' style='font-size:18px'>"+esc(p.name)+(p.hot?" ⭐":"")+"</div><div class='amt'>AED "+p.amt+"<span style='font-size:15px;color:var(--muted)'>"+esc(p.per)+"</span></div><ul>"+
+      return "<div class='price-card"+(p.hot?" hot":"")+"'><div class='nm' style='font-size:18px'>"+esc(p.name)+(p.hot?" ⭐":"")+"</div><div class='amt'>"+pp.cur+" "+p.amt.toLocaleString("en-US")+"<span style='font-size:15px;color:var(--muted)'>"+esc(p.per)+"</span></div><ul>"+
       p.feats.map(function(f){ return "<li>"+esc(f)+"</li>"; }).join("")+
       "</ul><button class='btn wa block' data-plan='"+esc(p.name)+"' type='button'>"+t("activate")+"</button></div>";
     }).join("");
