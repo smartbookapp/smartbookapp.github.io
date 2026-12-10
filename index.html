@@ -1501,8 +1501,8 @@ function renderReports(){
   var net = gross - P.exp;
   var byCat = {};
   DB.expenses.forEach(function(x){ byCat[x.category] = (byCat[x.category]||0) + num(x.amount); });
-  var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s+(b>0?b:0); },0);
-  var paya = DB.suppliers.reduce(function(s,x){ var b=supplierBalance(x); return s+(b>0?b:0); },0);
+  var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s + (b>0?b*partyRate(c):0); },0);
+  var paya = DB.suppliers.reduce(function(s,x){ var b=supplierBalance(x); return s + (b>0?b*partyRate(x):0); },0);
   var stockVal = DB.items.reduce(function(s,it){ return s + itemQty(it)*num(it.purchasePrice); },0);
   function row(l, v, bold){ return "<tr><td"+(bold?" style='font-weight:800'":"")+">"+esc(l)+"</td><td class='r'"+(bold?" style='font-weight:800'":"")+">"+money(v)+"</td></tr>"; }
   $("reportBody").innerHTML =
