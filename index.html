@@ -380,7 +380,7 @@ var L = {
     partyPick:"Customer/Supplier chunein (khata auto update hoga)",
     noneYet:"Abhi kuch nahi hai", statement:"Statement", history:"Poori History", edit:"Edit", del:"Delete",
     billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ Naya Customer", newCustName:"Naye customer ka naam", partyCurrency:"Account ki currency", refTitle:"🎁 Dost ko bhejein, Premium FREE payein!", refBody:"Apna link 3 dost dukaan daron ko bhejein. Jab 3 dost app chalana shuru karein to aap ko 1 mahina Premium bilkul FREE milega — aur har dost ko bhi pehla mahina free!", refShare:"WhatsApp par bhejein", refCopy:"Link copy karein", refCopied:"Link copy ho gaya ✓", refCode:"Aap ka code", refClaim:"🎁 Mera bonus claim karein", refWelcome:"🎁 Khush amdeed! Aap dost ke link se aaye hain — pehla mahina Premium FREE aap ka bonus hai.", refWelcomeBtn:"WhatsApp par bonus activate karein", rateLbl:"Rate — 1 {cur} = kitne {shop}?", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
-    ptCash:"Cash", ptCard:"Card", ptCredit:"Udhaar (Credit)", addLine:"＋ Item add karein", itemSearchPh:"Item chunein…",
+    ptCash:"Cash", ptCard:"Card", ptCredit:"Udhaar (Credit)", addLine:"＋ Item add karein", newItem:"➕ Naya Item", newItemStock:"Stock me kitna hai?", itemSearchPh:"Item chunein…",
     blockNeg:"Stock khatam hai! Is item ki quantity kam karein.", billSaved:"Bill save ho gaya ✓",
     supplierPick:"Supplier chunein", purchaseSaved:"Purchase save ho gaya ✓, stock barh gaya",
     expCat:"Category", expSaved:"Kharcha save ho gaya ✓",
@@ -459,7 +459,7 @@ var L = {
     partyPick:"Choose customer/supplier (their ledger updates automatically)",
     noneYet:"Nothing here yet", statement:"Statement", history:"Full History", edit:"Edit", del:"Delete",
     billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ New Customer", newCustName:"New customer name", partyCurrency:"Account currency", refTitle:"🎁 Share with friends, get Premium FREE!", refBody:"Send your link to 3 shopkeeper friends. When 3 friends start using the app, you get 1 month of Premium completely FREE — and each friend also gets the first month free!", refShare:"Send on WhatsApp", refCopy:"Copy link", refCopied:"Link copied ✓", refCode:"Your code", refClaim:"🎁 Claim my bonus", refWelcome:"🎁 Welcome! You came from a friend's link — your first month of Premium is FREE as your bonus.", refWelcomeBtn:"Activate bonus on WhatsApp", rateLbl:"Rate — 1 {cur} = how many {shop}?", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
-    ptCash:"Cash", ptCard:"Card", ptCredit:"Credit (Udhar)", addLine:"＋ Add item", itemSearchPh:"Choose item…",
+    ptCash:"Cash", ptCard:"Card", ptCredit:"Credit (Udhar)", addLine:"＋ Add item", newItem:"➕ New Item", newItemStock:"How much in stock?", itemSearchPh:"Choose item…",
     blockNeg:"Not enough stock! Reduce the quantity for that item.", billSaved:"Bill saved ✓",
     supplierPick:"Choose supplier", purchaseSaved:"Purchase saved ✓, stock increased",
     expCat:"Category", expSaved:"Expense saved ✓",
@@ -1228,8 +1228,8 @@ function renderBills(){
   $("billsList").querySelectorAll("[data-bpdf]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bpdf"); })[0]; if(b) billPDF(b); }); });
   $("billsList").querySelectorAll("[data-bwa]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bwa"); })[0]; if(b) billWhatsApp(b); }); });
 }
-function itemOptions(selId){
-  return "<option value=''>"+t("itemSearchPh")+"</option>" + DB.items.map(function(it){ return "<option value='"+it.id+"'"+(it.id===selId?" selected":"")+">"+esc(it.name)+" ("+itemQty(it)+")</option>"; }).join("");
+function itemOptions(selId, allowNew){
+  return "<option value=''>"+t("itemSearchPh")+"</option>" + (allowNew?"<option value='__new'>"+t("newItem")+"</option>":"") + DB.items.map(function(it){ return "<option value='"+it.id+"'"+(it.id===selId?" selected":"")+">"+esc(it.name)+" ("+itemQty(it)+")</option>"; }).join("");
 }
 function openBillForm(){
   var lineId = 0;
@@ -1251,11 +1251,15 @@ function openBillForm(){
   function addLine(){
     lineId++;
     var div = document.createElement("div"); div.className="billline"; div.id="bll"+lineId;
-    div.innerHTML = "<select class='f grow2 blItem'>"+itemOptions("")+"</select><input class='f grow1 blQty' type='number' inputmode='decimal' placeholder='Qty' value='1' /><input class='f grow1 blRate' type='number' inputmode='decimal' placeholder='Rate' /><button class='del' type='button'>×</button><div class='blTotal'></div>";
+    div.innerHTML = "<select class='f grow2 blItem'>"+itemOptions("", true)+"</select><input class='f grow1 blQty' type='number' inputmode='decimal' placeholder='Qty' value='1' /><input class='f grow1 blRate' type='number' inputmode='decimal' placeholder='Rate' /><button class='del' type='button'>×</button>"+
+      "<div class='blNewItem' style='display:none;width:100%'><input class='f blNewName' type='text' placeholder='"+t("itemName")+" *' style='margin-bottom:8px' /><div style='display:flex;gap:8px'><input class='f grow1 blNewStock' type='number' inputmode='decimal' placeholder='"+t("newItemStock")+"' /><input class='f grow1 blNewCost' type='number' inputmode='decimal' placeholder='"+t("purPrice")+"' /></div></div>"+
+      "<div class='blTotal'></div>";
     div.querySelector(".del").onclick = function(){ div.remove(); calc(); };
     div.querySelector(".blItem").addEventListener("change", function(){
-      var it = DB.items.filter(function(x){ return x.id===this.value; }.bind(this))[0];
-      if(it) div.querySelector(".blRate").value = it.sellingPrice;
+      var isNew = this.value==="__new";
+      div.querySelector(".blNewItem").style.display = isNew ? "block" : "none";
+      if(isNew){ div.querySelector(".blNewName").focus(); }
+      else { var it = DB.items.filter(function(x){ return x.id===this.value; }.bind(this))[0]; if(it) div.querySelector(".blRate").value = it.sellingPrice; }
       calc();
     });
     div.querySelector(".blQty").addEventListener("input", calc);
@@ -1266,6 +1270,11 @@ function openBillForm(){
     var lines=[];
     $("blLines").querySelectorAll(".billline").forEach(function(div){
       var iid = div.querySelector(".blItem").value; if(!iid) return;
+      if(iid==="__new"){
+        var nn = div.querySelector(".blNewName").value.trim(); if(!nn) return;
+        lines.push({ itemId:"", newName:nn, newStock:num(div.querySelector(".blNewStock").value), name:nn, qty:num(div.querySelector(".blQty").value), rate:num(div.querySelector(".blRate").value), cost:num(div.querySelector(".blNewCost").value) });
+        return;
+      }
       var it = DB.items.filter(function(x){ return x.id===iid; })[0]; if(!it) return;
       lines.push({ itemId:iid, name:it.name, qty:num(div.querySelector(".blQty").value), rate:num(div.querySelector(".blRate").value), cost:num(it.purchasePrice) });
     });
@@ -1301,8 +1310,22 @@ function openBillForm(){
   addLine(); calc();
   $("blCancel").onclick = closeSheet;
   $("blSave").onclick = function(){
+    var unnamed = false;
+    $("blLines").querySelectorAll(".billline").forEach(function(div){ if(div.querySelector(".blItem").value==="__new" && !div.querySelector(".blNewName").value.trim()) unnamed = true; });
+    if(unnamed){ toast(t("itemName")+" *", true); return; }
     var c = calc();
     if(!c.lines.length){ toast(t("addLine"), true); return; }
+    for(var ni=0;ni<c.lines.length;ni++){
+      var nl = c.lines[ni]; if(!nl.newName) continue;
+      var ex = DB.items.filter(function(x){ return x.name.trim().toLowerCase()===nl.newName.toLowerCase(); })[0];
+      if(ex){ nl.itemId = ex.id; nl.cost = num(ex.purchasePrice); }
+      else {
+        if(limitReached("items")){ toast(t("limitItemMsg").replace("{n}",planLimit(curPlan(),"items"))+" "+t("limitNote"), true); return; }
+        var nit = { id: uid("i"), name: nl.newName, sku:"", openingQty: nl.newStock>0?nl.newStock:nl.qty, purchasePrice: nl.cost, sellingPrice: nl.rate, minLevel: 5, expiry:"" };
+        DB.items.push(nit); nl.itemId = nit.id;
+      }
+      delete nl.newName; delete nl.newStock;
+    }
     for(var i=0;i<c.lines.length;i++){
       var it = DB.items.filter(function(x){ return x.id===c.lines[i].itemId; })[0];
       if(itemQty(it) < c.lines[i].qty){ toast(t("blockNeg")+" ("+it.name+")", true); return; }
