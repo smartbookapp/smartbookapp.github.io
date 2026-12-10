@@ -368,7 +368,7 @@ var L = {
     backupTitle:"Backup (JSON file)", backupHelp:"Export se poori file download hogi. Naye phone mein Import se wahi data wapas aa jayega.",
     exportBtn:"⬇ Export Backup", importBtn:"⬆ Import Backup",
     homeHintTitle:"Home Screen par lagayein", homeHint:"Browser menu (⋮ ya Share) se “Add to Home Screen” chunein — Smart Book app ki tarah khulega.",
-    lowStock:"⚠ Low Stock", overdue:"Customers se lena baqi hai",
+    lowStock:"⚠ Low Stock", overdue:"Customers se lena baqi hai", remindBtn:"🔔 Paisa yaad dilayein", agingTitle:"⏰ Purana udhaar (7+ din)", daysOld:"din purana", payTitle:"💳 Payment ki tafseel (bill par dikhegi)", payMethod:"Payment tareeqa (Easypaisa / JazzCash / Bank / Raast)", payNumber:"Account / mobile number", payQr:"QR tasveer (optional)", payQrHelp:"Apna QR lagayein — customer scan kar ke seedha aap ko payment karega. Payment Smart Book ko nahi, seedha aap ke account me jayegi.", payQrRemove:"QR hatayein", payQrBig:"Tasveer bohat bari hai — chhoti QR tasveer chunein", payQrBad:"Ye tasveer nahi khuli — dusri file chunein", payScan:"Scan kar ke payment karein", payDirect:"Payment seedha dukaan dar ke account me jayegi.",
     save:"Save", cancel:"Cancel", name:"Naam", phone:"Phone / WhatsApp", opening:"Opening Balance",
     openingHelpC:"Agar customer ne pehle se udhaar lena hai to wo amount likhein, warna 0.",
     openingHelpS:"Agar supplier ko pehle se dena hai to wo amount likhein, warna 0.",
@@ -438,7 +438,7 @@ var L = {
     backupTitle:"Backup (JSON file)", backupHelp:"Export downloads one file with everything. On a new phone, Import brings it all back.",
     exportBtn:"⬇ Export Backup", importBtn:"⬆ Import Backup",
     homeHintTitle:"Add to Home Screen", homeHint:"From the browser menu (⋮ or Share) choose “Add to Home Screen” — Smart Book will open like an app.",
-    lowStock:"⚠ Low Stock", overdue:"Customers still owe",
+    lowStock:"⚠ Low Stock", overdue:"Customers still owe", remindBtn:"🔔 Remind to pay", agingTitle:"⏰ Old dues (7+ days)", daysOld:"days old", payTitle:"💳 Payment details (shown on bills)", payMethod:"Payment method (Easypaisa / JazzCash / Bank / Raast)", payNumber:"Account / mobile number", payQr:"QR image (optional)", payQrHelp:"Add your own QR — the customer scans and pays you directly. Payment goes to your account, not to Smart Book.", payQrRemove:"Remove QR", payQrBig:"Image is too large — choose a smaller QR image", payQrBad:"That image could not be opened — choose another file", payScan:"Scan to pay", payDirect:"Payment goes directly to the shopkeeper's account.",
     save:"Save", cancel:"Cancel", name:"Name", phone:"Phone / WhatsApp", opening:"Opening Balance",
     openingHelpC:"If this customer already owes you money, enter it here, otherwise 0.",
     openingHelpS:"If you already owe this supplier money, enter it here, otherwise 0.",
@@ -500,7 +500,7 @@ var KEY = "smartbook_public_v1";
 var DB = load();
 function blankDB(){
   return {
-    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, lang:"ru", setupDone:false, lastBackupAt:0 },
+    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"" },
     customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[],
     seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1 }
   };
@@ -824,6 +824,33 @@ function partyName(type, id){
   var p = arr.filter(function(x){ return x.id===id; })[0];
   return p ? p.name : "—";
 }
+/* ================= PAYMENT DETAILS + REMINDER ================= */
+function payDetailsText(){
+  var s = DB.settings, parts = [];
+  if(s.payMethod) parts.push(s.payMethod);
+  if(s.payNumber) parts.push(s.payNumber);
+  return parts.length ? "\nPayment: " + parts.join(" — ") : "";
+}
+function reminderWhatsApp(p, bal){
+  var _hb = hideBal; hideBal = false; /* explicit tap: message shows real amount */
+  var s = DB.settings;
+  var txt = "Assalam-o-Alaikum " + p.name + " bhai,\n" +
+    (s.shopName ? s.shopName + " ki taraf se " : "") + "ek chhoti si yaad-dehani hai. Aap ke khata me *" + money(Math.abs(bal), partyCur(p)) + "* baqi hai." +
+    "\nMeherbani kar ke jab asani ho adaigi kar dein, bohat shukriya." + payDetailsText() +
+    (s.shopName ? "\n— " + s.shopName : "");
+  var ph = (p.phone||"").replace(/[^0-9]/g,"");
+  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  hideBal = _hb;
+}
+function lastActivityDays(c){
+  var last = c.created || "";
+  DB.bills.forEach(function(b){ if(b.customerId===c.id && (b.date||"")>last) last = b.date; });
+  DB.entries.forEach(function(e){ if(e.partyType==="customer" && e.partyId===c.id && (e.date||"")>last) last = e.date; });
+  DB.returns.forEach(function(r){ if(r.kind==="sale" && r.partyId===c.id && (r.date||"")>last) last = r.date; });
+  if(!last) return 0;
+  var d = new Date(last+"T00:00:00"), now = new Date(); now.setHours(0,0,0,0);
+  return Math.max(0, Math.floor((now-d)/86400000));
+}
 function renderDash(){
   renderReferral();
   var P = periodTotals(dashRange), cb = cashBank();
@@ -849,8 +876,19 @@ function renderDash(){
   }
   if(low.length) alerts += "<div class='card'><div class='nm'>"+t("lowStock")+"</div>"+ low.map(function(it){ return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(it.name)+"</div></div><span class='badge b-low'>"+itemQty(it)+" "+t("qty")+"</span></div>"; }).join("") +"</div>";
   if(expSoon.length) alerts += "<div class='card'><div class='nm'>📅 "+t("expirySoon")+"</div>"+ expSoon.map(function(it){ return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(it.name)+"</div><div class='sub'>"+esc(it.expiry)+"</div></div></div>"; }).join("") +"</div>";
-  if(recv>0) alerts += "<div class='card'><div class='nm'>⏰ "+t("overdue")+": <span style='color:var(--green)'>"+money(recv)+"</span></div></div>";
+  var aging = DB.customers.map(function(c){ return { c:c, bal:customerBalance(c), days:lastActivityDays(c) }; })
+    .filter(function(x){ return x.bal>0 && x.days>=7; })
+    .sort(function(a,b){ return b.days-a.days; });
+  if(aging.length){
+    alerts += "<div class='card' style='border:2px solid var(--amber)'><div class='nm'>"+t("agingTitle")+": <span style='color:var(--green)'>"+money(recv)+"</span></div>"+
+      aging.slice(0,10).map(function(x){
+        return "<div class='listrow' data-aging='"+x.c.id+"' role='button'><div class='grow'><div class='nm'>"+esc(x.c.name)+"</div><div class='sub'><span class='badge "+(x.days>=30?"b-unpaid":"b-part")+"'>"+x.days+" "+t("daysOld")+"</span></div></div><div class='bal' style='color:var(--green)'>"+money(x.bal, partyCur(x.c))+"<small>"+t("remindBtn")+"</small></div></div>";
+      }).join("")+"</div>";
+  } else if(recv>0) alerts += "<div class='card'><div class='nm'>⏰ "+t("overdue")+": <span style='color:var(--green)'>"+money(recv)+"</span></div></div>";
   $("dashAlerts").innerHTML = alerts;
+  $("dashAlerts").querySelectorAll("[data-aging]").forEach(function(row){
+    row.addEventListener("click", function(){ openParty(row.getAttribute("data-aging"), "customer"); });
+  });
   var _bk=$("dashBkBtn"); if(_bk) _bk.onclick = function(){ doExportBackup(); };
   var _bks=$("dashBkShare"); if(_bks) _bks.onclick = function(){ doShareBackup(); };
   var _bkl=$("dashBkLater"); if(_bkl) _bkl.onclick = function(){ dpSet(DP_BK_SNOOZE, Date.now()+7*86400000); renderDash(); };
@@ -962,13 +1000,15 @@ function renderParty(){
     "<div class='card'><div class='listrow'><div class='avatar' style='width:56px;height:56px;font-size:22px'>"+esc(p.name.charAt(0).toUpperCase())+"</div><div class='grow'><div class='nm' style='font-size:19px'>"+esc(p.name)+"</div><div class='sub'>"+esc(p.phone||"")+"</div></div></div>"+
     "<div class='stat' style='margin-top:10px'><div class='lbl'>"+t("balance")+" — "+(bal>0?(isC?t("lena"):t("dena")):t("clear"))+"</div><div class='val' style='font-size:26px;color:"+(bal>0?(isC?"var(--green)":"var(--amber)"):"var(--muted)")+"'>"+money(Math.abs(bal), partyCur(p))+"</div></div>"+
     "<div class='btnrow' style='margin-top:12px'><button class='btn "+(isC?"red":"green")+"' id='pdUdhar' type='button'>"+(isC?t("udhaarDiya"):t("tookUdhar"))+"</button><button class='btn green' id='pdPay' type='button'>"+(isC?t("paisaMila"):t("tPaid"))+"</button></div>"+
-    "<div class='btnrow' style='margin-top:8px'><button class='btn ghost' id='pdPdf' type='button'>📄 "+t("statement")+" PDF</button><button class='btn wa' id='pdWa' type='button'>"+t("waBtn")+"</button><button class='btn ghost' id='pdEdit' type='button'>"+t("edit")+"</button></div></div>"+
+    "<div class='btnrow' style='margin-top:8px'><button class='btn ghost' id='pdPdf' type='button'>📄 "+t("statement")+" PDF</button><button class='btn wa' id='pdWa' type='button'>"+t("waBtn")+"</button><button class='btn ghost' id='pdEdit' type='button'>"+t("edit")+"</button></div>"+
+    (isC && bal>0 ? "<button class='btn wa block' id='pdRemind' type='button' style='margin-top:8px'>"+t("remindBtn")+" — "+money(bal, partyCur(p))+"</button>" : "")+"</div>"+
     "<h2 class='sec'>"+t("history")+"</h2><div class='card hist'>"+(histHtml || "<div class='empty'>"+t("noneYet")+"</div>")+"</div>";
   $("pdUdhar").onclick = function(){ openMoneyForm("udhaar", curParty); };
   $("pdPay").onclick = function(){ openMoneyForm("payment", curParty); };
   $("pdEdit").onclick = function(){ openPartyForm(curParty.type, p); };
   $("pdPdf").onclick = function(){ statementPDF(p, curParty.type, rows, bal); };
   $("pdWa").onclick = function(){ statementWhatsApp(p, curParty.type, bal); };
+  var _rm = $("pdRemind"); if(_rm) _rm.onclick = function(){ reminderWhatsApp(p, bal); };
 }
 
 /* ---- Money form (udhaar / payment) used by quick actions, day book, party page ---- */
@@ -1462,15 +1502,50 @@ function renderSettings(){
     "<label class='fl'>"+t("taxRate")+"</label><input class='f' id='stTaxRate' type='number' inputmode='decimal' value='"+s.taxRate+"' />"+
     "<label class='fl'>"+t("shopPhone")+"</label><input class='f' id='stPhone' inputmode='tel' value='"+esc(s.phone)+"' />"+
     "<label class='fl'>"+t("shopAddr")+"</label><input class='f' id='stAddr' value='"+esc(s.address)+"' />"+
+    "<h3 style='margin:18px 0 8px'>"+t("payTitle")+"</h3>"+
+    "<label class='fl'>"+t("payMethod")+"</label><input class='f' id='stPayMethod' placeholder='Easypaisa' value='"+esc(s.payMethod||"")+"' />"+
+    "<label class='fl'>"+t("payNumber")+"</label><input class='f' id='stPayNumber' inputmode='tel' placeholder='03xx xxxxxxx' value='"+esc(s.payNumber||"")+"' />"+
+    "<label class='fl'>"+t("payQr")+"</label><input class='f' id='stPayQr' type='file' accept='image/*' />"+
+    "<img id='stQrImg' alt='QR' style='max-width:160px;border-radius:12px;margin:4px 0 8px;"+(s.payQr?"":"display:none")+"' "+(s.payQr?"src='"+s.payQr+"'":"")+" />"+
+    "<button class='btn ghost block' id='stQrRemove' type='button' style='margin-bottom:8px;"+(s.payQr?"":"display:none")+"'>"+t("payQrRemove")+"</button>"+
+    "<div class='sub' style='margin-bottom:12px'>"+t("payQrHelp")+"</div>"+
     "<label class='fl'>"+t("openCash")+"</label><input class='f' id='stCash' type='number' inputmode='decimal' value='"+s.openingCash+"' />"+
     "<label class='fl'>"+t("openBank")+"</label><input class='f' id='stBank' type='number' inputmode='decimal' value='"+s.openingBank+"' />"+
     "<label class='fl'>"+t("language")+"</label><select class='f' id='stLang'><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='en'"+(s.lang==="en"?" selected":"")+">English</option></select>"+
     "<div class='savezone'><button class='btn block' id='stSave' type='button'>"+t("save")+"</button></div><div id='secBox'></div><div id='dpBox'></div>";
   $("stCountry").addEventListener("change", function(){ var c = COUNTRIES[this.value]; if(c){ $("stCur").value = c.cur; $("stTaxName").value = c.tax; } });
+  var pendingQr = s.payQr || "";
+  $("stPayQr").addEventListener("change", function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    if(f.size > 5*1024*1024){ toast(t("payQrBig"), true); this.value=""; return; }
+    var rd = new FileReader();
+    rd.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var scale = Math.min(1, 512/Math.max(img.width, img.height));
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.width*scale)); cv.height = Math.max(1, Math.round(img.height*scale));
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        var url = cv.toDataURL("image/png");
+        if(url.length > 400000) url = cv.toDataURL("image/jpeg", 0.85);
+        if(url.length > 400000){ toast(t("payQrBig"), true); return; }
+        pendingQr = url;
+        var im = $("stQrImg"); im.src = url; im.style.display = "";
+        $("stQrRemove").style.display = "";
+        toast("QR ✓ — "+t("save"));
+      };
+      img.onerror = function(){ toast(t("payQrBad"), true); };
+      img.src = rd.result;
+    };
+    rd.onerror = function(){ toast(t("payQrBad"), true); };
+    rd.readAsDataURL(f);
+  });
+  $("stQrRemove").onclick = function(){ pendingQr = ""; $("stQrImg").style.display = "none"; $("stQrRemove").style.display = "none"; $("stPayQr").value = ""; };
   $("stSave").onclick = function(){
     s.shopName = $("stShop").value.trim(); s.country = $("stCountry").value; s.currency = $("stCur").value;
     s.taxName = $("stTaxName").value.trim()||"Tax"; s.taxRate = num($("stTaxRate").value);
     s.phone = $("stPhone").value.trim(); s.address = $("stAddr").value.trim();
+    s.payMethod = $("stPayMethod").value.trim(); s.payNumber = $("stPayNumber").value.trim(); s.payQr = pendingQr;
     s.openingCash = num($("stCash").value); s.openingBank = num($("stBank").value); s.lang = $("stLang").value; s.setupDone = true;
     save(); requestPersist(); toast(t("settingsSaved")); render();
   };
@@ -1602,6 +1677,21 @@ function billPDF(b){
   if(num(b.tax)>0){ doc.text(DB.settings.taxName + ": " + money(b.tax, b.currency), 130, y); y += 6; }
   doc.setFont("helvetica","bold"); doc.text("Total: " + money(b.total, b.currency), 130, y); y += 6; doc.setFont("helvetica","normal");
   doc.text("Paid: " + money(b.paid, b.currency) + "   Balance: " + money(num(b.total)-num(b.paid), b.currency), 130, y); y += 12;
+  var _s = DB.settings;
+  if(_s.payQr || _s.payNumber){
+    if(y > 225){ doc.addPage(); y = 20; }
+    doc.setFontSize(11); doc.setFont("helvetica","bold");
+    doc.text(t("payScan"), 14, y); doc.setFont("helvetica","normal"); y += 6;
+    if(_s.payQr){
+      try{ doc.addImage(_s.payQr, _s.payQr.indexOf("data:image/jpeg")===0 ? "JPEG" : "PNG", 14, y, 38, 38); }catch(e){}
+    }
+    doc.setFontSize(10.5);
+    var _px = _s.payQr ? 58 : 14;
+    if(_s.payMethod) doc.text(_s.payMethod, _px, y+8);
+    if(_s.payNumber) doc.text(_s.payNumber, _px, y+15);
+    doc.setFontSize(8.5); doc.text(t("payDirect"), _px, y+22);
+    y += 46;
+  }
   doc.setFontSize(9); doc.text("Thank you! — " + (DB.settings.shopName||"Smart Book"), 14, y);
   sharePDF(doc, "bill-"+b.no+".pdf");
   hideBal = _hb;
@@ -1632,7 +1722,7 @@ function billWhatsApp(b){
   var s = DB.settings;
   var txt = "*" + (s.shopName||"Smart Book") + "*\nBill #" + b.no + " · " + b.date + "\n" +
     b.lines.map(function(l){ return "• " + l.name + " × " + l.qty + " = " + money(l.qty*l.rate, b.currency); }).join("\n") +
-    "\n*Total: " + money(b.total, b.currency) + "*\nPaid: " + money(b.paid, b.currency) + " · Balance: " + money(num(b.total)-num(b.paid), b.currency);
+    "\n*Total: " + money(b.total, b.currency) + "*\nPaid: " + money(b.paid, b.currency) + " · Balance: " + money(num(b.total)-num(b.paid), b.currency) + payDetailsText();
   var cust = DB.customers.filter(function(c){ return c.id===b.customerId; })[0];
   var ph = cust && cust.phone ? cust.phone.replace(/[^0-9]/g,"") : "";
   window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
