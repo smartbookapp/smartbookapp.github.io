@@ -362,13 +362,13 @@ var L = {
     customers:"Customers", suppliers:"Suppliers", searchParty:"Naam ya number se search…", searchStock:"Item search…",
     addSupplier:"Supplier +", balance:"Balance", lena:"Lena hai", dena:"Dena hai", clear:"Clear",
     purchases:"Purchases", expenses:"Kharchay", returns:"Returns / Wapsi", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
-    planNote:"Ek owner ke liye Smart Book FREE hai. Team (staff) add karna paid feature hai — staff profit nahi dekh sakta. Payment aur activation ke liye abhi WhatsApp par rabta karein.",
+    planNote:"Free plan me 50 customer aur 50 item tak saara basic hisaab khula hai. Us se zyada ke liye Business ya Premium lein. Staff login aur cloud backup cloud version me jald aa raha hai — abhi available nahi. Payment WhatsApp par hoti hai, payment ke baad activation code milta hai jo neeche daalna hai.",
     monthly:"Monthly", annual:"Annual (saal)", perMonth:"/month", perYear:"/year",
     dataNote:"🔒 Aap ka sara data sirf AAP KE PHONE mein save hota hai — kisi server par nahi jata. Phone badalne se pehle Backup file zaroor bana lein.",
     backupTitle:"Backup (JSON file)", backupHelp:"Export se poori file download hogi. Naye phone mein Import se wahi data wapas aa jayega.",
     exportBtn:"⬇ Export Backup", importBtn:"⬆ Import Backup",
     homeHintTitle:"Home Screen par lagayein", homeHint:"Browser menu (⋮ ya Share) se “Add to Home Screen” chunein — Smart Book app ki tarah khulega.",
-    lowStock:"⚠ Low Stock", overdue:"Customers se lena baqi hai", remindBtn:"🔔 Paisa yaad dilayein", agingTitle:"⏰ Purana udhaar (7+ din)", daysOld:"din purana", payTitle:"💳 Payment ki tafseel (bill par dikhegi)", payMethod:"Payment tareeqa (Easypaisa / JazzCash / Bank / Raast)", payNumber:"Account / mobile number", payQr:"QR tasveer (optional)", payQrHelp:"Apna QR lagayein — customer scan kar ke seedha aap ko payment karega. Payment Smart Book ko nahi, seedha aap ke account me jayegi.", payQrRemove:"QR hatayein", payQrBig:"Tasveer bohat bari hai — chhoti QR tasveer chunein", payQrBad:"Ye tasveer nahi khuli — dusri file chunein", payScan:"Scan kar ke payment karein", payDirect:"Payment seedha dukaan dar ke account me jayegi.",
+    lowStock:"⚠ Low Stock", overdue:"Customers se lena baqi hai", remindBtn:"🔔 Paisa yaad dilayein", agingTitle:"⏰ Purana udhaar (7+ din)", daysOld:"din purana", payTitle:"💳 Payment ki tafseel (bill par dikhegi)", payMethod:"Payment tareeqa (Easypaisa / JazzCash / Bank / Raast)", payNumber:"Account / mobile number", payQr:"QR tasveer (optional)", payQrHelp:"Apna QR lagayein — customer scan kar ke seedha aap ko payment karega. Payment Smart Book ko nahi, seedha aap ke account me jayegi.", payQrRemove:"QR hatayein", payQrBig:"Tasveer bohat bari hai — chhoti QR tasveer chunein", payQrBad:"Ye tasveer nahi khuli — dusri file chunein", payScan:"Scan kar ke payment karein", payDirect:"Payment seedha dukaan dar ke account me jayegi.", payAdd:"＋ Payment account add karein", payRemoveAcc:"Ye account hatayein", payOther:"Other (apna likhein)", payAcc:"Payment account", payMax:"Zyada se zyada 3 account",
     save:"Save", cancel:"Cancel", name:"Naam", phone:"Phone / WhatsApp", opening:"Opening Balance",
     openingHelpC:"Agar customer ne pehle se udhaar lena hai to wo amount likhein, warna 0.",
     openingHelpS:"Agar supplier ko pehle se dena hai to wo amount likhein, warna 0.",
@@ -387,9 +387,18 @@ var L = {
     retType:"Return ki type", saleRet:"Sale Return (customer wapsi)", purRet:"Purchase Return (supplier wapsi)", billPick:"Bill / Purchase chunein", retSaved:"Return save ho gaya ✓",
     plTitle:"Profit & Loss (munafa)", salesRev:"Sales (bills se)", cogs:"COGS (bechi hui cheezon ki lagat)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Kharchay category ke hisab se", stockReport:"Stock Valuation",
     planBusiness:"Business", planPremium:"Premium", activate:"WhatsApp par Activate karein",
-    bizF:["2 users (owner + 1 staff)","Staff profit nahi dekh sakta","Sab khata, bill, stock features","Renewal reminder + subscription invoice","WhatsApp support"],
-    premF:["Unlimited users / team","Staff roles — profit chhupana owner ke control mein","Sab Business features","Priority WhatsApp support","Subscription expiry tracking + invoices"],
-    freePlan:"Free (sirf owner) — hamesha free, koi card nahi",
+    bizF:["200 customer","500 stock item","1 staff (cloud version me jald aa raha hai)","Sab khata, bill, stock, munafa, reminder, QR","Cloud backup (jald aa raha hai)","WhatsApp support"],
+    premF:["Unlimited customer","Unlimited stock item","Unlimited team (cloud version me jald aa raha hai)","Sab Business features","Cloud backup (jald aa raha hai)","Priority WhatsApp support"],
+    freeF:["50 customer","50 stock item","1 owner (sirf aap)","Khata, bill, stock, munafa, reminder, payment QR, PIN lock","Backup file hamesha free"],
+    freePlan:"Free — hamesha free, koi card nahi",
+    planFree:"Free", curPlan:"Aap ka maujooda plan", planExpiryLbl:"Expiry (aakhri tareekh)", planUsage:"Istemaal", custWord:"Customer", itemWord:"Item", unlimited:"Unlimited",
+    limitCustMsg:"Aap ke {n} customer poore ho gaye hain — ye aap ke plan ki limit hai.", limitItemMsg:"Aap ke {n} stock item poore ho gaye hain — ye aap ke plan ki limit hai.",
+    limitNote:"Ghabrayein nahi: purana hisaab, bill banana aur sab kaam waisa hi chalta rahega. Sirf naya add karne ke liye plan barhana hoga.", seePlans:"Plans dekhein / Upgrade karein",
+    warnCust:"⚠ Sirf {n} customer baqi hain ({used}/{limit}) — limit qareeb hai", warnItem:"⚠ Sirf {n} item baqi hain ({used}/{limit}) — limit qareeb hai",
+    actTitle:"🔑 Activation code", actHelp:"WhatsApp par payment karne ke baad jo code mile, woh yahan daalein. Code aap ke dukaan phone number se banta hai — Settings me wahi number hona chahiye jo aap ne payment ke waqt bataya tha.", actPh:"Code likhein (maslan SB-P-01-1234-56)", actBtn:"Code laga kar plan chalu karein",
+    actOk:"Mubarak! {plan} plan chalu ho gaya ✓ Expiry: {date}", actBad:"Ye code sahi nahi hai — code aur Settings wala dukaan phone number check karein", actUsed:"Ye code pehle istemaal ho chuka hai", actAlready:"Aap ke paas pehle se is se bara plan chalu hai",
+    manualAct:"Payment aur activation abhi WhatsApp par manual hai — koi online card payment nahi hai. Staff login aur cloud backup cloud version me jald aa raha hai.",
+    csvTitle:"📊 Excel / CSV Export", csvHelp:"Excel me khulne wali file download karein — customer khata, stock list, ya sales/bills.", csvCust:"Customer khata (CSV)", csvStock:"Stock list (CSV)", csvSales:"Sales / Bills (CSV)", csvDone:"CSV file download ho gayi ✓",
     setupTitle:"👋 Smart Book mein khush amdeed!", setupSub:"Pehle apni dukaan ki maloomat dein — 1 minute lagega.",
     shopName:"Dukaan / Business ka naam", country:"Country", currency:"Currency", taxName:"Tax ka naam", taxRate:"Tax rate %", shopPhone:"Dukaan ka phone", shopAddr:"Dukaan ka address", openCash:"Opening Cash in Hand", openBank:"Opening Bank Balance", startBtn:"Shuru karein →",
     language:"Language", settingsSaved:"Settings save ho gayi ✓", confDel:"Pakka delete karein?", yes:"Haan", no:"Nahi",
@@ -432,13 +441,13 @@ var L = {
     customers:"Customers", suppliers:"Suppliers", searchParty:"Search name or phone…", searchStock:"Search items…",
     addSupplier:"+ Supplier", balance:"Balance", lena:"To receive", dena:"To pay", clear:"Settled",
     purchases:"Purchases", expenses:"Expenses", returns:"Returns", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
-    planNote:"Smart Book is FREE for a single owner. Adding a team (staff) is the paid feature — staff cannot see profit. For payment and activation, contact us on WhatsApp for now.",
+    planNote:"The Free plan includes all basic accounting for up to 50 customers and 50 items. For more, take Business or Premium. Staff login and cloud backup are coming soon in the cloud version — not available yet. Payment is on WhatsApp; after payment you get an activation code to enter below.",
     monthly:"Monthly", annual:"Annual", perMonth:"/month", perYear:"/year",
     dataNote:"🔒 All your data stays on YOUR phone only — nothing is sent to any server. Always export a backup before changing phones.",
     backupTitle:"Backup (JSON file)", backupHelp:"Export downloads one file with everything. On a new phone, Import brings it all back.",
     exportBtn:"⬇ Export Backup", importBtn:"⬆ Import Backup",
     homeHintTitle:"Add to Home Screen", homeHint:"From the browser menu (⋮ or Share) choose “Add to Home Screen” — Smart Book will open like an app.",
-    lowStock:"⚠ Low Stock", overdue:"Customers still owe", remindBtn:"🔔 Remind to pay", agingTitle:"⏰ Old dues (7+ days)", daysOld:"days old", payTitle:"💳 Payment details (shown on bills)", payMethod:"Payment method (Easypaisa / JazzCash / Bank / Raast)", payNumber:"Account / mobile number", payQr:"QR image (optional)", payQrHelp:"Add your own QR — the customer scans and pays you directly. Payment goes to your account, not to Smart Book.", payQrRemove:"Remove QR", payQrBig:"Image is too large — choose a smaller QR image", payQrBad:"That image could not be opened — choose another file", payScan:"Scan to pay", payDirect:"Payment goes directly to the shopkeeper's account.",
+    lowStock:"⚠ Low Stock", overdue:"Customers still owe", remindBtn:"🔔 Remind to pay", agingTitle:"⏰ Old dues (7+ days)", daysOld:"days old", payTitle:"💳 Payment details (shown on bills)", payMethod:"Payment method (Easypaisa / JazzCash / Bank / Raast)", payNumber:"Account / mobile number", payQr:"QR image (optional)", payQrHelp:"Add your own QR — the customer scans and pays you directly. Payment goes to your account, not to Smart Book.", payQrRemove:"Remove QR", payQrBig:"Image is too large — choose a smaller QR image", payQrBad:"That image could not be opened — choose another file", payScan:"Scan to pay", payDirect:"Payment goes directly to the shopkeeper's account.", payAdd:"+ Add payment account", payRemoveAcc:"Remove this account", payOther:"Other (write your own)", payAcc:"Payment account", payMax:"Maximum 3 accounts",
     save:"Save", cancel:"Cancel", name:"Name", phone:"Phone / WhatsApp", opening:"Opening Balance",
     openingHelpC:"If this customer already owes you money, enter it here, otherwise 0.",
     openingHelpS:"If you already owe this supplier money, enter it here, otherwise 0.",
@@ -457,9 +466,18 @@ var L = {
     retType:"Return type", saleRet:"Sale return (from customer)", purRet:"Purchase return (to supplier)", billPick:"Choose bill / purchase", retSaved:"Return saved ✓",
     plTitle:"Profit & Loss", salesRev:"Sales (from bills)", cogs:"COGS (cost of goods sold)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Expenses by category", stockReport:"Stock Valuation",
     planBusiness:"Business", planPremium:"Premium", activate:"Activate on WhatsApp",
-    bizF:["2 users (owner + 1 staff)","Staff cannot see profit","All ledger, bill & stock features","Renewal reminder + subscription invoice","WhatsApp support"],
-    premF:["Unlimited users / team","Staff roles — profit visibility controlled by owner","Everything in Business","Priority WhatsApp support","Subscription expiry tracking + invoices"],
-    freePlan:"Free (owner only) — free forever, no card needed",
+    bizF:["200 customers","500 stock items","1 staff (coming soon in the cloud version)","All ledger, bills, stock, profit, reminders, QR","Cloud backup (coming soon)","WhatsApp support"],
+    premF:["Unlimited customers","Unlimited stock items","Unlimited team (coming soon in the cloud version)","Everything in Business","Cloud backup (coming soon)","Priority WhatsApp support"],
+    freeF:["50 customers","50 stock items","1 owner (only you)","Ledger, bills, stock, profit, reminders, payment QR, PIN lock","Backup file always free"],
+    freePlan:"Free — free forever, no card needed",
+    planFree:"Free", curPlan:"Your current plan", planExpiryLbl:"Expiry date", planUsage:"Usage", custWord:"Customers", itemWord:"Items", unlimited:"Unlimited",
+    limitCustMsg:"You have reached {n} customers — that is your plan limit.", limitItemMsg:"You have reached {n} stock items — that is your plan limit.",
+    limitNote:"Do not worry: your old data, making bills and everything else keeps working. Only adding new ones needs a bigger plan.", seePlans:"See plans / Upgrade",
+    warnCust:"⚠ Only {n} customers left ({used}/{limit}) — limit is near", warnItem:"⚠ Only {n} items left ({used}/{limit}) — limit is near",
+    actTitle:"🔑 Activation code", actHelp:"After paying on WhatsApp, enter the code you receive here. The code is made from your shop phone number — Settings must have the same number you gave when paying.", actPh:"Enter code (e.g. SB-P-01-1234-56)", actBtn:"Apply code & start plan",
+    actOk:"Congratulations! {plan} plan is now active ✓ Expiry: {date}", actBad:"This code is not correct — check the code and the shop phone number in Settings", actUsed:"This code has already been used", actAlready:"You already have a bigger plan active",
+    manualAct:"Payment and activation are manual on WhatsApp for now — there is no online card payment. Staff login and cloud backup are coming soon in the cloud version.",
+    csvTitle:"📊 Excel / CSV Export", csvHelp:"Download a file that opens in Excel — customer ledger, stock list, or sales/bills.", csvCust:"Customer ledger (CSV)", csvStock:"Stock list (CSV)", csvSales:"Sales / Bills (CSV)", csvDone:"CSV file downloaded ✓",
     setupTitle:"👋 Welcome to Smart Book!", setupSub:"First, your shop details — takes 1 minute.",
     shopName:"Shop / Business name", country:"Country", currency:"Currency", taxName:"Tax name", taxRate:"Tax rate %", shopPhone:"Shop phone", shopAddr:"Shop address", openCash:"Opening cash in hand", openBank:"Opening bank balance", startBtn:"Start →",
     language:"Language", settingsSaved:"Settings saved ✓", confDel:"Delete for sure?", yes:"Yes", no:"No",
@@ -500,7 +518,7 @@ var KEY = "smartbook_public_v1";
 var DB = load();
 function blankDB(){
   return {
-    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"" },
+    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[] },
     customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[],
     seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1 }
   };
@@ -779,7 +797,7 @@ function renderReferral(){
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };
   $("refClaim").onclick = function(){
-    var msg = "Assalam o Alaikum! Mere Smart Book link se 3 dost dukaan dar app chalana shuru kar chuke hain. Mera code: " + referralCode() + " — mera 1 mahina Premium FREE bonus activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—");
+    var msg = "Assalam o Alaikum! Mere Smart Book link se 3 dost dukaan dar app chalana shuru kar chuke hain. Mera code: " + referralCode() + " — mera 1 mahina Premium FREE bonus activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };
   $("refWa").onclick = function(){ window.open("https://wa.me/?text=" + encodeURIComponent(referralText()), "_blank", "noopener"); };
@@ -825,11 +843,29 @@ function partyName(type, id){
   return p ? p.name : "—";
 }
 /* ================= PAYMENT DETAILS + REMINDER ================= */
+var PAY_METHODS = {
+  "Pakistan":["Easypaisa","JazzCash","Raast","Bank Account"],
+  "Afghanistan":["M-Paisa","HesabPay","MyMoney","Bank Account"],
+  "UAE":["Bank Account (IBAN)","PayBy","e& money"],
+  "USA":["Zelle","Venmo","Cash App","Bank Account"],
+  "India":["UPI","Bank Account"],
+  "UK":["Bank Account"]
+};
+function migratePayAccounts(st){
+  st = st || DB.settings;
+  if(!Array.isArray(st.payAccounts)){
+    st.payAccounts = (st.payMethod || st.payNumber || st.payQr)
+      ? [{ method: st.payMethod||"", number: st.payNumber||"", qr: st.payQr||"" }] : [];
+  }
+  return st.payAccounts;
+}
+function payAccountsList(){
+  return migratePayAccounts().filter(function(a){ return a && (a.method || a.number || a.qr); }).slice(0,3);
+}
 function payDetailsText(){
-  var s = DB.settings, parts = [];
-  if(s.payMethod) parts.push(s.payMethod);
-  if(s.payNumber) parts.push(s.payNumber);
-  return parts.length ? "\nPayment: " + parts.join(" — ") : "";
+  var lines = payAccountsList().filter(function(a){ return a.method || a.number; })
+    .map(function(a){ return "• " + [a.method, a.number].filter(Boolean).join(" — "); });
+  return lines.length ? "\nPayment:\n" + lines.join("\n") : "";
 }
 function reminderWhatsApp(p, bal){
   var _hb = hideBal; hideBal = false; /* explicit tap: message shows real amount */
@@ -867,7 +903,7 @@ function renderDash(){
   var low = DB.items.filter(function(it){ return itemQty(it) <= num(it.minLevel); });
   var soon = new Date(); soon.setDate(soon.getDate()+30);
   var expSoon = DB.items.filter(function(it){ return it.expiry && new Date(it.expiry+"T00:00:00") <= soon; });
-  var alerts = "";
+  var alerts = planWarnHtml("customers") + planWarnHtml("items");
   if(typeof backupBannerVisible === "function" && backupBannerVisible()){
     alerts += "<div class='card' style='border:2px solid var(--amber)'><div class='nm'>"+t("dpBackupDueTitle")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpBackupDueTxt")+"<br/>"+t("dpLastBackup")+": <b>"+esc(fmtBackupDate())+"</b></div><div class='btnrow'><button class='btn' id='dashBkBtn' type='button'>"+t("dpDownload")+"</button><button class='btn ghost' id='dashBkShare' type='button'>"+t("dpShare")+"</button></div><button class='btn ghost block' id='dashBkLater' type='button' style='margin-top:8px'>"+t("dpLater")+" (7 din / days)</button></div>";
   }
@@ -918,7 +954,7 @@ function renderKhata(){
   var isC = khataTab==="customers";
   var arr = (isC?DB.customers:DB.suppliers).filter(function(p){ return !q || p.name.toLowerCase().indexOf(q)>-1 || (p.phone||"").indexOf(q)>-1; });
   var totalDue = (isC?DB.customers:DB.suppliers).reduce(function(s,p){ var b=isC?customerBalance(p):supplierBalance(p); return s+(b>0?b*partyRate(p):0); },0);
-  $("khataSummary").innerHTML = "<div class='stat' style='margin-bottom:12px'><div class='lbl'>"+(isC?t("receivables"):t("payables"))+"</div><div class='val "+(isC?"green":"amber")+"'>"+money(totalDue)+"</div></div>";
+  $("khataSummary").innerHTML = "<div class='stat' style='margin-bottom:12px'><div class='lbl'>"+(isC?t("receivables"):t("payables"))+"</div><div class='val "+(isC?"green":"amber")+"'>"+money(totalDue)+"</div></div>" + (isC?planWarnHtml("customers"):"");
   if(!arr.length){ $("khataList").innerHTML = "<div class='card empty'><div class='big'>"+(isC?"👥":"🚚")+"</div>"+t("noneYet")+"</div>"; return; }
   $("khataList").innerHTML = "<div class='card'>" + arr.map(function(p){
     var b = isC?customerBalance(p):supplierBalance(p);
@@ -949,6 +985,7 @@ function openPartyForm(type, existing){
     if(!name){ toast(t("name")+" *", true); return; }
     var pcur = $("pfCur").value, prate = pcur===shopCur() ? 1 : num($("pfRate").value);
     if(pcur!==shopCur() && prate<=0){ toast(t("rateLbl").replace("{cur}",pcur).replace("{shop}",shopCur()), true); $("pfRate").focus(); return; }
+    if(!existing && isC && limitReached("customers")){ showUpgrade("customers"); return; }
     if(existing){
       existing.name = name; existing.phone = $("pfPhone").value.trim(); existing.currency = pcur; existing.rate = prate;
     } else {
@@ -1124,6 +1161,7 @@ function openItemForm(existing){
   $("itCancel").onclick = closeSheet;
   $("itSave").onclick = function(){
     var name = $("itName").value.trim(); if(!name){ toast(t("itemName")+" *", true); return; }
+    if(!existing && limitReached("items")){ showUpgrade("items"); return; }
     if(existing){
       existing.name=name; existing.sku=$("itSku").value.trim(); existing.purchasePrice=num($("itPur").value); existing.sellingPrice=num($("itSell").value); existing.minLevel=num($("itMin").value); existing.expiry=$("itExp").value;
     } else {
@@ -1137,7 +1175,7 @@ function renderStock(){
   var q = ($("stockSearch").value||"").toLowerCase();
   var arr = DB.items.filter(function(it){ return !q || it.name.toLowerCase().indexOf(q)>-1 || (it.sku||"").toLowerCase().indexOf(q)>-1; });
   var val = DB.items.reduce(function(s,it){ return s + itemQty(it)*num(it.purchasePrice); },0);
-  $("stockSummary").innerHTML = "<div class='stat' style='margin-bottom:12px'><div class='lbl'>"+t("stockVal")+"</div><div class='val sky'>"+money(val)+"</div></div>";
+  $("stockSummary").innerHTML = "<div class='stat' style='margin-bottom:12px'><div class='lbl'>"+t("stockVal")+"</div><div class='val sky'>"+money(val)+"</div></div>" + planWarnHtml("items");
   if(!arr.length){ $("stockList").innerHTML = "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>"; return; }
   $("stockList").innerHTML = "<div class='card'>" + arr.map(function(it){
     var qty = itemQty(it), low = qty <= num(it.minLevel);
@@ -1250,6 +1288,7 @@ function openBillForm(){
   $("blCur").addEventListener("change", syncBlRate);
   $("blNewCur").addEventListener("change", function(){ $("blCur").value = this.value; syncBlRate(); });
   $("blCust").addEventListener("change", function(){
+    if(this.value==="__new" && limitReached("customers")){ this.value=""; toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers"))+" "+t("limitNote"), true); }
     $("blNewCust").style.display = this.value==="__new" ? "block" : "none";
     if(this.value==="__new"){ $("blCur").value = $("blNewCur").value; $("blNewName").focus(); }
     else { var cc = DB.customers.filter(function(x){ return x.id===this.value; }.bind(this))[0]; $("blCur").value = cc ? partyCur(cc) : shopCur(); if(cc && num(cc.rate)>0) $("blRate").value = cc.rate; }
@@ -1274,6 +1313,7 @@ function openBillForm(){
       if(!nn){ toast(t("newCustName"), true); $("blNewName").focus(); return; }
       var exist = DB.customers.filter(function(x){ return x.name.trim().toLowerCase()===nn.toLowerCase(); })[0];
       if(exist){ custId = exist.id; }
+      else if(limitReached("customers")){ toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers"))+" "+t("limitNote"), true); return; }
       else { var nc = { id: uid("p"), name: nn, phone: $("blNewPhone").value.trim(), opening: 0, created: todayStr(), currency: $("blNewCur").value, rate: $("blNewCur").value===shopCur()?1:num($("blRate").value) }; DB.customers.push(nc); custId = nc.id; }
     }
     var paid = num($("blPaid").value);
@@ -1452,7 +1492,137 @@ function renderReports(){
     row(t("total"), stockVal, true) + "</table></div>"+
     "<div class='card'><h3 style='margin-top:0'>🧮 "+t("expByCat")+"</h3><table class='mini'>"+
     (Object.keys(byCat).length ? Object.keys(byCat).map(function(k){ return row(k, byCat[k]); }).join("") : "<tr><td>"+t("noneYet")+"</td><td></td></tr>") +
-    "</table></div>";
+    "</table></div>"+
+    "<div class='card'><h3 style='margin-top:0'>"+esc(t("csvTitle"))+"</h3><p class='sub'>"+esc(t("csvHelp"))+"</p>"+
+    "<button class='btn ghost block' id='csvCustBtn' type='button'>⬇ "+esc(t("csvCust"))+"</button>"+
+    "<button class='btn ghost block' id='csvStockBtn' type='button' style='margin-top:8px'>⬇ "+esc(t("csvStock"))+"</button>"+
+    "<button class='btn ghost block' id='csvSalesBtn' type='button' style='margin-top:8px'>⬇ "+esc(t("csvSales"))+"</button></div>";
+  $("csvCustBtn").onclick = exportCustomersCsv;
+  $("csvStockBtn").onclick = exportStockCsv;
+  $("csvSalesBtn").onclick = exportSalesCsv;
+}
+
+/* ================= PLAN LIMITS + ACTIVATION (interim, cloud tak) =================
+   Free 50 customer/50 item, Business 200/500, Premium unlimited.
+   Limit sirf NAYA add karne par lagti hai — purana data/bill kabhi band nahi.
+   Activation code interim hai (WhatsApp payment ke baad Zabi deta hai);
+   is me koi secret key nahi — asal hifazat cloud version me hogi. */
+/*PLAN-PURE-START*/
+var PLAN_LIMITS = { free:{customers:50, items:50}, business:{customers:200, items:500}, premium:{customers:Infinity, items:Infinity} };
+function planOf(settings, today){
+  if(!settings) return "free";
+  var p = settings.plan;
+  if(p!=="business" && p!=="premium") return "free";
+  if(!settings.planExpiry) return "free";
+  if(today && settings.planExpiry < today) return "free"; /* expiry guzar gayi = free, data mehfooz */
+  return p;
+}
+function planLimit(plan, kind){ var l = PLAN_LIMITS[plan] || PLAN_LIMITS.free; return l[kind]; }
+function canAddPlan(plan, kind, count){ return count < planLimit(plan, kind); }
+function planWarnLeft(plan, kind, count){
+  var lim = planLimit(plan, kind);
+  if(!isFinite(lim)) return 0;
+  if(count >= lim) return 0;
+  return count >= Math.ceil(lim*0.8) ? (lim - count) : 0;
+}
+function phoneLast4(phone){ var d = String(phone||"").replace(/\D/g,""); return d.length>=4 ? d.slice(-4) : ""; }
+function actCheck(letter, months, last4){
+  var w = [3,5,7,11], sum = (letter==="P"?29:17) + months*13;
+  for(var i=0;i<4;i++) sum += (parseInt(last4.charAt(i),10)||0) * w[i];
+  var c = sum % 97; return (c<10?"0":"") + c;
+}
+function makeActivationCode(plan, months, phone){
+  var last4 = phoneLast4(phone); if(!last4) return "";
+  var letter = plan==="premium" ? "P" : "B";
+  var mm = months>=12 ? "12" : "01";
+  return "SB-"+letter+"-"+mm+"-"+last4+"-"+actCheck(letter, months>=12?12:1, last4);
+}
+function parseActivationCode(code, phone){
+  var c = String(code||"").toUpperCase().replace(/[\s-]/g,"");
+  var m = c.match(/^SB([BP])(01|12)(\d{4})(\d{2})$/);
+  if(!m) return null;
+  var last4 = phoneLast4(phone);
+  if(!last4 || m[3] !== last4) return null;
+  var months = m[2]==="12" ? 12 : 1;
+  if(actCheck(m[1], months, m[3]) !== m[4]) return null;
+  return { plan: m[1]==="P" ? "premium" : "business", months: months, code: c };
+}
+function addMonthsStr(dateStr, months){
+  var p = String(dateStr).split("-"), y=+p[0], mo=+p[1]-1+months, d=+p[2];
+  var ny = y + Math.floor(mo/12), nm = ((mo%12)+12)%12;
+  var lastDay = new Date(ny, nm+1, 0).getDate();
+  if(d>lastDay) d = lastDay;
+  return ny+"-"+String(nm+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+}
+function csvCell(v){
+  var x = String(v==null?"":v);
+  return /[",\n\r]/.test(x) ? '"' + x.replace(/"/g,'""') + '"' : x;
+}
+function toCSV(rows){ return rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n") + "\r\n"; }
+/*PLAN-PURE-END*/
+function curPlan(){ return planOf(DB.settings, todayStr()); }
+function planCount(kind){ return kind==="customers" ? DB.customers.length : DB.items.length; }
+function limitReached(kind){ return !canAddPlan(curPlan(), kind, planCount(kind)); }
+function planWarnHtml(kind){
+  var plan = curPlan(), count = planCount(kind), left = planWarnLeft(plan, kind, count);
+  if(!left) return "";
+  var msg = t(kind==="customers"?"warnCust":"warnItem").replace("{n}",left).replace("{used}",count).replace("{limit}",planLimit(plan,kind));
+  return "<div class='note' style='border:2px solid var(--amber);margin-bottom:12px'>"+esc(msg)+"</div>";
+}
+function showUpgrade(kind){
+  var plan = curPlan(), lim = planLimit(plan, kind);
+  var msg = t(kind==="customers"?"limitCustMsg":"limitItemMsg").replace("{n}", isFinite(lim)?lim:planCount(kind));
+  openSheet(
+    "<h3>⭐ "+esc(msg)+"</h3>"+
+    "<p class='sub' style='font-size:15px'>"+esc(t("limitNote"))+"</p>"+
+    "<div class='savezone'><button class='btn block' id='upgGo' type='button'>"+esc(t("seePlans"))+"</button>"+
+    "<button class='btn ghost block' id='upgClose' type='button' style='margin-top:10px'>"+esc(t("cancel"))+"</button></div>"
+  );
+  $("upgClose").onclick = closeSheet;
+  $("upgGo").onclick = function(){ closeSheet(); go("more"); showSub("plans"); };
+}
+function planName(p){ return p==="premium" ? t("planPremium") : (p==="business" ? t("planBusiness") : t("planFree")); }
+function applyActivationCode(){
+  var inp = $("actCodeInp"); if(!inp) return;
+  var res = parseActivationCode(inp.value, DB.settings.phone);
+  if(!res){ toast(t("actBad"), true); return; }
+  var used = DB.settings.usedCodes || [];
+  if(used.indexOf(res.code) > -1){ toast(t("actUsed"), true); return; }
+  var now = curPlan();
+  if(now==="premium" && res.plan==="business"){ toast(t("actAlready"), true); return; }
+  var base = todayStr();
+  if(now===res.plan && DB.settings.planExpiry && DB.settings.planExpiry >= base) base = DB.settings.planExpiry; /* renewal = expiry se aage */
+  DB.settings.plan = res.plan;
+  DB.settings.planExpiry = addMonthsStr(base, res.months);
+  DB.settings.usedCodes = used.concat([res.code]);
+  save();
+  toast(t("actOk").replace("{plan}", planName(res.plan)).replace("{date}", DB.settings.planExpiry));
+  renderPlans(); render();
+}
+
+/* ================= CSV / EXCEL EXPORT ================= */
+function downloadCsv(rows, filename){
+  var blob = new Blob(["\ufeff" + toCSV(rows)], { type:"text/csv;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a"); a.href = url; a.download = filename; a.target = "_blank"; a.rel = "noopener";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+  toast(t("csvDone"));
+}
+function exportCustomersCsv(){
+  var rows = [[t("name"), t("phone"), t("partyCurrency"), t("balance")+" ("+t("lena")+")", t("opening")]];
+  DB.customers.forEach(function(c){ rows.push([c.name, c.phone||"", partyCur(c), Math.round(customerBalance(c)*100)/100, num(c.opening)]); });
+  downloadCsv(rows, "smartbook-customers-" + todayStr() + ".csv");
+}
+function exportStockCsv(){
+  var rows = [[t("itemName"), t("sku"), t("qty"), t("purPrice"), t("sellPrice"), t("stockVal"), t("expiry")]];
+  DB.items.forEach(function(it){ var q = itemQty(it); rows.push([it.name, it.sku||"", q, num(it.purchasePrice), num(it.sellingPrice), Math.round(q*num(it.purchasePrice)*100)/100, it.expiry||""]); });
+  downloadCsv(rows, "smartbook-stock-" + todayStr() + ".csv");
+}
+function exportSalesCsv(){
+  var rows = [[t("billNo"), t("date"), t("custWord"), t("total"), t("paidAmt"), t("balance"), t("currency")]];
+  DB.bills.forEach(function(b){ rows.push([b.no, b.date, b.customerName||t("walkin"), num(b.total), num(b.paid), Math.round((num(b.total)-num(b.paid))*100)/100, b.currency||shopCur()]); });
+  downloadCsv(rows, "smartbook-sales-" + todayStr() + ".csv");
 }
 
 /* ================= PLANS ================= */
@@ -1470,23 +1640,38 @@ var PLAN_PRICES = {
 function renderPlans(){
   var annual = planCycle==="annual";
   var pp = PLAN_PRICES[DB.settings.country] || PLAN_PRICES["UAE"];
+  var now = curPlan();
+  function usageLine(kind, label){
+    var lim = planLimit(now, kind);
+    return label+" "+planCount(kind)+"/"+(isFinite(lim)?lim:t("unlimited"));
+  }
+  var head =
+    "<div class='card' style='border:2px solid var(--sky,#38bdf8)'><div class='nm'>⭐ "+esc(t("curPlan"))+": "+esc(planName(now))+"</div>"+
+    (now!=="free" && DB.settings.planExpiry ? "<div class='sub'>"+esc(t("planExpiryLbl"))+": <b>"+esc(DB.settings.planExpiry)+"</b></div>" : "")+
+    "<div class='sub'>"+esc(t("planUsage"))+": "+esc(usageLine("customers", t("custWord")))+" · "+esc(usageLine("items", t("itemWord")))+"</div>"+
+    "<p class='sub' style='margin-top:8px'>"+esc(t("manualAct"))+"</p></div>";
   var plans = [
-    { name:t("planBusiness"), amt: annual?pp.bizY:pp.bizM, per: annual?t("perYear"):t("perMonth"), feats:t("bizF"), hot:false },
-    { name:t("planPremium"), amt: annual?pp.premY:pp.premM, per: annual?t("perYear"):t("perMonth"), feats:t("premF"), hot:true }
+    { key:"free", name:t("planFree"), amt:0, per:"", feats:t("freeF"), hot:false },
+    { key:"business", name:t("planBusiness"), amt: annual?pp.bizY:pp.bizM, per: annual?t("perYear"):t("perMonth"), feats:t("bizF"), hot:false },
+    { key:"premium", name:t("planPremium"), amt: annual?pp.premY:pp.premM, per: annual?t("perYear"):t("perMonth"), feats:t("premF"), hot:true }
   ];
-  $("planCards").innerHTML =
-    "<div class='card' style='text-align:center'><b>🆓 "+t("freePlan")+"</b></div>" +
+  $("planCards").innerHTML = head +
     plans.map(function(p){
-      return "<div class='price-card"+(p.hot?" hot":"")+"'><div class='nm' style='font-size:18px'>"+esc(p.name)+(p.hot?" ⭐":"")+"</div><div class='amt'>"+pp.cur+" "+p.amt.toLocaleString("en-US")+"<span style='font-size:15px;color:var(--muted)'>"+esc(p.per)+"</span></div><ul>"+
+      var price = p.amt ? pp.cur+" "+p.amt.toLocaleString("en-US")+"<span style='font-size:15px;color:var(--muted)'>"+esc(p.per)+"</span>" : esc(t("freePlan"));
+      return "<div class='price-card"+(p.hot?" hot":"")+"'><div class='nm' style='font-size:18px'>"+esc(p.name)+(p.hot?" ⭐":"")+(now===p.key?" ✓":"")+"</div><div class='amt'>"+price+"</div><ul>"+
       p.feats.map(function(f){ return "<li>"+esc(f)+"</li>"; }).join("")+
-      "</ul><button class='btn wa block' data-plan='"+esc(p.name)+"' type='button'>"+t("activate")+"</button></div>";
-    }).join("");
+      "</ul>"+(p.key!=="free" && now!==p.key ? "<button class='btn wa block' data-plan='"+esc(p.name)+"' type='button'>"+esc(t("activate"))+"</button>" : "")+"</div>";
+    }).join("") +
+    "<div class='card'><h3 style='margin-top:0'>"+esc(t("actTitle"))+"</h3><p class='sub'>"+esc(t("actHelp"))+"</p>"+
+    "<input class='f' id='actCodeInp' autocomplete='off' autocapitalize='characters' placeholder='"+esc(t("actPh"))+"' />"+
+    "<button class='btn block' id='actBtn' type='button' style='margin-top:10px'>"+esc(t("actBtn"))+"</button></div>";
   $("planCards").querySelectorAll("[data-plan]").forEach(function(b){
     b.addEventListener("click", function(){
-      var msg = "Assalam o Alaikum! Main Smart Book ka " + b.getAttribute("data-plan") + " plan (" + (annual?"Annual":"Monthly") + ") activate karna chahta hoon. Meri dukaan: " + (DB.settings.shopName||"—");
+      var msg = "Assalam o Alaikum! Main Smart Book ka " + b.getAttribute("data-plan") + " plan (" + (annual?"Annual":"Monthly") + ") activate karna chahta hoon. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     });
   });
+  var ab = $("actBtn"); if(ab) ab.onclick = applyActivationCode;
 }
 
 /* ================= SETTINGS ================= */
@@ -1503,49 +1688,102 @@ function renderSettings(){
     "<label class='fl'>"+t("shopPhone")+"</label><input class='f' id='stPhone' inputmode='tel' value='"+esc(s.phone)+"' />"+
     "<label class='fl'>"+t("shopAddr")+"</label><input class='f' id='stAddr' value='"+esc(s.address)+"' />"+
     "<h3 style='margin:18px 0 8px'>"+t("payTitle")+"</h3>"+
-    "<label class='fl'>"+t("payMethod")+"</label><input class='f' id='stPayMethod' placeholder='Easypaisa' value='"+esc(s.payMethod||"")+"' />"+
-    "<label class='fl'>"+t("payNumber")+"</label><input class='f' id='stPayNumber' inputmode='tel' placeholder='03xx xxxxxxx' value='"+esc(s.payNumber||"")+"' />"+
-    "<label class='fl'>"+t("payQr")+"</label><input class='f' id='stPayQr' type='file' accept='image/*' />"+
-    "<img id='stQrImg' alt='QR' style='max-width:160px;border-radius:12px;margin:4px 0 8px;"+(s.payQr?"":"display:none")+"' "+(s.payQr?"src='"+s.payQr+"'":"")+" />"+
-    "<button class='btn ghost block' id='stQrRemove' type='button' style='margin-bottom:8px;"+(s.payQr?"":"display:none")+"'>"+t("payQrRemove")+"</button>"+
+    "<div id='payAccList'></div>"+
+    "<button class='btn ghost block' id='payAccAdd' type='button' style='margin-bottom:8px'>"+t("payAdd")+"</button>"+
     "<div class='sub' style='margin-bottom:12px'>"+t("payQrHelp")+"</div>"+
     "<label class='fl'>"+t("openCash")+"</label><input class='f' id='stCash' type='number' inputmode='decimal' value='"+s.openingCash+"' />"+
     "<label class='fl'>"+t("openBank")+"</label><input class='f' id='stBank' type='number' inputmode='decimal' value='"+s.openingBank+"' />"+
     "<label class='fl'>"+t("language")+"</label><select class='f' id='stLang'><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='en'"+(s.lang==="en"?" selected":"")+">English</option></select>"+
     "<div class='savezone'><button class='btn block' id='stSave' type='button'>"+t("save")+"</button></div><div id='secBox'></div><div id='dpBox'></div>";
   $("stCountry").addEventListener("change", function(){ var c = COUNTRIES[this.value]; if(c){ $("stCur").value = c.cur; $("stTaxName").value = c.tax; } });
-  var pendingQr = s.payQr || "";
-  $("stPayQr").addEventListener("change", function(){
-    var f = this.files && this.files[0]; if(!f) return;
-    if(f.size > 5*1024*1024){ toast(t("payQrBig"), true); this.value=""; return; }
-    var rd = new FileReader();
-    rd.onload = function(){
-      var img = new Image();
-      img.onload = function(){
-        var scale = Math.min(1, 512/Math.max(img.width, img.height));
-        var cv = document.createElement("canvas");
-        cv.width = Math.max(1, Math.round(img.width*scale)); cv.height = Math.max(1, Math.round(img.height*scale));
-        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-        var url = cv.toDataURL("image/png");
-        if(url.length > 400000) url = cv.toDataURL("image/jpeg", 0.85);
-        if(url.length > 400000){ toast(t("payQrBig"), true); return; }
-        pendingQr = url;
-        var im = $("stQrImg"); im.src = url; im.style.display = "";
-        $("stQrRemove").style.display = "";
-        toast("QR ✓ — "+t("save"));
-      };
-      img.onerror = function(){ toast(t("payQrBad"), true); };
-      img.src = rd.result;
-    };
-    rd.onerror = function(){ toast(t("payQrBad"), true); };
-    rd.readAsDataURL(f);
-  });
-  $("stQrRemove").onclick = function(){ pendingQr = ""; $("stQrImg").style.display = "none"; $("stQrRemove").style.display = "none"; $("stPayQr").value = ""; };
+  var pendingAccounts = JSON.parse(JSON.stringify(migratePayAccounts(s)));
+  if(!pendingAccounts.length) pendingAccounts = [{ method:"", number:"", qr:"" }];
+  function payMethodOptions(country, sel){
+    var order = [country].concat(Object.keys(PAY_METHODS).filter(function(c){ return c!==country; }));
+    var known = [];
+    var html = order.map(function(c){
+      var opts = (PAY_METHODS[c]||[]).map(function(m){
+        known.push(m);
+        return "<option value='"+esc(m)+"'"+(m===sel?" selected":"")+">"+esc(m)+"</option>";
+      }).join("");
+      return "<optgroup label='"+esc(c)+"'>"+opts+"</optgroup>";
+    }).join("");
+    if(sel && known.indexOf(sel)<0 && sel!=="__other")
+      html = "<option value='"+esc(sel)+"' selected>"+esc(sel)+"</option>" + html;
+    html += "<option value='__other'"+(sel==="__other"?" selected":"")+">"+t("payOther")+"</option>";
+    return html;
+  }
+  function readPayDom(){
+    var out = [];
+    $("payAccList").querySelectorAll(".payacc").forEach(function(card, i){
+      var sel = card.querySelector(".paMethod").value;
+      var method = sel==="__other" ? card.querySelector(".paOther").value.trim() : sel;
+      out.push({ method: method, number: card.querySelector(".paNumber").value.trim(), qr: (pendingAccounts[i]||{}).qr || "" });
+    });
+    return out;
+  }
+  function renderPayAccounts(){
+    var country = $("stCountry").value;
+    $("payAccList").innerHTML = pendingAccounts.map(function(a, i){
+      var isOther = a.method && Object.keys(PAY_METHODS).every(function(c){ return PAY_METHODS[c].indexOf(a.method)<0; });
+      return "<div class='card payacc' style='margin-bottom:10px;padding:12px'>"+
+        "<div class='nm' style='font-size:15px;margin-bottom:8px'>"+t("payAcc")+" "+(i+1)+"</div>"+
+        "<label class='fl'>"+t("payMethod")+"</label><select class='f paMethod'>"+payMethodOptions(country, isOther?"__other":a.method)+"</select>"+
+        "<input class='f paOther' placeholder='Easypaisa' value='"+esc(isOther?a.method:"")+"' style='"+(isOther?"":"display:none")+"' />"+
+        "<label class='fl'>"+t("payNumber")+"</label><input class='f paNumber' placeholder='03xx xxxxxxx / IBAN' value='"+esc(a.number||"")+"' />"+
+        "<label class='fl'>"+t("payQr")+"</label><input class='f paQrFile' type='file' accept='image/*' />"+
+        "<img class='paQrImg' alt='QR' style='max-width:140px;border-radius:12px;margin:4px 0 8px;"+(a.qr?"":"display:none")+"' "+(a.qr?"src='"+a.qr+"'":"")+" />"+
+        "<div class='btnrow'><button class='btn ghost paQrRemove' type='button' style='"+(a.qr?"":"display:none")+"'>"+t("payQrRemove")+"</button>"+
+        (pendingAccounts.length>1 ? "<button class='btn ghost paRemove' type='button'>"+t("payRemoveAcc")+"</button>" : "")+"</div></div>";
+    }).join("");
+    $("payAccAdd").style.display = pendingAccounts.length>=3 ? "none" : "";
+    $("payAccList").querySelectorAll(".payacc").forEach(function(card, i){
+      card.querySelector(".paMethod").addEventListener("change", function(){
+        card.querySelector(".paOther").style.display = this.value==="__other" ? "" : "none";
+      });
+      card.querySelector(".paQrFile").addEventListener("change", function(){
+        var f = this.files && this.files[0]; if(!f) return;
+        if(f.size > 5*1024*1024){ toast(t("payQrBig"), true); this.value=""; return; }
+        var rd = new FileReader();
+        rd.onload = function(){
+          var img = new Image();
+          img.onload = function(){
+            var scale = Math.min(1, 512/Math.max(img.width, img.height));
+            var cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(img.width*scale)); cv.height = Math.max(1, Math.round(img.height*scale));
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            var url = cv.toDataURL("image/png");
+            if(url.length > 400000) url = cv.toDataURL("image/jpeg", 0.85);
+            if(url.length > 400000){ toast(t("payQrBig"), true); return; }
+            pendingAccounts = readPayDom(); pendingAccounts[i].qr = url; renderPayAccounts();
+            toast("QR \u2713 — "+t("save"));
+          };
+          img.onerror = function(){ toast(t("payQrBad"), true); };
+          img.src = rd.result;
+        };
+        rd.onerror = function(){ toast(t("payQrBad"), true); };
+        rd.readAsDataURL(f);
+      });
+      var qrRm = card.querySelector(".paQrRemove");
+      if(qrRm) qrRm.onclick = function(){ pendingAccounts = readPayDom(); pendingAccounts[i].qr = ""; renderPayAccounts(); };
+      var rm = card.querySelector(".paRemove");
+      if(rm) rm.onclick = function(){ pendingAccounts = readPayDom(); pendingAccounts.splice(i,1); if(!pendingAccounts.length) pendingAccounts=[{method:"",number:"",qr:""}]; renderPayAccounts(); };
+    });
+  }
+  renderPayAccounts();
+  $("payAccAdd").onclick = function(){
+    pendingAccounts = readPayDom();
+    if(pendingAccounts.length>=3){ toast(t("payMax"), true); return; }
+    pendingAccounts.push({ method:"", number:"", qr:"" }); renderPayAccounts();
+  };
+  $("stCountry").addEventListener("change", function(){ pendingAccounts = readPayDom(); renderPayAccounts(); });
   $("stSave").onclick = function(){
     s.shopName = $("stShop").value.trim(); s.country = $("stCountry").value; s.currency = $("stCur").value;
     s.taxName = $("stTaxName").value.trim()||"Tax"; s.taxRate = num($("stTaxRate").value);
     s.phone = $("stPhone").value.trim(); s.address = $("stAddr").value.trim();
-    s.payMethod = $("stPayMethod").value.trim(); s.payNumber = $("stPayNumber").value.trim(); s.payQr = pendingQr;
+    s.payAccounts = readPayDom().filter(function(a){ return a.method || a.number || a.qr; }).slice(0,3);
+    var first = s.payAccounts[0] || { method:"", number:"", qr:"" };
+    s.payMethod = first.method; s.payNumber = first.number; s.payQr = first.qr;
     s.openingCash = num($("stCash").value); s.openingBank = num($("stBank").value); s.lang = $("stLang").value; s.setupDone = true;
     save(); requestPersist(); toast(t("settingsSaved")); render();
   };
@@ -1677,20 +1915,25 @@ function billPDF(b){
   if(num(b.tax)>0){ doc.text(DB.settings.taxName + ": " + money(b.tax, b.currency), 130, y); y += 6; }
   doc.setFont("helvetica","bold"); doc.text("Total: " + money(b.total, b.currency), 130, y); y += 6; doc.setFont("helvetica","normal");
   doc.text("Paid: " + money(b.paid, b.currency) + "   Balance: " + money(num(b.total)-num(b.paid), b.currency), 130, y); y += 12;
-  var _s = DB.settings;
-  if(_s.payQr || _s.payNumber){
-    if(y > 225){ doc.addPage(); y = 20; }
+  var _accs = payAccountsList();
+  if(_accs.length){
+    if(y > 235){ doc.addPage(); y = 20; }
     doc.setFontSize(11); doc.setFont("helvetica","bold");
     doc.text(t("payScan"), 14, y); doc.setFont("helvetica","normal"); y += 6;
-    if(_s.payQr){
-      try{ doc.addImage(_s.payQr, _s.payQr.indexOf("data:image/jpeg")===0 ? "JPEG" : "PNG", 14, y, 38, 38); }catch(e){}
-    }
-    doc.setFontSize(10.5);
-    var _px = _s.payQr ? 58 : 14;
-    if(_s.payMethod) doc.text(_s.payMethod, _px, y+8);
-    if(_s.payNumber) doc.text(_s.payNumber, _px, y+15);
-    doc.setFontSize(8.5); doc.text(t("payDirect"), _px, y+22);
-    y += 46;
+    _accs.forEach(function(a){
+      var blockH = a.qr ? 40 : 14;
+      if(y + blockH > 282){ doc.addPage(); y = 20; }
+      if(a.qr){
+        try{ doc.addImage(a.qr, a.qr.indexOf("data:image/jpeg")===0 ? "JPEG" : "PNG", 14, y, 34, 34); }catch(e){}
+      }
+      var _px = a.qr ? 54 : 14;
+      doc.setFontSize(10.5); doc.setFont("helvetica","bold");
+      if(a.method) doc.text(String(a.method).slice(0,40), _px, y+8);
+      doc.setFont("helvetica","normal");
+      if(a.number) doc.text(String(a.number).slice(0,48), _px, y+15);
+      y += blockH;
+    });
+    doc.setFontSize(8.5); doc.text(t("payDirect"), 14, y+2); y += 10;
   }
   doc.setFontSize(9); doc.text("Thank you! — " + (DB.settings.shopName||"Smart Book"), 14, y);
   sharePDF(doc, "bill-"+b.no+".pdf");
