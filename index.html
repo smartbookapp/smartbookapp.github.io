@@ -1,0 +1,1817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230284c7'/%3E%3Cpath d='M18 14h22a6 6 0 0 1 6 6v30H24a6 6 0 0 1-6-6z' fill='white'/%3E%3Cpath d='M18 14v30a6 6 0 0 0 6 6h22' fill='none' stroke='%230ea5e9' stroke-width='3'/%3E%3Ctext x='32' y='40' font-family='Arial' font-size='20' font-weight='bold' fill='%230284c7' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="manifest" href="manifest.json" />
+<meta name="description" content="Smart Book by Zabi App — dukaan daron ke liye asaan udhaar khata, bill, stock aur roz ka hisaab. Data sirf aap ke phone me mehfooz, PIN lock ke saath." />
+<meta name="application-name" content="Smart Book" />
+<meta name="apple-mobile-web-app-title" content="Smart Book" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta property="og:title" content="Smart Book — Zabi App" />
+<meta property="og:description" content="Dukaan ka udhaar khata, bill, stock aur hisaab — phone par, asaan Urdu me, bilkul free shuru karein." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#0284c7" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<title>Smart Book — Zabi App</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --sky:#0284c7; --sky2:#0ea5e9; --sky-soft:#e0f2fe; --ink:#0f172a; --muted:#64748b;
+    --bg:#f4f8fc; --card:#ffffff; --line:#e2e8f0; --green:#16a34a; --red:#dc2626; --amber:#d97706;
+    --nav-h:64px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#e2e8f0; --muted:#94a3b8; --bg:#0b1220; --card:#111c2e; --line:#1e293b; --sky-soft:#0c2a3f; }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45;
+    padding-bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 16px);
+  }
+  button,[role="button"],select,input,textarea{ min-height:44px; font-size:16px; }
+  button{ cursor:pointer; }
+  .topbar{
+    position:sticky; top:0; z-index:40; background:linear-gradient(135deg,var(--sky),var(--sky2));
+    color:#fff; padding:14px 16px calc(14px + 0px); box-shadow:0 2px 10px rgba(2,132,199,.35);
+  }
+  .topbar .row{ display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:860px; margin:0 auto; }
+  .shopname{ font-size:20px; font-weight:800; letter-spacing:.2px; }
+  .shopsub{ font-size:12.5px; opacity:.9; }
+  .langbtn{ background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:6px 14px; font-weight:700; min-height:40px; }
+  main{ max-width:860px; margin:0 auto; padding:14px 14px 8px; }
+  .view{ display:none; }
+  .view.active{ display:block; }
+  h2.sec{ font-size:19px; margin:18px 2px 10px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  @media (max-width:420px){ .grid3{ grid-template-columns:1fr 1fr; } }
+  .stat{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .stat .lbl{ font-size:12.5px; color:var(--muted); font-weight:600; }
+  .stat .val{ font-size:20px; font-weight:800; margin-top:2px; }
+  .val.green{ color:var(--green); } .val.red{ color:var(--red); } .val.amber{ color:var(--amber); } .val.sky{ color:var(--sky); }
+  .seg{ display:flex; background:var(--sky-soft); border-radius:999px; padding:4px; gap:4px; margin-bottom:12px; }
+  .seg button{ flex:1; border:0; background:transparent; border-radius:999px; font-weight:700; color:var(--sky); min-height:40px; }
+  .seg button.on{ background:var(--sky); color:#fff; }
+  .qa{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  @media (max-width:560px){ .qa{ grid-template-columns:repeat(3,1fr); } }
+  .qa button{ border:1px solid var(--line); background:var(--card); border-radius:14px; padding:10px 4px; font-weight:700; font-size:13px; color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:5px; min-height:64px; }
+  .qa .ic{ font-size:20px; }
+  .qa button.primary{ background:var(--sky); color:#fff; border-color:var(--sky); }
+  .listrow{ display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid var(--line); }
+  .listrow:last-child{ border-bottom:0; }
+  .avatar{ width:44px; height:44px; border-radius:50%; background:var(--sky-soft); color:var(--sky); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; flex:none; }
+  .grow{ flex:1; min-width:0; }
+  .nm{ font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sub{ font-size:13px; color:var(--muted); }
+  .bal{ font-weight:800; text-align:right; }
+  .bal small{ display:block; font-weight:600; font-size:11.5px; color:var(--muted); }
+  .badge{ display:inline-block; font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:999px; }
+  .b-paid{ background:#dcfce7; color:#166534; } .b-part{ background:#fef3c7; color:#92400e; } .b-unpaid{ background:#fee2e2; color:#991b1b; }
+  .b-low{ background:#fee2e2; color:#991b1b; }
+  .btn{ border:0; border-radius:12px; padding:10px 16px; font-weight:800; background:var(--sky); color:#fff; }
+  .btn.ghost{ background:var(--card); color:var(--sky); border:1.5px solid var(--sky); }
+  .btn.green{ background:var(--green); } .btn.red{ background:var(--red); } .btn.wa{ background:#25d366; color:#07351a; }
+  .btn.block{ width:100%; }
+  .btnrow{ display:flex; gap:8px; flex-wrap:wrap; }
+  .btnrow .btn{ flex:1; }
+  .search{ width:100%; border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; background:var(--card); color:var(--ink); margin-bottom:10px; }
+  input.f, select.f, textarea.f{ width:100%; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--card); color:var(--ink); margin-bottom:10px; }
+  label.fl{ display:block; font-size:13px; font-weight:700; color:var(--muted); margin:4px 0 5px; }
+  .empty{ text-align:center; color:var(--muted); padding:28px 16px; }
+  .empty .big{ font-size:38px; margin-bottom:6px; }
+  /* Bottom nav */
+  nav.bottom{
+    position:fixed; left:0; right:0; bottom:0; z-index:50; background:var(--card); border-top:1px solid var(--line);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  nav.bottom .in{ display:flex; max-width:860px; margin:0 auto; }
+  nav.bottom button{ flex:1; background:none; border:0; color:var(--muted); font-size:11.5px; font-weight:700; padding:8px 2px 6px; display:flex; flex-direction:column; align-items:center; gap:2px; min-height:56px; }
+  nav.bottom button .ic{ font-size:21px; }
+  nav.bottom button.on{ color:var(--sky); }
+  /* Sheet / modal */
+  .scrim{ position:fixed; inset:0; background:rgba(2,20,40,.55); z-index:60; display:none; }
+  .scrim.open{ display:block; }
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:61; background:var(--card); border-radius:22px 22px 0 0;
+    max-height:92vh; overflow-y:auto; display:none; max-width:860px; margin:0 auto;
+    padding:18px 16px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .sheet.open{ display:block; }
+  .sheet h3{ margin:2px 0 14px; font-size:19px; }
+  .sheet .savezone{ position:sticky; bottom:0; background:var(--card); padding:12px 0 calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); border-top:1px solid var(--line); margin-top:8px; }
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);
+    background:#0f172a; color:#fff; padding:12px 18px; border-radius:999px; font-weight:700; z-index:90; display:none; max-width:92vw; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.3);
+  }
+  .toast.show{ display:block; }
+  .toast.err{ background:var(--red); }
+  table.mini{ width:100%; border-collapse:collapse; font-size:14px; }
+  table.mini td, table.mini th{ padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; }
+  table.mini td.r, table.mini th.r{ text-align:right; }
+  .note{ background:var(--sky-soft); border-radius:12px; padding:12px 14px; font-size:14px; margin-bottom:12px; }
+  .price-card{ border:2px solid var(--line); border-radius:18px; padding:18px; margin-bottom:14px; background:var(--card); }
+  .price-card.hot{ border-color:var(--sky); }
+  .price-card .amt{ font-size:32px; font-weight:900; color:var(--sky); }
+  .price-card ul{ margin:10px 0; padding-left:20px; }
+  .price-card li{ margin:5px 0; }
+  .menuitem{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; font-weight:700; color:var(--ink); }
+  .menuitem .ic{ font-size:21px; }
+  .menuitem .arr{ margin-left:auto; color:var(--muted); }
+  .billline{ display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .billline .grow2{ flex:2; } .billline .grow1{ flex:1; }
+  .billline input{ margin-bottom:0; }
+  .del{ background:#fee2e2; color:#991b1b; border:0; border-radius:10px; width:44px; flex:none; font-weight:900; }
+  .hist{ font-size:14px; }
+  .hist .listrow{ padding:10px 4px; }
+  a.walink{ color:var(--green); font-weight:700; }
+  /* Lock screen */
+  #lockScreen{ position:fixed; inset:0; z-index:200; background:linear-gradient(160deg,var(--sky),#075985); display:none; align-items:center; justify-content:center; padding:18px; }
+  #lockScreen.open{ display:flex; }
+  .lockcard{ background:var(--card); color:var(--ink); border-radius:22px; padding:26px 20px; width:100%; max-width:380px; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+  .lockcard .lk-ic{ font-size:44px; }
+  .lockcard h2{ margin:8px 0 4px; font-size:21px; }
+  .lockcard p{ color:var(--muted); font-size:14px; margin:6px 0 14px; }
+  .lockcard input{ text-align:center; font-size:24px; letter-spacing:8px; }
+  #lockMsg{ min-height:22px; font-size:14px; font-weight:700; color:var(--red); margin-top:10px; }
+  .iconbtn{ background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:6px 12px; font-weight:700; min-height:40px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="row">
+    <div>
+      <div class="shopname" id="hdrShop">Smart Book</div>
+      <div class="shopsub" id="hdrSub">Shop Khata · Hisab Kitab</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" id="eyeToggle" type="button" aria-label="Hide balances">👁</button>
+      <button class="iconbtn" id="hdrLock" type="button" aria-label="Lock now" style="display:none">🔒</button>
+      <button class="langbtn" id="langToggle" type="button">EN / اردو</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view active" id="view-dash">
+    <div class="seg" id="dashSeg">
+      <button data-range="today" class="on" type="button"></button>
+      <button data-range="week" type="button"></button>
+      <button data-range="month" type="button"></button>
+    </div>
+    <div class="grid2" id="dashStats"></div>
+    <h2 class="sec" data-t="quick"></h2>
+    <div class="qa">
+      <button class="primary" id="qaBill" type="button"><span class="ic">🧾</span><span data-t="newBill"></span></button>
+      <button id="qaUdhar" type="button"><span class="ic">📕</span><span data-t="udhaarDiya"></span></button>
+      <button id="qaPaisa" type="button"><span class="ic">💵</span><span data-t="paisaMila"></span></button>
+      <button id="qaPurchase" type="button"><span class="ic">📦</span><span data-t="purchase"></span></button>
+      <button id="qaExpense" type="button"><span class="ic">🧮</span><span data-t="expense"></span></button>
+      <button id="qaCustomer" type="button"><span class="ic">👤</span><span data-t="addCustomer"></span></button>
+    </div>
+    <div id="dashAlerts"></div>
+    <h2 class="sec" data-t="recent"></h2>
+    <div class="card" id="dashRecent"></div>
+  </section>
+
+  <!-- ============ KHATA (customers + suppliers) ============ -->
+  <section class="view" id="view-khata">
+    <div class="seg" id="khataSeg">
+      <button data-tab="customers" class="on" type="button"></button>
+      <button data-tab="suppliers" type="button"></button>
+    </div>
+    <input class="search" id="khataSearch" type="search" />
+    <div id="khataSummary"></div>
+    <div id="khataList"></div>
+    <button class="btn block" id="khataAdd" type="button" style="margin-top:6px"></button>
+  </section>
+
+  <!-- ============ PARTY DETAIL ============ -->
+  <section class="view" id="view-party">
+    <button class="btn ghost" id="partyBack" type="button">←</button>
+    <div id="partyBody" style="margin-top:12px"></div>
+  </section>
+
+  <!-- ============ DAY BOOK ============ -->
+  <section class="view" id="view-daybook">
+    <div class="seg" id="dbSeg">
+      <button data-range="today" class="on" type="button"></button>
+      <button data-range="week" type="button"></button>
+      <button data-range="month" type="button"></button>
+      <button data-range="all" type="button"></button>
+    </div>
+    <div id="dbSummary"></div>
+    <button class="btn block" id="dbAdd" type="button" style="margin-bottom:12px"></button>
+    <div class="card" id="dbList"></div>
+  </section>
+
+  <!-- ============ STOCK ============ -->
+  <section class="view" id="view-stock">
+    <input class="search" id="stockSearch" type="search" />
+    <div id="stockSummary"></div>
+    <div id="stockList"></div>
+    <button class="btn block" id="stockAdd" type="button" style="margin-top:6px"></button>
+  </section>
+
+  <!-- ============ ITEM DETAIL ============ -->
+  <section class="view" id="view-item">
+    <button class="btn ghost" id="itemBack" type="button">←</button>
+    <div id="itemBody" style="margin-top:12px"></div>
+  </section>
+
+  <!-- ============ BILLS ============ -->
+  <section class="view" id="view-bills">
+    <div id="billsList"></div>
+    <button class="btn block" id="billNew" type="button" style="margin-top:6px"></button>
+  </section>
+
+  <!-- ============ MORE ============ -->
+  <section class="view" id="view-more">
+    <div id="moreMenu">
+      <button class="menuitem" data-go="purchases" type="button"><span class="ic">📦</span><span data-t="purchases"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="expenses" type="button"><span class="ic">🧮</span><span data-t="expenses"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="returns" type="button"><span class="ic">↩️</span><span data-t="returns"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="reports" type="button"><span class="ic">📊</span><span data-t="reports"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
+    </div>
+
+    <div class="subview" id="sub-purchases" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="purchaseList" style="margin-top:12px"></div>
+      <button class="btn block" id="purchaseNew" type="button"></button>
+    </div>
+
+    <div class="subview" id="sub-expenses" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="expenseList" style="margin-top:12px"></div>
+      <button class="btn block" id="expenseNew" type="button"></button>
+    </div>
+
+    <div class="subview" id="sub-returns" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="returnList" style="margin-top:12px"></div>
+      <button class="btn block" id="returnNew" type="button"></button>
+    </div>
+
+    <div class="subview" id="sub-reports" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="reportBody" style="margin-top:12px"></div>
+    </div>
+
+    <div class="subview" id="sub-plans" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div style="margin-top:12px">
+        <div class="note" data-t="planNote"></div>
+        <div class="seg" id="planSeg">
+          <button data-cycle="monthly" class="on" type="button"></button>
+          <button data-cycle="annual" type="button"></button>
+        </div>
+        <div id="planCards"></div>
+      </div>
+    </div>
+
+    <div class="subview" id="sub-backup" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div style="margin-top:12px">
+        <div class="note" data-t="dataNote"></div>
+        <div id="backupStatus"></div>
+        <div class="card">
+          <h3 style="margin-top:0" data-t="backupTitle"></h3>
+          <p class="sub" data-t="backupHelp"></p>
+          <div class="btnrow">
+            <button class="btn" id="btnExport" type="button"></button>
+            <button class="btn ghost" id="btnShareBackup" type="button"></button>
+            <button class="btn ghost" id="btnImportPick" type="button"></button>
+          </div>
+          <p class="sub" style="margin-top:10px" data-t="restoreNote"></p>
+          <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0" data-t="homeHintTitle"></h3>
+          <p class="sub" data-t="homeHint"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="subview" id="sub-settings" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div class="card" style="margin-top:12px" id="settingsForm"></div>
+    </div>
+  </section>
+
+  <footer style="text-align:center;padding:18px 10px 6px;color:var(--muted);font-size:13px">
+    <div style="font-weight:800;color:var(--sky)">Smart Book · Zabi App</div>
+    <div style="margin-top:4px">Dukaan ka hisaab, aap ke phone me mehfooz 🔒</div>
+    <div style="margin-top:6px"><a href="privacy-policy.html" style="color:var(--sky);text-decoration:none;font-weight:700">Privacy Policy</a></div>
+  </footer>
+</main>
+
+<nav class="bottom">
+  <div class="in">
+    <button data-nav="dash" class="on" type="button"><span class="ic">🏠</span><span data-t="navHome"></span></button>
+    <button data-nav="khata" type="button"><span class="ic">📕</span><span data-t="navKhata"></span></button>
+    <button data-nav="daybook" type="button"><span class="ic">📅</span><span data-t="navDay"></span></button>
+    <button data-nav="stock" type="button"><span class="ic">📦</span><span data-t="navStock"></span></button>
+    <button data-nav="bills" type="button"><span class="ic">🧾</span><span data-t="navBills"></span></button>
+    <button data-nav="more" type="button"><span class="ic">☰</span><span data-t="navMore"></span></button>
+  </div>
+</nav>
+
+<div id="lockScreen" role="dialog" aria-modal="true">
+  <div class="lockcard">
+    <div class="lk-ic">🔒</div>
+    <h2>Smart Book Locked</h2>
+    <p style="font-weight:800;color:var(--sky);margin-top:-6px">Smart Book · Zabi App</p>
+    <p>Apna PIN dalain taake khata khulay.<br/>Enter your PIN to unlock your khata.</p>
+    <input class="f" id="lockPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" style="margin-bottom:10px" />
+    <button class="btn block" id="lockBtn" type="button" style="min-height:50px;font-size:17px">Unlock / Kholein</button>
+    <div id="lockMsg"></div>
+    <p style="font-size:12.5px">⚠️ PIN bhool jayein to data recover NAHI ho sakta — backup file mehfooz rakhein.<br/>Forgotten PIN = data cannot be recovered.</p>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= I18N ================= */
+var L = {
+  ru: {
+    navHome:"Home", navKhata:"Khata", navDay:"Day Book", navStock:"Stock", navBills:"Bills", navMore:"More",
+    today:"Aaj", week:"Hafta", month:"Mahina", all:"Sab",
+    quick:"Quick Kaam", recent:"Recent Transactions",
+    newBill:"Naya Bill", udhaarDiya:"Udhaar Diya", paisaMila:"Paisa Mila", purchase:"Purchase", expense:"Kharcha", addCustomer:"Customer +",
+    tSales:"Aaj ki Sale", tPurchases:"Purchases", tExpenses:"Kharchay", tReceived:"Paisa Mila (Received)", tPaid:"Paisa Diya (Paid)",
+    receivables:"Lena hai (Customers)", payables:"Dena hai (Suppliers)", cashHand:"Cash in Hand", bankBal:"Bank Balance",
+    customers:"Customers", suppliers:"Suppliers", searchParty:"Naam ya number se search…", searchStock:"Item search…",
+    addSupplier:"Supplier +", balance:"Balance", lena:"Lena hai", dena:"Dena hai", clear:"Clear",
+    purchases:"Purchases", expenses:"Kharchay", returns:"Returns / Wapsi", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
+    planNote:"Ek owner ke liye Smart Book FREE hai. Team (staff) add karna paid feature hai — staff profit nahi dekh sakta. Payment aur activation ke liye abhi WhatsApp par rabta karein.",
+    monthly:"Monthly", annual:"Annual (saal)", perMonth:"/month", perYear:"/year",
+    dataNote:"🔒 Aap ka sara data sirf AAP KE PHONE mein save hota hai — kisi server par nahi jata. Phone badalne se pehle Backup file zaroor bana lein.",
+    backupTitle:"Backup (JSON file)", backupHelp:"Export se poori file download hogi. Naye phone mein Import se wahi data wapas aa jayega.",
+    exportBtn:"⬇ Export Backup", importBtn:"⬆ Import Backup",
+    homeHintTitle:"Home Screen par lagayein", homeHint:"Browser menu (⋮ ya Share) se “Add to Home Screen” chunein — Smart Book app ki tarah khulega.",
+    lowStock:"⚠ Low Stock", overdue:"Customers se lena baqi hai",
+    save:"Save", cancel:"Cancel", name:"Naam", phone:"Phone / WhatsApp", opening:"Opening Balance",
+    openingHelpC:"Agar customer ne pehle se udhaar lena hai to wo amount likhein, warna 0.",
+    openingHelpS:"Agar supplier ko pehle se dena hai to wo amount likhein, warna 0.",
+    amount:"Amount", note:"Note (optional)", date:"Date", method:"Cash / Bank", cash:"Cash", bank:"Bank / Online",
+    party:"Customer / Supplier", saved:"Save ho gaya ✓", deleted:"Delete ho gaya",
+    itemName:"Item ka naam", sku:"SKU / Code", qty:"Quantity", purPrice:"Purchase Price (lagat)", sellPrice:"Selling Price", minLevel:"Minimum Stock Level", expiry:"Expiry Date (optional)",
+    stockVal:"Stock ki kul value (lagat par)", items:"items",
+    dayAdd:"＋ Nayi Entry", entryType:"Entry ki type", sale:"Sale", income:"Aamdani (Income)", gaveUdhar:"Udhaar diya", gotPayment:"Paisa mila", paidSupplier:"Supplier ko diya", tookUdhar:"Supplier se udhaar liya",
+    partyPick:"Customer/Supplier chunein (khata auto update hoga)",
+    noneYet:"Abhi kuch nahi hai", statement:"Statement", history:"Poori History", edit:"Edit", del:"Delete",
+    billFor:"Bill — Customer", walkin:"Walk-in Customer", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
+    ptCash:"Cash", ptCard:"Card", ptCredit:"Udhaar (Credit)", addLine:"＋ Item add karein", itemSearchPh:"Item chunein…",
+    blockNeg:"Stock khatam hai! Is item ki quantity kam karein.", billSaved:"Bill save ho gaya ✓",
+    supplierPick:"Supplier chunein", purchaseSaved:"Purchase save ho gaya ✓, stock barh gaya",
+    expCat:"Category", expSaved:"Kharcha save ho gaya ✓",
+    retType:"Return ki type", saleRet:"Sale Return (customer wapsi)", purRet:"Purchase Return (supplier wapsi)", billPick:"Bill / Purchase chunein", retSaved:"Return save ho gaya ✓",
+    plTitle:"Profit & Loss (munafa)", salesRev:"Sales (bills se)", cogs:"COGS (bechi hui cheezon ki lagat)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Kharchay category ke hisab se", stockReport:"Stock Valuation",
+    planBusiness:"Business", planPremium:"Premium", activate:"WhatsApp par Activate karein",
+    bizF:["2 users (owner + 1 staff)","Staff profit nahi dekh sakta","Sab khata, bill, stock features","Renewal reminder + subscription invoice","WhatsApp support"],
+    premF:["Unlimited users / team","Staff roles — profit chhupana owner ke control mein","Sab Business features","Priority WhatsApp support","Subscription expiry tracking + invoices"],
+    freePlan:"Free (sirf owner) — hamesha free, koi card nahi",
+    setupTitle:"👋 Smart Book mein khush amdeed!", setupSub:"Pehle apni dukaan ki maloomat dein — 1 minute lagega.",
+    shopName:"Dukaan / Business ka naam", country:"Country", currency:"Currency", taxName:"Tax ka naam", taxRate:"Tax rate %", shopPhone:"Dukaan ka phone", shopAddr:"Dukaan ka address", openCash:"Opening Cash in Hand", openBank:"Opening Bank Balance", startBtn:"Shuru karein →",
+    language:"Language", settingsSaved:"Settings save ho gayi ✓", confDel:"Pakka delete karein?", yes:"Haan", no:"Nahi",
+    pdfBtn:"PDF", waBtn:"WhatsApp", adjust:"Stock Adjust", adjSaved:"Stock adjust ho gaya ✓", movements:"Stock Movements", runningQty:"Baqi Qty",
+    expRent:"Rent", expSal:"Salaries", expElec:"Electricity", expWater:"Water", expTrans:"Transport", expNet:"Internet", expMaint:"Maintenance", expMkt:"Marketing", expOther:"Other",
+    customCatPh:"Apni category likhein (Other par)", whoTook:"kis ne liya", billNo:"Bill #",
+    dayIn:"Aaya (In)", dayOut:"Gaya (Out)", dayNet:"Net",
+    expirySoon:"Expiry qareeb", stockAdjNote:"Farq (+ barhana / − kam karna)",
+    importOk:"Backup import ho gaya ✓", importBad:"File sahi nahi hai", shareFail:"Share nahi ho saka — PDF khol diya hai",
+    setupLater:"Setup baad mein Settings se bhi ho sakta hai.",
+    secTitle:"🔒 Security — PIN Lock", secNote:"Aap ka sara data SIRF is phone mein rehta hai — kisi server, cloud ya hacker ke paas nahi jata, koi tracking/analytics nahi hai. PIN laga dein to phone gum ho jaye ya koi aur haath lagaye, khata nahi khul sakta. Data PIN se encrypt ho kar save hota hai. Backup file ko mehfooz jagah rakhein — wo aap ke khate ki chaabi hai.",
+    pinWarn:"⚠️ ZAROORI: PIN bhool jayein to data KISI surat recover nahi ho sakta — hum bhi nahi kar sakte, kyunke data aap ke PIN se encrypt hota hai. PIN yaad rakhein aur backup file mehfooz rakhein. Pakka PIN lagayein?",
+    pinOld:"Purana / Maujooda PIN", pinNew:"Naya PIN (4–6 digits)", pinConfirm:"PIN dobara likhein (confirm)", pinSetBtn:"PIN Lagayein", pinChangeBtn:"PIN Badlein", pinRemoveBtn:"PIN Hatayein", lockNow:"🔒 Abhi Lock karein",
+    autoLockLbl:"Auto-lock (koi kaam na ho to)", al1:"1 minute", al5:"5 minute", al15:"15 minute", alOff:"Off (kabhi nahi)",
+    pinSetOk:"PIN lag gaya ✓ — data ab encrypt ho kar save hoga", pinRemoved:"PIN hat gaya — data ab baghair lock ke hai", pinChanged:"PIN badal gaya ✓", pinWrong:"PIN galat hai", pinShort:"PIN 4–6 digits ka rakhein", pinMismatch:"Dono PIN match nahi karte", hideOn:"Balances chhupa diye 👁", hideOff:"Balances dikha diye 👁",
+    dpTitle:"🛡️ Data Hifazat (Data Protection)", dpPhone:"Data sirf is phone mein hai — kisi server par nahi. Phone badle, browser ka data saaf ho, ya iPhone par app der tak na khulay to hisaab ja sakta hai. Is liye ye hifazat wala system hai:",
+    dpLastBackup:"Aakhri backup", dpNever:"Kabhi nahi liya", dpDaysAgo:"din pehle", dpToday:"aaj",
+    dpBackupRule:"Backup: har mahine (30 din) mein kam az kam 1 dafa backup file download karke mehfooz jagah rakhein — apne WhatsApp number par bhej kar, Google Drive ya email mein.",
+    dpBackupDueTitle:"💾 Backup baki hai", dpBackupDueTxt:"Aap ka hisaab sirf is phone mein hai. Backup file bana lein — phone badle ya data saaf ho jaye to isi file se poora hisaab wapas aa jayega.",
+    dpBackupOkTxt:"Backup up to date hai ✓", dpDownload:"⬇ Backup download karein", dpShare:"📤 Backup share karein", dpLater:"Baad mein yaad dilayein",
+    dpInstallTitleTxt:"📲 Home Screen par lagayein", dpInstallWhy:"Home Screen par lagane se Smart Book asal app ki tarah khulegi aur iPhone par data waqt ke saath khud delete nahi hoga — data mehfooz rahega.",
+    dpInstallBtn:"📲 Home Screen par lagayein", dpInstalledTxt:"Lagi hui hai ✓", dpNotInstalledTxt:"Abhi nahi lagi",
+    dpStorageLbl:"Storage hifazat (persistent storage)", dpPersistedYes:"ON ✓ — browser ko data mehfooz rakhne ki ijazat/hidayat hai", dpPersistedNo:"Abhi confirm nahi — Home Screen par lagane aur app istemal karne se ye ON ho jata hai", dpUsageLbl:"Data size takreeban",
+    dpPinLbl:"PIN Lock", dpOn:"ON hai ✓", dpOff:"OFF hai",
+    dpCloudLbl:"☁️ Cloud Backup", dpCloudTxt:"Cloud backup paid plan (Business / Premium) mein aa raha hai — abhi available NAHI hai, is liye koi nakli button nahi lagaya. Tab tak monthly backup file hi aap ki asal hifazat hai.",
+    dpPlansBtn:"Plans dekhein", dpInstTitle:"📲 Home Screen par kaise lagayein", dpInstIos:"iPhone (Safari): neeche Share button dabayein → “Add to Home Screen” chunein → Add dabayein.", dpInstAnd:"Android (Chrome): upar ⋮ menu dabayein → “Install app” ya “Add to Home screen” chunein → Install dabayein.", dpInstNote:"Agar phone khud install ka button dikhaye to wahi sab se asaan hai — is card ke button se bhi wohi khul jayega.",
+    dpBackupSaved:"Backup save ho gaya ✓ — file mehfooz jagah rakhein", dpShareFail:"Share nahi ho saka — download kar diya hai",
+    restoreBtn:"Purana hisaab wapas layein (Restore)", restoreHelp:"Agar aap pehle se Smart Book istemal kar rahe thay aur aap ke paas backup file hai (phone gum gaya, app delete ho gayi, ya phone badal liya), to nayi setup ki bajaye pehle wahi file yahan chunein — poora hisaab wapas aa jayega.",
+    restoreTitle:"📥 Purana hisaab wapas layein", restorePinHelp:"Ye backup file PIN se band (encrypted) hai. Wahi PIN likhein jo us waqt laga tha jab backup banaya tha.", restorePinLbl:"Backup ka PIN", restoreGo:"Restore karein", restoreWrong:"PIN galat hai — backup nahi khula",
+    restoreNote:"Phone gum jaye ya app delete ho jaye to ghabrayein nahi: naye phone par Smart Book kholein, pehli screen par 'Purana hisaab wapas layein' dabakar apni backup file chunein — poora hisaab wapas aa jayega. Abhi restore backup file se hota hai; sign-in karte hi hisaab khud wapas aane wala cloud restore paid version mein aayega — abhi aisa koi sign-in/cloud system nahi hai.",
+    dpRestoreBtn:"Backup / Restore kholein"
+  },
+  en: {
+    navHome:"Home", navKhata:"Ledger", navDay:"Day Book", navStock:"Stock", navBills:"Bills", navMore:"More",
+    today:"Today", week:"Week", month:"Month", all:"All",
+    quick:"Quick Actions", recent:"Recent Transactions",
+    newBill:"New Bill", udhaarDiya:"Gave Credit", paisaMila:"Got Payment", purchase:"Purchase", expense:"Expense", addCustomer:"+ Customer",
+    tSales:"Sales", tPurchases:"Purchases", tExpenses:"Expenses", tReceived:"Received", tPaid:"Paid",
+    receivables:"Receivables (customers owe)", payables:"Payables (we owe suppliers)", cashHand:"Cash in Hand", bankBal:"Bank Balance",
+    customers:"Customers", suppliers:"Suppliers", searchParty:"Search name or phone…", searchStock:"Search items…",
+    addSupplier:"+ Supplier", balance:"Balance", lena:"To receive", dena:"To pay", clear:"Settled",
+    purchases:"Purchases", expenses:"Expenses", returns:"Returns", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
+    planNote:"Smart Book is FREE for a single owner. Adding a team (staff) is the paid feature — staff cannot see profit. For payment and activation, contact us on WhatsApp for now.",
+    monthly:"Monthly", annual:"Annual", perMonth:"/month", perYear:"/year",
+    dataNote:"🔒 All your data stays on YOUR phone only — nothing is sent to any server. Always export a backup before changing phones.",
+    backupTitle:"Backup (JSON file)", backupHelp:"Export downloads one file with everything. On a new phone, Import brings it all back.",
+    exportBtn:"⬇ Export Backup", importBtn:"⬆ Import Backup",
+    homeHintTitle:"Add to Home Screen", homeHint:"From the browser menu (⋮ or Share) choose “Add to Home Screen” — Smart Book will open like an app.",
+    lowStock:"⚠ Low Stock", overdue:"Customers still owe",
+    save:"Save", cancel:"Cancel", name:"Name", phone:"Phone / WhatsApp", opening:"Opening Balance",
+    openingHelpC:"If this customer already owes you money, enter it here, otherwise 0.",
+    openingHelpS:"If you already owe this supplier money, enter it here, otherwise 0.",
+    amount:"Amount", note:"Note (optional)", date:"Date", method:"Cash / Bank", cash:"Cash", bank:"Bank / Online",
+    party:"Customer / Supplier", saved:"Saved ✓", deleted:"Deleted",
+    itemName:"Item name", sku:"SKU / Code", qty:"Quantity", purPrice:"Purchase price (cost)", sellPrice:"Selling price", minLevel:"Minimum stock level", expiry:"Expiry date (optional)",
+    stockVal:"Total stock value (at cost)", items:"items",
+    dayAdd:"＋ New Entry", entryType:"Entry type", sale:"Sale", income:"Income", gaveUdhar:"Gave credit (Udhar diya)", gotPayment:"Payment received", paidSupplier:"Paid supplier", tookUdhar:"Took credit from supplier",
+    partyPick:"Choose customer/supplier (their ledger updates automatically)",
+    noneYet:"Nothing here yet", statement:"Statement", history:"Full History", edit:"Edit", del:"Delete",
+    billFor:"Bill — Customer", walkin:"Walk-in Customer", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
+    ptCash:"Cash", ptCard:"Card", ptCredit:"Credit (Udhar)", addLine:"＋ Add item", itemSearchPh:"Choose item…",
+    blockNeg:"Not enough stock! Reduce the quantity for that item.", billSaved:"Bill saved ✓",
+    supplierPick:"Choose supplier", purchaseSaved:"Purchase saved ✓, stock increased",
+    expCat:"Category", expSaved:"Expense saved ✓",
+    retType:"Return type", saleRet:"Sale return (from customer)", purRet:"Purchase return (to supplier)", billPick:"Choose bill / purchase", retSaved:"Return saved ✓",
+    plTitle:"Profit & Loss", salesRev:"Sales (from bills)", cogs:"COGS (cost of goods sold)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Expenses by category", stockReport:"Stock Valuation",
+    planBusiness:"Business", planPremium:"Premium", activate:"Activate on WhatsApp",
+    bizF:["2 users (owner + 1 staff)","Staff cannot see profit","All ledger, bill & stock features","Renewal reminder + subscription invoice","WhatsApp support"],
+    premF:["Unlimited users / team","Staff roles — profit visibility controlled by owner","Everything in Business","Priority WhatsApp support","Subscription expiry tracking + invoices"],
+    freePlan:"Free (owner only) — free forever, no card needed",
+    setupTitle:"👋 Welcome to Smart Book!", setupSub:"First, your shop details — takes 1 minute.",
+    shopName:"Shop / Business name", country:"Country", currency:"Currency", taxName:"Tax name", taxRate:"Tax rate %", shopPhone:"Shop phone", shopAddr:"Shop address", openCash:"Opening cash in hand", openBank:"Opening bank balance", startBtn:"Start →",
+    language:"Language", settingsSaved:"Settings saved ✓", confDel:"Delete for sure?", yes:"Yes", no:"No",
+    pdfBtn:"PDF", waBtn:"WhatsApp", adjust:"Adjust Stock", adjSaved:"Stock adjusted ✓", movements:"Stock Movements", runningQty:"Qty left",
+    expRent:"Rent", expSal:"Salaries", expElec:"Electricity", expWater:"Water", expTrans:"Transport", expNet:"Internet", expMaint:"Maintenance", expMkt:"Marketing", expOther:"Other",
+    customCatPh:"Your own category (with Other)", whoTook:"taken by", billNo:"Bill #",
+    dayIn:"In", dayOut:"Out", dayNet:"Net",
+    expirySoon:"Expiring soon", stockAdjNote:"Difference (+ add / − remove)",
+    importOk:"Backup imported ✓", importBad:"That file is not valid", shareFail:"Could not share — PDF opened instead",
+    setupLater:"You can also change this later in Settings.",
+    secTitle:"🔒 Security — PIN Lock", secNote:"All your data stays ONLY on this phone — it never goes to any server or cloud, and there is no tracking or analytics. With a PIN set, if the phone is lost or someone else picks it up, your khata cannot be opened. Data is saved encrypted with your PIN. Keep your backup file in a safe place — it is a key to your khata.",
+    pinWarn:"⚠️ IMPORTANT: If you forget the PIN, your data CANNOT be recovered in any way — not even by us — because it is encrypted with your PIN. Remember the PIN and keep a backup file safe. Set the PIN for sure?",
+    pinOld:"Current PIN", pinNew:"New PIN (4–6 digits)", pinConfirm:"Re-enter PIN (confirm)", pinSetBtn:"Set PIN", pinChangeBtn:"Change PIN", pinRemoveBtn:"Remove PIN", lockNow:"🔒 Lock now",
+    autoLockLbl:"Auto-lock (when idle)", al1:"1 minute", al5:"5 minutes", al15:"15 minutes", alOff:"Off (never)",
+    pinSetOk:"PIN set ✓ — data will now be saved encrypted", pinRemoved:"PIN removed — data is now unlocked", pinChanged:"PIN changed ✓", pinWrong:"Wrong PIN", pinShort:"PIN must be 4–6 digits", pinMismatch:"The two PINs do not match", hideOn:"Balances hidden 👁", hideOff:"Balances shown 👁",
+    dpTitle:"🛡️ Data Protection", dpPhone:"Your data lives only on this phone — on no server. If the phone changes, browser data is cleared, or (on iPhone) the app is not opened for a long time, the khata can be lost. This protection system guards against that:",
+    dpLastBackup:"Last backup", dpNever:"Never taken", dpDaysAgo:"days ago", dpToday:"today",
+    dpBackupRule:"Backup: at least once every month (30 days), download the backup file and keep it somewhere safe — send it to your own WhatsApp number, Google Drive or email.",
+    dpBackupDueTitle:"💾 Backup due", dpBackupDueTxt:"Your khata lives only on this phone. Make a backup file — if the phone changes or data is cleared, this file brings the whole khata back.",
+    dpBackupOkTxt:"Backup is up to date ✓", dpDownload:"⬇ Download backup", dpShare:"📤 Share backup", dpLater:"Remind me later",
+    dpInstallTitleTxt:"📲 Add to Home Screen", dpInstallWhy:"Adding to the Home Screen makes Smart Book open like a real app and stops iPhone from deleting its data over time — your data stays safe.",
+    dpInstallBtn:"📲 Add to Home Screen", dpInstalledTxt:"Added ✓", dpNotInstalledTxt:"Not added yet",
+    dpStorageLbl:"Storage protection (persistent storage)", dpPersistedYes:"ON ✓ — the browser has been asked to keep this data safe", dpPersistedNo:"Not confirmed yet — adding to Home Screen and using the app turns this ON", dpUsageLbl:"Approx. data size",
+    dpPinLbl:"PIN Lock", dpOn:"ON ✓", dpOff:"OFF",
+    dpCloudLbl:"☁️ Cloud Backup", dpCloudTxt:"Cloud backup is coming in the paid plans (Business / Premium) — it is NOT available yet, so there is no fake button. Until then, the monthly backup file is your real protection.",
+    dpPlansBtn:"See plans", dpInstTitle:"📲 How to add to Home Screen", dpInstIos:"iPhone (Safari): tap the Share button below → choose “Add to Home Screen” → tap Add.", dpInstAnd:"Android (Chrome): tap the ⋮ menu above → choose “Install app” or “Add to Home screen” → tap Install.", dpInstNote:"If your phone shows its own install button, that is the easiest way — the button on this card opens the same thing.",
+    dpBackupSaved:"Backup saved ✓ — keep the file somewhere safe", dpShareFail:"Could not share — downloaded instead",
+    restoreBtn:"Restore my data (purana hisaab wapas)", restoreHelp:"If you already used Smart Book and have a backup file (phone lost, app deleted, or phone changed), choose that file here first instead of a new setup — your whole khata comes back.",
+    restoreTitle:"📥 Restore my data", restorePinHelp:"This backup file is locked (encrypted) with a PIN. Enter the same PIN that was set when the backup was made.", restorePinLbl:"Backup PIN", restoreGo:"Restore", restoreWrong:"Wrong PIN — backup could not be opened",
+    restoreNote:"If your phone is lost or the app is deleted, do not worry: open Smart Book on the new phone, tap 'Restore my data' on the first screen and choose your backup file — the whole khata comes back. Right now restore works from the backup file; sign-in cloud restore (data returns automatically when you sign in) is coming in the paid version — there is no sign-in/cloud system yet.",
+    dpRestoreBtn:"Open Backup / Restore"
+  }
+};
+function t(k){ var lang = DB.settings.lang || "ru"; return (L[lang] && L[lang][k]) || L.ru[k] || k; }
+
+/* ================= STATE ================= */
+var KEY = "smartbook_public_v1";
+var DB = load();
+function blankDB(){
+  return {
+    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, lang:"ru", setupDone:false, lastBackupAt:0 },
+    customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[],
+    seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1 }
+  };
+}
+function load(){
+  try{ var raw = localStorage.getItem(KEY); if(raw){ var d = JSON.parse(raw); if(d && d.__sb_enc){ ENC_PENDING = d; return blankDB(); } if(d && d.settings) return d; } }catch(e){}
+  return blankDB();
+}
+/* ================= SECURITY: PIN + AES-GCM encryption at rest =================
+   - PIN is NEVER stored. Only a salted PBKDF2-SHA256 hash (verifier) is kept.
+   - When a PIN is set, the whole DB is stored in localStorage as AES-GCM
+     ciphertext (key derived from the PIN via PBKDF2, 150k iterations).
+   - The encryption key exists only in memory while unlocked; locking wipes it
+     and drops the in-memory data. No data ever leaves this device. */
+var SEC_KEY = "smartbook_sec_meta_v1", LOCK_KEY = "smartbook_lockout_v1";
+var ENC_PENDING = null, unlockedKey = null, isLocked = false;
+var SEC = loadSec();
+function loadSec(){
+  try{ var r = localStorage.getItem(SEC_KEY); if(r){ var s = JSON.parse(r); if(s && s.enabled && s.hash && s.saltH && s.saltE) return s; } }catch(e){}
+  return { enabled:false, autoLockMin:5 };
+}
+function saveSec(){ try{ if(SEC.enabled) localStorage.setItem(SEC_KEY, JSON.stringify(SEC)); else localStorage.removeItem(SEC_KEY); }catch(e){} }
+function b64enc(buf){ var b = new Uint8Array(buf), s = ""; for(var i=0;i<b.length;i++) s += String.fromCharCode(b[i]); return btoa(s); }
+function b64dec(str){ var s = atob(str), b = new Uint8Array(s.length); for(var i=0;i<s.length;i++) b[i] = s.charCodeAt(i); return b.buffer; }
+function randB64(n){ var a = new Uint8Array(n); crypto.getRandomValues(a); return b64enc(a.buffer); }
+function pbkdf2(pin, saltB64, keyLen){
+  var enc = new TextEncoder();
+  return crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]).then(function(km){
+    return crypto.subtle.deriveBits({ name:"PBKDF2", salt:new Uint8Array(b64dec(saltB64)), iterations:150000, hash:"SHA-256" }, km, keyLen);
+  });
+}
+function pinVerifier(pin, saltH){ return pbkdf2(pin, saltH, 256).then(function(bits){ return b64enc(bits); }); }
+function pinEncKey(pin, saltE){
+  return pbkdf2(pin, saltE, 256).then(function(bits){
+    return crypto.subtle.importKey("raw", bits, { name:"AES-GCM" }, false, ["encrypt","decrypt"]);
+  });
+}
+var saveChain = Promise.resolve();
+function save(){
+  if(SEC.enabled){
+    if(!unlockedKey || isLocked) return; /* never overwrite ciphertext while locked */
+    var snapshot = JSON.stringify(DB);
+    saveChain = saveChain.then(function(){
+      var iv = new Uint8Array(12); crypto.getRandomValues(iv);
+      return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, unlockedKey, new TextEncoder().encode(snapshot)).then(function(ct){
+        try{ localStorage.setItem(KEY, JSON.stringify({ __sb_enc:1, v:1, iv:b64enc(iv.buffer), ct:b64enc(ct) })); }catch(e){}
+      });
+    }).catch(function(){});
+  } else {
+    try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){}
+  }
+}
+function getLockout(){ try{ var r = localStorage.getItem(LOCK_KEY); if(r) return JSON.parse(r); }catch(e){} return { fails:0, until:0 }; }
+function setLockout(o){ try{ localStorage.setItem(LOCK_KEY, JSON.stringify(o)); }catch(e){} }
+function showLock(){ isLocked = true; $("lockScreen").classList.add("open"); $("lockPin").value = ""; $("hdrLock").style.display = "none"; updateLockMsg(); }
+function hideLock(){ isLocked = false; $("lockScreen").classList.remove("open"); $("hdrLock").style.display = SEC.enabled ? "" : "none"; }
+function updateLockMsg(){
+  var lo = getLockout(), now = Date.now();
+  if(lo.until > now){ $("lockMsg").textContent = "⏳ Bohat galat koshishein — " + Math.ceil((lo.until-now)/1000) + "s intezaar karein / Too many wrong tries — wait " + Math.ceil((lo.until-now)/1000) + "s"; $("lockBtn").disabled = true; }
+  else { if($("lockBtn").disabled && lo.until){ $("lockMsg").textContent = ""; } $("lockBtn").disabled = false; }
+}
+setInterval(function(){ if(isLocked) updateLockMsg(); }, 1000);
+function lockApp(){
+  if(!SEC.enabled || isLocked) return;
+  unlockedKey = null;
+  DB = blankDB();
+  closeSheet();
+  render(); /* wipes real numbers from the screen behind the lock */
+  showLock();
+  setTimeout(function(){ try{ $("lockPin").focus(); }catch(e){} }, 100);
+}
+function tryUnlock(){
+  var pin = $("lockPin").value.trim();
+  var lo = getLockout();
+  if(lo.until > Date.now()){ updateLockMsg(); return; }
+  if(!/^\d{4,6}$/.test(pin)){ $("lockMsg").textContent = "PIN 4–6 digits ka hota hai / PIN is 4–6 digits"; return; }
+  $("lockBtn").disabled = true; $("lockMsg").textContent = "…";
+  pinVerifier(pin, SEC.saltH).then(function(h){
+    if(h !== SEC.hash){
+      lo.fails = (lo.fails||0) + 1;
+      if(lo.fails >= 5){ var over = lo.fails - 5; lo.until = Date.now() + Math.min(30000 * Math.pow(2, over), 300000); }
+      setLockout(lo);
+      $("lockBtn").disabled = false;
+      $("lockMsg").textContent = t("pinWrong") + " (" + lo.fails + ")";
+      if(lo.until > Date.now()) updateLockMsg();
+      return null;
+    }
+    return pinEncKey(pin, SEC.saltE).then(function(key){
+      var raw = localStorage.getItem(KEY), env = null;
+      try{ env = JSON.parse(raw); }catch(e){}
+      if(!env || !env.__sb_enc){ unlockedKey = key; setLockout({ fails:0, until:0 }); hideLock(); render(); if(!DB.settings.setupDone) openSetup(); return; }
+      return crypto.subtle.decrypt({ name:"AES-GCM", iv:new Uint8Array(b64dec(env.iv)) }, key, b64dec(env.ct)).then(function(pt){
+        var d = JSON.parse(new TextDecoder().decode(pt));
+        if(!d || !d.settings) throw new Error("bad");
+        DB = d; unlockedKey = key; setLockout({ fails:0, until:0 });
+        hideLock(); render();
+        if(!DB.settings.setupDone) openSetup();
+      }).catch(function(){
+        $("lockBtn").disabled = false;
+        $("lockMsg").textContent = "Data khul nahi saka — PIN theek hai magar file kharab hai / Data could not be decrypted";
+      });
+    });
+  }).catch(function(){ $("lockBtn").disabled = false; $("lockMsg").textContent = "Error — dobara koshish karein / Try again"; });
+}
+function uid(p){ return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+var hideBal = false;
+try{ hideBal = localStorage.getItem("smartbook_hidebal")==="1"; }catch(e){}
+function money(n){
+  if(hideBal) return (DB.settings.currency || "PKR") + " ••••••";
+  n = Math.round((Number(n)||0)*100)/100;
+  var cur = DB.settings.currency || "PKR";
+  return cur + " " + n.toLocaleString("en-US",{maximumFractionDigits:2});
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function num(v){ var n = parseFloat(v); return isNaN(n)?0:n; }
+
+/* ================= BALANCES (single source of truth) ================= */
+function customerBalance(c){
+  var bal = num(c.opening);
+  DB.bills.forEach(function(b){ if(b.customerId===c.id) bal += (num(b.total) - num(b.paid)); });
+  DB.entries.forEach(function(e){ if(e.partyType==="customer" && e.partyId===c.id){ if(e.type==="udhaar") bal += num(e.amount); if(e.type==="payment") bal -= num(e.amount); } });
+  DB.returns.forEach(function(r){ if(r.kind==="sale" && r.partyId===c.id) bal -= num(r.amount); });
+  return Math.round(bal*100)/100;
+}
+function supplierBalance(s){
+  var bal = num(s.opening);
+  DB.purchases.forEach(function(p){ if(p.supplierId===s.id) bal += (num(p.total) - num(p.paid)); });
+  DB.entries.forEach(function(e){ if(e.partyType==="supplier" && e.partyId===s.id){ if(e.type==="udhaar") bal += num(e.amount); if(e.type==="payment") bal -= num(e.amount); } });
+  DB.returns.forEach(function(r){ if(r.kind==="purchase" && r.partyId===s.id) bal -= num(r.amount); });
+  return Math.round(bal*100)/100;
+}
+function cashBank(){
+  var cash = num(DB.settings.openingCash), bank = num(DB.settings.openingBank);
+  function add(amount, method, sign){ if(method==="bank") bank += sign*num(amount); else cash += sign*num(amount); }
+  DB.bills.forEach(function(b){ if(num(b.paid)>0) add(b.paid, b.method||"cash", +1); });
+  DB.purchases.forEach(function(p){ if(num(p.paid)>0) add(p.paid, p.method||"cash", -1); });
+  DB.expenses.forEach(function(x){ add(x.amount, x.method||"cash", -1); });
+  DB.entries.forEach(function(e){
+    if(e.type==="payment" && e.partyType==="customer") add(e.amount, e.method, +1);
+    if(e.type==="payment" && e.partyType==="supplier") add(e.amount, e.method, -1);
+    if(e.type==="income") add(e.amount, e.method, +1);
+    if(e.type==="sale") add(e.amount, e.method, +1);
+  });
+  DB.returns.forEach(function(r){ if(num(r.refund)>0){ if(r.kind==="sale") add(r.refund, r.method||"cash", -1); else add(r.refund, r.method||"cash", +1); } });
+  return { cash: Math.round(cash*100)/100, bank: Math.round(bank*100)/100 };
+}
+function itemQty(it){
+  var q = num(it.openingQty);
+  DB.movements.forEach(function(m){ if(m.itemId===it.id) q += num(m.delta); });
+  return q;
+}
+function inRange(dateStr, range){
+  if(range==="all") return true;
+  var d = new Date(dateStr+"T00:00:00"), now = new Date(); now.setHours(0,0,0,0);
+  var diff = Math.floor((now - d)/86400000);
+  if(range==="today") return diff===0;
+  if(range==="week") return diff>=0 && diff<7;
+  if(range==="month") return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+  return true;
+}
+
+/* ================= UI HELPERS ================= */
+var $ = function(id){ return document.getElementById(id); };
+var toastTimer=null;
+function toast(msg, err){
+  var el=$("toast"); el.textContent=msg; el.className="toast show"+(err?" err":"");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.className="toast"; },2600);
+}
+function openSheet(html){ $("sheet").innerHTML=html; $("sheet").classList.add("open"); $("scrim").classList.add("open"); window.scrollTo(0,0); }
+function closeSheet(){ $("sheet").classList.remove("open"); $("scrim").classList.remove("open"); }
+$("scrim").addEventListener("click", closeSheet);
+function confirmBox(msg, cb){
+  openSheet("<h3>"+esc(msg)+"</h3><div class='savezone'><div class='btnrow'><button class='btn ghost' id='cfNo' type='button'>"+t("no")+"</button><button class='btn red' id='cfYes' type='button'>"+t("yes")+"</button></div></div>");
+  $("cfNo").onclick=closeSheet;
+  $("cfYes").onclick=function(){ closeSheet(); cb(); };
+}
+function applyI18n(){
+  document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = t(el.getAttribute("data-t")); });
+  $("hdrShop").textContent = DB.settings.shopName || "Smart Book";
+  document.querySelectorAll("#dashSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-range")); });
+  document.querySelectorAll("#dbSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-range")); });
+  document.querySelectorAll("#khataSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-tab")); });
+  document.querySelectorAll("#planSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-cycle")); });
+  $("khataSearch").placeholder = t("searchParty");
+  $("stockSearch").placeholder = t("searchStock");
+  $("dbAdd").textContent = t("dayAdd");
+  $("billNew").textContent = "＋ " + t("newBill");
+  $("stockAdd").textContent = "＋ " + t("itemName");
+  $("purchaseNew").textContent = "＋ " + t("purchase");
+  $("expenseNew").textContent = "＋ " + t("expense");
+  $("returnNew").textContent = "＋ " + t("returns");
+  $("btnExport").textContent = t("exportBtn");
+  $("btnShareBackup").textContent = t("dpShare");
+  $("btnImportPick").textContent = t("importBtn");
+  syncKhataAdd();
+}
+function syncKhataAdd(){ $("khataAdd").textContent = khataTab==="customers" ? ("＋ " + t("addCustomer").replace("+","").trim()) : ("＋ " + t("addSupplier").replace("+","").trim()); }
+
+/* ================= NAVIGATION ================= */
+var currentView = "dash";
+function go(view){
+  currentView = view;
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  $("view-"+view).classList.add("active");
+  document.querySelectorAll("nav.bottom button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-nav")===view); });
+  window.scrollTo(0,0);
+  render();
+}
+document.querySelectorAll("nav.bottom button").forEach(function(b){
+  b.addEventListener("click", function(){
+    if(b.getAttribute("data-nav")==="more"){ showSub(null); }
+    go(b.getAttribute("data-nav"));
+  });
+});
+function showSub(name){
+  document.querySelectorAll(".subview").forEach(function(s){ s.style.display="none"; });
+  $("moreMenu").style.display = name ? "none" : "block";
+  if(name){ $("sub-"+name).style.display="block"; }
+  window.scrollTo(0,0);
+  render();
+}
+document.querySelectorAll("#moreMenu .menuitem").forEach(function(b){
+  b.addEventListener("click", function(){ showSub(b.getAttribute("data-go")); });
+});
+document.querySelectorAll(".subBack").forEach(function(b){ b.addEventListener("click", function(){ showSub(null); }); });
+
+/* ================= RENDER ROOT ================= */
+var dashRange="today", dbRange="today", khataTab="customers", planCycle="monthly";
+function render(){
+  applyI18n();
+  if(currentView==="dash") renderDash();
+  if(currentView==="khata") renderKhata();
+  if(currentView==="daybook") renderDaybook();
+  if(currentView==="stock") renderStock();
+  if(currentView==="bills") renderBills();
+  if(currentView==="more"){ renderMore(); }
+}
+
+/* ================= DASHBOARD ================= */
+document.querySelectorAll("#dashSeg button").forEach(function(b){
+  b.addEventListener("click", function(){ dashRange=b.getAttribute("data-range"); document.querySelectorAll("#dashSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderDash(); });
+});
+function periodTotals(range){
+  var sales=0, cogs=0, pur=0, exp=0, rec=0, paid=0;
+  DB.bills.forEach(function(b){ if(inRange(b.date, range)){ sales += num(b.total); rec += num(b.paid); b.lines.forEach(function(ln){ cogs += num(ln.qty)*num(ln.cost); }); } });
+  DB.returns.forEach(function(r){ if(r.kind==="sale" && inRange(r.date, range)){ sales -= num(r.amount); } });
+  DB.purchases.forEach(function(p){ if(inRange(p.date, range)) pur += num(p.total); });
+  DB.expenses.forEach(function(x){ if(inRange(x.date, range)) exp += num(x.amount); });
+  DB.entries.forEach(function(e){ if(inRange(e.date, range)){ if(e.type==="payment" && e.partyType==="customer") rec += num(e.amount); if(e.type==="payment" && e.partyType==="supplier") paid += num(e.amount); if(e.type==="sale") sales += num(e.amount); if(e.type==="income") rec += num(e.amount); } });
+  DB.purchases.forEach(function(p){ if(inRange(p.date, range)) paid += num(p.paid); });
+  return { sales:sales, cogs:cogs, pur:pur, exp:exp, rec:rec, paid:paid };
+}
+function allTransactions(){
+  var tx=[];
+  DB.bills.forEach(function(b){ tx.push({ date:b.date, label:"🧾 Bill #"+b.no+" — "+(b.customerName||t("walkin")), amount:num(b.total), kind:"sale", ts:b.ts||0 }); });
+  DB.purchases.forEach(function(p){ tx.push({ date:p.date, label:"📦 Purchase #"+p.no+" — "+(p.supplierName||""), amount:-num(p.total), kind:"purchase", ts:p.ts||0 }); });
+  DB.expenses.forEach(function(x){ tx.push({ date:x.date, label:"🧮 "+x.category+(x.note?" — "+x.note:""), amount:-num(x.amount), kind:"expense", ts:x.ts||0 }); });
+  DB.entries.forEach(function(e){
+    var nm = partyName(e.partyType, e.partyId);
+    var lbl = e.type==="udhaar" ? ("📕 "+t("udhaarDiya")+" — "+nm) : e.type==="payment" ? ("💵 "+t("paisaMila")+"/"+t("tPaid")+" — "+nm) : e.type==="sale" ? ("🧾 "+t("sale")+" — "+(e.note||"")) : ("💰 "+t("income")+" — "+(e.note||""));
+    var amt = (e.type==="udhaar" && e.partyType==="customer") || (e.type==="payment" && e.partyType==="supplier") ? -0 : num(e.amount);
+    tx.push({ date:e.date, label:lbl+(e.note && e.type!=="sale" && e.type!=="income" ? " — "+e.note : ""), amount: e.type==="payment"&&e.partyType==="supplier" ? -num(e.amount) : num(e.amount), kind:e.type, ts:e.ts||0 });
+  });
+  DB.returns.forEach(function(r){ tx.push({ date:r.date, label:"↩️ "+(r.kind==="sale"?t("saleRet"):t("purRet"))+" — "+(r.partyName||""), amount: r.kind==="sale" ? -num(r.amount) : num(r.amount), kind:"return", ts:r.ts||0 }); });
+  tx.sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || (b.ts-a.ts); });
+  return tx;
+}
+function partyName(type, id){
+  var arr = type==="customer" ? DB.customers : DB.suppliers;
+  var p = arr.filter(function(x){ return x.id===id; })[0];
+  return p ? p.name : "—";
+}
+function renderDash(){
+  var P = periodTotals(dashRange), cb = cashBank();
+  var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s + (b>0?b:0); },0);
+  var paya = DB.suppliers.reduce(function(s,x){ var b=supplierBalance(x); return s + (b>0?b:0); },0);
+  var stats = [
+    [t("tSales"), money(P.sales), "sky"], [t("tPurchases"), money(P.pur), ""],
+    [t("tExpenses"), money(P.exp), "red"], [t("netProfit"), money(P.sales - P.cogs - P.exp), (P.sales-P.cogs-P.exp)>=0?"green":"red"],
+    [t("tReceived"), money(P.rec), "green"], [t("tPaid"), money(P.paid), "amber"],
+    [t("receivables"), money(recv), "green"], [t("payables"), money(paya), "amber"],
+    [t("cashHand"), money(cb.cash), "sky"], [t("bankBal"), money(cb.bank), "sky"]
+  ];
+  $("dashStats").innerHTML = stats.map(function(s){ return "<div class='stat'><div class='lbl'>"+esc(s[0])+"</div><div class='val "+s[2]+"'>"+esc(s[1])+"</div></div>"; }).join("");
+  var low = DB.items.filter(function(it){ return itemQty(it) <= num(it.minLevel); });
+  var soon = new Date(); soon.setDate(soon.getDate()+30);
+  var expSoon = DB.items.filter(function(it){ return it.expiry && new Date(it.expiry+"T00:00:00") <= soon; });
+  var alerts = "";
+  if(typeof backupBannerVisible === "function" && backupBannerVisible()){
+    alerts += "<div class='card' style='border:2px solid var(--amber)'><div class='nm'>"+t("dpBackupDueTitle")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpBackupDueTxt")+"<br/>"+t("dpLastBackup")+": <b>"+esc(fmtBackupDate())+"</b></div><div class='btnrow'><button class='btn' id='dashBkBtn' type='button'>"+t("dpDownload")+"</button><button class='btn ghost' id='dashBkShare' type='button'>"+t("dpShare")+"</button></div><button class='btn ghost block' id='dashBkLater' type='button' style='margin-top:8px'>"+t("dpLater")+" (7 din / days)</button></div>";
+  }
+  if(typeof installBannerVisible === "function" && installBannerVisible()){
+    alerts += "<div class='card'><div class='nm'>"+t("dpInstallTitleTxt")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpInstallWhy")+"</div><div class='btnrow'><button class='btn' id='dashInstBtn' type='button'>"+t("dpInstallBtn")+"</button><button class='btn ghost' id='dashInstLater' type='button'>"+t("dpLater")+"</button></div></div>";
+  }
+  if(low.length) alerts += "<div class='card'><div class='nm'>"+t("lowStock")+"</div>"+ low.map(function(it){ return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(it.name)+"</div></div><span class='badge b-low'>"+itemQty(it)+" "+t("qty")+"</span></div>"; }).join("") +"</div>";
+  if(expSoon.length) alerts += "<div class='card'><div class='nm'>📅 "+t("expirySoon")+"</div>"+ expSoon.map(function(it){ return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(it.name)+"</div><div class='sub'>"+esc(it.expiry)+"</div></div></div>"; }).join("") +"</div>";
+  if(recv>0) alerts += "<div class='card'><div class='nm'>⏰ "+t("overdue")+": <span style='color:var(--green)'>"+money(recv)+"</span></div></div>";
+  $("dashAlerts").innerHTML = alerts;
+  var _bk=$("dashBkBtn"); if(_bk) _bk.onclick = function(){ doExportBackup(); };
+  var _bks=$("dashBkShare"); if(_bks) _bks.onclick = function(){ doShareBackup(); };
+  var _bkl=$("dashBkLater"); if(_bkl) _bkl.onclick = function(){ dpSet(DP_BK_SNOOZE, Date.now()+7*86400000); renderDash(); };
+  var _ib=$("dashInstBtn"); if(_ib) _ib.onclick = function(){ openInstallHelp(); };
+  var _il=$("dashInstLater"); if(_il) _il.onclick = function(){ dpSet(DP_INST_DISMISS, Date.now()+14*86400000); renderDash(); };
+  var tx = allTransactions().slice(0,8);
+  $("dashRecent").innerHTML = tx.length ? tx.map(function(x){
+    return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(x.label)+"</div><div class='sub'>"+esc(x.date)+"</div></div><div class='bal' style='color:"+(x.amount<0?"var(--red)":"var(--green)")+"'>"+money(x.amount)+"</div></div>";
+  }).join("") : "<div class='empty'><div class='big'>📭</div>"+t("noneYet")+"</div>";
+}
+$("qaBill").addEventListener("click", function(){ go("bills"); openBillForm(); });
+$("qaUdhar").addEventListener("click", function(){ openMoneyForm("udhaar"); });
+$("qaPaisa").addEventListener("click", function(){ openMoneyForm("payment"); });
+$("qaPurchase").addEventListener("click", function(){ go("more"); showSub("purchases"); openPurchaseForm(); });
+$("qaExpense").addEventListener("click", function(){ go("more"); showSub("expenses"); openExpenseForm(); });
+$("qaCustomer").addEventListener("click", function(){ go("khata"); openPartyForm("customer", null); });
+
+/* ================= KHATA ================= */
+document.querySelectorAll("#khataSeg button").forEach(function(b){
+  b.addEventListener("click", function(){ khataTab=b.getAttribute("data-tab"); document.querySelectorAll("#khataSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderKhata(); });
+});
+$("khataSearch").addEventListener("input", renderKhata);
+$("khataAdd").addEventListener("click", function(){ openPartyForm(khataTab==="customers"?"customer":"supplier", null); });
+function renderKhata(){
+  syncKhataAdd();
+  var q = ($("khataSearch").value||"").toLowerCase();
+  var isC = khataTab==="customers";
+  var arr = (isC?DB.customers:DB.suppliers).filter(function(p){ return !q || p.name.toLowerCase().indexOf(q)>-1 || (p.phone||"").indexOf(q)>-1; });
+  var totalDue = (isC?DB.customers:DB.suppliers).reduce(function(s,p){ var b=isC?customerBalance(p):supplierBalance(p); return s+(b>0?b:0); },0);
+  $("khataSummary").innerHTML = "<div class='stat' style='margin-bottom:12px'><div class='lbl'>"+(isC?t("receivables"):t("payables"))+"</div><div class='val "+(isC?"green":"amber")+"'>"+money(totalDue)+"</div></div>";
+  if(!arr.length){ $("khataList").innerHTML = "<div class='card empty'><div class='big'>"+(isC?"👥":"🚚")+"</div>"+t("noneYet")+"</div>"; return; }
+  $("khataList").innerHTML = "<div class='card'>" + arr.map(function(p){
+    var b = isC?customerBalance(p):supplierBalance(p);
+    var lbl = b>0 ? (isC?t("lena"):t("dena")) : t("clear");
+    return "<div class='listrow' data-party='"+p.id+"' role='button'><div class='avatar'>"+esc((p.name||"?").charAt(0).toUpperCase())+"</div><div class='grow'><div class='nm'>"+esc(p.name)+"</div><div class='sub'>"+esc(p.phone||"")+"</div></div><div class='bal' style='color:"+(b>0?(isC?"var(--green)":"var(--amber)"):"var(--muted)")+"'>"+money(Math.abs(b))+"<small>"+lbl+"</small></div></div>";
+  }).join("") + "</div>";
+  $("khataList").querySelectorAll("[data-party]").forEach(function(row){
+    row.addEventListener("click", function(){ openParty(row.getAttribute("data-party"), isC?"customer":"supplier"); });
+  });
+}
+function openPartyForm(type, existing){
+  var isC = type==="customer";
+  openSheet(
+    "<h3>"+(existing?t("edit"):"＋")+" "+(isC?t("customers"):t("suppliers"))+"</h3>"+
+    "<label class='fl'>"+t("name")+" *</label><input class='f' id='pfName' value='"+esc(existing?existing.name:"")+"' />"+
+    "<label class='fl'>"+t("phone")+"</label><input class='f' id='pfPhone' inputmode='tel' value='"+esc(existing?existing.phone:"")+"' />"+
+    (existing ? "" : "<label class='fl'>"+t("opening")+"</label><input class='f' id='pfOpening' type='number' inputmode='decimal' value='0' /><div class='sub' style='margin:-4px 0 10px'>"+(isC?t("openingHelpC"):t("openingHelpS"))+"</div>")+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='pfCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='pfSave' type='button'>"+t("save")+"</button></div>"+
+    (existing ? "<button class='btn red block' id='pfDel' type='button' style='margin-top:10px'>"+t("del")+"</button>" : "")+"</div>"
+  );
+  $("pfCancel").onclick = closeSheet;
+  $("pfSave").onclick = function(){
+    var name = $("pfName").value.trim();
+    if(!name){ toast(t("name")+" *", true); return; }
+    if(existing){
+      existing.name = name; existing.phone = $("pfPhone").value.trim();
+    } else {
+      var p = { id: uid("p"), name:name, phone:$("pfPhone").value.trim(), opening:num($("pfOpening").value), created: todayStr() };
+      (isC?DB.customers:DB.suppliers).push(p);
+    }
+    save(); closeSheet(); toast(t("saved")); render();
+    /* Stay exactly where the user was — Suppliers/Customers screen (bug fix: never bounce home) */
+    if(currentView!=="khata"){ go("khata"); }
+  };
+  if(existing){ $("pfDel").onclick = function(){ confirmBox(t("confDel"), function(){
+    if(isC) DB.customers = DB.customers.filter(function(x){ return x.id!==existing.id; });
+    else DB.suppliers = DB.suppliers.filter(function(x){ return x.id!==existing.id; });
+    save(); go("khata"); toast(t("deleted")); render();
+  }); }; }
+}
+
+/* ---- Party detail / statement ---- */
+var curParty = null;
+function openParty(id, type){
+  curParty = { id:id, type:type };
+  go("party");
+}
+$("partyBack").addEventListener("click", function(){ go("khata"); });
+function partyHistory(type, id){
+  var rows = [];
+  var p = (type==="customer"?DB.customers:DB.suppliers).filter(function(x){ return x.id===id; })[0];
+  if(p && num(p.opening)>0) rows.push({ date:p.created||"", label:t("opening"), amount:num(p.opening), ts:0 });
+  if(type==="customer"){
+    DB.bills.forEach(function(b){ if(b.customerId===id){ rows.push({ date:b.date, label:t("billNo")+" "+b.no+(num(b.paid)>0?" · "+t("paidAmt")+": "+money(b.paid):""), amount:num(b.total)-num(b.paid), ts:b.ts||0, billId:b.id }); } });
+  } else {
+    DB.purchases.forEach(function(x){ if(x.supplierId===id){ rows.push({ date:x.date, label:"Purchase #"+x.no+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(x.paid):""), amount:num(x.total)-num(x.paid), ts:x.ts||0 }); } });
+  }
+  DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){ rows.push({ date:e.date, label:(e.type==="udhaar"?t("udhaarDiya"):t("paisaMila"))+(e.note?" — "+e.note:""), amount: e.type==="udhaar"? num(e.amount) : -num(e.amount), ts:e.ts||0 }); } });
+  DB.returns.forEach(function(r){ if(r.partyId===id && ((type==="customer"&&r.kind==="sale")||(type==="supplier"&&r.kind==="purchase"))){ rows.push({ date:r.date, label:(r.kind==="sale"?t("saleRet"):t("purRet")), amount:-num(r.amount), ts:r.ts||0 }); } });
+  rows.sort(function(a,b){ return (a.date||"").localeCompare(b.date||"") || (a.ts-b.ts); });
+  return rows;
+}
+function renderParty(){
+  if(!curParty) return;
+  var isC = curParty.type==="customer";
+  var p = (isC?DB.customers:DB.suppliers).filter(function(x){ return x.id===curParty.id; })[0];
+  if(!p){ go("khata"); return; }
+  var bal = isC?customerBalance(p):supplierBalance(p);
+  var rows = partyHistory(curParty.type, p.id);
+  var run = 0;
+  var histHtml = rows.map(function(r){ run += r.amount; return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.label)+"</div><div class='sub'>"+esc(r.date)+"</div></div><div class='bal'>"+money(r.amount)+"<small>"+t("runningQty")+": "+money(run)+"</small></div></div>"; }).join("");
+  $("partyBody").innerHTML =
+    "<div class='card'><div class='listrow'><div class='avatar' style='width:56px;height:56px;font-size:22px'>"+esc(p.name.charAt(0).toUpperCase())+"</div><div class='grow'><div class='nm' style='font-size:19px'>"+esc(p.name)+"</div><div class='sub'>"+esc(p.phone||"")+"</div></div></div>"+
+    "<div class='stat' style='margin-top:10px'><div class='lbl'>"+t("balance")+" — "+(bal>0?(isC?t("lena"):t("dena")):t("clear"))+"</div><div class='val' style='font-size:26px;color:"+(bal>0?(isC?"var(--green)":"var(--amber)"):"var(--muted)")+"'>"+money(Math.abs(bal))+"</div></div>"+
+    "<div class='btnrow' style='margin-top:12px'><button class='btn "+(isC?"red":"green")+"' id='pdUdhar' type='button'>"+(isC?t("udhaarDiya"):t("tookUdhar"))+"</button><button class='btn green' id='pdPay' type='button'>"+(isC?t("paisaMila"):t("tPaid"))+"</button></div>"+
+    "<div class='btnrow' style='margin-top:8px'><button class='btn ghost' id='pdPdf' type='button'>📄 "+t("statement")+" PDF</button><button class='btn wa' id='pdWa' type='button'>"+t("waBtn")+"</button><button class='btn ghost' id='pdEdit' type='button'>"+t("edit")+"</button></div></div>"+
+    "<h2 class='sec'>"+t("history")+"</h2><div class='card hist'>"+(histHtml || "<div class='empty'>"+t("noneYet")+"</div>")+"</div>";
+  $("pdUdhar").onclick = function(){ openMoneyForm("udhaar", curParty); };
+  $("pdPay").onclick = function(){ openMoneyForm("payment", curParty); };
+  $("pdEdit").onclick = function(){ openPartyForm(curParty.type, p); };
+  $("pdPdf").onclick = function(){ statementPDF(p, curParty.type, rows, bal); };
+  $("pdWa").onclick = function(){ statementWhatsApp(p, curParty.type, bal); };
+}
+
+/* ---- Money form (udhaar / payment) used by quick actions, day book, party page ---- */
+function openMoneyForm(kind, preset){
+  var parties = DB.customers.concat(DB.suppliers.map(function(s){ var c={}; for(var k in s)c[k]=s[k]; c._sup=true; return c; }));
+  openSheet(
+    "<h3>"+(kind==="udhaar"?t("udhaarDiya"):t("paisaMila"))+"</h3>"+
+    "<label class='fl'>"+t("partyPick")+"</label><select class='f' id='mfParty'>"+
+      parties.map(function(p){ var ty = p._sup?"supplier":"customer"; var sel = preset && preset.id===p.id && preset.type===ty ? " selected":""; return "<option value='"+ty+":"+p.id+"'"+sel+">"+esc(p.name)+(p._sup?" (Supplier)":"")+"</option>"; }).join("")+
+    "</select>"+
+    "<label class='fl'>"+t("amount")+" *</label><input class='f' id='mfAmount' type='number' inputmode='decimal' />"+
+    "<label class='fl'>"+t("method")+"</label><select class='f' id='mfMethod'><option value='cash'>"+t("cash")+"</option><option value='bank'>"+t("bank")+"</option></select>"+
+    "<label class='fl'>"+t("date")+"</label><input class='f' id='mfDate' type='date' value='"+todayStr()+"' />"+
+    "<label class='fl'>"+t("note")+"</label><input class='f' id='mfNote' />"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='mfCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='mfSave' type='button'>"+t("save")+"</button></div></div>"
+  );
+  if(!parties.length){ toast(t("noneYet")+" — pehle customer/supplier add karein", true); }
+  $("mfCancel").onclick = closeSheet;
+  $("mfSave").onclick = function(){
+    var v = $("mfParty").value; if(!v){ toast(t("partyPick"), true); return; }
+    var parts = v.split(":"); var amt = num($("mfAmount").value);
+    if(amt<=0){ toast(t("amount")+" *", true); return; }
+    /* udhaar form: customer => udhaar given; supplier => udhaar taken. payment form mirrors. */
+    var entryType = kind;
+    DB.entries.push({ id: uid("e"), ts: Date.now(), date: $("mfDate").value||todayStr(), type: entryType, partyType: parts[0], partyId: parts[1], amount: amt, method: $("mfMethod").value, note: $("mfNote").value.trim() });
+    save(); closeSheet(); toast(t("saved")); render();
+  };
+}
+
+/* ================= DAY BOOK ================= */
+document.querySelectorAll("#dbSeg button").forEach(function(b){
+  b.addEventListener("click", function(){ dbRange=b.getAttribute("data-range"); document.querySelectorAll("#dbSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderDaybook(); });
+});
+$("dbAdd").addEventListener("click", function(){
+  openSheet(
+    "<h3>"+t("dayAdd")+"</h3>"+
+    "<label class='fl'>"+t("entryType")+"</label><select class='f' id='dbType'>"+
+      "<option value='sale'>"+t("sale")+"</option><option value='income'>"+t("income")+"</option>"+
+      "<option value='c:udhaar'>"+t("gaveUdhar")+" (Customer)</option><option value='c:payment'>"+t("gotPayment")+" (Customer)</option>"+
+      "<option value='s:payment'>"+t("paidSupplier")+" (Supplier)</option><option value='s:udhaar'>"+t("tookUdhar")+" (Supplier)</option>"+
+      "<option value='expense'>"+t("expense")+"</option></select>"+
+    "<div id='dbPartyWrap'><label class='fl'>"+t("partyPick")+"</label><select class='f' id='dbParty'></select></div>"+
+    "<div id='dbCatWrap' style='display:none'><label class='fl'>"+t("expCat")+"</label><select class='f' id='dbCat'>"+expCats().map(function(c){ return "<option>"+esc(c)+"</option>"; }).join("")+"</select></div>"+
+    "<label class='fl'>"+t("amount")+" *</label><input class='f' id='dbAmount' type='number' inputmode='decimal' />"+
+    "<label class='fl'>"+t("method")+"</label><select class='f' id='dbMethod'><option value='cash'>"+t("cash")+"</option><option value='bank'>"+t("bank")+"</option></select>"+
+    "<label class='fl'>"+t("date")+"</label><input class='f' id='dbDate' type='date' value='"+todayStr()+"' />"+
+    "<label class='fl'>"+t("note")+"</label><input class='f' id='dbNote' />"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='dbCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='dbSave' type='button'>"+t("save")+"</button></div></div>"
+  );
+  function syncParty(){
+    var v = $("dbType").value;
+    var needParty = v.indexOf(":")>-1;
+    $("dbPartyWrap").style.display = needParty ? "block":"none";
+    $("dbCatWrap").style.display = v==="expense" ? "block":"none";
+    if(needParty){
+      var arr = v.charAt(0)==="c" ? DB.customers : DB.suppliers;
+      $("dbParty").innerHTML = arr.map(function(p){ return "<option value='"+p.id+"'>"+esc(p.name)+"</option>"; }).join("");
+    }
+  }
+  $("dbType").addEventListener("change", syncParty); syncParty();
+  $("dbCancel").onclick = closeSheet;
+  $("dbSave").onclick = function(){
+    var v = $("dbType").value, amt = num($("dbAmount").value);
+    if(amt<=0){ toast(t("amount")+" *", true); return; }
+    var date = $("dbDate").value||todayStr(), note = $("dbNote").value.trim(), method = $("dbMethod").value;
+    if(v==="expense"){
+      DB.expenses.push({ id: uid("x"), ts: Date.now(), date: date, category: $("dbCat").value, amount: amt, method: method, note: note });
+    } else if(v.indexOf(":")>-1){
+      var parts = v.split(":");
+      if(!$("dbParty").value){ toast(t("partyPick"), true); return; }
+      DB.entries.push({ id: uid("e"), ts: Date.now(), date: date, type: parts[1], partyType: parts[0]==="c"?"customer":"supplier", partyId: $("dbParty").value, amount: amt, method: method, note: note });
+    } else {
+      DB.entries.push({ id: uid("e"), ts: Date.now(), date: date, type: v, partyType: "", partyId: "", amount: amt, method: method, note: note });
+    }
+    save(); closeSheet(); toast(t("saved")); render();
+  };
+});
+function expCats(){ return [t("expRent"),t("expSal"),t("expElec"),t("expWater"),t("expTrans"),t("expNet"),t("expMaint"),t("expMkt"),t("expOther")]; }
+function renderDaybook(){
+  var tx = allTransactions().filter(function(x){ return inRange(x.date, dbRange); });
+  var inn=0, out=0;
+  tx.forEach(function(x){ if(x.amount>=0) inn+=x.amount; else out+=-x.amount; });
+  $("dbSummary").innerHTML = "<div class='grid3'><div class='stat'><div class='lbl'>"+t("dayIn")+"</div><div class='val green'>"+money(inn)+"</div></div><div class='stat'><div class='lbl'>"+t("dayOut")+"</div><div class='val red'>"+money(out)+"</div></div><div class='stat'><div class='lbl'>"+t("dayNet")+"</div><div class='val sky'>"+money(inn-out)+"</div></div></div>";
+  $("dbList").innerHTML = tx.length ? tx.map(function(x){
+    return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(x.label)+"</div><div class='sub'>"+esc(x.date)+"</div></div><div class='bal' style='color:"+(x.amount<0?"var(--red)":"var(--green)")+"'>"+money(x.amount)+"</div></div>";
+  }).join("") : "<div class='empty'><div class='big'>📅</div>"+t("noneYet")+"</div>";
+}
+
+/* ================= STOCK ================= */
+$("stockSearch").addEventListener("input", renderStock);
+$("stockAdd").addEventListener("click", function(){ openItemForm(null); });
+function openItemForm(existing){
+  openSheet(
+    "<h3>"+(existing?t("edit"):"＋ "+t("itemName"))+"</h3>"+
+    "<label class='fl'>"+t("itemName")+" *</label><input class='f' id='itName' value='"+esc(existing?existing.name:"")+"' />"+
+    "<label class='fl'>"+t("sku")+"</label><input class='f' id='itSku' value='"+esc(existing?existing.sku:"")+"' />"+
+    (existing ? "" : "<label class='fl'>"+t("qty")+" (opening)</label><input class='f' id='itQty' type='number' inputmode='decimal' value='0' />")+
+    "<label class='fl'>"+t("purPrice")+"</label><input class='f' id='itPur' type='number' inputmode='decimal' value='"+(existing?existing.purchasePrice:"")+"' />"+
+    "<label class='fl'>"+t("sellPrice")+"</label><input class='f' id='itSell' type='number' inputmode='decimal' value='"+(existing?existing.sellingPrice:"")+"' />"+
+    "<label class='fl'>"+t("minLevel")+"</label><input class='f' id='itMin' type='number' inputmode='decimal' value='"+(existing?existing.minLevel:5)+"' />"+
+    "<label class='fl'>"+t("expiry")+"</label><input class='f' id='itExp' type='date' value='"+(existing?(existing.expiry||""):"")+"' />"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='itCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='itSave' type='button'>"+t("save")+"</button></div>"+
+    (existing ? "<button class='btn red block' id='itDel' type='button' style='margin-top:10px'>"+t("del")+"</button>" : "")+"</div>"
+  );
+  $("itCancel").onclick = closeSheet;
+  $("itSave").onclick = function(){
+    var name = $("itName").value.trim(); if(!name){ toast(t("itemName")+" *", true); return; }
+    if(existing){
+      existing.name=name; existing.sku=$("itSku").value.trim(); existing.purchasePrice=num($("itPur").value); existing.sellingPrice=num($("itSell").value); existing.minLevel=num($("itMin").value); existing.expiry=$("itExp").value;
+    } else {
+      DB.items.push({ id: uid("i"), name:name, sku:$("itSku").value.trim(), openingQty:num($("itQty").value), purchasePrice:num($("itPur").value), sellingPrice:num($("itSell").value), minLevel:num($("itMin").value), expiry:$("itExp").value });
+    }
+    save(); closeSheet(); toast(t("saved")); render();
+  };
+  if(existing){ $("itDel").onclick = function(){ confirmBox(t("confDel"), function(){ DB.items = DB.items.filter(function(x){ return x.id!==existing.id; }); save(); go("stock"); toast(t("deleted")); render(); }); }; }
+}
+function renderStock(){
+  var q = ($("stockSearch").value||"").toLowerCase();
+  var arr = DB.items.filter(function(it){ return !q || it.name.toLowerCase().indexOf(q)>-1 || (it.sku||"").toLowerCase().indexOf(q)>-1; });
+  var val = DB.items.reduce(function(s,it){ return s + itemQty(it)*num(it.purchasePrice); },0);
+  $("stockSummary").innerHTML = "<div class='stat' style='margin-bottom:12px'><div class='lbl'>"+t("stockVal")+"</div><div class='val sky'>"+money(val)+"</div></div>";
+  if(!arr.length){ $("stockList").innerHTML = "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>"; return; }
+  $("stockList").innerHTML = "<div class='card'>" + arr.map(function(it){
+    var qty = itemQty(it), low = qty <= num(it.minLevel);
+    var margin = num(it.purchasePrice)>0 ? Math.round((num(it.sellingPrice)-num(it.purchasePrice))/num(it.purchasePrice)*100) : 0;
+    return "<div class='listrow' data-item='"+it.id+"' role='button'><div class='grow'><div class='nm'>"+esc(it.name)+(it.sku?" <span class='sub'>· "+esc(it.sku)+"</span>":"")+"</div><div class='sub'>"+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("sellPrice")+": "+money(it.sellingPrice)+" · Margin "+margin+"%"+(it.expiry?" · Exp "+esc(it.expiry):"")+"</div></div><div class='bal'>"+qty+(low?" <span class='badge b-low'>LOW</span>":"")+"<small>"+t("qty")+"</small></div></div>";
+  }).join("") + "</div>";
+  $("stockList").querySelectorAll("[data-item]").forEach(function(row){ row.addEventListener("click", function(){ curItem = row.getAttribute("data-item"); go("item"); }); });
+}
+var curItem = null;
+$("itemBack").addEventListener("click", function(){ go("stock"); });
+function renderItem(){
+  var it = DB.items.filter(function(x){ return x.id===curItem; })[0];
+  if(!it){ go("stock"); return; }
+  var run = num(it.openingQty);
+  var mv = DB.movements.filter(function(m){ return m.itemId===it.id; }).slice().sort(function(a,b){ return (a.date||"").localeCompare(b.date||"") || ((a.ts||0)-(b.ts||0)); });
+  var rows = "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>Opening</div></div><div class='bal'>"+run+"<small>"+t("runningQty")+": "+run+"</small></div></div>";
+  rows += mv.map(function(m){ run += num(m.delta); return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(m.note||"")+"</div><div class='sub'>"+esc(m.date)+(m.who?" · "+t("whoTook")+": "+esc(m.who):"")+(m.ref?" · "+esc(m.ref):"")+"</div></div><div class='bal' style='color:"+(m.delta<0?"var(--red)":"var(--green)")+"'>"+(m.delta>0?"+":"")+m.delta+"<small>"+t("runningQty")+": "+run+"</small></div></div>"; }).join("");
+  $("itemBody").innerHTML =
+    "<div class='card'><div class='nm' style='font-size:20px'>"+esc(it.name)+"</div><div class='sub'>"+(it.sku?esc(it.sku)+" · ":"")+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("sellPrice")+": "+money(it.sellingPrice)+"</div>"+
+    "<div class='stat' style='margin-top:10px'><div class='lbl'>"+t("qty")+"</div><div class='val sky' style='font-size:26px'>"+itemQty(it)+"</div></div>"+
+    "<div class='btnrow' style='margin-top:12px'><button class='btn ghost' id='imEdit' type='button'>"+t("edit")+"</button><button class='btn' id='imAdj' type='button'>"+t("adjust")+"</button></div></div>"+
+    "<h2 class='sec'>"+t("movements")+"</h2><div class='card hist'>"+rows+"</div>";
+  $("imEdit").onclick = function(){ openItemForm(it); };
+  $("imAdj").onclick = function(){
+    openSheet("<h3>"+t("adjust")+" — "+esc(it.name)+"</h3>"+
+      "<label class='fl'>"+t("stockAdjNote")+"</label><input class='f' id='adjAmt' type='number' inputmode='decimal' />"+
+      "<label class='fl'>"+t("note")+"</label><input class='f' id='adjNote' />"+
+      "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='adjCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='adjSave' type='button'>"+t("save")+"</button></div></div>");
+    $("adjCancel").onclick = closeSheet;
+    $("adjSave").onclick = function(){
+      var d = num($("adjAmt").value); if(!d){ toast(t("amount"), true); return; }
+      if(itemQty(it)+d < 0){ toast(t("blockNeg"), true); return; }
+      DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: it.id, date: todayStr(), delta: d, note: "⚙ "+t("adjust")+($("adjNote").value.trim()?" — "+$("adjNote").value.trim():""), who:"", ref:"" });
+      save(); closeSheet(); toast(t("adjSaved")); render();
+    };
+  };
+}
+
+/* ================= BILLS ================= */
+$("billNew").addEventListener("click", function(){ openBillForm(); });
+function billStatus(b){ if(num(b.paid)>=num(b.total) && num(b.total)>0) return "paid"; if(num(b.paid)>0) return "part"; return "unpaid"; }
+function renderBills(){
+  var arr = DB.bills.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
+  if(!arr.length){ $("billsList").innerHTML = "<div class='card empty'><div class='big'>🧾</div>"+t("noneYet")+"</div>"; return; }
+  $("billsList").innerHTML = arr.map(function(b){
+    var st = billStatus(b);
+    return "<div class='card'><div class='listrow' style='padding-top:0'><div class='grow'><div class='nm'>"+t("billNo")+" "+b.no+" — "+esc(b.customerName||t("walkin"))+"</div><div class='sub'>"+esc(b.date)+" · "+b.lines.length+" "+t("items")+"</div></div><div class='bal'>"+money(b.total)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div>"+
+    "<div class='btnrow'><button class='btn ghost' data-bpdf='"+b.id+"' type='button'>📄 PDF</button><button class='btn wa' data-bwa='"+b.id+"' type='button'>"+t("waBtn")+"</button></div></div>";
+  }).join("");
+  $("billsList").querySelectorAll("[data-bpdf]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bpdf"); })[0]; if(b) billPDF(b); }); });
+  $("billsList").querySelectorAll("[data-bwa]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bwa"); })[0]; if(b) billWhatsApp(b); }); });
+}
+function itemOptions(selId){
+  return "<option value=''>"+t("itemSearchPh")+"</option>" + DB.items.map(function(it){ return "<option value='"+it.id+"'"+(it.id===selId?" selected":"")+">"+esc(it.name)+" ("+itemQty(it)+")</option>"; }).join("");
+}
+function openBillForm(){
+  var lineId = 0;
+  openSheet(
+    "<h3>🧾 "+t("newBill")+"</h3>"+
+    "<label class='fl'>"+t("billFor")+"</label><select class='f' id='blCust'><option value=''>"+t("walkin")+"</option>"+ DB.customers.map(function(c){ return "<option value='"+c.id+"'>"+esc(c.name)+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("date")+"</label><input class='f' id='blDate' type='date' value='"+todayStr()+"' />"+
+    "<div id='blLines'></div>"+
+    "<button class='btn ghost block' id='blAddLine' type='button'>"+t("addLine")+"</button>"+
+    "<label class='fl' style='margin-top:12px'>"+t("discount")+"</label><input class='f' id='blDisc' type='number' inputmode='decimal' value='0' />"+
+    "<div class='note' id='blTotals'></div>"+
+    "<label class='fl'>"+t("payType")+"</label><select class='f' id='blPayType'><option value='cash'>"+t("ptCash")+"</option><option value='card'>"+t("ptCard")+"</option><option value='credit'>"+t("ptCredit")+"</option></select>"+
+    "<label class='fl'>"+t("paidAmt")+"</label><input class='f' id='blPaid' type='number' inputmode='decimal' value='0' />"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='blCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='blSave' type='button'>"+t("save")+" Bill</button></div></div>"
+  );
+  function addLine(){
+    lineId++;
+    var div = document.createElement("div"); div.className="billline"; div.id="bll"+lineId;
+    div.innerHTML = "<select class='f grow2 blItem'>"+itemOptions("")+"</select><input class='f grow1 blQty' type='number' inputmode='decimal' placeholder='Qty' value='1' /><input class='f grow1 blRate' type='number' inputmode='decimal' placeholder='Rate' /><button class='del' type='button'>×</button>";
+    div.querySelector(".del").onclick = function(){ div.remove(); calc(); };
+    div.querySelector(".blItem").addEventListener("change", function(){
+      var it = DB.items.filter(function(x){ return x.id===this.value; }.bind(this))[0];
+      if(it) div.querySelector(".blRate").value = it.sellingPrice;
+      calc();
+    });
+    div.querySelector(".blQty").addEventListener("input", calc);
+    div.querySelector(".blRate").addEventListener("input", calc);
+    $("blLines").appendChild(div);
+  }
+  function readLines(){
+    var lines=[];
+    $("blLines").querySelectorAll(".billline").forEach(function(div){
+      var iid = div.querySelector(".blItem").value; if(!iid) return;
+      var it = DB.items.filter(function(x){ return x.id===iid; })[0]; if(!it) return;
+      lines.push({ itemId:iid, name:it.name, qty:num(div.querySelector(".blQty").value), rate:num(div.querySelector(".blRate").value), cost:num(it.purchasePrice) });
+    });
+    return lines;
+  }
+  function calc(){
+    var lines = readLines();
+    var sub = lines.reduce(function(s,l){ return s + l.qty*l.rate; },0);
+    var disc = num($("blDisc").value);
+    var taxAmt = (sub-disc) * num(DB.settings.taxRate)/100;
+    var total = sub - disc + taxAmt;
+    $("blTotals").innerHTML = "Subtotal: <b>"+money(sub)+"</b> · "+t("discount")+": <b>"+money(disc)+"</b> · "+esc(DB.settings.taxName)+" ("+DB.settings.taxRate+"%): <b>"+money(taxAmt)+"</b><br>"+t("total")+": <b style='font-size:18px'>"+money(total)+"</b>";
+    return { lines:lines, sub:sub, disc:disc, taxAmt:taxAmt, total:total };
+  }
+  $("blAddLine").onclick = function(){ addLine(); };
+  $("blDisc").addEventListener("input", calc);
+  $("blPayType").addEventListener("change", function(){ if(this.value==="credit") $("blPaid").value = 0; });
+  addLine(); calc();
+  $("blCancel").onclick = closeSheet;
+  $("blSave").onclick = function(){
+    var c = calc();
+    if(!c.lines.length){ toast(t("addLine"), true); return; }
+    for(var i=0;i<c.lines.length;i++){
+      var it = DB.items.filter(function(x){ return x.id===c.lines[i].itemId; })[0];
+      if(itemQty(it) < c.lines[i].qty){ toast(t("blockNeg")+" ("+it.name+")", true); return; }
+    }
+    var custId = $("blCust").value;
+    var paid = num($("blPaid").value);
+    if($("blPayType").value==="credit") paid = 0;
+    if(paid > c.total) paid = c.total;
+    if(paid>0 && !custId && $("blPayType").value==="credit"){ }
+    var cust = DB.customers.filter(function(x){ return x.id===custId; })[0];
+    var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: $("blDate").value||todayStr(), customerId: custId||"", customerName: cust?cust.name:"", lines: c.lines, subtotal: c.sub, discount: c.disc, tax: c.taxAmt, total: Math.round(c.total*100)/100, paid: paid, method: $("blPayType").value==="card" ? "bank" : "cash", payType: $("blPayType").value };
+    DB.bills.push(bill);
+    c.lines.forEach(function(l){
+      DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: bill.date, delta: -l.qty, note: "🧾 Sale — Bill #"+bill.no, who: bill.customerName||t("walkin"), ref: "Bill #"+bill.no });
+    });
+    save(); closeSheet(); toast(t("billSaved")); go("bills");
+  };
+}
+
+/* ================= PURCHASES ================= */
+$("purchaseNew").addEventListener("click", function(){ openPurchaseForm(); });
+function openPurchaseForm(){
+  openSheet(
+    "<h3>📦 "+t("purchase")+"</h3>"+
+    "<label class='fl'>"+t("supplierPick")+"</label><select class='f' id='puSup'>"+ DB.suppliers.map(function(s){ return "<option value='"+s.id+"'>"+esc(s.name)+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("date")+"</label><input class='f' id='puDate' type='date' value='"+todayStr()+"' />"+
+    "<div id='puLines'></div>"+
+    "<button class='btn ghost block' id='puAddLine' type='button'>"+t("addLine")+"</button>"+
+    "<div class='note' id='puTotals' style='margin-top:12px'></div>"+
+    "<label class='fl'>"+t("paidAmt")+"</label><input class='f' id='puPaid' type='number' inputmode='decimal' value='0' />"+
+    "<label class='fl'>"+t("method")+"</label><select class='f' id='puMethod'><option value='cash'>"+t("cash")+"</option><option value='bank'>"+t("bank")+"</option></select>"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='puCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='puSave' type='button'>"+t("save")+"</button></div></div>"
+  );
+  if(!DB.suppliers.length){ toast(t("noneYet")+" — pehle supplier add karein", true); }
+  function addLine(){
+    var div = document.createElement("div"); div.className="billline";
+    div.innerHTML = "<select class='f grow2 puItem'>"+itemOptions("")+"</select><input class='f grow1 puQty' type='number' inputmode='decimal' placeholder='Qty' value='1' /><input class='f grow1 puRate' type='number' inputmode='decimal' placeholder='Cost' /><button class='del' type='button'>×</button>";
+    div.querySelector(".del").onclick = function(){ div.remove(); calc(); };
+    div.querySelector(".puItem").addEventListener("change", function(){
+      var it = DB.items.filter(function(x){ return x.id===this.value; }.bind(this))[0];
+      if(it) div.querySelector(".puRate").value = it.purchasePrice;
+      calc();
+    });
+    div.querySelector(".puQty").addEventListener("input", calc);
+    div.querySelector(".puRate").addEventListener("input", calc);
+    $("puLines").appendChild(div);
+  }
+  function readLines(){
+    var lines=[];
+    $("puLines").querySelectorAll(".billline").forEach(function(div){
+      var iid = div.querySelector(".puItem").value; if(!iid) return;
+      var it = DB.items.filter(function(x){ return x.id===iid; })[0]; if(!it) return;
+      lines.push({ itemId:iid, name:it.name, qty:num(div.querySelector(".puQty").value), rate:num(div.querySelector(".puRate").value) });
+    });
+    return lines;
+  }
+  function calc(){ var lines=readLines(); var tot=lines.reduce(function(s,l){ return s+l.qty*l.rate; },0); $("puTotals").innerHTML = t("total")+": <b style='font-size:18px'>"+money(tot)+"</b>"; return { lines:lines, total:tot }; }
+  $("puAddLine").onclick = addLine; addLine(); calc();
+  $("puCancel").onclick = closeSheet;
+  $("puSave").onclick = function(){
+    var c = calc();
+    if(!c.lines.length){ toast(t("addLine"), true); return; }
+    var supId = $("puSup").value; if(!supId){ toast(t("supplierPick"), true); return; }
+    var sup = DB.suppliers.filter(function(x){ return x.id===supId; })[0];
+    var paid = Math.min(num($("puPaid").value), c.total);
+    var pur = { id: uid("pu"), ts: Date.now(), no: DB.seq.purchase++, date: $("puDate").value||todayStr(), supplierId: supId, supplierName: sup?sup.name:"", lines: c.lines, total: Math.round(c.total*100)/100, paid: paid, method: $("puMethod").value };
+    DB.purchases.push(pur);
+    c.lines.forEach(function(l){
+      DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: pur.date, delta: +l.qty, note: "📦 Purchase #"+pur.no, who: pur.supplierName, ref: "Purchase #"+pur.no });
+      var it = DB.items.filter(function(x){ return x.id===l.itemId; })[0];
+      if(it && l.rate>0) it.purchasePrice = l.rate;
+    });
+    save(); closeSheet(); toast(t("purchaseSaved")); render();
+  };
+}
+function renderPurchases(){
+  var arr = DB.purchases.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
+  $("purchaseList").innerHTML = arr.length ? arr.map(function(p){
+    var st = num(p.paid)>=num(p.total) ? "paid" : num(p.paid)>0 ? "part" : "unpaid";
+    return "<div class='card'><div class='listrow' style='padding:0'><div class='grow'><div class='nm'>Purchase #"+p.no+" — "+esc(p.supplierName||"")+"</div><div class='sub'>"+esc(p.date)+" · "+p.lines.length+" "+t("items")+"</div></div><div class='bal'>"+money(p.total)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div></div>";
+  }).join("") : "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>";
+}
+
+/* ================= EXPENSES ================= */
+$("expenseNew").addEventListener("click", function(){ openExpenseForm(); });
+function openExpenseForm(){
+  openSheet(
+    "<h3>🧮 "+t("expense")+"</h3>"+
+    "<label class='fl'>"+t("expCat")+"</label><select class='f' id='exCat'>"+expCats().map(function(c){ return "<option>"+esc(c)+"</option>"; }).join("")+"</select>"+
+    "<input class='f' id='exCustom' placeholder='"+t("customCatPh")+"' />"+
+    "<label class='fl'>"+t("amount")+" *</label><input class='f' id='exAmt' type='number' inputmode='decimal' />"+
+    "<label class='fl'>"+t("method")+"</label><select class='f' id='exMethod'><option value='cash'>"+t("cash")+"</option><option value='bank'>"+t("bank")+"</option></select>"+
+    "<label class='fl'>"+t("date")+"</label><input class='f' id='exDate' type='date' value='"+todayStr()+"' />"+
+    "<label class='fl'>"+t("note")+"</label><input class='f' id='exNote' />"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='exCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='exSave' type='button'>"+t("save")+"</button></div></div>"
+  );
+  $("exCancel").onclick = closeSheet;
+  $("exSave").onclick = function(){
+    var amt = num($("exAmt").value); if(amt<=0){ toast(t("amount")+" *", true); return; }
+    var cat = $("exCat").value;
+    if(cat===t("expOther") && $("exCustom").value.trim()) cat = $("exCustom").value.trim();
+    DB.expenses.push({ id: uid("x"), ts: Date.now(), date: $("exDate").value||todayStr(), category: cat, amount: amt, method: $("exMethod").value, note: $("exNote").value.trim() });
+    save(); closeSheet(); toast(t("expSaved")); render();
+  };
+}
+function renderExpenses(){
+  var arr = DB.expenses.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
+  var tot = arr.reduce(function(s,x){ return s+num(x.amount); },0);
+  $("expenseList").innerHTML = "<div class='stat' style='margin-bottom:12px'><div class='lbl'>"+t("tExpenses")+"</div><div class='val red'>"+money(tot)+"</div></div>" +
+    (arr.length ? "<div class='card'>" + arr.map(function(x){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(x.category)+"</div><div class='sub'>"+esc(x.date)+(x.note?" · "+esc(x.note):"")+"</div></div><div class='bal' style='color:var(--red)'>"+money(x.amount)+"</div></div>"; }).join("") + "</div>" : "<div class='card empty'>"+t("noneYet")+"</div>");
+}
+
+/* ================= RETURNS ================= */
+$("returnNew").addEventListener("click", function(){
+  openSheet(
+    "<h3>↩️ "+t("returns")+"</h3>"+
+    "<label class='fl'>"+t("retType")+"</label><select class='f' id='rtKind'><option value='sale'>"+t("saleRet")+"</option><option value='purchase'>"+t("purRet")+"</option></select>"+
+    "<label class='fl'>"+t("billPick")+"</label><select class='f' id='rtRef'></select>"+
+    "<label class='fl'>"+t("amount")+" *</label><input class='f' id='rtAmt' type='number' inputmode='decimal' />"+
+    "<div class='sub' style='margin-bottom:10px'>Stock auto wapas ho jayega jab aap neeche item + qty chunein (optional):</div>"+
+    "<div class='billline'><select class='f grow2' id='rtItem'>"+itemOptions("")+"</select><input class='f grow1' id='rtQty' type='number' inputmode='decimal' placeholder='Qty' /></div>"+
+    "<label class='fl'>"+t("date")+"</label><input class='f' id='rtDate' type='date' value='"+todayStr()+"' />"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='rtCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='rtSave' type='button'>"+t("save")+"</button></div></div>"
+  );
+  function syncRef(){
+    var kind = $("rtKind").value;
+    if(kind==="sale") $("rtRef").innerHTML = DB.bills.map(function(b){ return "<option value='"+b.id+"'>Bill #"+b.no+" — "+esc(b.customerName||t("walkin"))+" — "+money(b.total)+"</option>"; }).join("");
+    else $("rtRef").innerHTML = DB.purchases.map(function(p){ return "<option value='"+p.id+"'>Purchase #"+p.no+" — "+esc(p.supplierName||"")+" — "+money(p.total)+"</option>"; }).join("");
+  }
+  $("rtKind").addEventListener("change", syncRef); syncRef();
+  $("rtCancel").onclick = closeSheet;
+  $("rtSave").onclick = function(){
+    var amt = num($("rtAmt").value); if(amt<=0){ toast(t("amount")+" *", true); return; }
+    var kind = $("rtKind").value, refId = $("rtRef").value;
+    var partyId = "", partyName = "";
+    if(kind==="sale"){ var b = DB.bills.filter(function(x){ return x.id===refId; })[0]; if(b){ partyId=b.customerId; partyName=b.customerName; } }
+    else { var p = DB.purchases.filter(function(x){ return x.id===refId; })[0]; if(p){ partyId=p.supplierId; partyName=p.supplierName; } }
+    var r = { id: uid("r"), ts: Date.now(), no: DB.seq.ret++, kind: kind, refId: refId, partyId: partyId, partyName: partyName, amount: amt, refund: 0, method: "cash", date: $("rtDate").value||todayStr() };
+    DB.returns.push(r);
+    var iid = $("rtItem").value, iq = num($("rtQty").value);
+    if(iid && iq>0){
+      DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: iid, date: r.date, delta: kind==="sale" ? +iq : -iq, note: "↩️ "+(kind==="sale"?t("saleRet"):t("purRet"))+" #"+r.no, who: partyName, ref: "Return #"+r.no });
+    }
+    save(); closeSheet(); toast(t("retSaved")); render();
+  };
+});
+function renderReturns(){
+  var arr = DB.returns.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
+  $("returnList").innerHTML = arr.length ? "<div class='card'>" + arr.map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+(r.kind==="sale"?t("saleRet"):t("purRet"))+" #"+r.no+"</div><div class='sub'>"+esc(r.date)+" · "+esc(r.partyName||"")+"</div></div><div class='bal'>"+money(r.amount)+"</div></div>"; }).join("") + "</div>" : "<div class='card empty'><div class='big'>↩️</div>"+t("noneYet")+"</div>";
+}
+
+/* ================= REPORTS ================= */
+function renderReports(){
+  var P = periodTotals("all");
+  var gross = P.sales - P.cogs;
+  var net = gross - P.exp;
+  var byCat = {};
+  DB.expenses.forEach(function(x){ byCat[x.category] = (byCat[x.category]||0) + num(x.amount); });
+  var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s+(b>0?b:0); },0);
+  var paya = DB.suppliers.reduce(function(s,x){ var b=supplierBalance(x); return s+(b>0?b:0); },0);
+  var stockVal = DB.items.reduce(function(s,it){ return s + itemQty(it)*num(it.purchasePrice); },0);
+  function row(l, v, bold){ return "<tr><td"+(bold?" style='font-weight:800'":"")+">"+esc(l)+"</td><td class='r'"+(bold?" style='font-weight:800'":"")+">"+money(v)+"</td></tr>"; }
+  $("reportBody").innerHTML =
+    "<div class='card'><h3 style='margin-top:0'>📊 "+t("plTitle")+"</h3><table class='mini'>"+
+    row(t("salesRev"), P.sales) + row(t("cogs"), P.cogs) + row(t("gross"), gross, true) + row(t("tExpenses"), P.exp) + row(t("netProfit"), net, true) +
+    "</table><p class='sub'>COGS = bechi hui cheezon ki asal lagat (purchase price) — sales − purchases wala galat hisab nahi.</p></div>"+
+    "<div class='grid2'><div class='stat'><div class='lbl'>"+t("receivables")+"</div><div class='val green'>"+money(recv)+"</div></div><div class='stat'><div class='lbl'>"+t("payables")+"</div><div class='val amber'>"+money(paya)+"</div></div></div>"+
+    "<div class='card' style='margin-top:12px'><h3 style='margin-top:0'>📦 "+t("stockReport")+"</h3><table class='mini'>"+
+    DB.items.map(function(it){ return "<tr><td>"+esc(it.name)+"</td><td class='r'>"+itemQty(it)+" × "+money(it.purchasePrice)+"</td><td class='r'>"+money(itemQty(it)*num(it.purchasePrice))+"</td></tr>"; }).join("") +
+    row(t("total"), stockVal, true) + "</table></div>"+
+    "<div class='card'><h3 style='margin-top:0'>🧮 "+t("expByCat")+"</h3><table class='mini'>"+
+    (Object.keys(byCat).length ? Object.keys(byCat).map(function(k){ return row(k, byCat[k]); }).join("") : "<tr><td>"+t("noneYet")+"</td><td></td></tr>") +
+    "</table></div>";
+}
+
+/* ================= PLANS ================= */
+document.querySelectorAll("#planSeg button").forEach(function(b){
+  b.addEventListener("click", function(){ planCycle=b.getAttribute("data-cycle"); document.querySelectorAll("#planSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderPlans(); });
+});
+function renderPlans(){
+  var annual = planCycle==="annual";
+  var plans = [
+    { name:t("planBusiness"), amt: annual?699:59, per: annual?t("perYear"):t("perMonth"), feats:t("bizF"), hot:false },
+    { name:t("planPremium"), amt: annual?999:89, per: annual?t("perYear"):t("perMonth"), feats:t("premF"), hot:true }
+  ];
+  $("planCards").innerHTML =
+    "<div class='card' style='text-align:center'><b>🆓 "+t("freePlan")+"</b></div>" +
+    plans.map(function(p){
+      return "<div class='price-card"+(p.hot?" hot":"")+"'><div class='nm' style='font-size:18px'>"+esc(p.name)+(p.hot?" ⭐":"")+"</div><div class='amt'>AED "+p.amt+"<span style='font-size:15px;color:var(--muted)'>"+esc(p.per)+"</span></div><ul>"+
+      p.feats.map(function(f){ return "<li>"+esc(f)+"</li>"; }).join("")+
+      "</ul><button class='btn wa block' data-plan='"+esc(p.name)+"' type='button'>"+t("activate")+"</button></div>";
+    }).join("");
+  $("planCards").querySelectorAll("[data-plan]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var msg = "Assalam o Alaikum! Main Smart Book ka " + b.getAttribute("data-plan") + " plan (" + (annual?"Annual":"Monthly") + ") activate karna chahta hoon. Meri dukaan: " + (DB.settings.shopName||"—");
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    });
+  });
+}
+
+/* ================= SETTINGS ================= */
+var COUNTRIES = { "Pakistan":{cur:"PKR",tax:"Sales Tax"}, "UAE":{cur:"AED",tax:"VAT"}, "India":{cur:"INR",tax:"GST"}, "USA":{cur:"USD",tax:"Sales Tax"}, "UK":{cur:"GBP",tax:"VAT"} };
+function renderSettings(){
+  var s = DB.settings;
+  $("settingsForm").innerHTML =
+    "<h3 style='margin-top:0'>⚙️ "+t("settings")+"</h3>"+
+    "<label class='fl'>"+t("shopName")+"</label><input class='f' id='stShop' value='"+esc(s.shopName)+"' />"+
+    "<label class='fl'>"+t("country")+"</label><select class='f' id='stCountry'>"+ Object.keys(COUNTRIES).map(function(c){ return "<option"+(c===s.country?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("currency")+"</label><select class='f' id='stCur'>"+ ["PKR","AED","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("taxName")+"</label><input class='f' id='stTaxName' value='"+esc(s.taxName)+"' />"+
+    "<label class='fl'>"+t("taxRate")+"</label><input class='f' id='stTaxRate' type='number' inputmode='decimal' value='"+s.taxRate+"' />"+
+    "<label class='fl'>"+t("shopPhone")+"</label><input class='f' id='stPhone' inputmode='tel' value='"+esc(s.phone)+"' />"+
+    "<label class='fl'>"+t("shopAddr")+"</label><input class='f' id='stAddr' value='"+esc(s.address)+"' />"+
+    "<label class='fl'>"+t("openCash")+"</label><input class='f' id='stCash' type='number' inputmode='decimal' value='"+s.openingCash+"' />"+
+    "<label class='fl'>"+t("openBank")+"</label><input class='f' id='stBank' type='number' inputmode='decimal' value='"+s.openingBank+"' />"+
+    "<label class='fl'>"+t("language")+"</label><select class='f' id='stLang'><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='en'"+(s.lang==="en"?" selected":"")+">English</option></select>"+
+    "<div class='savezone'><button class='btn block' id='stSave' type='button'>"+t("save")+"</button></div><div id='secBox'></div><div id='dpBox'></div>";
+  $("stCountry").addEventListener("change", function(){ var c = COUNTRIES[this.value]; if(c){ $("stCur").value = c.cur; $("stTaxName").value = c.tax; } });
+  $("stSave").onclick = function(){
+    s.shopName = $("stShop").value.trim(); s.country = $("stCountry").value; s.currency = $("stCur").value;
+    s.taxName = $("stTaxName").value.trim()||"Tax"; s.taxRate = num($("stTaxRate").value);
+    s.phone = $("stPhone").value.trim(); s.address = $("stAddr").value.trim();
+    s.openingCash = num($("stCash").value); s.openingBank = num($("stBank").value); s.lang = $("stLang").value; s.setupDone = true;
+    save(); requestPersist(); toast(t("settingsSaved")); render();
+  };
+  renderSecurity();
+  renderDataProtection();
+}
+/* ================= SETTINGS — SECURITY (PIN) ================= */
+function renderSecurity(){
+  var box = $("secBox"); if(!box) return;
+  var al = SEC.autoLockMin == null ? 5 : SEC.autoLockMin;
+  function alOpts(){ return [[1,t("al1")],[5,t("al5")],[15,t("al15")],[0,t("alOff")]].map(function(o){ return "<option value='"+o[0]+"'"+(Number(al)===o[0]?" selected":"")+">"+o[1]+"</option>"; }).join(""); }
+  if(!SEC.enabled){
+    box.innerHTML =
+      "<h3 style='margin:18px 0 8px'>"+t("secTitle")+"</h3><div class='note'>"+t("secNote")+"</div>"+
+      "<label class='fl'>"+t("pinNew")+"</label><input class='f' id='secNew' type='password' inputmode='numeric' autocomplete='off' maxlength='6' />"+
+      "<label class='fl'>"+t("pinConfirm")+"</label><input class='f' id='secNew2' type='password' inputmode='numeric' autocomplete='off' maxlength='6' />"+
+      "<button class='btn block' id='secSetBtn' type='button'>🔒 "+t("pinSetBtn")+"</button>";
+    $("secSetBtn").onclick = function(){
+      var p1 = $("secNew").value.trim(), p2 = $("secNew2").value.trim();
+      if(!/^\d{4,6}$/.test(p1)){ toast(t("pinShort"), true); return; }
+      if(p1 !== p2){ toast(t("pinMismatch"), true); return; }
+      confirmBox(t("pinWarn"), function(){
+        var saltH = randB64(16), saltE = randB64(16);
+        pinVerifier(p1, saltH).then(function(hash){
+          return pinEncKey(p1, saltE).then(function(key){
+            SEC = { enabled:true, saltH:saltH, hash:hash, saltE:saltE, autoLockMin:5 };
+            saveSec(); unlockedKey = key; save(); /* encrypts existing data in place — nothing is lost */
+            $("hdrLock").style.display = "";
+            toast(t("pinSetOk")); render();
+          });
+        }).catch(function(){ toast("Error — dobara koshish karein", true); });
+      });
+    };
+  } else {
+    box.innerHTML =
+      "<h3 style='margin:18px 0 8px'>"+t("secTitle")+" ✓</h3><div class='note'>"+t("secNote")+"</div>"+
+      "<label class='fl'>"+t("autoLockLbl")+"</label><select class='f' id='secAuto'>"+alOpts()+"</select>"+
+      "<button class='btn block' id='secLockBtn' type='button' style='margin-bottom:14px'>"+t("lockNow")+"</button>"+
+      "<label class='fl'>"+t("pinOld")+"</label><input class='f' id='secOld' type='password' inputmode='numeric' autocomplete='off' maxlength='6' />"+
+      "<label class='fl'>"+t("pinNew")+"</label><input class='f' id='secNew' type='password' inputmode='numeric' autocomplete='off' maxlength='6' />"+
+      "<label class='fl'>"+t("pinConfirm")+"</label><input class='f' id='secNew2' type='password' inputmode='numeric' autocomplete='off' maxlength='6' />"+
+      "<div class='btnrow'><button class='btn' id='secChangeBtn' type='button'>"+t("pinChangeBtn")+"</button><button class='btn red' id='secRemoveBtn' type='button'>"+t("pinRemoveBtn")+"</button></div>";
+    $("secAuto").addEventListener("change", function(){ SEC.autoLockMin = Number(this.value); saveSec(); toast(t("saved")); });
+    $("secLockBtn").onclick = function(){ lockApp(); };
+    function verifyOld(cb){
+      var old = $("secOld").value.trim();
+      if(!/^\d{4,6}$/.test(old)){ toast(t("pinShort"), true); return; }
+      pinVerifier(old, SEC.saltH).then(function(h){ if(h !== SEC.hash){ toast(t("pinWrong"), true); return; } cb(old); }).catch(function(){ toast("Error", true); });
+    }
+    $("secChangeBtn").onclick = function(){
+      var p1 = $("secNew").value.trim(), p2 = $("secNew2").value.trim();
+      if(!/^\d{4,6}$/.test(p1)){ toast(t("pinShort"), true); return; }
+      if(p1 !== p2){ toast(t("pinMismatch"), true); return; }
+      verifyOld(function(){
+        var saltH = randB64(16), saltE = randB64(16);
+        pinVerifier(p1, saltH).then(function(hash){
+          return pinEncKey(p1, saltE).then(function(key){
+            SEC = { enabled:true, saltH:saltH, hash:hash, saltE:saltE, autoLockMin:SEC.autoLockMin };
+            saveSec(); unlockedKey = key; save(); /* re-encrypt with the new PIN */
+            toast(t("pinChanged")); render();
+          });
+        }).catch(function(){ toast("Error", true); });
+      });
+    };
+    $("secRemoveBtn").onclick = function(){
+      verifyOld(function(){
+        SEC = { enabled:false, autoLockMin:5 };
+        saveSec(); unlockedKey = null;
+        try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){} /* back to plain storage, data preserved */
+        $("hdrLock").style.display = "none";
+        toast(t("pinRemoved")); render();
+      });
+    };
+  }
+}
+
+/* ================= MORE RENDER ================= */
+function renderMore(){
+  var vis = document.querySelector(".subview:not([style*='none'])");
+  renderPurchases(); renderExpenses(); renderReturns();
+  if($("sub-reports").style.display!=="none") renderReports();
+  if($("sub-plans").style.display!=="none") renderPlans();
+  if($("sub-backup").style.display!=="none") renderBackupStatus();
+  if($("sub-settings").style.display!=="none") renderSettings();
+}
+
+/* ================= PDF (jsPDF, iPhone-safe) ================= */
+function sharePDF(doc, filename){
+  try{
+    var blob = doc.output("blob");
+    var file = null;
+    try{ file = new File([blob], filename, { type:"application/pdf" }); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({ files:[file] })){
+      navigator.share({ files:[file], title: filename }).catch(function(){ fallbackOpen(blob); });
+    } else { fallbackOpen(blob); }
+  }catch(e){ toast(t("shareFail"), true); }
+  function fallbackOpen(blob){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = filename; a.target = "_blank"; a.rel="noopener";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ window.open(url, "_blank"); }, 350);
+    setTimeout(function(){ document.body.removeChild(a); }, 1200);
+  }
+}
+function pdfHeader(doc, title){
+  var s = DB.settings;
+  doc.setFillColor(2,132,199); doc.rect(0,0,210,30,"F");
+  doc.setTextColor(255,255,255); doc.setFontSize(17); doc.setFont("helvetica","bold");
+  doc.text(s.shopName || "Smart Book", 14, 13);
+  doc.setFontSize(9.5); doc.setFont("helvetica","normal");
+  doc.text([s.address||"", s.phone||""].filter(Boolean).join("  ·  "), 14, 20);
+  doc.setFontSize(13); doc.text(title, 14, 40);
+  doc.setTextColor(20,20,20);
+  return 48;
+}
+function billPDF(b){
+  var _hb = hideBal; hideBal = false; /* explicit tap: PDF always shows real amounts */
+  if(!window.jspdf){ hideBal = _hb; toast("PDF library load nahi hui — internet check karein", true); return; }
+  var doc = new window.jspdf.jsPDF();
+  var y = pdfHeader(doc, "Invoice — Bill #"+b.no);
+  doc.setFontSize(10.5);
+  doc.text("Customer: " + (b.customerName||"Walk-in"), 14, y); doc.text("Date: " + b.date, 150, y); y += 8;
+  doc.setFont("helvetica","bold"); doc.text("Item", 14, y); doc.text("Qty", 118, y); doc.text("Rate", 140, y); doc.text("Amount", 172, y); doc.setFont("helvetica","normal"); y += 3;
+  doc.line(14, y, 196, y); y += 6;
+  b.lines.forEach(function(l){ doc.text(String(l.name).slice(0,42), 14, y); doc.text(String(l.qty), 118, y); doc.text(money(l.rate), 140, y); doc.text(money(l.qty*l.rate), 172, y); y += 6; });
+  y += 2; doc.line(14, y, 196, y); y += 7;
+  doc.text("Subtotal: " + money(b.subtotal), 130, y); y += 6;
+  if(num(b.discount)>0){ doc.text("Discount: -" + money(b.discount), 130, y); y += 6; }
+  if(num(b.tax)>0){ doc.text(DB.settings.taxName + ": " + money(b.tax), 130, y); y += 6; }
+  doc.setFont("helvetica","bold"); doc.text("Total: " + money(b.total), 130, y); y += 6; doc.setFont("helvetica","normal");
+  doc.text("Paid: " + money(b.paid) + "   Balance: " + money(num(b.total)-num(b.paid)), 130, y); y += 12;
+  doc.setFontSize(9); doc.text("Thank you! — " + (DB.settings.shopName||"Smart Book"), 14, y);
+  sharePDF(doc, "bill-"+b.no+".pdf");
+  hideBal = _hb;
+}
+function statementPDF(p, type, rows, bal){
+  var _hb = hideBal; hideBal = false; /* explicit tap: PDF always shows real amounts */
+  if(!window.jspdf){ hideBal = _hb; toast("PDF library load nahi hui — internet check karein", true); return; }
+  var doc = new window.jspdf.jsPDF();
+  var y = pdfHeader(doc, "Statement — " + p.name);
+  doc.setFontSize(10.5);
+  doc.text("Phone: " + (p.phone||"—"), 14, y); doc.text("Date: " + todayStr(), 150, y); y += 9;
+  doc.setFont("helvetica","bold"); doc.text("Date", 14, y); doc.text("Details", 42, y); doc.text("Amount", 150, y); doc.text("Balance", 176, y); doc.setFont("helvetica","normal"); y += 3;
+  doc.line(14, y, 196, y); y += 6;
+  var run = 0;
+  rows.forEach(function(r){
+    run += r.amount;
+    if(y > 275){ doc.addPage(); y = 20; }
+    doc.text(String(r.date||""), 14, y); doc.text(String(r.label).slice(0,48), 42, y); doc.text(money(r.amount), 150, y); doc.text(money(run), 176, y); y += 6;
+  });
+  y += 3; doc.line(14, y, 196, y); y += 8;
+  doc.setFont("helvetica","bold"); doc.setFontSize(12);
+  doc.text("Balance: " + money(Math.abs(bal)) + (bal>0 ? (type==="customer" ? " (lena hai)" : " (dena hai)") : " (clear)"), 14, y);
+  sharePDF(doc, "statement-" + p.name.replace(/\s+/g,"-") + ".pdf");
+  hideBal = _hb;
+}
+function billWhatsApp(b){
+  var _hb = hideBal; hideBal = false; /* explicit tap: message shows real amounts */
+  var s = DB.settings;
+  var txt = "*" + (s.shopName||"Smart Book") + "*\nBill #" + b.no + " · " + b.date + "\n" +
+    b.lines.map(function(l){ return "• " + l.name + " × " + l.qty + " = " + money(l.qty*l.rate); }).join("\n") +
+    "\n*Total: " + money(b.total) + "*\nPaid: " + money(b.paid) + " · Balance: " + money(num(b.total)-num(b.paid));
+  var cust = DB.customers.filter(function(c){ return c.id===b.customerId; })[0];
+  var ph = cust && cust.phone ? cust.phone.replace(/[^0-9]/g,"") : "";
+  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  hideBal = _hb;
+}
+function statementWhatsApp(p, type, bal){
+  var _hb = hideBal; hideBal = false;
+  var s = DB.settings;
+  var txt = "*" + (s.shopName||"Smart Book") + "*\n" + p.name + " — Balance: *" + money(Math.abs(bal)) + "* " + (bal>0 ? (type==="customer"?"(lena hai)":"(dena hai)") : "(clear)") + "\nMeherbani karke adaigi kar dein. Shukriya!";
+  var ph = (p.phone||"").replace(/[^0-9]/g,"");
+  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  hideBal = _hb;
+}
+
+/* ================= DATA PROTECTION: backup reminder, home-screen, persistent storage ================= */
+var DP_BK_SNOOZE = "smartbook_backup_snooze_until", DP_INST_DISMISS = "smartbook_install_dismiss_until";
+function dpGet(k){ try{ return Number(localStorage.getItem(k)) || 0; }catch(e){ return 0; } }
+function dpSet(k, v){ try{ localStorage.setItem(k, String(v)); }catch(e){} }
+var deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredInstallPrompt = e; if(currentView==="dash" && !isLocked) renderDash(); });
+window.addEventListener("appinstalled", function(){ dpSet(DP_INST_DISMISS, Date.now() + 3650*86400000); deferredInstallPrompt = null; if(!isLocked) render(); });
+function isInstalled(){ try{ if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true; }catch(e){} return window.navigator.standalone === true; }
+function hasAnyData(){ return (DB.customers.length + DB.suppliers.length + DB.items.length + DB.bills.length + DB.purchases.length + DB.expenses.length + DB.entries.length + DB.returns.length) > 0; }
+function lastBackupTs(){ return num(DB.settings.lastBackupAt); }
+function backupIsDue(){ if(!hasAnyData()) return false; var lb = lastBackupTs(); if(!lb) return true; return (Date.now() - lb) > 30*86400000; }
+function backupBannerVisible(){ return !isLocked && DB.settings.setupDone && backupIsDue() && Date.now() >= dpGet(DP_BK_SNOOZE); }
+function installBannerVisible(){ return !isLocked && DB.settings.setupDone && !isInstalled() && Date.now() >= dpGet(DP_INST_DISMISS); }
+function requestPersist(){ try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().then(function(){}).catch(function(){}); }catch(e){} }
+function fmtBytes(n){ if(n == null || isNaN(n)) return "—"; if(n < 1024) return n + " B"; if(n < 1048576) return (n/1024).toFixed(1) + " KB"; return (n/1048576).toFixed(1) + " MB"; }
+function fmtBackupDate(){
+  var lb = lastBackupTs(); if(!lb) return t("dpNever");
+  var d = new Date(lb), days = Math.floor((Date.now() - lb)/86400000);
+  var ds = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  return ds + (days <= 0 ? " (" + t("dpToday") + ")" : " (" + days + " " + t("dpDaysAgo") + ")");
+}
+function buildBackupPayload(){
+  /* Returns a Promise of the file text. If a PIN is set, the backup file itself is
+     PIN-encrypted (self-contained: salts travel with the file, PIN never does). */
+  DB.settings.lastBackupAt = Date.now();
+  var plain = JSON.stringify(DB, null, 2);
+  if(SEC.enabled && unlockedKey){
+    var iv = new Uint8Array(12); crypto.getRandomValues(iv);
+    return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, unlockedKey, new TextEncoder().encode(plain)).then(function(ct){
+      return JSON.stringify({ __sb_enc_backup:1, v:1, saltH:SEC.saltH, hash:SEC.hash, saltE:SEC.saltE, iv:b64enc(iv.buffer), ct:b64enc(ct) }, null, 2);
+    }).catch(function(){ return plain; });
+  }
+  return Promise.resolve(plain);
+}
+function downloadTextFile(text, filename){
+  var blob = new Blob([text], { type:"application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a"); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+}
+function doExportBackup(){
+  if(isLocked) return; /* backup export only while unlocked */
+  buildBackupPayload().then(function(text){
+    downloadTextFile(text, "smartbook-backup-" + todayStr() + ".json");
+    save(); /* persists lastBackupAt (encrypted at rest when PIN is on) */
+    toast(t("dpBackupSaved"));
+    render(); if(currentView==="party") renderParty(); if(currentView==="item") renderItem();
+  });
+}
+function doShareBackup(){
+  if(isLocked) return;
+  buildBackupPayload().then(function(text){
+    var file = null;
+    try{ file = new File([new Blob([text], { type:"application/json" })], "smartbook-backup-" + todayStr() + ".json", { type:"application/json" }); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({ files:[file] })){
+      navigator.share({ files:[file], title:"Smart Book Backup" }).then(function(){
+        save(); toast(t("dpBackupSaved")); render();
+      }).catch(function(){ /* user cancelled the share sheet — not counted as a backup */ });
+    } else {
+      downloadTextFile(text, "smartbook-backup-" + todayStr() + ".json");
+      save(); toast(t("dpShareFail")); render();
+    }
+    if(currentView==="party") renderParty(); if(currentView==="item") renderItem();
+  });
+}
+function openInstallHelp(){
+  if(deferredInstallPrompt){
+    var p = deferredInstallPrompt; deferredInstallPrompt = null;
+    p.prompt();
+    if(p.userChoice) p.userChoice.then(function(ch){ if(ch && ch.outcome==="accepted") dpSet(DP_INST_DISMISS, Date.now() + 3650*86400000); render(); }).catch(function(){});
+    return;
+  }
+  var ua = navigator.userAgent || "", ios = /iphone|ipad|ipod/i.test(ua);
+  openSheet(
+    "<h3>"+t("dpInstTitle")+"</h3><div class='note'>"+t("dpInstallWhy")+"</div>"+
+    "<p style='font-weight:700'>"+(ios ? "🍎 " : "🤖 ")+t(ios ? "dpInstIos" : "dpInstAnd")+"</p>"+
+    "<p class='sub'>"+t(ios ? "dpInstAnd" : "dpInstIos")+"</p>"+
+    "<p class='sub'>"+t("dpInstNote")+"</p>"+
+    "<div class='savezone'><button class='btn block' id='instOk' type='button'>OK</button></div>"
+  );
+  $("instOk").onclick = closeSheet;
+}
+function fillStorageStatus(el){
+  if(!el) return;
+  if(!navigator.storage){ el.textContent = "—"; return; }
+  var p1 = (navigator.storage.persisted ? navigator.storage.persisted() : Promise.resolve(false)).catch(function(){ return false; });
+  var p2 = (navigator.storage.estimate ? navigator.storage.estimate() : Promise.resolve(null)).catch(function(){ return null; });
+  Promise.all([p1, p2]).then(function(r){
+    var txt = r[0] ? t("dpPersistedYes") : t("dpPersistedNo");
+    if(r[1] && r[1].usage != null) txt += " · " + t("dpUsageLbl") + ": " + fmtBytes(r[1].usage);
+    el.textContent = txt;
+  }).catch(function(){ el.textContent = "—"; });
+}
+function renderDataProtection(){
+  var box = $("dpBox"); if(!box) return;
+  box.innerHTML =
+    "<h3 style='margin:18px 0 8px'>"+t("dpTitle")+"</h3><div class='note'>"+t("dpPhone")+"</div>"+
+    "<table class='mini'>"+
+    "<tr><td>💾 "+t("dpLastBackup")+"</td><td class='r' style='font-weight:800'>"+esc(fmtBackupDate())+"</td></tr>"+
+    "<tr><td>🔒 "+t("dpPinLbl")+"</td><td class='r' style='font-weight:800'>"+(SEC.enabled ? t("dpOn") : t("dpOff"))+"</td></tr>"+
+    "<tr><td>📲 Home Screen</td><td class='r' style='font-weight:800'>"+(isInstalled() ? t("dpInstalledTxt") : t("dpNotInstalledTxt"))+"</td></tr>"+
+    "<tr><td>💽 "+t("dpStorageLbl")+"</td><td class='r' id='dpStorageCell' style='max-width:58%'>…</td></tr>"+
+    "</table>"+
+    "<p class='sub'>"+t("dpBackupRule")+"</p>"+
+    "<div class='btnrow'><button class='btn' id='dpExportBtn' type='button'>"+t("dpDownload")+"</button><button class='btn ghost' id='dpShareBtn' type='button'>"+t("dpShare")+"</button></div>"+
+    (isInstalled() ? "" : "<button class='btn ghost block' id='dpInstallBtn' type='button' style='margin-top:8px'>"+t("dpInstallBtn")+"</button>")+
+    "<div class='note' style='margin-top:12px'>"+t("restoreNote")+"</div>"+
+    "<button class='btn ghost block' id='dpRestoreBtn' type='button'>"+t("dpRestoreBtn")+"</button>"+
+    "<div class='note' style='margin-top:12px'><b>"+t("dpCloudLbl")+"</b><br/>"+t("dpCloudTxt")+"<br/><button class='btn ghost' id='dpPlansBtn' type='button' style='margin-top:8px'>"+t("dpPlansBtn")+"</button></div>";
+  fillStorageStatus($("dpStorageCell"));
+  $("dpExportBtn").onclick = function(){ doExportBackup(); };
+  $("dpShareBtn").onclick = function(){ doShareBackup(); };
+  var ib = $("dpInstallBtn"); if(ib) ib.onclick = function(){ openInstallHelp(); };
+  $("dpRestoreBtn").onclick = function(){ showSub("backup"); };
+  $("dpPlansBtn").onclick = function(){ showSub("plans"); };
+}
+function renderBackupStatus(){
+  var el = $("backupStatus"); if(!el) return;
+  el.innerHTML = "<div class='card'><div class='nm'>💾 "+t("dpLastBackup")+": "+esc(fmtBackupDate())+"</div><div class='sub' style='margin-top:4px'>"+(backupIsDue() ? t("dpBackupDueTxt") : t("dpBackupOkTxt"))+"</div><div class='sub' style='margin-top:4px'>"+t("dpBackupRule")+"</div></div>";
+}
+/* ---- Backup restore (plain JSON + PIN-encrypted backup files) ---- */
+function applyRestoredDB(d, done){
+  if(!d || !d.settings || !Array.isArray(d.customers)) { toast(t("importBad"), true); return; }
+  if(d.settings.lastBackupAt == null) d.settings.lastBackupAt = 0;
+  DB = d;
+  save(); toast(t("importOk"));
+  if(done) done();
+  render(); if(currentView==="party") renderParty(); if(currentView==="item") renderItem();
+}
+function openRestorePinSheet(env, done){
+  openSheet(
+    "<h3>"+t("restoreTitle")+"</h3><p class='sub'>"+t("restorePinHelp")+"</p>"+
+    "<label class='fl'>"+t("restorePinLbl")+"</label><input class='f' id='rpPin' type='password' inputmode='numeric' autocomplete='off' maxlength='6' />"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='rpCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='rpGo' type='button'>"+t("restoreGo")+"</button></div></div>"
+  );
+  $("rpCancel").onclick = closeSheet;
+  $("rpGo").onclick = function(){
+    var pin = $("rpPin").value.trim();
+    if(!/^\d{4,6}$/.test(pin)){ toast(t("pinShort"), true); return; }
+    pinVerifier(pin, env.saltH).then(function(h){
+      if(env.hash && h !== env.hash) throw new Error("wrong");
+      return pinEncKey(pin, env.saltE);
+    }).then(function(key){
+      return crypto.subtle.decrypt({ name:"AES-GCM", iv:new Uint8Array(b64dec(env.iv)) }, key, b64dec(env.ct)).then(function(pt){
+        var d = JSON.parse(new TextDecoder().decode(pt));
+        /* Keep the same PIN protection on this phone: same salts/verifier, data re-encrypted at rest. */
+        SEC = { enabled:true, saltH:env.saltH, hash:env.hash, saltE:env.saltE, autoLockMin:5 };
+        saveSec(); unlockedKey = key; isLocked = false;
+        $("lockScreen").classList.remove("open"); $("hdrLock").style.display = "";
+        closeSheet();
+        applyRestoredDB(d, done);
+      });
+    }).catch(function(){ toast(t("restoreWrong"), true); });
+  };
+}
+function handleBackupFile(f, done){
+  if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var d = JSON.parse(rd.result);
+      if(d && d.ct && d.saltE && (d.__sb_enc_backup===1 || d.__sb_enc===1)){ openRestorePinSheet(d, done); return; }
+      applyRestoredDB(d, done);
+    }catch(e){ toast(t("importBad"), true); }
+  };
+  rd.readAsText(f);
+}
+
+/* ================= BACKUP ================= */
+$("btnExport").addEventListener("click", function(){ doExportBackup(); });
+$("btnShareBackup").addEventListener("click", function(){ doShareBackup(); });
+$("btnImportPick").addEventListener("click", function(){ $("importFile").click(); });
+$("importFile").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  handleBackupFile(f, null);
+  this.value = "";
+});
+
+/* ================= LANG TOGGLE ================= */
+$("langToggle").addEventListener("click", function(){
+  DB.settings.lang = DB.settings.lang==="ru" ? "en" : "ru";
+  save(); render();
+  if(currentView==="party") renderParty();
+  if(currentView==="item") renderItem();
+});
+
+/* ================= FIRST-RUN SETUP ================= */
+function openSetup(){
+  var s = DB.settings;
+  openSheet(
+    "<h3>"+t("setupTitle")+"</h3><p class='sub'>"+t("setupSub")+"</p>"+
+    "<div class='note'>"+t("dataNote")+"</div>"+
+    "<label class='fl'>"+t("shopName")+" *</label><input class='f' id='suShop' value='"+esc(s.shopName)+"' />"+
+    "<label class='fl'>"+t("country")+"</label><select class='f' id='suCountry'>"+ Object.keys(COUNTRIES).map(function(c){ return "<option"+(c===s.country?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("currency")+"</label><select class='f' id='suCur'>"+ ["PKR","AED","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("taxName")+"</label><input class='f' id='suTaxName' value='"+esc(s.taxName)+"' />"+
+    "<label class='fl'>"+t("taxRate")+"</label><input class='f' id='suTaxRate' type='number' inputmode='decimal' value='"+s.taxRate+"' />"+
+    "<label class='fl'>"+t("shopPhone")+"</label><input class='f' id='suPhone' inputmode='tel' value='"+esc(s.phone)+"' />"+
+    "<label class='fl'>"+t("shopAddr")+"</label><input class='f' id='suAddr' value='"+esc(s.address)+"' />"+
+    "<label class='fl'>"+t("openCash")+"</label><input class='f' id='suCash' type='number' inputmode='decimal' value='"+s.openingCash+"' />"+
+    "<label class='fl'>"+t("openBank")+"</label><input class='f' id='suBank' type='number' inputmode='decimal' value='"+s.openingBank+"' />"+
+    "<label class='fl'>"+t("language")+"</label><select class='f' id='suLang'><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='en'"+(s.lang==="en"?" selected":"")+">English</option></select>"+
+    "<p class='sub'>"+t("setupLater")+"</p>"+
+    "<div class='savezone'><button class='btn block' id='suStart' type='button' style='min-height:52px;font-size:17px'>"+t("startBtn")+"</button>"+
+    "<div style='text-align:center;margin:14px 0 8px;color:var(--muted);font-size:13px;font-weight:700'>— ya / or —</div>"+
+    "<button class='btn ghost block' id='suRestore' type='button' style='min-height:50px'>📥 "+t("restoreBtn")+"</button>"+
+    "<p class='sub' style='margin-top:8px'>"+t("restoreHelp")+"</p>"+
+    "<input type='file' id='suFile' accept='application/json,.json' style='display:none' /></div>"
+  );
+  $("suRestore").onclick = function(){ $("suFile").click(); };
+  $("suFile").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    handleBackupFile(f, function(){ closeSheet(); });
+    this.value = "";
+  });
+  $("suCountry").addEventListener("change", function(){ var c = COUNTRIES[this.value]; if(c){ $("suCur").value = c.cur; $("suTaxName").value = c.tax; } });
+  $("suStart").onclick = function(){
+    var name = $("suShop").value.trim();
+    if(!name){ toast(t("shopName")+" *", true); return; }
+    s.shopName = name; s.country = $("suCountry").value; s.currency = $("suCur").value;
+    s.taxName = $("suTaxName").value.trim()||"Tax"; s.taxRate = num($("suTaxRate").value);
+    s.phone = $("suPhone").value.trim(); s.address = $("suAddr").value.trim();
+    s.openingCash = num($("suCash").value); s.openingBank = num($("suBank").value); s.lang = $("suLang").value; s.setupDone = true;
+    save(); requestPersist(); closeSheet(); toast(t("saved")); render();
+  };
+}
+
+/* ================= VIEW RENDER HOOKS ================= */
+var _render = render;
+render = function(){
+  _render();
+  if(currentView==="party") renderParty();
+  if(currentView==="item") renderItem();
+};
+
+/* ================= SECURITY WIRING: eye toggle, lock button, auto-lock ================= */
+$("eyeToggle").addEventListener("click", function(){
+  hideBal = !hideBal;
+  try{ localStorage.setItem("smartbook_hidebal", hideBal ? "1" : "0"); }catch(e){}
+  this.style.opacity = hideBal ? ".55" : "1";
+  toast(hideBal ? t("hideOn") : t("hideOff"));
+  render();
+  if(currentView==="party") renderParty();
+  if(currentView==="item") renderItem();
+});
+$("eyeToggle").style.opacity = hideBal ? ".55" : "1";
+$("hdrLock").addEventListener("click", function(){ lockApp(); });
+$("lockBtn").addEventListener("click", tryUnlock);
+$("lockPin").addEventListener("keydown", function(e){ if(e.key==="Enter") tryUnlock(); });
+$("lockPin").addEventListener("input", function(){ this.value = this.value.replace(/[^0-9]/g,"").slice(0,6); });
+var lastActivity = Date.now(), hiddenAt = 0;
+["pointerdown","keydown","touchstart"].forEach(function(ev){
+  document.addEventListener(ev, function(){ lastActivity = Date.now(); }, { passive:true });
+});
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){ hiddenAt = Date.now(); }
+  else if(hiddenAt && Date.now() - hiddenAt > 60000){ hiddenAt = 0; lockApp(); }
+});
+setInterval(function(){
+  if(SEC.enabled && !isLocked && SEC.autoLockMin > 0 && Date.now() - lastActivity > SEC.autoLockMin * 60000) lockApp();
+}, 5000);
+
+/* ================= INIT ================= */
+requestPersist();
+if(SEC.enabled){
+  /* Data on this device is encrypted — nothing renders until the PIN unlocks it. */
+  isLocked = true;
+  render();
+  showLock();
+} else {
+  render();
+  if(!DB.settings.setupDone){ openSetup(); }
+}
+</script>
+</body>
+</html>
