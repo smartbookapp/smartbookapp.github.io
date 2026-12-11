@@ -184,6 +184,14 @@
   .bar{ width:13px; border-radius:5px 5px 0 0; min-height:2px; }
   .bar.inc{ background:var(--green); } .bar.exp{ background:var(--red); }
   .barLbl{ font-size:11px; color:var(--muted); font-weight:700; }
+  /* AI Assistant */
+  .aiFab{ position:fixed; right:16px; bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 16px); z-index:55; width:60px; height:60px; border-radius:50%; border:0; background:linear-gradient(135deg,var(--sky),var(--sky2)); color:#fff; font-size:27px; box-shadow:0 8px 22px rgba(2,132,199,.45); }
+  .aiMic{ width:92px; height:92px; border-radius:50%; border:0; background:linear-gradient(135deg,var(--sky),var(--sky2)); color:#fff; font-size:42px; box-shadow:0 8px 22px rgba(2,132,199,.4); display:block; margin:8px auto; }
+  .aiMic.listening{ background:linear-gradient(135deg,#dc2626,#f97316); animation:aiPulse 1s infinite; }
+  @keyframes aiPulse{ 0%{ transform:scale(1); } 50%{ transform:scale(1.09); } 100%{ transform:scale(1); } }
+  .aiChip{ display:block; width:100%; text-align:left; background:var(--sky-soft); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-weight:650; }
+  .aiConfirm{ border:2px solid var(--sky); border-radius:16px; padding:14px; margin-top:12px; background:var(--card); }
+  .aiResult{ margin-top:12px; }
   .iconbtn{ background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:6px 12px; font-weight:700; min-height:40px; }
 </style>
 </head>
@@ -215,7 +223,8 @@
     <button class="btn ghost block" id="dashHideBtn" type="button" style="margin-bottom:4px"></button>
     <h2 class="sec" data-t="quick"></h2>
     <div class="qa">
-      <button class="primary" id="qaBill" type="button"><span class="ic">🧾</span><span data-t="newBill"></span></button>
+      <button class="primary" id="qaAI" type="button"><span class="ic">🎙️</span><span data-t="aiAssistant"></span></button>
+      <button id="qaBill" type="button"><span class="ic">🧾</span><span data-t="newBill"></span></button>
       <button id="qaUdhar" type="button"><span class="ic">📕</span><span data-t="udhaarDiya"></span></button>
       <button id="qaPaisa" type="button"><span class="ic">💵</span><span data-t="paisaMila"></span></button>
       <button id="qaPurchase" type="button"><span class="ic">📦</span><span data-t="purchase"></span></button>
@@ -426,6 +435,7 @@
   </div>
 </div>
 
+<button class="aiFab" id="aiFab" type="button" aria-label="AI Assistant">🎙️</button>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast"></div>
@@ -553,7 +563,35 @@ var L = {
     impPhotoReading:"Photo parh raha hai…", impPhotoFail:"Photo nahi parhi gayi — internet check karein (pehli dafa internet lazmi hai), saaf aur seedhi photo lagayein, ya neeche paste wala tareeqa istemal karein",
     impPhotoNone:"Photo mein koi customer nahi mila — report wali saaf photo lagayein jis mein naam aur raqam saaf dikhai dein",
     impPhotoCheck:"📸 Photo se ye parha hai — naam/raqam check karke theek kar lein, phir Confirm karein. Galat line 🗑 se hata dein.", impPhotoDel:"line hatayein",
-    calcClear:"C", confDelBin:"Delete karein? Ye Recycle Bin mein chala jayega, wahan se restore ho sakta hai."
+    calcClear:"C", confDelBin:"Delete karein? Ye Recycle Bin mein chala jayega, wahan se restore ho sakta hai.",
+    aiAssistant:"AI Assistant", aiSub:"Bol kar ya likh kar hisaab likhein",
+    aiMicTap:"Bolne ke liye mic dabayein", aiListening:"Sun raha hoon… bol dein 🎙️", aiHeard:"Suna",
+    aiTypePh:"Ya yahan likhein — masalan: Zabi ke khate mein 1000 wasool karo", aiRun:"Chalayein ▶",
+    aiNoVoice:"Is phone/browser par awaz wala option nahi chal raha — neeche likh kar dein, wo bilkul chalega.",
+    aiVoiceDenied:"Mic ki ijazat nahi mili — browser ki settings mein mic allow karein, ya likh kar dein.",
+    aiVoiceErr:"Awaz samajh nahi aayi — dobara bol dein ya likh kar dein.",
+    aiSaveQ:"Save karoon?", aiYesSave:"✅ Haan, save karo", aiCancelled:"Cancel ho gaya — kuch save nahi hua.",
+    aiNewBal:"Naya balance", aiNotFound:"Ye customer khate mein nahi mila", aiCreateQ:"Naya customer bana kar ye entry karoon?",
+    aiCreateBtn:"➕ Naya customer banao", aiWhich:"Kaun sa customer hai? Sahi naam dabayein:",
+    aiNoName:"Customer ka naam bhi bol dein — masalan: 'Zabi ke khate mein 1000 wasool karo'.",
+    aiNoAmount:"Raqam bhi bol dein — kitne?",
+    aiNoUnderstand:"Samajh nahi aaya. Is tarah bol dein:",
+    aiTodayColl:"Aaj ki wasooli (customers se mila)", aiOpenColl:"💰 Poori Collection kholein",
+    aiTopOwing:"Sab se zyada lena hai in se:", aiBalIs:"ka balance hai",
+    aiSpeakOn:"🔊 Awaz mein jawab: ON", aiSpeakOff:"🔇 Awaz mein jawab: OFF",
+    aiHonest:"Ye assistant app ke andar hi chalta hai — koi cloud AI nahi, aap ka hisaab phone se bahar nahi jata. Likh kar command baghair internet ke bhi chalti hai. Har entry save hone se pehle aap se poochha jayega.",
+    aiClose:"Band karein",
+    aiTodaySale:"Aaj ki bikri (sale)", aiProfitToday:"Aaj ka profit", aiProfitMonth:"Is mahine ka profit", aiProfitAll:"Kul profit (shuru se)",
+    aiAlreadyCust:"Ye customer pehle se khate mein hai", aiCustAdded:"Naya customer ban gaya",
+    aiBillNote:"Ye udhaar (credit) bill banega — paisa customer ke khate mein chadh jayega. Save karoon?",
+    aiBillFormOpened:"Bill form khol diya hai — item aur rate check karke Save dabayein",
+    aiStockQtyIs:"Stock mein hai", aiStockAdded:"Stock barha diya gaya", aiItemNotFound:"Ye item stock mein nahi mila",
+    aiCreateItemQ:"Naya item bana kar stock mein daaloon?", aiNoItem:"Item ka naam bhi bol dein — masalan: 'cheeni kitni bachi hai'.",
+    aiNoQty:"Quantity bhi bol dein — kitna add karoon?",
+    aiDaySaleLbl:"Aaj ki bikri", aiSupplierPaid:"ko diye (paisa diya)", aiSupplierUdhar:"se udhaar liya",
+    aiSupplierNotFound:"Ye supplier khate mein nahi mila",
+    aiReminderNote:"WhatsApp khulega, message tayyar milega — bhejna aap ne khud dabana hai, khud-ba-khud nahi jayega.",
+    aiReminderBtn:"🔔 WhatsApp par yaad dahani bhejein"
   },
   en: {
     navHome:"Home", navKhata:"Ledger", navDay:"Day Book", navStock:"Stock", navBills:"Bills", navMore:"More",
@@ -674,7 +712,35 @@ var L = {
     impPhotoReading:"Reading photo…", impPhotoFail:"Could not read the photo — check internet (needed the first time), use a clear straight photo, or use the paste method below",
     impPhotoNone:"No customers found in the photo — attach a clear report photo where names and amounts are visible",
     impPhotoCheck:"📸 This is what the photo read — check and fix names/amounts, then Confirm. Remove wrong lines with 🗑.", impPhotoDel:"remove line",
-    calcClear:"C", confDelBin:"Delete? It will go to the Recycle Bin, where it can be restored."
+    calcClear:"C", confDelBin:"Delete? It will go to the Recycle Bin, where it can be restored.",
+    aiAssistant:"AI Assistant", aiSub:"Speak or type to record hisaab",
+    aiMicTap:"Tap the mic and speak", aiListening:"Listening… speak now 🎙️", aiHeard:"Heard",
+    aiTypePh:"Or type here — e.g. Zabi ke khate mein 1000 wasool karo", aiRun:"Run ▶",
+    aiNoVoice:"Voice input does not work on this phone/browser — type below instead, that always works.",
+    aiVoiceDenied:"Microphone permission was denied — allow the mic in browser settings, or type instead.",
+    aiVoiceErr:"Could not understand the voice — speak again or type instead.",
+    aiSaveQ:"Save this?", aiYesSave:"✅ Yes, save it", aiCancelled:"Cancelled — nothing was saved.",
+    aiNewBal:"New balance", aiNotFound:"This customer is not in the khata", aiCreateQ:"Create a new customer and record this entry?",
+    aiCreateBtn:"➕ Create new customer", aiWhich:"Which customer? Tap the right name:",
+    aiNoName:"Please say the customer name too — e.g. 'Zabi ke khate mein 1000 wasool karo'.",
+    aiNoAmount:"Please say the amount too — how much?",
+    aiNoUnderstand:"I did not understand. Try saying it like this:",
+    aiTodayColl:"Today's collection (received from customers)", aiOpenColl:"💰 Open full Collection",
+    aiTopOwing:"Biggest amounts owed by:", aiBalIs:"balance is",
+    aiSpeakOn:"🔊 Spoken reply: ON", aiSpeakOff:"🔇 Spoken reply: OFF",
+    aiHonest:"This assistant runs inside the app — no cloud AI, your hisaab never leaves the phone. Typed commands work offline too. You will always be asked before any entry is saved.",
+    aiClose:"Close",
+    aiTodaySale:"Today's sales", aiProfitToday:"Today's profit", aiProfitMonth:"This month's profit", aiProfitAll:"Total profit (all time)",
+    aiAlreadyCust:"This customer already exists in the khata", aiCustAdded:"New customer created",
+    aiBillNote:"This will be a credit (udhaar) bill — the amount goes on the customer's khata. Save it?",
+    aiBillFormOpened:"Bill form opened — check item and rate, then tap Save",
+    aiStockQtyIs:"In stock", aiStockAdded:"Stock increased", aiItemNotFound:"This item is not in stock",
+    aiCreateItemQ:"Create a new item and add it to stock?", aiNoItem:"Please say the item name too — e.g. 'cheeni kitni bachi hai'.",
+    aiNoQty:"Please say the quantity too — how much should I add?",
+    aiDaySaleLbl:"Today's sale", aiSupplierPaid:"paid to supplier", aiSupplierUdhar:"credit taken from supplier",
+    aiSupplierNotFound:"This supplier is not in the khata",
+    aiReminderNote:"WhatsApp will open with the message ready — you tap send yourself, it never sends automatically.",
+    aiReminderBtn:"🔔 Send WhatsApp reminder"
   }
 };
 function t(k){ var lang = DB.settings.lang || "ru"; return (L[lang] && L[lang][k]) || L.ru[k] || k; }
@@ -3344,6 +3410,583 @@ function doImportEntries(){
   toast(msg);
   render();
 }
+
+
+/* ================= AI ASSISTANT (voice + text command, on-device) =================
+   Honest scope: a command parser inside the app — no cloud AI, nothing leaves
+   the phone. Voice uses the browser's Web Speech API when available; typing
+   always works. EVERY save needs tap-confirmation first. Commands that cannot
+   be safely completed by voice alone open the right form prefilled instead. */
+var aiPending = null, aiRec = null, aiSpeakOn = true;
+function aiNorm(s){
+  s = String(s||"").toLowerCase();
+  s = s.replace(/[۰-۹]/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+       .replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
+  var ur = {"وصول":" wasool ","ادھار":" udhaar ","دیا":" diya ","ملا":" mila ","پیسہ":" paisa ","پیسے":" paisa ",
+    "بیلنس":" balance ","کتنا":" kitna ","ہے":" hai ","آج":" aaj ","کلیکشن":" collection ","کس":" kis ","سے":" se ",
+    "لینا":" lena ","دکھاؤ":" dikhao ","کرو":" karo ","میں":" mein ","کے":" ke ","کو":" ko ","ہزار":" hazaar ",
+    "سو":" so ","لاکھ":" lakh ","روپے":" rupay ","درہم":" dirham ","کھاتے":" khate ","کھاتا":" khata ","بتاؤ":" batao ",
+    "خرچہ":" kharcha ","نیا":" naya ","نيا":" naya ","کسٹمر":" customer ","نمبر":" number ","سپلائر":" supplier ","بھیج":" bhejo ","بکری":" bikri ","منافع":" munafa ","یاد دہانی":" yaad dahani ","نیا":" naya ","بل":" bill ",
+    "اسٹاک":" stock ","بھیجو":" bhejo ","کھولو":" kholo ","دو":" do "};
+  for(var k in ur) s = s.split(k).join(ur[k]);
+  return s.replace(/['’`]/g,"").replace(/\s+/g," ").trim();
+}
+var AI_NUMWORDS = { ek:1, aik:1, one:1, do:2, two:2, teen:3, three:3, char:4, four:4, paanch:5, panch:5, five:5,
+  chhe:6, chay:6, six:6, saat:7, seven:7, aath:8, eight:8, nau:9, nine:9, das:10, ten:10, gyarah:11, barah:12,
+  terah:13, chaudah:14, pandrah:15, solah:16, satrah:17, atharah:18, unnees:19, bees:20, twenty:20,
+  tees:30, thirty:30, chaalees:40, forty:40, pachaas:50, fifty:50, saath:60, sixty:60, sattar:70, seventy:70,
+  assi:80, eighty:80, navvay:90, ninety:90 };
+function aiParseAmount(text){
+  var m = text.match(/(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(hazaar|hazaron|thousand|lakh|lac|crore|million)?/);
+  if(m){
+    var v = parseFloat(m[1].replace(/,/g,""));
+    var mult = { hazaar:1000, hazaron:1000, thousand:1000, lakh:100000, lac:100000, crore:10000000, million:1000000 }[m[2]] || 1;
+    if(v>0) return { amount: Math.round(v*mult*100)/100, rest: text.replace(m[0]," ") };
+  }
+  var toks = text.split(" "), total = 0, cur = 0, found = false, used = {};
+  for(var i=0;i<toks.length;i++){
+    var w = toks[i];
+    if(AI_NUMWORDS[w] != null){ cur += AI_NUMWORDS[w]; found = true; used[i] = 1; }
+    else if(w==="so" || w==="hundred"){ cur = (cur||1)*100; found = true; used[i] = 1; }
+    else if(w==="hazaar" || w==="thousand"){ total += (cur||1)*1000; cur = 0; found = true; used[i] = 1; }
+    else if(w==="lakh" || w==="lac"){ total += (cur||1)*100000; cur = 0; found = true; used[i] = 1; }
+    else if(w==="crore"){ total += (cur||1)*10000000; cur = 0; found = true; used[i] = 1; }
+  }
+  if(found && (total+cur)>0){
+    var rest = toks.filter(function(_,i){ return !used[i]; }).join(" ");
+    return { amount: total+cur, rest: rest };
+  }
+  return { amount: 0, rest: text };
+}
+var AI_STOP = {};
+("ke ka ki ko mein me se par khate khata wasool wasooli karo kar do diya mila paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi naya new banao number phone mobile kholo open bill stock kharcha expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao daalo dalo liya diye").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
+function aiCandidateName(rest){
+  var toks = rest.replace(/[^a-z\u0600-\u06FF ]/g," ").split(" ").filter(function(w){ return w && !AI_STOP[w]; });
+  return toks.join(" ").trim();
+}
+function aiTitleCase(s){ return s.split(" ").map(function(w){ return w ? w.charAt(0).toUpperCase()+w.slice(1) : w; }).join(" "); }
+function aiEditDist(a,b){
+  var m=a.length, n=b.length, d=[], i, j;
+  for(i=0;i<=m;i++){ d[i]=[i]; }
+  for(j=0;j<=n;j++){ d[0][j]=j; }
+  for(i=1;i<=m;i++) for(j=1;j<=n;j++)
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a.charAt(i-1)===b.charAt(j-1)?0:1));
+  return d[m][n];
+}
+function aiMatchIn(arr, cand){
+  var c = String(cand||"").toLowerCase().trim(); if(!c) return [];
+  var exact = arr.filter(function(x){ return x.name.toLowerCase().trim()===c; });
+  if(exact.length) return exact;
+  var ct = c.split(" ");
+  var part = arr.filter(function(x){
+    var n = x.name.toLowerCase().trim(), nt = n.split(" ");
+    if(n.indexOf(c)>-1 || c.indexOf(n)>-1) return true;
+    return ct.every(function(w){ return nt.indexOf(w)>-1; }) || nt.every(function(w){ return ct.indexOf(w)>-1; });
+  });
+  if(part.length) return part;
+  if(c.length>=4){
+    return arr.filter(function(x){
+      return x.name.toLowerCase().split(" ").some(function(w){ return w.length>=4 && aiEditDist(w,c)<=2; });
+    });
+  }
+  return [];
+}
+function aiMatchCustomers(cand){ return aiMatchIn(DB.customers, cand); }
+function aiFindInText(arr, text){
+  /* longest known name appearing inside the command text */
+  var best = null;
+  arr.forEach(function(x){
+    var n = x.name.toLowerCase().trim();
+    if(n && text.indexOf(n)>-1 && (!best || n.length > best.name.length)) best = x;
+  });
+  return best;
+}
+function aiParseCommand(raw){
+  var text = aiNorm(raw);
+  if(!text) return { intent:"unknown" };
+  var amt, name;
+  if(/yaad dahani|yaad dilao|reminder|remind/.test(text)){
+    return { intent:"reminder", name: aiCandidateName(text) };
+  }
+  if(/profit|munafa/.test(text)){
+    var per = /aaj|today/.test(text) ? "today" : (/kul|total|lifetime|sab/.test(text) ? "all" : "month");
+    return { intent:"profit", period: per };
+  }
+  if(/kul.*(lena|receiv)|total.*(lena|receiv)|kitna lena hai kul/.test(text))
+    return { intent:"kulLena" };
+  if(/aaj.*(wasool|collection|mila)|aaj ki collection|today.*(collect|received)|aaj kitna wasool/.test(text))
+    return { intent:"todayCollection" };
+  if(/kis kis|kis se lena|collection (dikhao|list|show|kholo)|wasooli list|who owes|lena hai kis/.test(text) ||
+     (text.indexOf("collection")>-1 && /(dikhao|show|list|kholo)/.test(text)))
+    return { intent:"collectionList" };
+  if(/naya customer|new customer|customer add|customer banao|add customer/.test(text)){
+    var ph = text.match(/(\+?\d[\d\s-]{6,}\d)/);
+    var phone = ph ? ph[1].replace(/[\s-]/g,"") : "";
+    var rest = ph ? text.replace(ph[0]," ") : text;
+    return { intent:"addCustomer", name: aiCandidateName(rest), phone: phone };
+  }
+  if(/bill/.test(text)){
+    var nums = (text.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) || []).map(function(x){ return parseFloat(x.replace(/,/g,"")); });
+    return { intent:"bill", name: aiCandidateName(text.replace(/[\d,]+/g," ")), nums: nums, text: text };
+  }
+  if(/(kitni|kitna).*(bachi|bacha|stock)|stock kitna|bachi hai|kitna stock/.test(text)){
+    return { intent:"stockQty", name: aiCandidateName(text) };
+  }
+  if(/stock/.test(text) && /(add|daalo|dalo|barhao|likho)/.test(text)){
+    amt = aiParseAmount(text);
+    return { intent:"stockAdd", name: aiCandidateName(amt.rest), qty: amt.amount };
+  }
+  if(/kharcha|expense/.test(text)){
+    amt = aiParseAmount(text);
+    return { intent:"expense", name: aiCandidateName(amt.rest), amount: amt.amount };
+  }
+  if(/supplier/.test(text)){
+    amt = aiParseAmount(text);
+    var sKind = /(udhaar|udhar).*(liya|lo)|liya/.test(text) ? "supplierUdhaar" : "supplierPayment";
+    return { intent: sKind, name: aiCandidateName(amt.rest), amount: amt.amount };
+  }
+  if(/bikri|sale likho|aaj ki sale/.test(text)){
+    amt = aiParseAmount(text);
+    if(/(kitni|kitna)/.test(text) && !/likho|record/.test(text)) return { intent:"todaySale" };
+    return { intent:"daySale", amount: amt.amount };
+  }
+  if(/khata kholo|kholo|khata dikhao|open/.test(text)){
+    return { intent:"openCustomer", name: aiCandidateName(text) };
+  }
+  amt = aiParseAmount(text);
+  name = aiCandidateName(amt.rest);
+  if(/balance|kitna (lena|baqi|hai)|baqi kitna|how much/.test(text))
+    return { intent:"balance", name:name };
+  if(/wasool|paisa mila|payment|mila|received|jama/.test(text))
+    return { intent:"payment", name:name, amount:amt.amount };
+  if(/udhaar|udhar|diya|gave|credit/.test(text))
+    return { intent:"udhaar", name:name, amount:amt.amount };
+  return { intent:"unknown", name:name, amount:amt.amount };
+}
+function aiSpeak(text){
+  if(!aiSpeakOn || hideBal) return;
+  try{
+    if(!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = isEn() ? "en-US" : "ur-PK";
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function aiSetResult(html){ var el = $("aiResult"); if(el) el.innerHTML = html; }
+function aiExamplesHtml(){
+  var ex = ["Zabi ke khate mein 1000 wasool karo","Ahmed ko 500 udhaar diya","Naya customer Ahmed, number 03001234567",
+    "Zabi ka bill banao 1000","Stock mein cheeni 50 add karo","Cheeni kitni bachi hai","Kharcha likho 200 chai",
+    "Supplier Ahmed ko 5000 diye","Aaj ki bikri 5000 likho","Aaj ka profit","Zabi ko yaad dahani bhejo",
+    "Zabi ka balance kitna hai","Aaj kitna wasool hua","Kis kis se lena hai"];
+  return ex.map(function(e){ return "<button class='aiChip' type='button' data-ai-ex='"+esc(e)+"'>💬 "+esc(e)+"</button>"; }).join("");
+}
+function aiBindExamples(){
+  document.querySelectorAll("[data-ai-ex]").forEach(function(b){
+    b.onclick = function(){ $("aiInput").value = b.getAttribute("data-ai-ex"); aiRunCommand(); };
+  });
+}
+function openAssistant(){
+  if(isLocked) return;
+  aiPending = null;
+  var hasVoice = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  openSheet(
+    "<h3>🎙️ "+t("aiAssistant")+"</h3>"+
+    "<p class='sub' style='margin-top:-8px'>"+t("aiSub")+"</p>"+
+    "<button class='aiMic' id='aiMicBtn' type='button' aria-label='Mic'>🎙️</button>"+
+    "<div id='aiStatus' style='text-align:center;font-weight:700;min-height:24px'>"+(hasVoice ? t("aiMicTap") : t("aiNoVoice"))+"</div>"+
+    "<label class='fl'>"+t("aiSub")+"</label>"+
+    "<input class='f' id='aiInput' placeholder='"+esc(t("aiTypePh"))+"' />"+
+    "<div class='btnrow'><button class='btn' id='aiRunBtn' type='button'>"+t("aiRun")+"</button>"+
+    "<button class='btn ghost' id='aiSpeakBtn' type='button'>"+(aiSpeakOn?t("aiSpeakOn"):t("aiSpeakOff"))+"</button></div>"+
+    "<div class='aiResult' id='aiResult'></div>"+
+    "<h2 class='sec' style='font-size:16px'>"+t("aiNoUnderstand").replace(/:$/,"")+"</h2>"+aiExamplesHtml()+
+    "<p class='sub' style='margin-top:10px'>"+t("aiHonest")+"</p>"+
+    "<button class='btn ghost block' id='aiCloseBtn' type='button'>"+t("aiClose")+"</button>"
+  );
+  $("aiRunBtn").onclick = aiRunCommand;
+  $("aiInput").addEventListener("keydown", function(e){ if(e.key==="Enter") aiRunCommand(); });
+  $("aiCloseBtn").onclick = function(){ aiStopVoice(); closeSheet(); };
+  $("aiSpeakBtn").onclick = function(){
+    aiSpeakOn = !aiSpeakOn;
+    if(!aiSpeakOn && window.speechSynthesis) try{ window.speechSynthesis.cancel(); }catch(e){}
+    $("aiSpeakBtn").textContent = aiSpeakOn ? t("aiSpeakOn") : t("aiSpeakOff");
+  };
+  $("aiMicBtn").onclick = aiStartVoice;
+  aiBindExamples();
+}
+function aiStopVoice(){ if(aiRec){ try{ aiRec.stop(); }catch(e){} aiRec = null; } }
+function aiStartVoice(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var st = $("aiStatus"), mic = $("aiMicBtn");
+  if(!SR){ if(st) st.textContent = t("aiNoVoice"); return; }
+  if(aiRec){ aiStopVoice(); return; }
+  var rec;
+  try{ rec = new SR(); }catch(e){ if(st) st.textContent = t("aiNoVoice"); return; }
+  aiRec = rec;
+  rec.lang = isEn() ? "en-US" : "ur-PK";
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  var finalText = "";
+  rec.onstart = function(){ if(mic) mic.classList.add("listening"); if(st) st.textContent = t("aiListening"); };
+  rec.onresult = function(ev){
+    var interim = "";
+    for(var i=ev.resultIndex;i<ev.results.length;i++){
+      if(ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+      else interim += ev.results[i][0].transcript;
+    }
+    var heard = (finalText + interim).trim();
+    if(heard){ $("aiInput").value = heard; if(st) st.textContent = t("aiHeard")+": "+heard; }
+  };
+  rec.onerror = function(ev){
+    if(mic) mic.classList.remove("listening");
+    if(st) st.textContent = (ev && (ev.error==="not-allowed" || ev.error==="service-not-allowed")) ? t("aiVoiceDenied") : t("aiVoiceErr");
+  };
+  rec.onend = function(){
+    if(mic) mic.classList.remove("listening");
+    aiRec = null;
+    if(finalText.trim()){ $("aiInput").value = finalText.trim(); aiRunCommand(); }
+    else if(st && st.textContent===t("aiListening")) st.textContent = t("aiMicTap");
+  };
+  try{ rec.start(); }catch(e){ aiRec = null; if(st) st.textContent = t("aiVoiceErr"); }
+}
+function aiAnswerCard(title, valueHtml, sub){
+  aiSetResult("<div class='aiConfirm'><div class='nm'>"+title+"</div>"+
+    "<div class='val' style='font-size:26px;font-weight:900'>"+valueHtml+"</div>"+
+    (sub ? "<p class='sub'>"+sub+"</p>" : "")+"</div>");
+}
+function aiConfirmCard(titleHtml, pending, sub){
+  aiPending = pending;
+  aiSetResult("<div class='aiConfirm'><div class='nm' style='font-size:18px'>"+titleHtml+"</div>"+
+    "<p class='sub'>"+(sub || t("aiSaveQ"))+"</p>"+
+    "<div class='btnrow'><button class='btn ghost' id='aiCancelBtn' type='button'>"+t("cancel")+"</button>"+
+    "<button class='btn green' id='aiConfirmBtn' type='button'>"+t("aiYesSave")+"</button></div></div>");
+  $("aiCancelBtn").onclick = aiCancelPending;
+  $("aiConfirmBtn").onclick = aiConfirmSave;
+}
+function aiCancelPending(){
+  aiPending = null;
+  aiSetResult("<div class='aiConfirm'><div class='nm'>"+t("aiCancelled")+"</div></div>");
+}
+function aiPickOne(matches, labelFn, cb){
+  aiSetResult("<div class='aiConfirm'><div class='nm'>"+t("aiWhich")+"</div><div style='margin-top:10px'>"+
+    matches.map(function(x){ return "<button class='aiChip' type='button' data-ai-pick='"+x.id+"'>👤 "+esc(labelFn(x))+"</button>"; }).join("")+
+    "</div></div>");
+  document.querySelectorAll("[data-ai-pick]").forEach(function(b){
+    b.onclick = function(){
+      var x = matches.filter(function(y){ return y.id===b.getAttribute("data-ai-pick"); })[0];
+      if(x) cb(x);
+    };
+  });
+}
+function aiExpenseCategory(word){
+  var w = String(word||"").toLowerCase();
+  var map = [ [/bijli|electric/, "expElec"], [/kiraya|rent/, "expRent"], [/tankhwah|salary|salaries/, "expSal"],
+    [/pani|water/, "expWater"], [/transport|petrol|diesel/, "expTrans"], [/internet|wifi/, "expNet"],
+    [/maintenance|marammat/, "expMaint"], [/marketing|advert/, "expMkt"] ];
+  for(var i=0;i<map.length;i++) if(map[i][0].test(w)) return t(map[i][1]);
+  return word ? aiTitleCase(word) : t("expOther");
+}
+function aiRunCommand(){
+  var raw = $("aiInput") ? $("aiInput").value : "";
+  var cmd = aiParseCommand(raw);
+  aiPending = null;
+  var today = todayStr();
+  if(cmd.intent==="todayCollection"){
+    var sum = 0;
+    DB.entries.forEach(function(e){ if(e.date===today && e.type==="payment" && e.partyType==="customer") sum += toShop(e.amount, e.currency, e.rate); });
+    DB.bills.forEach(function(b){ if(b.date===today) sum += toShop(b.paid, b.currency, b.rate); });
+    aiAnswerCard("💵 "+t("aiTodayColl"), money(sum));
+    aiSpeak(t("aiTodayColl")+" "+Math.round(sum));
+    return;
+  }
+  if(cmd.intent==="todaySale"){
+    var P0 = periodTotals("today");
+    aiAnswerCard("🧾 "+t("aiTodaySale"), money(P0.sales));
+    aiSpeak(t("aiTodaySale")+" "+Math.round(P0.sales));
+    return;
+  }
+  if(cmd.intent==="profit"){
+    var profit, lbl;
+    if(cmd.period==="today"){ var Pt = periodTotals("today"); profit = Pt.sales - Pt.cogs - Pt.exp; lbl = t("aiProfitToday"); }
+    else if(cmd.period==="all"){ profit = profitCalc("all").profit; lbl = t("aiProfitAll"); }
+    else { profit = profitCalc(monthKeyOf(today)).profit; lbl = t("aiProfitMonth"); }
+    aiAnswerCard("📈 "+lbl, "<span style='color:"+(profit>=0?"var(--green)":"var(--red)")+"'>"+money(profit)+"</span>");
+    aiSpeak(lbl+" "+Math.round(profit));
+    return;
+  }
+  if(cmd.intent==="kulLena"){
+    var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s + (b>0?b*partyRate(c):0); },0);
+    aiAnswerCard("💰 "+t("receivables"), "<span style='color:var(--green)'>"+money(recv)+"</span>");
+    aiSpeak(t("receivables")+" "+Math.round(recv));
+    return;
+  }
+  if(cmd.intent==="collectionList"){
+    var list = collectionList(), total = list.reduce(function(s,x){ return s + x.bal*partyRate(x.c); },0);
+    var html = "<div class='aiConfirm'><div class='nm'>💰 "+t("collectionTotal")+": "+money(total)+"</div>";
+    if(!list.length) html += "<p class='sub'>"+t("collectionEmpty")+"</p>";
+    else html += "<p class='sub'>"+t("aiTopOwing")+"</p>" + list.slice(0,5).map(function(x){
+      return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(x.c.name)+"</div></div><div class='bal' style='color:var(--green)'>"+money(x.bal, partyCur(x.c))+"</div></div>";
+    }).join("");
+    html += "<button class='btn block' id='aiOpenCollBtn' type='button' style='margin-top:10px'>"+t("aiOpenColl")+"</button></div>";
+    aiSetResult(html);
+    $("aiOpenCollBtn").onclick = function(){ closeSheet(); go("more"); showSub("collection"); };
+    return;
+  }
+  if(cmd.intent==="addCustomer"){
+    if(!cmd.name){ aiAnswerCard("🤔 "+t("aiNoName"), ""); return; }
+    var dup = aiMatchCustomers(cmd.name);
+    if(dup.length===1){
+      aiAnswerCard("👤 "+esc(dup[0].name), money(Math.abs(customerBalance(dup[0])), partyCur(dup[0])), t("aiAlreadyCust"));
+      return;
+    }
+    var newName = aiTitleCase(cmd.name);
+    aiConfirmCard("👤 "+t("addCustomer")+": <b>"+esc(newName)+"</b>"+(cmd.phone ? " · 📱 "+esc(cmd.phone) : ""),
+      { kind:"addCustomer", newName:newName, phone:cmd.phone||"" });
+    return;
+  }
+  if(cmd.intent==="openCustomer" || cmd.intent==="reminder" || cmd.intent==="balance"){
+    if(!cmd.name){ aiAnswerCard("🤔 "+t("aiNoName"), ""); return; }
+    var ms = aiMatchCustomers(cmd.name);
+    if(ms.length===1){ aiResolveCustomer(cmd, ms[0]); return; }
+    if(ms.length>1){ aiPickOne(ms, function(c){ return c.name+" — "+money(customerBalance(c), partyCur(c)); }, function(c){ aiResolveCustomer(cmd, c); }); return; }
+    aiAnswerCard("🤔 "+t("aiNotFound")+": <b>"+esc(aiTitleCase(cmd.name))+"</b>", "");
+    return;
+  }
+  if(cmd.intent==="bill"){ aiBillCommand(cmd); return; }
+  if(cmd.intent==="stockQty"){
+    if(!cmd.name){ aiAnswerCard("🤔 "+t("aiNoItem"), ""); return; }
+    var ims = aiMatchIn(DB.items, cmd.name);
+    if(ims.length===1){
+      aiAnswerCard("📦 "+esc(ims[0].name), itemQty(ims[0])+" "+t("qty"), t("aiStockQtyIs"));
+      aiSpeak(ims[0].name+" "+itemQty(ims[0]));
+      return;
+    }
+    if(ims.length>1){ aiPickOne(ims, function(it){ return it.name+" — "+itemQty(it)+" "+t("qty"); }, function(it){
+      aiAnswerCard("📦 "+esc(it.name), itemQty(it)+" "+t("qty"), t("aiStockQtyIs"));
+    }); return; }
+    aiAnswerCard("🤔 "+t("aiItemNotFound")+": <b>"+esc(aiTitleCase(cmd.name))+"</b>", "");
+    return;
+  }
+  if(cmd.intent==="stockAdd"){
+    if(!cmd.name){ aiAnswerCard("🤔 "+t("aiNoItem"), ""); return; }
+    if(!(cmd.qty>0)){ aiAnswerCard("🤔 "+t("aiNoQty"), ""); return; }
+    var sms = aiMatchIn(DB.items, cmd.name);
+    if(sms.length===1){
+      var it0 = sms[0];
+      aiConfirmCard("📦 "+esc(it0.name)+" — +"+cmd.qty+" "+t("qty")+" ("+t("aiStockQtyIs")+" "+itemQty(it0)+" → "+(itemQty(it0)+cmd.qty)+")",
+        { kind:"stockAdd", itemId: it0.id, qty: cmd.qty });
+      return;
+    }
+    if(sms.length>1){ aiPickOne(sms, function(it){ return it.name+" — "+itemQty(it)+" "+t("qty"); }, function(it){
+      aiConfirmCard("📦 "+esc(it.name)+" — +"+cmd.qty+" "+t("qty"), { kind:"stockAdd", itemId: it.id, qty: cmd.qty });
+    }); return; }
+    var iname = aiTitleCase(cmd.name);
+    aiConfirmCard("📦 "+t("aiItemNotFound")+": <b>"+esc(iname)+"</b> — "+cmd.qty+" "+t("qty"),
+      { kind:"stockCreate", newName: iname, qty: cmd.qty }, t("aiCreateItemQ"));
+    return;
+  }
+  if(cmd.intent==="expense"){
+    if(!(cmd.amount>0)){ aiAnswerCard("🤔 "+t("aiNoAmount"), ""); return; }
+    var cat = aiExpenseCategory(cmd.name);
+    aiConfirmCard("🧮 "+t("expense")+": <b>"+esc(cat)+"</b> — "+money(cmd.amount),
+      { kind:"expense", category: cat, amount: cmd.amount });
+    return;
+  }
+  if(cmd.intent==="daySale"){
+    if(!(cmd.amount>0)){ aiAnswerCard("🤔 "+t("aiNoAmount"), ""); return; }
+    aiConfirmCard("🧾 "+t("aiDaySaleLbl")+" — "+money(cmd.amount), { kind:"daySale", amount: cmd.amount });
+    return;
+  }
+  if(cmd.intent==="supplierPayment" || cmd.intent==="supplierUdhaar"){
+    if(!cmd.name){ aiAnswerCard("🤔 "+t("aiNoName"), ""); return; }
+    if(!(cmd.amount>0)){ aiAnswerCard("🤔 "+t("aiNoAmount"), ""); return; }
+    var sups = aiMatchIn(DB.suppliers, cmd.name);
+    var supLbl = cmd.intent==="supplierPayment" ? t("aiSupplierPaid") : t("aiSupplierUdhar");
+    if(sups.length===1){
+      aiConfirmCard("🚚 "+esc(sups[0].name)+" — "+supLbl+" "+money(cmd.amount, partyCur(sups[0])),
+        { kind: cmd.intent, supplierId: sups[0].id, amount: cmd.amount });
+      return;
+    }
+    if(sups.length>1){ aiPickOne(sups, function(s){ return s.name+" — "+money(supplierBalance(s), partyCur(s)); }, function(s){
+      aiConfirmCard("🚚 "+esc(s.name)+" — "+supLbl+" "+money(cmd.amount, partyCur(s)),
+        { kind: cmd.intent, supplierId: s.id, amount: cmd.amount });
+    }); return; }
+    aiAnswerCard("🤔 "+t("aiSupplierNotFound")+": <b>"+esc(aiTitleCase(cmd.name))+"</b>", "");
+    return;
+  }
+  if(cmd.intent==="payment" || cmd.intent==="udhaar"){
+    if(!cmd.name){ aiAnswerCard("🤔 "+t("aiNoName"), ""); return; }
+    if(!(cmd.amount>0)){ aiAnswerCard("🤔 "+t("aiNoAmount"), ""); return; }
+    var cms = aiMatchCustomers(cmd.name);
+    if(cms.length===1){ aiShowConfirm(cmd, cms[0], null); return; }
+    if(cms.length>1){ aiPickOne(cms, function(c){ return c.name+" — "+money(customerBalance(c), partyCur(c)); }, function(c){ aiShowConfirm(cmd, c, null); }); return; }
+    var nn = aiTitleCase(cmd.name);
+    aiSetResult("<div class='aiConfirm'><div class='nm'>🤔 "+t("aiNotFound")+": <b>"+esc(nn)+"</b></div>"+
+      "<p class='sub'>"+t("aiCreateQ")+"</p>"+
+      "<div class='btnrow'><button class='btn ghost' id='aiCancelBtn' type='button'>"+t("cancel")+"</button>"+
+      "<button class='btn' id='aiCreateBtn' type='button'>"+t("aiCreateBtn")+"</button></div></div>");
+    $("aiCancelBtn").onclick = aiCancelPending;
+    $("aiCreateBtn").onclick = function(){
+      if(limitReached("customers")){ showUpgrade("customers"); return; }
+      aiShowConfirm(cmd, null, nn);
+    };
+    return;
+  }
+  aiSetResult("<div class='aiConfirm'><div class='nm'>🤔 "+t("aiNoUnderstand")+"</div><div style='margin-top:10px'>"+aiExamplesHtml()+"</div></div>");
+  aiBindExamples();
+}
+function aiBillCommand(cmd){
+  var cust = aiFindInText(DB.customers, cmd.text);
+  var item = aiFindInText(DB.items, cmd.text);
+  var nums = cmd.nums || [];
+  /* Safe direct bill: known customer + known item + qty + total, stock enough.
+     "Zabi ka bill banao, 2 cheeni 500" = qty 2, total 500, udhaar (credit) bill. */
+  if(cust && item && nums.length>=2){
+    var qty = nums[0], total = nums[nums.length-1];
+    if(qty>0 && total>0 && itemQty(item) >= qty){
+      aiConfirmCard("🧾 "+esc(cust.name)+" — "+qty+" × "+esc(item.name)+" = "+money(total, partyCur(cust)),
+        { kind:"bill", customerId: cust.id, itemId: item.id, qty: qty, total: total },
+        t("aiBillNote"));
+      return;
+    }
+  }
+  /* Otherwise open the real bill form prefilled — no guessing. */
+  var amount = nums.length ? nums[nums.length-1] : 0;
+  closeSheet(); go("bills"); openBillForm();
+  if(cust){
+    $("blCust").value = cust.id;
+    $("blCust").dispatchEvent(new Event("change"));
+  } else if(cmd.name){
+    $("blCust").value = "__new";
+    $("blCust").dispatchEvent(new Event("change"));
+    if($("blNewName")) $("blNewName").value = aiTitleCase(cmd.name);
+  }
+  $("blPayType").value = "credit";
+  var firstLine = document.querySelector("#blLines .billline");
+  if(firstLine){
+    if(item){
+      firstLine.querySelector(".blItem").value = item.id;
+      firstLine.querySelector(".blItem").dispatchEvent(new Event("change"));
+    }
+    if(amount>0) firstLine.querySelector(".blRate").value = amount;
+    firstLine.querySelector(".blRate").dispatchEvent(new Event("input"));
+  }
+  toast(t("aiBillFormOpened"));
+}
+function aiResolveCustomer(cmd, c){
+  if(cmd.intent==="openCustomer"){
+    closeSheet(); openParty(c.id, "customer");
+    return;
+  }
+  if(cmd.intent==="reminder"){
+    var bal0 = customerBalance(c);
+    if(!(bal0>0)){ aiAnswerCard("👤 "+esc(c.name), money(Math.abs(bal0), partyCur(c)), t("clear")); return; }
+    aiSetResult("<div class='aiConfirm'><div class='nm'>🔔 "+esc(c.name)+" — "+money(bal0, partyCur(c))+"</div>"+
+      "<p class='sub'>"+t("aiReminderNote")+"</p>"+
+      "<button class='btn wa block' id='aiRemindBtn' type='button'>"+t("aiReminderBtn")+"</button></div>");
+    $("aiRemindBtn").onclick = function(){ reminderWhatsApp(c, customerBalance(c)); };
+    return;
+  }
+  var bal = customerBalance(c);
+  aiAnswerCard("👤 "+esc(c.name)+" "+t("aiBalIs"),
+    "<span style='color:"+(bal>0?"var(--green)":"var(--muted)")+"'>"+money(Math.abs(bal), partyCur(c))+"</span>",
+    bal>0 ? t("lena") : t("clear"));
+  aiSpeak(c.name+" "+t("aiBalIs")+" "+Math.round(Math.abs(bal)));
+}
+function aiShowConfirm(cmd, c, newName){
+  var dispName = c ? c.name : newName;
+  var cur = c ? partyCur(c) : shopCur();
+  var lbl = cmd.intent==="payment" ? t("paisaMila") : t("udhaarDiya");
+  aiConfirmCard(esc(dispName)+" — "+lbl+" "+money(cmd.amount, cur),
+    { kind: cmd.intent, customerId: c ? c.id : null, newName: newName || null, amount: cmd.amount });
+}
+function aiDoneCard(title, sub){
+  aiSetResult("<div class='aiConfirm'><div class='nm'>✅ "+title+"</div>"+(sub ? "<p class='sub'>"+sub+"</p>" : "")+"</div>");
+  toast(t("saved"));
+}
+function aiConfirmSave(){
+  if(!aiPending) return;
+  var p = aiPending; aiPending = null;
+  var today = todayStr();
+  if(p.kind==="payment" || p.kind==="udhaar"){
+    var c = p.customerId ? DB.customers.filter(function(x){ return x.id===p.customerId; })[0] : null;
+    if(!c){
+      if(limitReached("customers")){ showUpgrade("customers"); return; }
+      c = { id: uid("p"), name: p.newName, phone:"", opening:0, created: today, currency: shopCur(), rate: 1 };
+      DB.customers.push(c);
+    }
+    DB.entries.push({ id: uid("e"), ts: Date.now(), date: today, type: p.kind, partyType:"customer", partyId: c.id,
+      amount: p.amount, currency: partyCur(c), rate: partyRate(c), method:"cash", note:"AI Assistant" });
+    save(); render();
+    var bal = customerBalance(c);
+    aiDoneCard(t("saved")+" — "+esc(c.name), t("aiNewBal")+": <b>"+money(Math.abs(bal), partyCur(c))+"</b> ("+(bal>0?t("lena"):t("clear"))+")");
+    aiSpeak(t("aiNewBal")+" "+Math.round(Math.abs(bal)));
+    return;
+  }
+  if(p.kind==="addCustomer"){
+    if(limitReached("customers")){ showUpgrade("customers"); return; }
+    var nc = { id: uid("p"), name: p.newName, phone: p.phone||"", opening:0, created: today, currency: shopCur(), rate: 1 };
+    DB.customers.push(nc);
+    save(); render();
+    aiDoneCard(t("aiCustAdded")+": "+esc(nc.name), p.phone ? "📱 "+esc(p.phone) : "");
+    return;
+  }
+  if(p.kind==="supplierPayment" || p.kind==="supplierUdhaar"){
+    var s = DB.suppliers.filter(function(x){ return x.id===p.supplierId; })[0];
+    if(!s) return;
+    DB.entries.push({ id: uid("e"), ts: Date.now(), date: today,
+      type: p.kind==="supplierPayment" ? "payment" : "udhaar", partyType:"supplier", partyId: s.id,
+      amount: p.amount, currency: partyCur(s), rate: partyRate(s), method:"cash", note:"AI Assistant" });
+    save(); render();
+    var sbal = supplierBalance(s);
+    aiDoneCard(t("saved")+" — "+esc(s.name), t("aiNewBal")+": <b>"+money(Math.abs(sbal), partyCur(s))+"</b> ("+(sbal>0?t("dena"):t("clear"))+")");
+    return;
+  }
+  if(p.kind==="expense"){
+    DB.expenses.push({ id: uid("x"), ts: Date.now(), date: today, category: p.category, amount: p.amount, method:"cash", note:"AI Assistant" });
+    save(); render();
+    aiDoneCard(t("expense")+": "+esc(p.category)+" — "+money(p.amount));
+    return;
+  }
+  if(p.kind==="daySale"){
+    DB.entries.push({ id: uid("e"), ts: Date.now(), date: today, type:"sale", partyType:"", partyId:"", amount: p.amount, method:"cash", note:"AI Assistant" });
+    save(); render();
+    aiDoneCard(t("aiDaySaleLbl")+" — "+money(p.amount));
+    return;
+  }
+  if(p.kind==="stockAdd" || p.kind==="stockCreate"){
+    var it = p.itemId ? DB.items.filter(function(x){ return x.id===p.itemId; })[0] : null;
+    if(!it){
+      if(limitReached("items")){ showUpgrade("items"); return; }
+      it = { id: uid("i"), name: p.newName, sku:"", openingQty:0, purchasePrice:0, sellingPrice:0, minLevel:5, expiry:"" };
+      DB.items.push(it);
+    }
+    DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: it.id, date: today, delta: p.qty, note:"🎙️ AI Assistant stock add", who:"", ref:"AI Assistant" });
+    save(); render();
+    aiDoneCard("📦 "+esc(it.name)+" — "+itemQty(it)+" "+t("qty"), t("aiStockAdded"));
+    return;
+  }
+  if(p.kind==="bill"){
+    var bc = DB.customers.filter(function(x){ return x.id===p.customerId; })[0];
+    var bi = DB.items.filter(function(x){ return x.id===p.itemId; })[0];
+    if(!bc || !bi) return;
+    if(itemQty(bi) < p.qty){ toast(t("blockNeg")+" ("+bi.name+")", true); return; }
+    var rate = Math.round((p.total/p.qty)*100)/100;
+    var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: today, customerId: bc.id, customerName: bc.name,
+      lines: [{ itemId: bi.id, name: bi.name, qty: p.qty, rate: rate, cost: num(bi.purchasePrice) }],
+      subtotal: p.total, discount: 0, tax: 0, total: p.total, paid: 0, currency: partyCur(bc), rate: partyRate(bc),
+      method:"cash", payType:"credit" };
+    DB.bills.push(bill);
+    DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: bi.id, date: today, delta: -p.qty, note:"🧾 Sale — Bill #"+bill.no, who: bc.name, ref:"Bill #"+bill.no });
+    save(); render();
+    aiDoneCard("🧾 Bill #"+bill.no+" — "+esc(bc.name)+" — "+money(p.total, partyCur(bc)),
+      t("aiNewBal")+": <b>"+money(Math.abs(customerBalance(bc)), partyCur(bc))+"</b>");
+    return;
+  }
+}
+$("qaAI").addEventListener("click", openAssistant);
+$("aiFab").addEventListener("click", openAssistant);
 
 /* ================= SECURITY WIRING: eye toggle, lock button, auto-lock ================= */
 function toggleHideBal(){
