@@ -123,6 +123,25 @@
   .price-card .amt{ font-size:32px; font-weight:900; color:var(--sky); }
   .price-card ul{ margin:10px 0; padding-left:20px; }
   .price-card li{ margin:5px 0; }
+  /* Plans (DigiKhata-style, Smart Book sky-blue) */
+  .plan-hero{ background:linear-gradient(150deg,var(--sky-soft),var(--card) 75%); border:1px solid var(--line); border-radius:20px; padding:20px 16px 16px; margin-bottom:14px; }
+  .plan-hero .crown{ font-size:42px; line-height:1; }
+  .plan-hero h2{ margin:6px 0 2px; font-size:27px; font-weight:900; letter-spacing:.2px; }
+  .plan-hero .choose{ font-weight:900; letter-spacing:.6px; margin:14px 0 10px; font-size:15px; }
+  .cycle-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+  .cycle-card{ position:relative; border:2px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); padding:14px 8px 34px; text-align:left; overflow:hidden; width:100%; }
+  .cycle-card.sel{ border-color:var(--sky); background:var(--sky-soft); box-shadow:0 6px 18px rgba(2,132,199,.22); }
+  .cycle-card .old{ color:var(--muted); text-decoration:line-through; font-size:13.5px; font-weight:700; min-height:19px; }
+  .cycle-card .amt{ font-size:19px; font-weight:900; line-height:1.25; word-break:break-word; }
+  .cycle-card .save{ color:var(--green); font-size:12px; font-weight:800; min-height:16px; }
+  .cycle-card .badge-c{ position:absolute; left:0; bottom:0; background:var(--line); color:var(--muted); font-size:12.5px; font-weight:800; padding:5px 12px; border-radius:0 12px 0 0; }
+  .cycle-card.sel .badge-c{ background:var(--sky); color:#fff; }
+  .ben-card{ border:1.5px solid var(--sky); border-radius:18px; padding:8px 16px; margin-bottom:14px; background:var(--card); }
+  .ben-row{ display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-weight:650; }
+  .ben-row:last-child{ border-bottom:0; }
+  .ben-row .bic{ font-size:21px; width:30px; text-align:center; flex:none; }
+  .ben-row.free-line{ color:var(--green); font-weight:850; }
+  .trial-link{ display:block; width:100%; background:none; border:0; color:var(--sky); font-weight:800; text-align:center; padding:12px 6px 4px; text-decoration:underline; }
   .menuitem{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; font-weight:700; color:var(--ink); }
   .menuitem .ic{ font-size:21px; }
   .menuitem .arr{ margin-left:auto; color:var(--muted); }
@@ -340,8 +359,8 @@
       <div style="margin-top:12px">
         <div class="note" data-t="planNote"></div>
         <div class="seg" id="planSeg">
-          <button data-cycle="monthly" class="on" type="button"></button>
-          <button data-cycle="annual" type="button"></button>
+          <button data-tier="business" type="button"></button>
+          <button data-tier="premium" class="on" type="button"></button>
         </div>
         <div id="planCards"></div>
       </div>
@@ -426,7 +445,11 @@ var L = {
     addSupplier:"Supplier +", balance:"Balance", lena:"Lena hai", dena:"Dena hai", clear:"Clear",
     purchases:"Purchases", expenses:"Kharchay", returns:"Returns / Wapsi", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
     planNote:"Free plan me 50 customer aur 50 item tak saara basic hisaab khula hai. Us se zyada ke liye Business ya Premium lein. Staff login aur cloud backup cloud version me jald aa raha hai — abhi available nahi. Payment WhatsApp par hoti hai, payment ke baad activation code milta hai jo neeche daalna hai.",
-    monthly:"Monthly", annual:"Annual (saal)", perMonth:"/month", perYear:"/year",
+    monthly:"Monthly", annual:"Annual (saal)", quarterly:"Quarterly (3 mahine)", perMonth:"/month", perYear:"/year", perQuarter:"/3 mahine",
+    choosePlan:"🎯 PLAN CHUNEIN", benefitsTitle:"Is plan ke faide", subscribeNow:"Subscribe Now — WhatsApp par",
+    benUnlimited:"Unlimited customer aur stock item", benBizLimits:"200 customer · 500 stock item", benTeam:"Staff / team (cloud version me jald aa raha hai)", benRemind:"Payment reminder aur wasooli (WhatsApp)", benReports:"Reports aur Excel export", benPin:"PIN lock — hisaab sirf aap ke phone me", benBackupFree:"Data backup har kisi ke liye FREE — hamesha",
+    saveWord:"bachat", bestValue:"Sab se best",
+    trialCta:"ya 7 din ka Premium FREE trial shuru karein", trialActive:"🎁 Aap ka 7 din ka Premium trial chal raha hai — {d} din baqi (aakhri tareekh {date})", trialDone:"Aap ka 7 din ka free trial istemaal ho chuka hai", trialOk:"Mubarak! 7 din ka Premium trial chalu ho gaya ✓", trialNote:"Trial ke baad plan wapas Free ho jayega — aap ka hisaab/data kabhi band nahi hoga.",
     dataNote:"🔒 Aap ka sara data sirf AAP KE PHONE mein save hota hai — kisi server par nahi jata. Phone badalne se pehle Backup file zaroor bana lein.",
     backupTitle:"Backup (JSON file)", backupHelp:"Export se poori file download hogi. Naye phone mein Import se wahi data wapas aa jayega.",
     exportBtn:"⬇ Export Backup", importBtn:"⬆ Import Backup",
@@ -543,7 +566,11 @@ var L = {
     addSupplier:"+ Supplier", balance:"Balance", lena:"To receive", dena:"To pay", clear:"Settled",
     purchases:"Purchases", expenses:"Expenses", returns:"Returns", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
     planNote:"The Free plan includes all basic accounting for up to 50 customers and 50 items. For more, take Business or Premium. Staff login and cloud backup are coming soon in the cloud version — not available yet. Payment is on WhatsApp; after payment you get an activation code to enter below.",
-    monthly:"Monthly", annual:"Annual", perMonth:"/month", perYear:"/year",
+    monthly:"Monthly", annual:"Annual", quarterly:"Quarterly", perMonth:"/month", perYear:"/year", perQuarter:"/quarter",
+    choosePlan:"🎯 CHOOSE PLAN", benefitsTitle:"Benefits", subscribeNow:"Subscribe Now — on WhatsApp",
+    benUnlimited:"Unlimited customers & stock items", benBizLimits:"200 customers · 500 stock items", benTeam:"Staff / team (coming soon in the cloud version)", benRemind:"Payment reminders & collection (WhatsApp)", benReports:"Reports & Excel export", benPin:"PIN lock — accounts stay on your phone", benBackupFree:"Data backup FREE for everyone — always",
+    saveWord:"save", bestValue:"Best value",
+    trialCta:"or continue with 7 days free trial", trialActive:"🎁 Your 7-day Premium trial is running — {d} days left (ends {date})", trialDone:"Your 7-day free trial has already been used", trialOk:"Congratulations! Your 7-day Premium trial is now active ✓", trialNote:"After the trial the plan returns to Free — your accounts/data are never locked.",
     dataNote:"🔒 All your data stays on YOUR phone only — nothing is sent to any server. Always export a backup before changing phones.",
     backupTitle:"Backup (JSON file)", backupHelp:"Export downloads one file with everything. On a new phone, Import brings it all back.",
     exportBtn:"⬇ Export Backup", importBtn:"⬆ Import Backup",
@@ -658,7 +685,7 @@ var KEY = "smartbook_public_v1";
 var DB = load();
 function blankDB(){
   return {
-    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[] },
+    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[], trialStart:"" },
     customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[], bin:[],
     seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1 }
   };
@@ -852,7 +879,7 @@ function applyI18n(){
   document.querySelectorAll("#dashSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-range")); });
   document.querySelectorAll("#dbSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-range")); });
   document.querySelectorAll("#khataSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-tab")); });
-  document.querySelectorAll("#planSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-cycle")); });
+  document.querySelectorAll("#planSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-tier")==="premium" ? "planPremium" : "planBusiness"); });
   $("khataSearch").placeholder = t("searchParty");
   $("stockSearch").placeholder = t("searchStock");
   $("dbAdd").textContent = t("dayAdd");
@@ -898,7 +925,7 @@ document.querySelectorAll("#moreMenu .menuitem").forEach(function(b){
 document.querySelectorAll(".subBack").forEach(function(b){ b.addEventListener("click", function(){ showSub(null); }); });
 
 /* ================= RENDER ROOT ================= */
-var dashRange="today", dbRange="today", khataTab="customers", planCycle="monthly";
+var dashRange="today", dbRange="today", khataTab="customers", planTier="premium", planSelCycle="annual";
 function render(){
   applyI18n();
   if(currentView==="dash") renderDash();
@@ -1698,13 +1725,20 @@ function renderReports(){
    is me koi secret key nahi — asal hifazat cloud version me hogi. */
 /*PLAN-PURE-START*/
 var PLAN_LIMITS = { free:{customers:50, items:50}, business:{customers:200, items:500}, premium:{customers:Infinity, items:Infinity} };
+function addDaysStr(dateStr, days){
+  var p = String(dateStr).split("-"); var d = new Date(+p[0], +p[1]-1, +p[2]+days);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function trialActiveOn(settings, today){
+  if(!settings || !settings.trialStart || !today) return false;
+  return settings.trialStart <= today && today < addDaysStr(settings.trialStart, 7);
+}
 function planOf(settings, today){
   if(!settings) return "free";
   var p = settings.plan;
-  if(p!=="business" && p!=="premium") return "free";
-  if(!settings.planExpiry) return "free";
-  if(today && settings.planExpiry < today) return "free"; /* expiry guzar gayi = free, data mehfooz */
-  return p;
+  if((p==="business" || p==="premium") && settings.planExpiry && (!today || settings.planExpiry >= today)) return p;
+  if(trialActiveOn(settings, today)) return "premium"; /* 7 din trial = Premium limits, data kabhi band nahi */
+  return "free";
 }
 function planLimit(plan, kind){ var l = PLAN_LIMITS[plan] || PLAN_LIMITS.free; return l[kind]; }
 function canAddPlan(plan, kind, count){ return count < planLimit(plan, kind); }
@@ -1723,16 +1757,16 @@ function actCheck(letter, months, last4){
 function makeActivationCode(plan, months, phone){
   var last4 = phoneLast4(phone); if(!last4) return "";
   var letter = plan==="premium" ? "P" : "B";
-  var mm = months>=12 ? "12" : "01";
-  return "SB-"+letter+"-"+mm+"-"+last4+"-"+actCheck(letter, months>=12?12:1, last4);
+  var mm = months>=12 ? "12" : (months>=3 ? "03" : "01");
+  return "SB-"+letter+"-"+mm+"-"+last4+"-"+actCheck(letter, months>=12?12:(months>=3?3:1), last4);
 }
 function parseActivationCode(code, phone){
   var c = String(code||"").toUpperCase().replace(/[\s-]/g,"");
-  var m = c.match(/^SB([BP])(01|12)(\d{4})(\d{2})$/);
+  var m = c.match(/^SB([BP])(01|03|12)(\d{4})(\d{2})$/);
   if(!m) return null;
   var last4 = phoneLast4(phone);
   if(!last4 || m[3] !== last4) return null;
-  var months = m[2]==="12" ? 12 : 1;
+  var months = m[2]==="12" ? 12 : (m[2]==="03" ? 3 : 1);
   if(actCheck(m[1], months, m[3]) !== m[4]) return null;
   return { plan: m[1]==="P" ? "premium" : "business", months: months, code: c };
 }
@@ -1816,51 +1850,107 @@ function exportSalesCsv(){
 
 /* ================= PLANS ================= */
 document.querySelectorAll("#planSeg button").forEach(function(b){
-  b.addEventListener("click", function(){ planCycle=b.getAttribute("data-cycle"); document.querySelectorAll("#planSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderPlans(); });
+  b.addEventListener("click", function(){ planTier=b.getAttribute("data-tier"); document.querySelectorAll("#planSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderPlans(); });
 });
 var PLAN_PRICES = {
-  "Pakistan":{ cur:"PKR", bizM:499, bizY:4999, premM:799, premY:7999 },
-  "Afghanistan":{ cur:"AFN", bizM:149, bizY:1499, premM:249, premY:2499 },
-  "UAE":{ cur:"AED", bizM:59, bizY:699, premM:89, premY:999 },
-  "India":{ cur:"INR", bizM:299, bizY:2999, premM:499, premY:4999 },
-  "USA":{ cur:"USD", bizM:9, bizY:89, premM:15, premY:149 },
-  "UK":{ cur:"GBP", bizM:7, bizY:69, premM:12, premY:119 }
+  "Pakistan":{ cur:"PKR", bizM:499, bizQ:1299, bizY:4999, premM:799, premQ:1999, premY:7999 },
+  "Afghanistan":{ cur:"AFN", bizM:149, bizQ:399, bizY:1499, premM:249, premQ:649, premY:2499 },
+  "India":{ cur:"INR", bizM:199, bizQ:499, bizY:1499, premM:349, premQ:899, premY:2999 },
+  "UAE":{ cur:"AED", bizM:59, bizQ:149, bizY:699, premM:89, premQ:229, premY:999 },
+  "USA":{ cur:"USD", bizM:9, bizQ:23, bizY:89, premM:15, premQ:38, premY:149 },
+  "UK":{ cur:"GBP", bizM:7, bizQ:18, bizY:69, premM:12, premQ:30, premY:119 }
 };
+function fmtPrice(cur, amt){ return cur+" "+amt.toLocaleString("en-US"); }
+function trialDaysLeft(){
+  if(!trialActiveOn(DB.settings, todayStr())) return 0;
+  var end = addDaysStr(DB.settings.trialStart, 7);
+  return Math.round((new Date(end) - new Date(todayStr())) / 86400000);
+}
+function startTrial(){
+  if(DB.settings.trialStart) return; /* ek dafa hi */
+  DB.settings.trialStart = todayStr();
+  save();
+  toast(t("trialOk"));
+  renderPlans(); render();
+}
 function renderPlans(){
-  var annual = planCycle==="annual";
   var pp = PLAN_PRICES[DB.settings.country] || PLAN_PRICES["UAE"];
   var now = curPlan();
+  var tier = planTier==="business" ? "business" : "premium";
+  var base = tier==="premium" ? { m:pp.premM, q:pp.premQ, y:pp.premY } : { m:pp.bizM, q:pp.bizQ, y:pp.bizY };
   function usageLine(kind, label){
     var lim = planLimit(now, kind);
     return label+" "+planCount(kind)+"/"+(isFinite(lim)?lim:t("unlimited"));
   }
+  var trialOn = trialActiveOn(DB.settings, todayStr());
   var head =
-    "<div class='card' style='border:2px solid var(--sky,#38bdf8)'><div class='nm'>⭐ "+esc(t("curPlan"))+": "+esc(planName(now))+"</div>"+
-    (now!=="free" && DB.settings.planExpiry ? "<div class='sub'>"+esc(t("planExpiryLbl"))+": <b>"+esc(DB.settings.planExpiry)+"</b></div>" : "")+
+    "<div class='card' style='border:2px solid var(--sky,#38bdf8)'><div class='nm'>⭐ "+esc(t("curPlan"))+": "+esc(planName(now))+(trialOn && DB.settings.plan!=="premium" ? " (Trial)" : "")+"</div>"+
+    (now!=="free" && !trialOn && DB.settings.planExpiry ? "<div class='sub'>"+esc(t("planExpiryLbl"))+": <b>"+esc(DB.settings.planExpiry)+"</b></div>" : "")+
+    (trialOn ? "<div class='sub'>"+esc(t("trialActive").replace("{d}", trialDaysLeft()).replace("{date}", addDaysStr(DB.settings.trialStart,6)))+"</div>" : "")+
     "<div class='sub'>"+esc(t("planUsage"))+": "+esc(usageLine("customers", t("custWord")))+" · "+esc(usageLine("items", t("itemWord")))+"</div>"+
     "<p class='sub' style='margin-top:8px'>"+esc(t("manualAct"))+"</p></div>";
-  var plans = [
-    { key:"free", name:t("planFree"), amt:0, per:"", feats:t("freeF"), hot:false },
-    { key:"business", name:t("planBusiness"), amt: annual?pp.bizY:pp.bizM, per: annual?t("perYear"):t("perMonth"), feats:t("bizF"), hot:false },
-    { key:"premium", name:t("planPremium"), amt: annual?pp.premY:pp.premM, per: annual?t("perYear"):t("perMonth"), feats:t("premF"), hot:true }
+
+  var cycles = [
+    { key:"annual",    label:t("annual"),    amt:base.y, old:base.m*12 },
+    { key:"quarterly", label:t("quarterly"), amt:base.q, old:base.m*3 },
+    { key:"monthly",   label:t("monthly"),   amt:base.m, old:0 }
   ];
-  $("planCards").innerHTML = head +
-    plans.map(function(p){
-      var price = p.amt ? pp.cur+" "+p.amt.toLocaleString("en-US")+"<span style='font-size:15px;color:var(--muted)'>"+esc(p.per)+"</span>" : esc(t("freePlan"));
-      return "<div class='price-card"+(p.hot?" hot":"")+"'><div class='nm' style='font-size:18px'>"+esc(p.name)+(p.hot?" ⭐":"")+(now===p.key?" ✓":"")+"</div><div class='amt'>"+price+"</div><ul>"+
-      p.feats.map(function(f){ return "<li>"+esc(f)+"</li>"; }).join("")+
-      "</ul>"+(p.key!=="free" && now!==p.key ? "<button class='btn wa block' data-plan='"+esc(p.name)+"' type='button'>"+esc(t("activate"))+"</button>" : "")+"</div>";
-    }).join("") +
+  var cards = cycles.map(function(c){
+    var sel = planSelCycle===c.key;
+    var savePct = c.old>c.amt ? Math.round((1-c.amt/c.old)*100) : 0;
+    return "<button class='cycle-card"+(sel?" sel":"")+"' data-cycle-card='"+c.key+"' type='button'>"+
+      "<div class='old'>"+(c.old>c.amt ? esc(fmtPrice(pp.cur, c.old)) : "")+"</div>"+
+      "<div class='amt'>"+esc(fmtPrice(pp.cur, c.amt))+"</div>"+
+      "<div class='save'>"+(savePct ? esc(t("saveWord"))+" "+savePct+"%"+(c.key==="annual" ? " · "+esc(t("bestValue")) : "") : "")+"</div>"+
+      "<span class='badge-c'>"+esc(c.label)+"</span></button>";
+  }).join("");
+
+  var bens = [
+    ["👑", tier==="premium" ? t("benUnlimited") : t("benBizLimits")],
+    ["👥", t("benTeam")],
+    ["🔔", t("benRemind")],
+    ["📊", t("benReports")],
+    ["🔒", t("benPin")]
+  ].map(function(b){ return "<div class='ben-row'><span class='bic'>"+b[0]+"</span><span>"+esc(b[1])+"</span></div>"; }).join("")+
+    "<div class='ben-row free-line'><span class='bic'>☁️</span><span>"+esc(t("benBackupFree"))+"</span></div>";
+
+  var trialHtml = !DB.settings.trialStart
+    ? "<button class='trial-link' id='trialBtn' type='button'>"+esc(t("trialCta"))+"</button><p class='sub' style='text-align:center'>"+esc(t("trialNote"))+"</p>"
+    : (trialOn ? "" : "<p class='sub' style='text-align:center;margin-top:10px'>"+esc(t("trialDone"))+"</p>");
+
+  var hero =
+    "<div class='plan-hero'><div class='crown'>👑</div>"+
+    "<h2>Smart Book "+esc(planName(tier))+"</h2>"+
+    "<div class='choose'>"+esc(t("choosePlan"))+"</div>"+
+    "<div class='cycle-grid'>"+cards+"</div></div>"+
+    "<h3 style='text-align:center;margin:4px 0 10px'>"+esc(t("benefitsTitle"))+"</h3>"+
+    "<div class='ben-card'>"+bens+"</div>"+
+    "<button class='btn wa block' id='subscribeBtn' type='button' style='font-size:18px;padding:15px'>"+esc(t("subscribeNow"))+"</button>"+
+    trialHtml;
+
+  var freeCard =
+    "<div class='price-card' style='margin-top:16px'><div class='nm' style='font-size:18px'>"+esc(t("planFree"))+(now==="free"?" ✓":"")+"</div>"+
+    "<div class='amt' style='font-size:20px'>"+esc(t("freePlan"))+"</div><ul>"+
+    t("freeF").map(function(f){ return "<li>"+esc(f)+"</li>"; }).join("")+"</ul></div>";
+
+  $("planCards").innerHTML = head + hero + freeCard +
     "<div class='card'><h3 style='margin-top:0'>"+esc(t("actTitle"))+"</h3><p class='sub'>"+esc(t("actHelp"))+"</p>"+
     "<input class='f' id='actCodeInp' autocomplete='off' autocapitalize='characters' placeholder='"+esc(t("actPh"))+"' />"+
     "<button class='btn block' id='actBtn' type='button' style='margin-top:10px'>"+esc(t("actBtn"))+"</button></div>";
-  $("planCards").querySelectorAll("[data-plan]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var msg = isEn() ? "Hi! I want to activate the Smart Book " + b.getAttribute("data-plan") + " plan (" + (annual?"Annual":"Monthly") + "). My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
-        : "Assalam o Alaikum! Main Smart Book ka " + b.getAttribute("data-plan") + " plan (" + (annual?"Annual":"Monthly") + ") activate karna chahta hoon. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
-      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
-    });
+
+  $("planCards").querySelectorAll("[data-cycle-card]").forEach(function(b){
+    b.addEventListener("click", function(){ planSelCycle=b.getAttribute("data-cycle-card"); renderPlans(); });
   });
+  var sb = $("subscribeBtn");
+  if(sb) sb.onclick = function(){
+    var c = cycles.filter(function(x){ return x.key===planSelCycle; })[0] || cycles[0];
+    var cycleName = c.key==="annual" ? "Annual" : (c.key==="quarterly" ? "Quarterly" : "Monthly");
+    var priceTxt = fmtPrice(pp.cur, c.amt);
+    var msg = isEn() ? "Hi! I want to activate the Smart Book " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + "). My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
+      : "Assalam o Alaikum! Main Smart Book ka " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + ") activate karna chahta hoon. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+  };
+  var tb = $("trialBtn"); if(tb) tb.onclick = startTrial;
   var ab = $("actBtn"); if(ab) ab.onclick = applyActivationCode;
 }
 
