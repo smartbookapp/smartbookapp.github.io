@@ -143,6 +143,28 @@
   .lockcard p{ color:var(--muted); font-size:14px; margin:6px 0 14px; }
   .lockcard input{ text-align:center; font-size:24px; letter-spacing:8px; }
   #lockMsg{ min-height:22px; font-size:14px; font-weight:700; color:var(--red); margin-top:10px; }
+  /* Calculator */
+  .calcDisp{ background:#0f172a; color:#fff; border-radius:16px; padding:18px 16px; text-align:right; margin-bottom:12px; min-height:86px; }
+  .calcDisp .expr{ font-size:17px; color:#7dd3fc; min-height:24px; word-break:break-all; }
+  .calcDisp .res{ font-size:36px; font-weight:900; word-break:break-all; }
+  .calcGrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+  .calcGrid button{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:16px; font-size:23px; font-weight:800; min-height:64px; }
+  .calcGrid button.op{ background:var(--sky-soft); color:var(--sky); }
+  .calcGrid button.eq{ background:var(--sky); color:#fff; border-color:var(--sky); }
+  .calcGrid button.clr{ background:#fee2e2; color:#991b1b; }
+  /* Business card */
+  .bizcard{ background:linear-gradient(135deg,#0284c7,#0ea5e9 55%,#38bdf8); color:#fff; border-radius:20px; padding:22px 20px; margin-bottom:12px; box-shadow:0 10px 26px rgba(2,132,199,.35); }
+  .bizcard .shop{ font-size:25px; font-weight:900; line-height:1.2; word-break:break-word; }
+  .bizcard .owner{ font-size:16px; font-weight:700; opacity:.95; margin-top:3px; }
+  .bizcard .line{ font-size:15px; margin-top:7px; opacity:.97; word-break:break-word; }
+  .bizcard .brand{ margin-top:16px; font-size:12.5px; font-weight:800; letter-spacing:.4px; opacity:.85; }
+  /* Profit bars */
+  .barRow{ display:flex; align-items:flex-end; gap:10px; height:130px; padding:8px 2px 0; }
+  .barCol{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:3px; }
+  .barPair{ display:flex; align-items:flex-end; gap:3px; height:100%; }
+  .bar{ width:13px; border-radius:5px 5px 0 0; min-height:2px; }
+  .bar.inc{ background:var(--green); } .bar.exp{ background:var(--red); }
+  .barLbl{ font-size:11px; color:var(--muted); font-weight:700; }
   .iconbtn{ background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:6px 12px; font-weight:700; min-height:40px; }
 </style>
 </head>
@@ -179,6 +201,7 @@
       <button id="qaPurchase" type="button"><span class="ic">📦</span><span data-t="purchase"></span></button>
       <button id="qaExpense" type="button"><span class="ic">🧮</span><span data-t="expense"></span></button>
       <button id="qaCustomer" type="button"><span class="ic">👤</span><span data-t="addCustomer"></span></button>
+      <button id="qaCalc" type="button"><span class="ic">🧮</span><span data-t="calculator"></span></button>
     </div>
     <div id="dashReferral"></div>
     <div id="dashAlerts"></div>
@@ -244,6 +267,10 @@
       <button class="menuitem" data-go="expenses" type="button"><span class="ic">🧮</span><span data-t="expenses"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="returns" type="button"><span class="ic">↩️</span><span data-t="returns"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="reports" type="button"><span class="ic">📊</span><span data-t="reports"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="profit" type="button"><span class="ic">📈</span><span data-t="profitDash"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="calc" type="button"><span class="ic">🧮</span><span data-t="calculator"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="bizcard" type="button"><span class="ic">🪪</span><span data-t="bizCard"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="bin" type="button"><span class="ic">🗑️</span><span data-t="recycleBin"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
@@ -270,6 +297,26 @@
     <div class="subview" id="sub-reports" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
       <div id="reportBody" style="margin-top:12px"></div>
+    </div>
+
+    <div class="subview" id="sub-profit" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="profitBody" style="margin-top:12px"></div>
+    </div>
+
+    <div class="subview" id="sub-calc" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="calcBody" style="margin-top:12px"></div>
+    </div>
+
+    <div class="subview" id="sub-bizcard" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="bizBody" style="margin-top:12px"></div>
+    </div>
+
+    <div class="subview" id="sub-bin" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="binBody" style="margin-top:12px"></div>
     </div>
 
     <div class="subview" id="sub-plans" style="display:none">
@@ -436,7 +483,17 @@ var L = {
     errRetry:"Error — dobara koshish karein", pdfLibFail:"PDF library load nahi hui — internet check karein",
     snoozeSuffix:" (7 din / days)", balRecv:"lena hai", balPay:"dena hai", balClear:"clear",
     stmtWaThanks:"\nMeherbani karke adaigi kar dein. Shukriya!",
-    dpRestoreBtn:"Backup / Restore kholein"
+    dpRestoreBtn:"Backup / Restore kholein",
+    calculator:"Calculator", bizCard:"Business Card", recycleBin:"Recycle Bin", profitDash:"Profit Dashboard",
+    ownerName:"Maalik ka naam (Owner)", waNumber:"WhatsApp number", cardShare:"Card share karein", cardWa:"WhatsApp par bhejein", cardCopy:"Card ka text copy karein", cardPng:"Card ki tasveer (PNG) download", cardSaved:"Business card save ho gaya ✓", cardHint:"Card par wahi maloomat dikhegi jo neeche likhein ge. Save karne se dukaan ka naam, phone aur address Settings mein bhi update ho jayega.",
+    binEmpty:"Recycle Bin khali hai", binNote:"Delete ki hui cheezein yahan rehti hain. Restore dabane se wapas aa jati hain — customer/supplier ka purana khata bhi dobara jur jata hai. Hamesha ke liye delete karne par wapas nahi aayegi.",
+    restore:"♻ Restore karein", delForever:"Hamesha ke liye delete", emptyBin:"🗑 Poora Bin khali karein", confDelForever:"Hamesha ke liye delete karein? Ye wapas nahi aayegi.", confEmptyBin:"Bin ki saari cheezein hamesha ke liye delete karein?",
+    deletedBin:"Recycle Bin mein chala gaya 🗑", restored:"Restore ho gaya ✓", binKindCustomer:"Customer", binKindSupplier:"Supplier", binKindItem:"Stock Item", binKindEntry:"Day Book Entry", binKindExpense:"Kharcha",
+    incExpTitle:"Income & Expense", profitEq:"Profit = Income − Expense", lifetime:"Lifetime (saara)", selectMonth:"Mahina chunein",
+    billSale:"Bill Sale", counterSale:"Counter / Day Book Sale", otherIncome:"Dusri Aamdani (Income)", saleReturnsLess:"Sale Returns (wapsi) −",
+    cogsShort:"Bechi cheezon ki lagat (COGS)", salariesLine:"Salaries (tankhwah)", otherExpenses:"Dusre Kharchay", purchasesInfo:"Purchases (stock khareed) — sirf maloomat, profit mein dobara nahi kata",
+    recvPayTitle:"Receivables & Payables (lena / dena)", last6Months:"Pichle 6 mahine — Income (hara) vs Expense (laal)",
+    calcClear:"C", confDelBin:"Delete karein? Ye Recycle Bin mein chala jayega, wahan se restore ho sakta hai."
   },
   en: {
     navHome:"Home", navKhata:"Ledger", navDay:"Day Book", navStock:"Stock", navBills:"Bills", navMore:"More",
@@ -522,7 +579,17 @@ var L = {
     errRetry:"Error — please try again", pdfLibFail:"PDF library did not load — check your internet",
     snoozeSuffix:" (7 days)", balRecv:"to receive", balPay:"to pay", balClear:"settled",
     stmtWaThanks:"\nPlease make the payment when convenient. Thank you!",
-    dpRestoreBtn:"Open Backup / Restore"
+    dpRestoreBtn:"Open Backup / Restore",
+    calculator:"Calculator", bizCard:"Business Card", recycleBin:"Recycle Bin", profitDash:"Profit Dashboard",
+    ownerName:"Owner name", waNumber:"WhatsApp number", cardShare:"Share card", cardWa:"Send on WhatsApp", cardCopy:"Copy card text", cardPng:"Download card image (PNG)", cardSaved:"Business card saved ✓", cardHint:"The card shows exactly what you write below. Saving also updates the shop name, phone and address in Settings.",
+    binEmpty:"Recycle Bin is empty", binNote:"Deleted things stay here. Tap Restore to bring them back — a customer/supplier's old ledger reconnects automatically. Permanent delete cannot be undone.",
+    restore:"♻ Restore", delForever:"Delete forever", emptyBin:"🗑 Empty the whole Bin", confDelForever:"Delete forever? This cannot be undone.", confEmptyBin:"Permanently delete everything in the Bin?",
+    deletedBin:"Moved to Recycle Bin 🗑", restored:"Restored ✓", binKindCustomer:"Customer", binKindSupplier:"Supplier", binKindItem:"Stock Item", binKindEntry:"Day Book Entry", binKindExpense:"Expense",
+    incExpTitle:"Income & Expense", profitEq:"Profit = Income − Expense", lifetime:"Lifetime (all)", selectMonth:"Select month",
+    billSale:"Bill Sale", counterSale:"Counter / Day Book Sale", otherIncome:"Other Income", saleReturnsLess:"Sale Returns −",
+    cogsShort:"Cost of goods sold (COGS)", salariesLine:"Salaries", otherExpenses:"Other Expenses", purchasesInfo:"Purchases (stock bought) — info only, not deducted twice in profit",
+    recvPayTitle:"Receivables & Payables", last6Months:"Last 6 months — Income (green) vs Expense (red)",
+    calcClear:"C", confDelBin:"Delete? It will go to the Recycle Bin, where it can be restored."
   }
 };
 function t(k){ var lang = DB.settings.lang || "ru"; return (L[lang] && L[lang][k]) || L.ru[k] || k; }
@@ -534,7 +601,7 @@ var DB = load();
 function blankDB(){
   return {
     settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[] },
-    customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[],
+    customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[], bin:[],
     seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1 }
   };
 }
@@ -848,12 +915,12 @@ function allTransactions(){
   var tx=[];
   DB.bills.forEach(function(b){ tx.push({ date:b.date, label:"🧾 Bill #"+b.no+" — "+(b.customerName||t("walkin")), amount:toShop(b.total, b.currency, b.rate), kind:"sale", ts:b.ts||0 }); });
   DB.purchases.forEach(function(p){ tx.push({ date:p.date, label:"📦 Purchase #"+p.no+" — "+(p.supplierName||""), amount:-num(p.total), kind:"purchase", ts:p.ts||0 }); });
-  DB.expenses.forEach(function(x){ tx.push({ date:x.date, label:"🧮 "+x.category+(x.note?" — "+x.note:""), amount:-num(x.amount), kind:"expense", ts:x.ts||0 }); });
+  DB.expenses.forEach(function(x){ tx.push({ date:x.date, label:"🧮 "+x.category+(x.note?" — "+x.note:""), amount:-num(x.amount), kind:"expense", ts:x.ts||0, coll:"expenses", refId:x.id }); });
   DB.entries.forEach(function(e){
     var nm = partyName(e.partyType, e.partyId);
     var lbl = e.type==="udhaar" ? ("📕 "+t("udhaarDiya")+" — "+nm) : e.type==="payment" ? ("💵 "+t("paisaMila")+"/"+t("tPaid")+" — "+nm) : e.type==="sale" ? ("🧾 "+t("sale")+" — "+(e.note||"")) : ("💰 "+t("income")+" — "+(e.note||""));
     var amt = (e.type==="udhaar" && e.partyType==="customer") || (e.type==="payment" && e.partyType==="supplier") ? -0 : num(e.amount);
-    tx.push({ date:e.date, label:lbl+(e.note && e.type!=="sale" && e.type!=="income" ? " — "+e.note : ""), amount: e.type==="payment"&&e.partyType==="supplier" ? -toShop(e.amount, e.currency, e.rate) : toShop(e.amount, e.currency, e.rate), kind:e.type, ts:e.ts||0 });
+    tx.push({ date:e.date, label:lbl+(e.note && e.type!=="sale" && e.type!=="income" ? " — "+e.note : ""), amount: e.type==="payment"&&e.partyType==="supplier" ? -toShop(e.amount, e.currency, e.rate) : toShop(e.amount, e.currency, e.rate), kind:e.type, ts:e.ts||0, coll:"entries", refId:e.id });
   });
   DB.returns.forEach(function(r){ tx.push({ date:r.date, label:"↩️ "+(r.kind==="sale"?t("saleRet"):t("purRet"))+" — "+(r.partyName||""), amount: r.kind==="sale" ? -num(r.amount) : num(r.amount), kind:"return", ts:r.ts||0 }); });
   tx.sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || (b.ts-a.ts); });
@@ -967,6 +1034,7 @@ $("qaPaisa").addEventListener("click", function(){ openMoneyForm("payment"); });
 $("qaPurchase").addEventListener("click", function(){ go("more"); showSub("purchases"); openPurchaseForm(); });
 $("qaExpense").addEventListener("click", function(){ go("more"); showSub("expenses"); openExpenseForm(); });
 $("qaCustomer").addEventListener("click", function(){ go("khata"); openPartyForm("customer", null); });
+$("qaCalc").addEventListener("click", function(){ go("more"); showSub("calc"); });
 
 /* ================= KHATA ================= */
 document.querySelectorAll("#khataSeg button").forEach(function(b){
@@ -1022,10 +1090,9 @@ function openPartyForm(type, existing){
     /* Stay exactly where the user was — Suppliers/Customers screen (bug fix: never bounce home) */
     if(currentView!=="khata"){ go("khata"); }
   };
-  if(existing){ $("pfDel").onclick = function(){ confirmBox(t("confDel"), function(){
-    if(isC) DB.customers = DB.customers.filter(function(x){ return x.id!==existing.id; });
-    else DB.suppliers = DB.suppliers.filter(function(x){ return x.id!==existing.id; });
-    save(); go("khata"); toast(t("deleted")); render();
+  if(existing){ $("pfDel").onclick = function(){ confirmBox(t("confDelBin"), function(){
+    deleteToBin(isC ? "customers" : "suppliers", existing.id);
+    go("khata"); render();
   }); }; }
 }
 
@@ -1164,8 +1231,15 @@ function renderDaybook(){
   tx.forEach(function(x){ if(x.amount>=0) inn+=x.amount; else out+=-x.amount; });
   $("dbSummary").innerHTML = "<div class='grid3'><div class='stat'><div class='lbl'>"+t("dayIn")+"</div><div class='val green'>"+money(inn)+"</div></div><div class='stat'><div class='lbl'>"+t("dayOut")+"</div><div class='val red'>"+money(out)+"</div></div><div class='stat'><div class='lbl'>"+t("dayNet")+"</div><div class='val sky'>"+money(inn-out)+"</div></div></div>";
   $("dbList").innerHTML = tx.length ? tx.map(function(x){
-    return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(x.label)+"</div><div class='sub'>"+esc(x.date)+"</div></div><div class='bal' style='color:"+(x.amount<0?"var(--red)":"var(--green)")+"'>"+money(x.amount)+"</div></div>";
+    return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(x.label)+"</div><div class='sub'>"+esc(x.date)+"</div></div><div class='bal' style='color:"+(x.amount<0?"var(--red)":"var(--green)")+"'>"+money(x.amount)+"</div>"+
+      (x.coll && x.refId ? "<button class='del' data-dbdel='"+x.coll+":"+x.refId+"' type='button' aria-label='"+esc(t("del"))+"'>🗑</button>" : "")+"</div>";
   }).join("") : "<div class='empty'><div class='big'>📅</div>"+t("noneYet")+"</div>";
+  $("dbList").querySelectorAll("[data-dbdel]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var parts = b.getAttribute("data-dbdel").split(":"), coll = parts[0], id = parts.slice(1).join(":");
+      confirmBox(t("confDelBin"), function(){ deleteToBin(coll, id); render(); });
+    });
+  });
 }
 
 /* ================= STOCK ================= */
@@ -1195,7 +1269,7 @@ function openItemForm(existing){
     }
     save(); closeSheet(); toast(t("saved")); render();
   };
-  if(existing){ $("itDel").onclick = function(){ confirmBox(t("confDel"), function(){ DB.items = DB.items.filter(function(x){ return x.id!==existing.id; }); save(); go("stock"); toast(t("deleted")); render(); }); }; }
+  if(existing){ $("itDel").onclick = function(){ confirmBox(t("confDelBin"), function(){ deleteToBin("items", existing.id); go("stock"); render(); }); }; }
 }
 function renderStock(){
   var q = ($("stockSearch").value||"").toLowerCase();
@@ -1918,6 +1992,344 @@ function renderMore(){
   if($("sub-plans").style.display!=="none") renderPlans();
   if($("sub-backup").style.display!=="none") renderBackupStatus();
   if($("sub-settings").style.display!=="none") renderSettings();
+  if($("sub-profit").style.display!=="none") renderProfit();
+  if($("sub-calc").style.display!=="none") renderCalc();
+  if($("sub-bizcard").style.display!=="none") renderBizCard();
+  if($("sub-bin").style.display!=="none") renderBin();
+}
+
+/* ================= CALCULATOR ================= */
+var calcExpr = "", calcJustEval = false;
+function calcEval(expr){
+  var s = String(expr).replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/,/g,"");
+  var i = 0;
+  function peek(){ return s.charAt(i); }
+  function parseExpr(){
+    var v = parseTerm();
+    while(peek()==="+" || peek()==="-"){ var op = s.charAt(i++); var r = parseTerm(); v = op==="+" ? v+r : v-r; }
+    return v;
+  }
+  function parseTerm(){
+    var v = parseFactor();
+    while(peek()==="*" || peek()==="/"){ var op = s.charAt(i++); var r = parseFactor(); v = op==="*" ? v*r : v/r; }
+    return v;
+  }
+  function parseFactor(){
+    if(peek()==="-"){ i++; return -parseFactor(); }
+    if(peek()==="+"){ i++; return parseFactor(); }
+    var v;
+    if(peek()==="("){ i++; v = parseExpr(); if(peek()===")") i++; }
+    else {
+      var m = s.slice(i).match(/^\d*\.?\d+/);
+      if(!m) throw new Error("bad");
+      v = parseFloat(m[0]); i += m[0].length;
+    }
+    if(peek()==="%"){ i++; v = v/100; }
+    return v;
+  }
+  var out = parseExpr();
+  if(i < s.length) throw new Error("bad");
+  if(!isFinite(out)) throw new Error("bad");
+  return Math.round(out*1e10)/1e10;
+}
+function calcFmt(n){
+  var neg = n < 0; n = Math.abs(n);
+  var str = String(Math.round(n*1e10)/1e10);
+  var parts = str.split(".");
+  parts[0] = Number(parts[0]).toLocaleString("en-US");
+  return (neg?"-":"") + parts.join(".");
+}
+function renderCalc(){
+  var el = $("calcBody"); if(!el) return;
+  var keys = ["C","⌫","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","="];
+  el.innerHTML =
+    "<h2 class='sec' style='margin-top:0'>🧮 "+t("calculator")+"</h2>"+
+    "<div class='calcDisp'><div class='expr' id='calcExpr'>"+esc(calcExpr)+"</div><div class='res' id='calcRes'>"+esc(calcExpr ? calcPreview() : "0")+"</div></div>"+
+    "<div class='calcGrid'>"+ keys.map(function(k){
+      var cls = k==="=" ? "eq" : (k==="C" ? "clr" : ("÷×−+%⌫".indexOf(k)>-1 ? "op" : ""));
+      var style = k==="0" ? " style='grid-column:span 2'" : "";
+      return "<button class='"+cls+"' data-calc='"+k+"' type='button'"+style+">"+k+"</button>";
+    }).join("") +"</div>";
+  el.querySelectorAll("[data-calc]").forEach(function(b){
+    b.addEventListener("click", function(){ calcKey(b.getAttribute("data-calc")); });
+  });
+}
+function calcPreview(){
+  try{ return calcFmt(calcEval(calcExpr)); }catch(e){ return "…"; }
+}
+function calcKey(k){
+  if(k==="C"){ calcExpr = ""; calcJustEval = false; }
+  else if(k==="⌫"){ calcExpr = calcExpr.slice(0,-1); calcJustEval = false; }
+  else if(k==="="){
+    try{ calcExpr = String(calcEval(calcExpr)); calcJustEval = true; }
+    catch(e){ toast(t("errRetry"), true); return; }
+  } else {
+    if(calcJustEval && /[0-9.]/.test(k)) calcExpr = "";
+    calcJustEval = false;
+    if(calcExpr.length < 60) calcExpr += k;
+  }
+  var e1 = $("calcExpr"), e2 = $("calcRes");
+  if(e1 && e2){ e1.textContent = calcExpr; e2.textContent = calcExpr ? calcPreview() : "0"; }
+  else renderCalc();
+}
+
+/* ================= BUSINESS CARD ================= */
+function cardData(){
+  var s = DB.settings;
+  return {
+    shop: s.shopName || "Smart Book",
+    owner: s.cardOwner || "",
+    phone: s.phone || "",
+    whatsapp: s.cardWhatsapp || s.phone || "",
+    address: s.address || ""
+  };
+}
+function cardText(){
+  var c = cardData();
+  var lines = ["*" + c.shop + "*"];
+  if(c.owner) lines.push(c.owner);
+  if(c.phone) lines.push("📞 " + c.phone);
+  if(c.whatsapp && c.whatsapp !== c.phone) lines.push("💬 WhatsApp: " + c.whatsapp);
+  if(c.address) lines.push("📍 " + c.address);
+  return lines.join("\n");
+}
+function renderBizCard(){
+  var el = $("bizBody"); if(!el) return;
+  var c = cardData();
+  el.innerHTML =
+    "<h2 class='sec' style='margin-top:0'>🪪 "+t("bizCard")+"</h2>"+
+    "<div class='bizcard'><div class='shop'>"+esc(c.shop)+"</div>"+
+    (c.owner ? "<div class='owner'>"+esc(c.owner)+"</div>" : "")+
+    (c.phone ? "<div class='line'>📞 "+esc(c.phone)+"</div>" : "")+
+    (c.whatsapp && c.whatsapp!==c.phone ? "<div class='line'>💬 WhatsApp: "+esc(c.whatsapp)+"</div>" : "")+
+    (c.address ? "<div class='line'>📍 "+esc(c.address)+"</div>" : "")+
+    "<div class='brand'>SMART BOOK · ZABI APP</div></div>"+
+    "<div class='note'>"+t("cardHint")+"</div>"+
+    "<label class='fl'>"+t("shopName")+" *</label><input class='f' id='bcShop' value='"+esc(DB.settings.shopName||"")+"' />"+
+    "<label class='fl'>"+t("ownerName")+"</label><input class='f' id='bcOwner' value='"+esc(c.owner)+"' />"+
+    "<label class='fl'>"+t("shopPhone")+"</label><input class='f' id='bcPhone' inputmode='tel' value='"+esc(DB.settings.phone||"")+"' />"+
+    "<label class='fl'>"+t("waNumber")+"</label><input class='f' id='bcWa' inputmode='tel' value='"+esc(DB.settings.cardWhatsapp||"")+"' placeholder='"+esc(DB.settings.phone||"")+"' />"+
+    "<label class='fl'>"+t("shopAddr")+"</label><input class='f' id='bcAddr' value='"+esc(DB.settings.address||"")+"' />"+
+    "<button class='btn block' id='bcSave' type='button'>"+t("save")+"</button>"+
+    "<div class='btnrow' style='margin-top:10px'><button class='btn wa' id='bcWaBtn' type='button'>"+t("cardWa")+"</button><button class='btn ghost' id='bcShare' type='button'>📤 "+t("cardShare")+"</button></div>"+
+    "<div class='btnrow' style='margin-top:8px'><button class='btn ghost' id='bcCopy' type='button'>"+t("cardCopy")+"</button><button class='btn ghost' id='bcPng' type='button'>🖼 "+t("cardPng")+"</button></div>";
+  $("bcSave").onclick = function(){
+    var shop = $("bcShop").value.trim();
+    if(!shop){ toast(t("shopName")+" *", true); return; }
+    DB.settings.shopName = shop;
+    DB.settings.cardOwner = $("bcOwner").value.trim();
+    DB.settings.phone = $("bcPhone").value.trim();
+    DB.settings.cardWhatsapp = $("bcWa").value.trim();
+    DB.settings.address = $("bcAddr").value.trim();
+    save(); toast(t("cardSaved")); render();
+  };
+  $("bcWaBtn").onclick = function(){
+    window.open("https://wa.me/?text=" + encodeURIComponent(cardText()), "_blank", "noopener");
+  };
+  $("bcShare").onclick = function(){
+    var txt = cardText().replace(/\*/g,"");
+    if(navigator.share){ navigator.share({ title: cardData().shop, text: txt }).catch(function(){}); }
+    else if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast(t("refCopied")); }); }
+    else toast(txt);
+  };
+  $("bcCopy").onclick = function(){
+    var txt = cardText().replace(/\*/g,"");
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast(t("refCopied")); }); }
+    else toast(txt);
+  };
+  $("bcPng").onclick = function(){ downloadCardPng(); };
+}
+function downloadCardPng(){
+  var c = cardData();
+  var cv = document.createElement("canvas"); cv.width = 1000; cv.height = 600;
+  var x = cv.getContext("2d");
+  var g = x.createLinearGradient(0,0,1000,600);
+  g.addColorStop(0,"#0284c7"); g.addColorStop(0.55,"#0ea5e9"); g.addColorStop(1,"#38bdf8");
+  x.fillStyle = g; x.fillRect(0,0,1000,600);
+  x.fillStyle = "rgba(255,255,255,.14)";
+  x.beginPath(); x.arc(920,60,190,0,7); x.fill();
+  x.beginPath(); x.arc(60,580,150,0,7); x.fill();
+  x.fillStyle = "#ffffff"; x.textBaseline = "top";
+  function fit(text, weight, size, maxW){
+    x.font = weight + " " + size + "px Arial, sans-serif";
+    while(x.measureText(text).width > maxW && size > 18){ size -= 2; x.font = weight + " " + size + "px Arial, sans-serif"; }
+    return size;
+  }
+  var y = 64;
+  fit(c.shop, "900", 58, 880); x.fillText(c.shop, 60, y); y += 78;
+  if(c.owner){ fit(c.owner, "700", 38, 880); x.fillText(c.owner, 60, y); y += 62; }
+  y += 18;
+  x.font = "400 36px Arial, sans-serif";
+  if(c.phone){ x.fillText("Tel: " + c.phone, 60, y); y += 54; }
+  if(c.whatsapp && c.whatsapp !== c.phone){ x.fillText("WhatsApp: " + c.whatsapp, 60, y); y += 54; }
+  if(c.address){ fit(c.address, "400", 34, 880); x.fillText(c.address, 60, y); y += 54; }
+  x.font = "800 25px Arial, sans-serif"; x.globalAlpha = 0.85;
+  x.fillText("SMART BOOK · ZABI APP", 60, 520); x.globalAlpha = 1;
+  var finish = function(blob){
+    if(!blob){ toast(t("shareFail"), true); return; }
+    var file = null;
+    try{ file = new File([blob], "business-card.png", { type:"image/png" }); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({ files:[file] })){
+      navigator.share({ files:[file], title: c.shop }).catch(function(){ saveBlob(blob); });
+    } else saveBlob(blob);
+  };
+  function saveBlob(blob){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "business-card.png";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+    toast(t("saved"));
+  }
+  if(cv.toBlob) cv.toBlob(finish, "image/png");
+  else toast(t("shareFail"), true);
+}
+
+/* ================= RECYCLE BIN ================= */
+function binArr(){ if(!Array.isArray(DB.bin)) DB.bin = []; return DB.bin; }
+var BIN_COLL = { customers:"binKindCustomer", suppliers:"binKindSupplier", items:"binKindItem", entries:"binKindEntry", expenses:"binKindExpense" };
+function binLabel(coll, o){
+  if(coll==="customers" || coll==="suppliers") return o.name + (o.phone ? " · " + o.phone : "");
+  if(coll==="items") return o.name + (o.sku ? " · " + o.sku : "");
+  if(coll==="expenses") return o.category + " — " + money(o.amount) + " · " + (o.date||"");
+  if(coll==="entries"){
+    var nm = o.partyId ? partyName(o.partyType, o.partyId) : "";
+    var what = o.type==="udhaar" ? t("udhaarDiya") : o.type==="payment" ? t("paisaMila") : o.type==="sale" ? t("sale") : t("income");
+    return what + (nm && nm!=="—" ? " — " + nm : "") + " — " + money(o.amount, o.currency) + " · " + (o.date||"");
+  }
+  return o.name || o.id || "";
+}
+function deleteToBin(coll, id){
+  var arr = DB[coll]; if(!Array.isArray(arr)) return false;
+  var idx = -1;
+  for(var i=0;i<arr.length;i++) if(arr[i].id===id){ idx = i; break; }
+  if(idx<0) return false;
+  var obj = arr[idx];
+  binArr().unshift({ binId: uid("bin"), coll: coll, label: binLabel(coll, obj), deletedAt: todayStr(), ts: Date.now(), data: obj });
+  arr.splice(idx,1);
+  save(); toast(t("deletedBin"));
+  return true;
+}
+function restoreFromBin(binId){
+  var bin = binArr(), idx = -1;
+  for(var i=0;i<bin.length;i++) if(bin[i].binId===binId){ idx = i; break; }
+  if(idx<0) return;
+  var rec = bin[idx], arr = DB[rec.coll];
+  if(!Array.isArray(arr)){ toast(t("errRetry"), true); return; }
+  var exists = arr.some(function(x){ return x.id===rec.data.id; });
+  if(!exists) arr.push(rec.data);
+  bin.splice(idx,1);
+  save(); toast(t("restored")); render();
+}
+function renderBin(){
+  var el = $("binBody"); if(!el) return;
+  var bin = binArr();
+  el.innerHTML =
+    "<h2 class='sec' style='margin-top:0'>🗑️ "+t("recycleBin")+" ("+bin.length+")</h2>"+
+    "<div class='note'>"+t("binNote")+"</div>"+
+    (bin.length ? "<div class='card'>" + bin.map(function(r){
+      return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.label)+"</div><div class='sub'><span class='badge b-part'>"+esc(t(BIN_COLL[r.coll]||"binKindEntry"))+"</span> · "+esc(r.deletedAt||"")+"</div></div>"+
+        "<div style='display:flex;flex-direction:column;gap:6px'><button class='btn' data-binrestore='"+r.binId+"' type='button' style='min-height:40px;padding:6px 12px'>"+t("restore")+"</button>"+
+        "<button class='btn red' data-bindel='"+r.binId+"' type='button' style='min-height:40px;padding:6px 12px'>"+t("delForever")+"</button></div></div>";
+    }).join("") + "</div>"+
+    "<button class='btn red block' id='binEmpty' type='button'>"+t("emptyBin")+"</button>"
+    : "<div class='card empty'><div class='big'>🗑️</div>"+t("binEmpty")+"</div>");
+  el.querySelectorAll("[data-binrestore]").forEach(function(b){
+    b.addEventListener("click", function(){ restoreFromBin(b.getAttribute("data-binrestore")); });
+  });
+  el.querySelectorAll("[data-bindel]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-bindel");
+      confirmBox(t("confDelForever"), function(){
+        DB.bin = binArr().filter(function(r){ return r.binId!==id; });
+        save(); toast(t("deleted")); render();
+      });
+    });
+  });
+  var eb = $("binEmpty");
+  if(eb) eb.onclick = function(){
+    confirmBox(t("confEmptyBin"), function(){ DB.bin = []; save(); toast(t("deleted")); render(); });
+  };
+}
+
+/* ================= PROFIT DASHBOARD ================= */
+var profitMonth = "all";
+function monthKeyOf(dateStr){ return String(dateStr||"").slice(0,7); }
+function profitCalc(sel){
+  function inSel(d){ return sel==="all" || monthKeyOf(d)===sel; }
+  var billSale=0, cogs=0, counter=0, otherInc=0, saleRet=0, salaries=0, otherExp=0, purchases=0;
+  DB.bills.forEach(function(b){
+    if(!inSel(b.date)) return;
+    billSale += toShop(b.total, b.currency, b.rate);
+    (b.lines||[]).forEach(function(ln){ cogs += num(ln.qty)*num(ln.cost); });
+  });
+  DB.entries.forEach(function(e){
+    if(!inSel(e.date)) return;
+    if(e.type==="sale") counter += num(e.amount);
+    if(e.type==="income") otherInc += num(e.amount);
+  });
+  DB.returns.forEach(function(r){ if(r.kind==="sale" && inSel(r.date)) saleRet += num(r.amount); });
+  DB.expenses.forEach(function(x){
+    if(!inSel(x.date)) return;
+    if(x.category==="Salaries") salaries += num(x.amount); else otherExp += num(x.amount);
+  });
+  DB.purchases.forEach(function(p){ if(inSel(p.date)) purchases += num(p.total); });
+  var income = billSale + counter + otherInc - saleRet;
+  var expense = cogs + salaries + otherExp;
+  return { billSale:billSale, counter:counter, otherInc:otherInc, saleRet:saleRet, cogs:cogs,
+           salaries:salaries, otherExp:otherExp, purchases:purchases,
+           income:income, expense:expense, profit:income-expense };
+}
+function renderProfit(){
+  var el = $("profitBody"); if(!el) return;
+  var now = new Date(), opts = ["<option value='all'"+(profitMonth==="all"?" selected":"")+">"+t("lifetime")+"</option>"];
+  var monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  for(var i=0;i<12;i++){
+    var d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    var key = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    opts.push("<option value='"+key+"'"+(profitMonth===key?" selected":"")+">"+monthNames[d.getMonth()]+" "+d.getFullYear()+"</option>");
+  }
+  var P = profitCalc(profitMonth);
+  function row(l, v, bold, color){
+    return "<tr><td"+(bold?" style='font-weight:800'":"")+">"+esc(l)+"</td><td class='r' style='"+(bold?"font-weight:800;":"")+(color?"color:"+color:"")+"'>"+money(v)+"</td></tr>";
+  }
+  var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s + (b>0?b*partyRate(c):0); },0);
+  var paya = DB.suppliers.reduce(function(s,x){ var b=supplierBalance(x); return s + (b>0?b*partyRate(x):0); },0);
+  /* last 6 months bars */
+  var months = [], maxV = 1;
+  for(var j=5;j>=0;j--){
+    var md = new Date(now.getFullYear(), now.getMonth()-j, 1);
+    var mk = md.getFullYear()+"-"+String(md.getMonth()+1).padStart(2,"0");
+    var mp = profitCalc(mk);
+    months.push({ lbl: monthNames[md.getMonth()], inc: Math.max(0,mp.income), exp: Math.max(0,mp.expense) });
+    maxV = Math.max(maxV, mp.income, mp.expense);
+  }
+  var bars = months.map(function(m){
+    var ih = Math.max(2, Math.round(m.inc/maxV*96)), eh = Math.max(2, Math.round(m.exp/maxV*96));
+    return "<div class='barCol'><div class='barPair'><div class='bar inc' style='height:"+ih+"px'></div><div class='bar exp' style='height:"+eh+"px'></div></div><div class='barLbl'>"+m.lbl+"</div></div>";
+  }).join("");
+  el.innerHTML =
+    "<h2 class='sec' style='margin-top:0'>📈 "+t("profitDash")+"</h2>"+
+    "<label class='fl'>"+t("selectMonth")+"</label><select class='f' id='pfMonth'>"+opts.join("")+"</select>"+
+    "<div class='card'><h3 style='margin-top:0'>"+t("incExpTitle")+"</h3><div class='sub' style='margin:-6px 0 10px'>"+t("profitEq")+"</div>"+
+    "<table class='mini'>"+
+    row(t("billSale"), P.billSale, false, "var(--green)") +
+    row(t("counterSale"), P.counter, false, "var(--green)") +
+    row(t("otherIncome"), P.otherInc, false, "var(--green)") +
+    (P.saleRet>0 ? row(t("saleReturnsLess"), -P.saleRet, false, "var(--red)") : "") +
+    row(t("income"), P.income, true, "var(--green)") +
+    row(t("cogsShort"), P.cogs, false, "var(--red)") +
+    row(t("salariesLine"), P.salaries, false, "var(--red)") +
+    row(t("otherExpenses"), P.otherExp, false, "var(--red)") +
+    row(t("tExpenses"), P.expense, true, "var(--red)") +
+    row(t("netProfit"), P.profit, true, P.profit>=0 ? "var(--green)" : "var(--red)") +
+    "</table>"+
+    "<p class='sub' style='margin-top:8px'>"+t("purchasesInfo")+": <b>"+money(P.purchases)+"</b></p>"+
+    "<p class='sub'>"+t("cogsNote")+"</p></div>"+
+    "<div class='card'><h3 style='margin-top:0'>"+t("last6Months")+"</h3><div class='barRow'>"+bars+"</div></div>"+
+    "<h2 class='sec'>"+t("recvPayTitle")+"</h2>"+
+    "<div class='grid2'><div class='stat'><div class='lbl'>"+t("receivables")+"</div><div class='val green'>"+money(recv)+"</div></div>"+
+    "<div class='stat'><div class='lbl'>"+t("payables")+"</div><div class='val amber'>"+money(paya)+"</div></div></div>";
+  $("pfMonth").addEventListener("change", function(){ profitMonth = this.value; renderProfit(); });
 }
 
 /* ================= PDF (jsPDF, iPhone-safe) ================= */
