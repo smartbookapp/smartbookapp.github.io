@@ -647,7 +647,13 @@ var L = {
     aiReplay:"🔁 Dobara sunayein", aiStopWord:"⏹ Rokein", aiClearChat:"🗑", aiEditHeard:"✏️ Theek karein",
     aiVoicePick:"Awaz", aiSpeed:"Raftaar", aiLblSaleYear:"Is saal ki sale", aiLblPurchasesYear:"Is saal ki purchases",
     aiLblExpensesYear:"Is saal ke kharchay", aiLblProfitYear:"Is saal ka profit", aiLblLossYear:"Is saal ka loss",
-    aiLblReceivedYear:"Is saal paisa mila", aiLblPaidYear:"Is saal paisa diya", aiLblUdhaarGayaYear:"Is saal udhaar gaya"
+    aiLblReceivedYear:"Is saal paisa mila", aiLblPaidYear:"Is saal paisa diya", aiLblUdhaarGayaYear:"Is saal udhaar gaya",
+    aiErrNoSpeech:"🎙️ Awaz nahi suni — mic dabaa kar qareeb se saaf bol dein, ya neeche likh kar dein.",
+    aiErrNetwork:"🎙️ Awaz wala system internet se chalta hai aur abhi connect nahi ho raha — internet check karke dobara mic dabayein, ya likh kar dein.",
+    aiErrAudio:"🎙️ Mic se awaz nahi aa rahi — koi aur app mic istemal kar raha ho to band karein, phir dobara try karein.",
+    aiErrLang:"🎙️ Is phone par ye zaban awaz mein nahi chal rahi — English par try karein ya likh kar dein.",
+    aiErrGeneric:"🎙️ Awaz shuru nahi hui — dobara mic dabayein. Na chale to likh kar dein, wo hamesha chalta hai.",
+    aiTryEnglish:"🎙️ English mein try karein", aiTryAgain:"🔁 Dobara try karein"
   },
   en: {
     navHome:"Home", navKhata:"Ledger", navDay:"Day Book", navStock:"Stock", navBills:"Bills", navMore:"More",
@@ -822,7 +828,13 @@ var L = {
     aiReplay:"🔁 Replay", aiStopWord:"⏹ Stop", aiClearChat:"🗑", aiEditHeard:"✏️ Edit",
     aiVoicePick:"Voice", aiSpeed:"Speed", aiLblSaleYear:"This year's sales", aiLblPurchasesYear:"This year's purchases",
     aiLblExpensesYear:"This year's expenses", aiLblProfitYear:"This year's profit", aiLblLossYear:"This year's loss",
-    aiLblReceivedYear:"Received this year", aiLblPaidYear:"Paid this year", aiLblUdhaarGayaYear:"Credit given this year"
+    aiLblReceivedYear:"Received this year", aiLblPaidYear:"Paid this year", aiLblUdhaarGayaYear:"Credit given this year",
+    aiErrNoSpeech:"🎙️ I did not hear anything — tap the mic and speak clearly, or type below.",
+    aiErrNetwork:"🎙️ Voice needs internet and could not connect — check your connection and tap the mic again, or type instead.",
+    aiErrAudio:"🎙️ No sound from the microphone — close any other app using the mic, then try again.",
+    aiErrLang:"🎙️ This language is not supported for voice on this phone — try English, or type instead.",
+    aiErrGeneric:"🎙️ Voice did not start — tap the mic again. If it still fails, type below; that always works.",
+    aiTryEnglish:"🎙️ Try in English", aiTryAgain:"🔁 Try again"
   },
   ur: {
       "navHome": "ہوم",
@@ -1370,7 +1382,13 @@ var L = {
     "aiReplay": "🔁 دوبارہ سنائیں", "aiStopWord": "⏹ روکیں", "aiClearChat": "🗑", "aiEditHeard": "✏️ ٹھیک کریں",
     "aiVoicePick": "آواز", "aiSpeed": "رفتار", "aiLblSaleYear": "اس سال کی فروخت", "aiLblPurchasesYear": "اس سال کی خریداری",
     "aiLblExpensesYear": "اس سال کے اخراجات", "aiLblProfitYear": "اس سال کا منافع", "aiLblLossYear": "اس سال کا نقصان",
-    "aiLblReceivedYear": "اس سال پیسے ملے", "aiLblPaidYear": "اس سال پیسے دیے", "aiLblUdhaarGayaYear": "اس سال ادھار گیا"
+    "aiLblReceivedYear": "اس سال پیسے ملے", "aiLblPaidYear": "اس سال پیسے دیے", "aiLblUdhaarGayaYear": "اس سال ادھار گیا",
+    "aiErrNoSpeech": "🎙️ آواز نہیں سنی — مائیک دبا کر قریب سے صاف بول دیں، یا نیچے لکھ کر دیں۔",
+    "aiErrNetwork": "🎙️ آواز والا نظام انٹرنیٹ سے چلتا ہے اور ابھی جڑ نہیں رہا — انٹرنیٹ دیکھ کر دوبارہ مائیک دبائیں، یا لکھ کر دیں۔",
+    "aiErrAudio": "🎙️ مائیک سے آواز نہیں آ رہی — کوئی اور ایپ مائیک استعمال کر رہی ہو تو بند کریں، پھر دوبارہ کوشش کریں۔",
+    "aiErrLang": "🎙️ اس فون پر یہ زبان آواز میں نہیں چل رہی — English پر کوشش کریں یا لکھ کر دیں۔",
+    "aiErrGeneric": "🎙️ آواز شروع نہیں ہوئی — دوبارہ مائیک دبائیں۔ نہ چلے تو لکھ کر دیں، وہ ہمیشہ چلتا ہے۔",
+    "aiTryEnglish": "🎙️ English میں کوشش کریں", "aiTryAgain": "🔁 دوبارہ کوشش کریں"
   },
   ar: {
       "navHome": "الرئيسية",
@@ -1918,7 +1936,13 @@ var L = {
     "aiReplay": "🔁 إعادة", "aiStopWord": "⏹ إيقاف", "aiClearChat": "🗑", "aiEditHeard": "✏️ تعديل",
     "aiVoicePick": "الصوت", "aiSpeed": "السرعة", "aiLblSaleYear": "مبيعات هذا العام", "aiLblPurchasesYear": "مشتريات هذا العام",
     "aiLblExpensesYear": "مصاريف هذا العام", "aiLblProfitYear": "ربح هذا العام", "aiLblLossYear": "خسارة هذا العام",
-    "aiLblReceivedYear": "المستلم هذا العام", "aiLblPaidYear": "المدفوع هذا العام", "aiLblUdhaarGayaYear": "الدين المعطى هذا العام"
+    "aiLblReceivedYear": "المستلم هذا العام", "aiLblPaidYear": "المدفوع هذا العام", "aiLblUdhaarGayaYear": "الدين المعطى هذا العام",
+    "aiErrNoSpeech": "🎙️ لم أسمع شيئًا — اضغط الميكروفون وتحدث بوضوح، أو اكتب أدناه.",
+    "aiErrNetwork": "🎙️ الصوت يحتاج إنترنت ولم يتصل — تحقق من الاتصال واضغط الميكروفون مجددًا، أو اكتب بدلًا من ذلك.",
+    "aiErrAudio": "🎙️ لا صوت من الميكروفون — أغلق أي تطبيق آخر يستخدم الميكروفون ثم حاول مجددًا.",
+    "aiErrLang": "🎙️ هذه اللغة غير مدعومة صوتيًا على هذا الهاتف — جرّب الإنجليزية أو اكتب بدلًا من ذلك.",
+    "aiErrGeneric": "🎙️ لم يبدأ الصوت — اضغط الميكروفون مجددًا. وإن لم يعمل، اكتب أدناه؛ فهذا يعمل دائمًا.",
+    "aiTryEnglish": "🎙️ جرّب بالإنجليزية", "aiTryAgain": "🔁 حاول مجددًا"
   }
 };
 function t(k){ var lang = DB.settings.lang || "ru"; return (L[lang] && L[lang][k]) || L.ru[k] || k; }
@@ -5206,7 +5230,11 @@ var AI_HI = {
   aiAskAmount:"कितने? रकम बोल दीजिए।", aiAskName:"किसके खाते में? नाम बोल दीजिए।",
   aiNoUnderstand:"समझ नहीं आया। ऐसे बोलकर देखिए:\n• ‘सुलमान ने 1000 दिए’\n• ‘अहमद को 500 उधार दिया’\n• ‘आज की वसूली कितनी है?’",
   aiWasoolDone:"{name} के खाते में {amt} वसूल लिख दिया।", aiUdhaarDone:"{name} को {amt} उधार लिख दिया।",
-  aiStIdle:"माइक दबाकर बोलिए", aiStListening:"सुन रहा हूँ…", aiStConfirm:"सेव करूँ? हाँ या नहीं बोलिए"
+  aiStIdle:"माइक दबाकर बोलिए", aiStListening:"सुन रहा हूँ…", aiStConfirm:"सेव करूँ? हाँ या नहीं बोलिए",
+  aiErrNoSpeech:"🎙️ आवाज़ नहीं सुनी — माइक दबाकर साफ़ बोलिए, या नीचे लिखकर दीजिए।",
+  aiErrNetwork:"🎙️ आवाज़ इंटरनेट से चलती है और अभी जुड़ नहीं रही — इंटरनेट देखकर दोबारा माइक दबाइए।",
+  aiErrLang:"🎙️ इस फ़ोन पर यह भाषा आवाज़ में नहीं चल रही — English पर कोशिश कीजिए।",
+  aiTryEnglish:"🎙️ English में कोशिश करें", aiTryAgain:"🔁 दोबारा कोशिश करें"
 };
 function aiT(k){
   if(DB.settings.voiceLang==="hi-IN" && AI_HI[k]) return AI_HI[k];
@@ -6307,7 +6335,7 @@ function openAssistant(){
   };
   aiSetState("IDLE");
 }
-function aiStopVoice(){ if(aiRec){ try{ aiRec.stop(); }catch(e){} aiRec = null; } }
+function aiStopVoice(){ if(aiRec){ var r = aiRec; aiRec = null; r._aiCancelled = true; try{ r.stop(); }catch(e){} } }
 function aiSpeechLang(){
   /* Recognition language is INDEPENDENT of UI language: shopkeepers speak
      Urdu even when the UI is English. Saved choice wins; default ur-PK,
@@ -6336,21 +6364,85 @@ function aiBestAlternative(result){
 function aiTranscribe(onText, onError, onInterim){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ onError("unsupported"); return null; }
+  var rec;
+  try{ rec = new SR(); }catch(e){ onError("unsupported"); return null; }
+  rec.lang = aiSpeechLang();
+  rec.interimResults = true;
+  rec.maxAlternatives = 5;
+  rec.continuous = false;
+  var done = false;
+  function finish(fn, arg){ if(done) return; done = true; fn(arg); }
+  rec.onresult = function(ev){
+    if(rec._aiCancelled) return;
+    var interim = "", final = "";
+    for(var i = ev.resultIndex || 0; i < ev.results.length; i++){
+      var res = ev.results[i];
+      if(res.isFinal) final += aiBestAlternative(res);
+      else if(res[0]) interim += res[0].transcript;
+    }
+    if(interim && onInterim) onInterim(interim.trim());
+    if(final.trim()) finish(onText, final.trim());
+  };
+  rec.onerror = function(ev){
+    if(rec._aiCancelled){ done = true; return; }
+    finish(onError, (ev && ev.error) || "unknown");
+  };
+  rec.onend = function(){
+    if(rec._aiCancelled){ done = true; return; }
+    /* Ended with no final result (silence / too short) — report it,
+       never end silently. */
+    finish(onText, "");
+  };
+  try{ rec.start(); }
+  catch(e){ finish(onError, "start-failed"); return null; }
+  return rec;
+}
+var aiVoiceFails = {};
+function aiVoiceError(err){
+  aiRec = null;
+  var lang = aiSpeechLang();
+  aiVoiceFails[lang] = (aiVoiceFails[lang] || 0) + 1;
+  var key = { "unsupported":"aiNoVoice", "not-allowed":"aiVoiceDenied",
+    "service-not-allowed":"aiVoiceDenied", "no-speech":"aiErrNoSpeech",
+    "network":"aiErrNetwork", "audio-capture":"aiErrAudio",
+    "language-not-supported":"aiErrLang" }[err] || "aiErrGeneric";
+  aiSetState("ERROR", aiT(key));
+  /* Every failure is visible in chat with what to do — never silent. */
+  var actions = [], handlers = [];
+  if(lang !== "en-US" && (err === "language-not-supported" || aiVoiceFails[lang] >= 2)){
+    actions.push(aiT("aiTryEnglish"));
+    handlers.push(function(){
+      DB.settings.voiceLang = "en-US"; save();
+      var sel = $("aiVoiceLang"); if(sel) sel.value = "en-US";
+      aiStartVoice();
+    });
+  }
+  if(err !== "unsupported"){
+    actions.push(aiT("aiTryAgain"));
+    handlers.push(function(){ aiStartVoice(); });
+  }
+  aiSay(esc(aiT(key)), { speak:false, actions:actions, actionHandlers:handlers });
+}
+function aiStartVoice(){
+  /* Second tap while listening = stop. */
+  if(aiRec){ aiStopVoice(); aiSetState("IDLE"); return; }
+  /* Greeting/TTS must never block the mic or its permission prompt. */
+  try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+  /* Visible listening state the moment the tap lands. */
+  aiSetState("LISTENING");
   aiRec = aiTranscribe(
     function(heard){
       aiRec = null;
-      if(heard){ aiHandle(heard, true); }
-      else aiSetState("IDLE");
+      if(heard){
+        aiVoiceFails[aiSpeechLang()] = 0;
+        aiHandle(heard, true);
+      } else {
+        aiVoiceError("no-speech");
+      }
     },
-    function(err){
-      aiRec = null;
-      if(err==="unsupported"){ aiSetState("ERROR", aiT("aiNoVoice")); }
-      else if(err==="not-allowed" || err==="service-not-allowed"){ aiSetState("ERROR", aiT("aiVoiceDenied")); }
-      else if(err!=="aborted" && err!=="no-speech"){ aiSetState("ERROR", aiT("aiVoiceErr")); }
-    },
+    function(err){ aiVoiceError(err); },
     function(heard){ aiSetState("LISTENING", aiT("aiHeard")+": "+heard); }
   );
-  if(!aiRec && aiState==="LISTENING") aiSetState("ERROR", aiT("aiNoVoice"));
 }
 $("qaAI").addEventListener("click", openAssistant);
 $("aiFab").addEventListener("click", openAssistant);
