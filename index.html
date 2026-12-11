@@ -4527,6 +4527,8 @@ var AI_GARBLE = [
   [/\bpaisa\b/g," paisa "], [/\bpyasa\b/g," paisa "], [/\bdeer\b/g," diye "],
   [/\bthee\b/g," diye "], [/\bkhata\b/g," khata "], [/\bkatha\b/g," khata "],
   [/\bhazar\b/g," hazaar "], [/\bhazard\b/g," hazaar "],
+  [/\bbil\b/g," bill "], [/\bbila\b/g," bill "], [/\bbilll+\b/g," bill "],
+  [/\bbanaa\b/g," banao "], [/\bbana\b/g," banao "], [/\bbnna\b/g," banao "], [/\bbanna\b/g," banao "],
   [/\btoday\b/g," aaj "]
 ];
 function aiNorm(s){
@@ -4554,9 +4556,14 @@ function aiNorm(s){
     "ابراهيم":" ibrahim ","سلمان":" sulaman ","سليمان":" sulaiman ","راشد":" rashid ","طارق":" tariq ","بلال":" bilal ",
     "حمزة":" hamza ","عثمان":" usman ","فيصل":" faisal ","ناصر":" nasir ","سالم":" salim ","كريم":" karim ",
     "وليد":" walid ","ماجد":" majid ","فهد":" fahd ","زياد":" ziyad ","عمران":" imran ","شريف":" sharif "};
+  /* Phrases first: "ke liye" (for) must not become liye (took=udhaar);
+     banna/banana (make) before bana inside them gets replaced. */
+  s = s.split("کے لیے").join(" ke liye ").split("بننا").join(" banao ").split("بنانا").join(" banao ");
   for(var a in ar) s = s.split(a).join(ar[a]);
   for(var k in ur) s = s.split(k).join(ur[k]);
   AI_GARBLE.forEach(function(g){ s = s.replace(g[0], g[1]); });
+  /* "banana" = banao only in bill context (fruit item name otherwise) */
+  if(/\bbill\b|ke liye|ka banana/.test(s)) s = s.replace(/\bbanana\b/g," banao ");
   return s.replace(/['’`]/g,"").replace(/\s+/g," ").trim();
 }
 var AI_NUMWORDS = { ek:1, aik:1, one:1, do:2, two:2, teen:3, three:3, char:4, four:4, paanch:5, panch:5, five:5,
@@ -4587,7 +4594,7 @@ function aiParseAmount(text){
   return { amount: 0, rest: text };
 }
 var AI_STOP = {};
-("ke ka ki ko mein me se par per khate khata wasool wasooli karo kar do diya diye di mila mile paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi banao number phone mobile kholo open bill stock kharcha kharch hue hua expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao barha daalo dalo daal dal liya liye li ne is us isne usne woh wo ye yeh uska uske iska iske le gaya gayi laya layi aaya aya de wapas haan nahi ji bring brought take taken borrow borrowed paid pay pays naam bannaam banaam benaam print whatsapp kilo kg gram piece pieces packet rate total write kam set price qeemat bhi wala wali aur and phir collect collected make create for me my i he she they we you sir now just credit debit owes owed much how new yesterday ek aik one kal mahine mahina dashboard report summary loss nuqsan purchases kharidari cash bank dena zyada sab value receivables payables").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
+("ke ka ki ko mein me se par per khate khata wasool wasooli karo kar do diya diye di mila mile paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi banao number phone mobile kholo open bill stock kharcha kharch hue hua expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao barha daalo dalo daal dal liya liye li ne is us isne usne woh wo ye yeh uska uske iska iske le gaya gayi laya layi aaya aya de wapas haan nahi ji bring brought take taken borrow borrowed paid pay pays naam bannaam banaam benaam print whatsapp kilo kg gram piece pieces packet rate total write kam set price qeemat bhi wala wali aur and phir collect collected make create for me my i he she they we you sir now just credit debit owes owed much how new yesterday ek aik one kal mahine mahina dashboard report summary loss nuqsan purchases kharidari cash bank dena zyada sab value receivables payables bil bila banaa bana bnna banna").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
 function aiCandidateName(rest){
   var toks = String(rest||"").replace(/[^a-z\u0600-\u06FF ]/g," ").split(" ").filter(function(w){ return w && !AI_STOP[w]; });
   return toks.join(" ").trim();
@@ -4638,13 +4645,22 @@ function aiMatchStrict(arr, cand){
     return ct.every(function(w){ return nt.indexOf(w)>-1; }) || nt.every(function(w){ return ct.indexOf(w)>-1; });
   });
 }
+/* Mishearing-normal form: Shami/Semi~Sami, Jabi~Zabi, Phaisal~Faisal */
+function aiPhonetic(w){
+  return String(w||"").toLowerCase().replace(/sh/g,"s").replace(/ph/g,"f")
+    .replace(/z/g,"j").replace(/v/g,"w").replace(/q/g,"k");
+}
 function aiCloseMatches(arr, cand){
   var c = String(cand||"").toLowerCase().trim(); if(c.length<4) return [];
   var strictIds = aiMatchStrict(arr, cand).map(function(x){ return x.id; });
+  var cForms = [c, c.split(" ")[0]].filter(function(f,i,a){ return f.length>=4 && a.indexOf(f)===i; });
   return arr.filter(function(x){
     if(strictIds.indexOf(x.id)>-1) return false;
     return x.name.toLowerCase().split(" ").some(function(w){
-      return w.length>=4 && aiEditDist(w,c) <= (Math.max(w.length,c.length)>=7 ? 2 : 1);
+      if(w.length<4) return false;
+      return cForms.some(function(f){
+        return aiEditDist(aiPhonetic(w), aiPhonetic(f)) <= (Math.max(w.length,f.length)>=7 ? 2 : 1);
+      });
     });
   });
 }
@@ -4831,7 +4847,9 @@ function aiParseCommand(raw){
   if((/bill/.test(text) && /print|pdf/.test(text) && !/(banao|bana do|make|create)/.test(text)) ||
      (/^print( karo| kar do| it)?$/.test(text)))
     return { intent:"billPrint" };
-  if(/bill/.test(text)){
+  /* "Sami ke liye banao" / "Sami ka banao" alone = bill for Sami */
+  if(/bill/.test(text) || (/(ke liye|ka|ki)\s+banao\b/.test(text) &&
+      !/wasool|udhaar|kharcha|stock|khata|customer|supplier|balance/.test(text))){
     var nums = (text.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) || []).map(function(x){ return parseFloat(x.replace(/,/g,"")); });
     var bname = aiCandidateName(text.replace(/[\d,]+/g," "));
     if(!nums.length){
@@ -5292,6 +5310,10 @@ function aiBillCommand(cmd){
   found.forEach(function(f){ custName = custName.replace(f.item.name.toLowerCase()," ").replace(/\s+/g," ").trim(); });
   var billCmd = { intent:"bill", name: custName, nums: cmd.nums, text: text, print: cmd.print, whatsapp: cmd.whatsapp };
   aiWithCustomer(billCmd, function(c, createdCustomer){
+    /* Amount follow-up re-runs this: remember resolved customer so a
+       misheard name ("Shami") doesn't ask "matlab Sami tha?" twice. */
+    cmd.name = c.name;
+    if(createdCustomer) cmd._createdCust = true;
     var lines = [], spokenNote = "";
     function segNums(seg){
       var l = aiBillLabeled(seg);
@@ -5331,7 +5353,8 @@ function aiBillCommand(cmd){
       if(rate2 && total2 && Math.abs(qty2*rate2-total2)>0.01)
         spokenNote = aiTpl("aiSpokenTotal", { spoken: money(total2, partyCur(c)), calc: money(qty2*rate2, partyCur(c)) });
       if(total2>0) rate2 = Math.round((total2/qty2)*100)/100;
-      var restName = cmd.name.replace(c.name.toLowerCase()," ").replace(/\s+/g," ").trim();
+      var restName = billCmd.name.toLowerCase().replace(c.name.toLowerCase()," ").replace(/\s+/g," ").trim();
+      if(restName && aiCloseMatches([c], restName).length) restName = ""; /* misheard name is not an item */
       lines.push({ item: null, name: restName ? aiTitleCase(restName) : t("aiSaman"), qty: qty2, rate: rate2, total: total2 });
     }
     var grand = lines.reduce(function(s,l){ return s+(l.total||0); },0);
@@ -5370,7 +5393,7 @@ function aiBillCommand(cmd){
         { actions: [t("aiPrintBtn"), t("aiBillWaBtn")],
           actionHandlers: [function(){ billPDF(bill); }, function(){ billWhatsApp(bill); }],
           undo: { kind:"bill", billId: bill.id, movementIds: movementIds, customerId: c.id,
-                  createdCustomerId: createdCustomer ? c.id : null } });
+                  createdCustomerId: (createdCustomer || cmd._createdCust) ? c.id : null } });
       if(cmd.print) aiPrintBill(bill);
       else if(cmd.whatsapp) aiWhatsAppBill(bill);
     }
