@@ -205,10 +205,11 @@
       <button id="qaImport" type="button"><span class="ic">⬆️</span><span data-t="importCust"></span></button>
       <button id="qaCalc" type="button"><span class="ic">🧮</span><span data-t="calculator"></span></button>
     </div>
-    <div id="dashReferral"></div>
     <div id="dashAlerts"></div>
     <h2 class="sec" data-t="recent"></h2>
     <div class="card" id="dashRecent"></div>
+    <div id="dashReferral"></div>
+    <div id="dashBackup"></div>
   </section>
 
   <!-- ============ KHATA (customers + suppliers) ============ -->
@@ -1055,9 +1056,10 @@ function renderDash(){
   var soon = new Date(); soon.setDate(soon.getDate()+30);
   var expSoon = DB.items.filter(function(it){ return it.expiry && new Date(it.expiry+"T00:00:00") <= soon; });
   var alerts = planWarnHtml("customers") + planWarnHtml("items");
-  if(typeof backupBannerVisible === "function" && backupBannerVisible()){
-    alerts += "<div class='card' style='border:2px solid var(--amber)'><div class='nm'>"+t("dpBackupDueTitle")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpBackupDueTxt")+"<br/>"+t("dpLastBackup")+": <b>"+esc(fmtBackupDate())+"</b></div><div class='btnrow'><button class='btn' id='dashBkBtn' type='button'>"+t("dpDownload")+"</button><button class='btn ghost' id='dashBkShare' type='button'>"+t("dpShare")+"</button></div><button class='btn ghost block' id='dashBkLater' type='button' style='margin-top:8px'>"+t("dpLater")+t("snoozeSuffix")+"</button></div>";
-  }
+  /* Backup card lives at the very bottom of Home, below Recent Transactions + referral (Zabi's order) */
+  $("dashBackup").innerHTML = (typeof backupBannerVisible === "function" && backupBannerVisible())
+    ? "<div class='card' style='border:2px solid var(--amber)'><div class='nm'>"+t("dpBackupDueTitle")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpBackupDueTxt")+"<br/>"+t("dpLastBackup")+": <b>"+esc(fmtBackupDate())+"</b></div><div class='btnrow'><button class='btn' id='dashBkBtn' type='button'>"+t("dpDownload")+"</button><button class='btn ghost' id='dashBkShare' type='button'>"+t("dpShare")+"</button></div><button class='btn ghost block' id='dashBkLater' type='button' style='margin-top:8px'>"+t("dpLater")+t("snoozeSuffix")+"</button></div>"
+    : "";
   if(typeof installBannerVisible === "function" && installBannerVisible()){
     alerts += "<div class='card'><div class='nm'>"+t("dpInstallTitleTxt")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpInstallWhy")+"</div><div class='btnrow'><button class='btn' id='dashInstBtn' type='button'>"+t("dpInstallBtn")+"</button><button class='btn ghost' id='dashInstLater' type='button'>"+t("dpLater")+"</button></div></div>";
   }
