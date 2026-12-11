@@ -17,7 +17,7 @@
 <meta property="og:type" content="website" />
 <meta name="theme-color" content="#0284c7" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>Smart Book — Zabi App</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
 <style>
@@ -2156,7 +2156,7 @@ function toast(msg, err){
 }
 function openSheet(html){ $("sheet").innerHTML=html; $("sheet").classList.add("open"); $("scrim").classList.add("open"); window.scrollTo(0,0); }
 function closeSheet(){ $("sheet").classList.remove("open"); $("sheet").classList.remove("aiSheet"); $("scrim").classList.remove("open"); if(typeof aiStopVoice==="function") aiStopVoice(); }
-$("scrim").addEventListener("click", closeSheet);
+$("scrim").addEventListener("click", function(){ closeSheet(); });
 function confirmBox(msg, cb){
   openSheet("<h3>"+esc(msg)+"</h3><div class='savezone'><div class='btnrow'><button class='btn ghost' id='cfNo' type='button'>"+t("no")+"</button><button class='btn red' id='cfYes' type='button'>"+t("yes")+"</button></div></div>");
   $("cfNo").onclick=closeSheet;
@@ -2641,7 +2641,7 @@ function renderDaybook(){
 }
 
 /* ================= STOCK ================= */
-$("stockSearch").addEventListener("input", renderStock);
+$("stockSearch").addEventListener("input", function(){ renderStock(); });
 $("stockAdd").addEventListener("click", function(){ openItemForm(null); });
 function openItemForm(existing){
   openSheet(
@@ -2715,7 +2715,7 @@ function renderItem(){
 /* ================= BILLS ================= */
 $("billNew").addEventListener("click", function(){ openBillForm(); });
 function billStatus(b){ if(num(b.paid)>=num(b.total)) return "paid"; if(num(b.paid)>0) return "part"; return "unpaid"; }
-if($("billSearch") && !$("billSearch")._wired){ $("billSearch")._wired=1; $("billSearch").addEventListener("input", renderBills); }
+if($("billSearch") && !$("billSearch")._wired){ $("billSearch")._wired=1; $("billSearch").addEventListener("input", function(){ renderBills(); }); }
 function renderBills(){
   var bq = (($("billSearch")||{}).value||"").toLowerCase();
   var arr = DB.bills.filter(function(b){ return !bq || String(b.no).indexOf(bq)>-1 || (b.customerName||"").toLowerCase().indexOf(bq)>-1; }).slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
@@ -6581,6 +6581,778 @@ document.addEventListener("visibilitychange", function(){
 setInterval(function(){
   if(SEC.enabled && !isLocked && SEC.autoLockMin > 0 && Date.now() - lastActivity > SEC.autoLockMin * 60000) lockApp();
 }, 5000);
+
+
+/* ================= SMARTBOOK 2.0 =================
+   Barcode scanner, invoice editing, Android back navigation, backup
+   history + password-encrypted backup + auto snapshot, and a
+   ready-to-connect cloud layer.
+
+   CLOUD HONESTY: no backend exists yet and no credentials are embedded.
+   Fill SB2_CLOUD below AFTER the owner creates a Supabase project,
+   enables Google auth and runs cloud-setup.sql (RLS per user). The
+   anon key is public by design; row-level security protects data.
+   Until then the UI says cloud is coming / setup pending — no fake
+   working cloud, no fake Google sign-in. Local backup works fully. */
+var SB2_CLOUD = {
+  supabaseUrl: "",   /* e.g. "https://YOURPROJECT.supabase.co" — owner fills */
+  anonKey: ""        /* public anon key from Supabase project settings */
+};
+function sb2CloudConfigured(){ return !!(SB2_CLOUD.supabaseUrl && SB2_CLOUD.anonKey); }
+
+/* ---------- i18n (same keys in all 4 languages) ---------- */
+(function(){
+  var K = {
+    ru:{ sb2Barcode:"Barcode", sb2Scan:"📷 Barcode Scan karein", sb2ScanTitle:"Barcode Scan", sb2ScanManual:"Barcode likh kar dein", sb2ScanGo:"Dhoondein", sb2ScanPhoto:"📸 Photo se scan", sb2ScanNoCam:"Is phone/browser mein camera scan available nahi hai — barcode haath se likh dein. (iPhone Safari mein camera barcode aksar nahi chalta.)", sb2ScanNotFound:"Ye barcode kisi item par nahi mila: ", sb2BarcodeDup:"Ye barcode pehle se is item par hai: ", sb2BarcodeBad:"Barcode theek nahi hai (4–64 harf/number).", sb2QtyAsk:"Kitni quantity? ", sb2EditBill:"✏️ Edit", sb2History:"🕘 History", sb2EditTitle:"Bill Edit karein", sb2EditUnlock:"Ye bill PAID / final hai. Edit karne se hisaab badal jayega. Kya aap waqai edit kholna chahte hain?", sb2EditSaved:"Bill edit ho gaya ✓", sb2EditHistEmpty:"Is bill ki koi edit history nahi hai.", sb2EditedBy:"Edit kiya", sb2ReturnBlock:"Is bill par return ho chuka hai — total/quantity return se kam nahi ho sakti.", sb2Unsaved:"Form mein tabdeeli save nahi hui. Kya aap baghair save kiye wapas jana chahte hain?", sb2Discard:"Baghair save jayein", sb2Stay:"Yahin rahein", sb2BackAgain:"Band karne ke liye dobara Back dabayein", sb2BackupHist:"Backup History", sb2BackupHistEmpty:"Abhi koi backup record nahi hai.", sb2PwBackup:"🔐 Password wala backup", sb2PwAsk:"Backup ke liye password likhein (kam se kam 6 harf). Ye password bhool gaye to backup nahi khulega.", sb2PwAgain:"Password dobara likhein", sb2PwMismatch:"Password match nahi hua.", sb2PwRestore:"Ye backup password se band hai. Password likhein:", sb2PwWrong:"Password ghalat hai — backup nahi khula.", sb2Snapshot:"Auto Snapshot (phone ke andar)", sb2SnapshotNone:"Abhi koi auto snapshot nahi hai.", sb2SnapshotRestore:"Snapshot wapas layein", sb2RestoreConfirm:"Restore karne se pehle check karein:", sb2RestoreReplace:"Purana hata kar ye lagayein", sb2RestoreMerge:"Dono mila dein (purana mehfooz)", sb2RestoreCounts:"Customers {c} · Bills {b} · Items {i} · Entries {e}", sb2Cloud:"☁️ Cloud / Google", sb2CloudPending:"Cloud backup aur Google sign-in jald aa raha hai — setup abhi baqi hai, is liye ye button abhi kaam nahi karta (nakli nahi lagaya). Data ki hifazat sab plans ke liye FREE hogi. Tab tak backup file hi aap ki asal hifazat hai.", sb2Google:"Google se sign in karein", sb2CloudQueue:"Sync queue", sb2CloudConflicts:"Conflict log", sb2SyncNow:"Abhi sync karein", sb2SyncNotReady:"Cloud setup abhi baqi hai — sync nahi ho sakta.", sb2FreeLine:"Free line (stock item nahi)" },
+    en:{ sb2Barcode:"Barcode", sb2Scan:"📷 Scan barcode", sb2ScanTitle:"Scan Barcode", sb2ScanManual:"Type the barcode", sb2ScanGo:"Find", sb2ScanPhoto:"📸 Scan from photo", sb2ScanNoCam:"Camera scanning is not available in this phone/browser — type the barcode manually. (iPhone Safari often cannot scan barcodes.)", sb2ScanNotFound:"No item has this barcode: ", sb2BarcodeDup:"This barcode is already on item: ", sb2BarcodeBad:"Invalid barcode (4–64 letters/numbers).", sb2QtyAsk:"How many? ", sb2EditBill:"✏️ Edit", sb2History:"🕘 History", sb2EditTitle:"Edit Bill", sb2EditUnlock:"This bill is PAID / final. Editing will change the accounts. Do you really want to unlock it for editing?", sb2EditSaved:"Bill updated ✓", sb2EditHistEmpty:"This bill has no edit history.", sb2EditedBy:"Edited by", sb2ReturnBlock:"A return exists on this bill — total/quantity cannot go below the returned amount.", sb2Unsaved:"This form has unsaved changes. Leave without saving?", sb2Discard:"Leave without saving", sb2Stay:"Stay here", sb2BackAgain:"Press Back again to exit", sb2BackupHist:"Backup History", sb2BackupHistEmpty:"No backup record yet.", sb2PwBackup:"🔐 Password-protected backup", sb2PwAsk:"Set a backup password (at least 6 characters). If you forget it, the backup cannot be opened.", sb2PwAgain:"Type the password again", sb2PwMismatch:"Passwords do not match.", sb2PwRestore:"This backup is locked with a password. Enter it:", sb2PwWrong:"Wrong password — backup could not be opened.", sb2Snapshot:"Auto Snapshot (on this phone)", sb2SnapshotNone:"No auto snapshot yet.", sb2SnapshotRestore:"Restore snapshot", sb2RestoreConfirm:"Check before restoring:", sb2RestoreReplace:"Replace current data", sb2RestoreMerge:"Merge both (keep current)", sb2RestoreCounts:"Customers {c} · Bills {b} · Items {i} · Entries {e}", sb2Cloud:"☁️ Cloud / Google", sb2CloudPending:"Cloud backup and Google sign-in are coming soon — setup is still pending, so this button does not work yet (no fake button). Data safety will be FREE on every plan. Until then, the backup file is your real protection.", sb2Google:"Sign in with Google", sb2CloudQueue:"Sync queue", sb2CloudConflicts:"Conflict log", sb2SyncNow:"Sync now", sb2SyncNotReady:"Cloud setup is still pending — cannot sync yet.", sb2FreeLine:"Free line (not a stock item)" },
+    ur:{ sb2Barcode:"بارکوڈ", sb2Scan:"📷 بارکوڈ اسکین کریں", sb2ScanTitle:"بارکوڈ اسکین", sb2ScanManual:"بارکوڈ لکھ کر دیں", sb2ScanGo:"تلاش کریں", sb2ScanPhoto:"📸 تصویر سے اسکین", sb2ScanNoCam:"اس فون/براؤزر میں کیمرہ اسکین دستیاب نہیں — بارکوڈ ہاتھ سے لکھ دیں۔", sb2ScanNotFound:"یہ بارکوڈ کسی آئٹم پر نہیں ملا: ", sb2BarcodeDup:"یہ بارکوڈ پہلے سے اس آئٹم پر ہے: ", sb2BarcodeBad:"بارکوڈ درست نہیں (4–64 حرف/نمبر)۔", sb2QtyAsk:"کتنی مقدار؟ ", sb2EditBill:"✏️ ترمیم", sb2History:"🕘 تاریخ", sb2EditTitle:"بل میں ترمیم", sb2EditUnlock:"یہ بل ادا شدہ / حتمی ہے۔ ترمیم سے حساب بدل جائے گا۔ کیا واقعی کھولنا چاہتے ہیں؟", sb2EditSaved:"بل اپڈیٹ ہو گیا ✓", sb2EditHistEmpty:"اس بل کی کوئی ترمیمی تاریخ نہیں۔", sb2EditedBy:"ترمیم کی", sb2ReturnBlock:"اس بل پر واپسی ہو چکی ہے — کل/مقدار واپسی سے کم نہیں ہو سکتی۔", sb2Unsaved:"فارم میں تبدیلی محفوظ نہیں ہوئی۔ بغیر محفوظ کیے واپس جائیں؟", sb2Discard:"بغیر محفوظ جائیں", sb2Stay:"یہیں رہیں", sb2BackAgain:"بند کرنے کے لیے دوبارہ Back دبائیں", sb2BackupHist:"بیک اپ تاریخ", sb2BackupHistEmpty:"ابھی کوئی بیک اپ ریکارڈ نہیں۔", sb2PwBackup:"🔐 پاس ورڈ والا بیک اپ", sb2PwAsk:"بیک اپ کا پاس ورڈ لکھیں (کم از کم 6 حرف)۔ بھول گئے تو بیک اپ نہیں کھلے گا۔", sb2PwAgain:"پاس ورڈ دوبارہ لکھیں", sb2PwMismatch:"پاس ورڈ میل نہیں کھاتا۔", sb2PwRestore:"یہ بیک اپ پاس ورڈ سے بند ہے۔ پاس ورڈ لکھیں:", sb2PwWrong:"پاس ورڈ غلط ہے — بیک اپ نہیں کھلا۔", sb2Snapshot:"خودکار اسنیپ شاٹ (اسی فون میں)", sb2SnapshotNone:"ابھی کوئی اسنیپ شاٹ نہیں۔", sb2SnapshotRestore:"اسنیپ شاٹ واپس لائیں", sb2RestoreConfirm:"بحال کرنے سے پہلے دیکھ لیں:", sb2RestoreReplace:"موجودہ ہٹا کر یہ لگائیں", sb2RestoreMerge:"دونوں ملا دیں (موجودہ محفوظ)", sb2RestoreCounts:"کسٹمر {c} · بل {b} · آئٹم {i} · انٹری {e}", sb2Cloud:"☁️ کلاؤڈ / گوگل", sb2CloudPending:"کلاؤڈ بیک اپ اور گوگل سائن اِن جلد آ رہا ہے — سیٹ اپ ابھی باقی ہے، اس لیے یہ بٹن ابھی کام نہیں کرتا۔ ڈیٹا کی حفاظت سب پلانز کے لیے مفت ہوگی۔ تب تک بیک اپ فائل ہی اصل حفاظت ہے۔", sb2Google:"گوگل سے سائن اِن کریں", sb2CloudQueue:"سنک قطار", sb2CloudConflicts:"تصادم لاگ", sb2SyncNow:"ابھی سنک کریں", sb2SyncNotReady:"کلاؤڈ سیٹ اپ ابھی باقی ہے — سنک نہیں ہو سکتا۔", sb2FreeLine:"آزاد لائن (اسٹاک آئٹم نہیں)" },
+    ar:{ sb2Barcode:"الباركود", sb2Scan:"📷 مسح الباركود", sb2ScanTitle:"مسح الباركود", sb2ScanManual:"اكتب الباركود", sb2ScanGo:"بحث", sb2ScanPhoto:"📸 مسح من صورة", sb2ScanNoCam:"المسح بالكاميرا غير متاح في هذا الهاتف/المتصفح — اكتب الباركود يدويًا.", sb2ScanNotFound:"لا يوجد منتج بهذا الباركود: ", sb2BarcodeDup:"هذا الباركود موجود على المنتج: ", sb2BarcodeBad:"باركود غير صالح (4–64 حرفًا/رقمًا).", sb2QtyAsk:"ما الكمية؟ ", sb2EditBill:"✏️ تعديل", sb2History:"🕘 السجل", sb2EditTitle:"تعديل الفاتورة", sb2EditUnlock:"هذه الفاتورة مدفوعة / نهائية. التعديل سيغيّر الحسابات. هل تريد فتحها للتعديل حقًا؟", sb2EditSaved:"تم تحديث الفاتورة ✓", sb2EditHistEmpty:"لا يوجد سجل تعديل لهذه الفاتورة.", sb2EditedBy:"عدّلها", sb2ReturnBlock:"يوجد إرجاع على هذه الفاتورة — لا يمكن أن يقل الإجمالي/الكمية عن المُرجع.", sb2Unsaved:"هذا النموذج فيه تغييرات غير محفوظة. المغادرة دون حفظ؟", sb2Discard:"المغادرة دون حفظ", sb2Stay:"البقاء هنا", sb2BackAgain:"اضغط رجوع مرة أخرى للخروج", sb2BackupHist:"سجل النسخ الاحتياطي", sb2BackupHistEmpty:"لا يوجد سجل نسخ بعد.", sb2PwBackup:"🔐 نسخة محمية بكلمة مرور", sb2PwAsk:"ضع كلمة مرور للنسخة (6 أحرف على الأقل). إن نسيتها لن تُفتح النسخة.", sb2PwAgain:"اكتب كلمة المرور مرة أخرى", sb2PwMismatch:"كلمتا المرور غير متطابقتين.", sb2PwRestore:"هذه النسخة مقفلة بكلمة مرور. أدخلها:", sb2PwWrong:"كلمة مرور خاطئة — تعذّر فتح النسخة.", sb2Snapshot:"لقطة تلقائية (على هذا الهاتف)", sb2SnapshotNone:"لا توجد لقطة بعد.", sb2SnapshotRestore:"استعادة اللقطة", sb2RestoreConfirm:"تحقق قبل الاستعادة:", sb2RestoreReplace:"استبدال البيانات الحالية", sb2RestoreMerge:"دمج الاثنين (الحفاظ على الحالية)", sb2RestoreCounts:"عملاء {c} · فواتير {b} · منتجات {i} · قيود {e}", sb2Cloud:"☁️ السحابة / جوجل", sb2CloudPending:"النسخ السحابي وتسجيل الدخول بجوجل قادمان قريبًا — الإعداد لم يكتمل بعد، لذا هذا الزر لا يعمل بعد. حماية البيانات ستكون مجانية في كل الباقات. حتى ذلك الحين، ملف النسخة هو حمايتك الحقيقية.", sb2Google:"تسجيل الدخول بجوجل", sb2CloudQueue:"قائمة المزامنة", sb2CloudConflicts:"سجل التعارض", sb2SyncNow:"مزامنة الآن", sb2SyncNotReady:"إعداد السحابة لم يكتمل — لا يمكن المزامنة بعد.", sb2FreeLine:"سطر حر (ليس منتج مخزون)" }
+  };
+  ["ru","en","ur","ar"].forEach(function(l){ if(L[l]) Object.assign(L[l], K[l]); });
+})();
+
+/* ---------- additive data (legacy DBs keep working untouched) ---------- */
+function sb2Ensure(){
+  if(!Array.isArray(DB.backupHistory)) DB.backupHistory = [];
+  if(!Array.isArray(DB.syncQueue)) DB.syncQueue = [];
+  if(!Array.isArray(DB.conflictLog)) DB.conflictLog = [];
+  if(!DB.settings.cloud || typeof DB.settings.cloud!=="object") DB.settings.cloud = { linked:false, email:"", lastSyncAt:0 };
+}
+sb2Ensure();
+var _sb2Save = save;
+save = function(){ sb2Ensure(); _sb2Save(); sb2SheetClean = true; };
+
+/* ---------- generic overlay (never replaces an open form sheet) ---------- */
+function sb2Overlay(html){
+  var old = document.getElementById("sb2Overlay"); if(old) old.remove();
+  var d = document.createElement("div"); d.id = "sb2Overlay";
+  d.setAttribute("style","position:fixed;inset:0;z-index:200;background:rgba(2,20,40,.62);display:flex;align-items:flex-end;justify-content:center");
+  d.innerHTML = "<div style='background:var(--card);color:var(--ink);width:100%;max-width:860px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px 24px'>" + html + "</div>";
+  document.body.appendChild(d);
+  return d;
+}
+function sb2CloseOverlay(){
+  var d = document.getElementById("sb2Overlay");
+  if(d){ if(d._sb2Stop) try{ d._sb2Stop(); }catch(e){} d.remove(); }
+}
+function sb2Confirm(msg, yesLabel, cb){
+  var d = sb2Overlay("<h3 style='margin:2px 0 12px'>" + esc(msg) + "</h3><div class='btnrow'><button class='btn ghost' id='sb2CfNo' type='button'>" + t("no") + "</button><button class='btn' id='sb2CfYes' type='button'>" + esc(yesLabel || t("yes")) + "</button></div>");
+  d.querySelector("#sb2CfNo").onclick = sb2CloseOverlay;
+  d.querySelector("#sb2CfYes").onclick = function(){ sb2CloseOverlay(); cb(); };
+}
+
+/* ================= BARCODE ================= */
+function sb2NormCode(c){ return String(c||"").trim().replace(/[\s-]/g,"").toUpperCase(); }
+function sb2ValidCode(c){ return /^[A-Z0-9._]{4,64}$/.test(sb2NormCode(c)); }
+function sb2FindByBarcode(code){
+  var n = sb2NormCode(code); if(!n) return null;
+  return DB.items.filter(function(it){ return sb2NormCode(it.barcode)===n || sb2NormCode(it.sku)===n; })[0] || null;
+}
+function sb2BarcodeTaken(code, exceptId){
+  var n = sb2NormCode(code); if(!n) return null;
+  return DB.items.filter(function(it){ return it.id!==exceptId && (sb2NormCode(it.barcode)===n || sb2NormCode(it.sku)===n); })[0] || null;
+}
+function sb2OpenScanner(onCode){
+  var canCam = !!(window.BarcodeDetector && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  var d = sb2Overlay(
+    "<h3 style='margin:2px 0 10px'>📷 " + t("sb2ScanTitle") + "</h3>" +
+    (canCam ? "<video id='sb2Video' playsinline muted style='width:100%;border-radius:14px;background:#000;max-height:46vh'></video>" : "<div class='note'>" + t("sb2ScanNoCam") + "</div>") +
+    "<label class='fl'>" + t("sb2ScanManual") + "</label><input class='f' id='sb2Manual' autocomplete='off' />" +
+    "<div class='btnrow'><button class='btn ghost' id='sb2ScanCancel' type='button'>" + t("cancel") + "</button><button class='btn' id='sb2ScanGo' type='button'>" + t("sb2ScanGo") + "</button></div>" +
+    (window.BarcodeDetector ? "<button class='btn ghost block' id='sb2ScanPhotoBtn' type='button' style='margin-top:8px'>" + t("sb2ScanPhoto") + "</button><input type='file' id='sb2ScanPhoto' accept='image/*' capture='environment' style='display:none' />" : "")
+  );
+  var stream = null, timer = null, done = false;
+  function stop(){ if(timer) clearInterval(timer); if(stream) stream.getTracks().forEach(function(tr){ tr.stop(); }); }
+  d._sb2Stop = stop;
+  function finish(code){
+    code = sb2NormCode(code);
+    if(done || !code) return;
+    if(!sb2ValidCode(code)){ toast(t("sb2BarcodeBad"), true); return; }
+    done = true; stop(); sb2CloseOverlay(); onCode(code);
+  }
+  d.querySelector("#sb2ScanCancel").onclick = function(){ stop(); sb2CloseOverlay(); };
+  d.querySelector("#sb2ScanGo").onclick = function(){ finish(d.querySelector("#sb2Manual").value); };
+  d.querySelector("#sb2Manual").addEventListener("keydown", function(e){ if(e.key==="Enter") finish(this.value); });
+  var pb = d.querySelector("#sb2ScanPhotoBtn");
+  if(pb){
+    pb.onclick = function(){ d.querySelector("#sb2ScanPhoto").click(); };
+    d.querySelector("#sb2ScanPhoto").addEventListener("change", function(){
+      var f = this.files && this.files[0]; if(!f) return;
+      var det = new BarcodeDetector();
+      var imgP = window.createImageBitmap ? createImageBitmap(f) : Promise.reject(new Error("no-bitmap"));
+      imgP.then(function(bmp){ return det.detect(bmp); }).then(function(codes){
+        if(codes && codes.length) finish(codes[0].rawValue);
+        else toast(t("sb2ScanNotFound") + "📸", true);
+      }).catch(function(){ toast(t("sb2ScanNoCam"), true); });
+    });
+  }
+  if(canCam){
+    navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false }).then(function(s){
+      stream = s;
+      var v = d.querySelector("#sb2Video"); if(!v){ stop(); return; }
+      v.srcObject = s; v.play().catch(function(){});
+      var det = new BarcodeDetector();
+      timer = setInterval(function(){
+        if(done || !v.videoWidth) return;
+        det.detect(v).then(function(codes){ if(codes && codes.length) finish(codes[0].rawValue); }).catch(function(){});
+      }, 350);
+    }).catch(function(){
+      var v = d.querySelector("#sb2Video");
+      if(v) v.outerHTML = "<div class='note'>" + t("sb2ScanNoCam") + "</div>";
+    });
+  }
+  setTimeout(function(){ var m = d.querySelector("#sb2Manual"); if(m && !canCam) m.focus(); }, 80);
+}
+/* item form: barcode field + duplicate prevention */
+var _sb2OpenItemForm = openItemForm;
+openItemForm = function(existing){
+  _sb2OpenItemForm(existing);
+  var sku = $("itSku"); if(!sku) return;
+  var wrap = document.createElement("div");
+  wrap.innerHTML = "<label class='fl'>" + t("sb2Barcode") + "</label><div style='display:flex;gap:8px'><input class='f' id='itBarcode' style='flex:1' autocomplete='off' value='" + esc(existing ? (existing.barcode||"") : "") + "' /><button class='btn ghost' id='itScan' type='button'>📷</button></div>";
+  sku.parentNode.insertBefore(wrap, sku.nextSibling);
+  $("itScan").onclick = function(){ sb2OpenScanner(function(code){ $("itBarcode").value = code; }); };
+  var saveBtn = $("itSave");
+  saveBtn.addEventListener("click", function(ev){
+    var code = sb2NormCode($("itBarcode").value);
+    if(code && !sb2ValidCode(code)){ ev.stopImmediatePropagation(); ev.preventDefault(); toast(t("sb2BarcodeBad"), true); return; }
+    var dup = code ? sb2BarcodeTaken(code, existing ? existing.id : null) : null;
+    if(dup){ ev.stopImmediatePropagation(); ev.preventDefault(); toast(t("sb2BarcodeDup") + dup.name, true); return; }
+    if(existing) existing.barcode = code;
+    else setTimeout(function(){
+      var nm = ($("itName") ? $("itName").value.trim() : "");
+      var it = DB.items.slice().reverse().filter(function(x){ return x.name===nm && !x.barcode; })[0];
+      if(it && code){ it.barcode = code; sb2Queue("items", it.id, "upsert"); save(); render(); }
+    }, 0);
+    if(existing) sb2Queue("items", existing.id, "upsert");
+  }, true);
+};
+/* stock: search by barcode + scan button + barcode on item page */
+var _sb2RenderStock = renderStock;
+renderStock = function(){
+  var q = ($("stockSearch").value||"").trim();
+  var hit = q ? sb2FindByBarcode(q) : null;
+  if(hit && sb2NormCode(q).length>=4){
+    $("stockSearch").value = ""; _sb2RenderStock(); $("stockSearch").value = q;
+    var rows = $("stockList").querySelectorAll("[data-item]");
+    rows.forEach(function(r){ if(r.getAttribute("data-item")!==hit.id) r.style.display = "none"; });
+  } else _sb2RenderStock();
+  var sum = $("stockSummary");
+  if(sum && !$("sb2StockScan")){
+    var b = document.createElement("button");
+    b.id = "sb2StockScan"; b.type = "button"; b.className = "btn ghost block"; b.style.marginBottom = "12px";
+    b.textContent = t("sb2Scan");
+    b.onclick = function(){ sb2OpenScanner(function(code){
+      var it = sb2FindByBarcode(code);
+      if(it){ curItem = it.id; go("item"); }
+      else toast(t("sb2ScanNotFound") + code, true);
+    }); };
+    sum.appendChild(b);
+  }
+};
+var _sb2RenderItem = renderItem;
+renderItem = function(){
+  _sb2RenderItem();
+  var it = DB.items.filter(function(x){ return x.id===curItem; })[0];
+  if(it && it.barcode && $("itemBody") && !$("sb2ItemBarcode")){
+    var d = document.createElement("div");
+    d.id = "sb2ItemBarcode"; d.className = "note"; d.style.marginTop = "10px";
+    d.textContent = "📷 " + t("sb2Barcode") + ": " + it.barcode;
+    $("itemBody").appendChild(d);
+  }
+};
+/* bill form: scan-to-add line */
+function sb2ScanIntoBill(){
+  sb2OpenScanner(function(code){
+    var it = sb2FindByBarcode(code);
+    if(!it){ toast(t("sb2ScanNotFound") + code, true); return; }
+    var q = window.prompt ? window.prompt(t("sb2QtyAsk") + it.name, "1") : "1";
+    if(q === null) return;
+    var qty = num(q); if(!(qty>0)){ toast(t("invalidAmt"), true); return; }
+    if($("blAddLine")) $("blAddLine").click();
+    var lines = $("blLines").querySelectorAll(".billline");
+    var div = lines[lines.length-1]; if(!div) return;
+    var sel = div.querySelector(".blItem");
+    sel.value = it.id;
+    sel.dispatchEvent(new Event("change", { bubbles:true }));
+    var qEl = div.querySelector(".blQty"); qEl.value = qty;
+    qEl.dispatchEvent(new Event("input", { bubbles:true }));
+    toast(it.name + " × " + qty + " ✓");
+  });
+}
+var _sb2OpenBillForm = openBillForm;
+openBillForm = function(){
+  _sb2OpenBillForm();
+  var add = $("blAddLine"); if(!add || $("blScan")) return;
+  var b = document.createElement("button");
+  b.id = "blScan"; b.type = "button"; b.className = "btn ghost block"; b.style.marginBottom = "8px";
+  b.textContent = t("sb2Scan");
+  b.onclick = sb2ScanIntoBill;
+  add.parentNode.insertBefore(b, add);
+};
+
+/* ================= INVOICE EDITING ================= */
+function sb2BillReturns(b){ return DB.returns.filter(function(r){ return r.kind==="sale" && r.refId===b.id; }); }
+function sb2OpenBillHistory(b){
+  var hist = Array.isArray(b.editHistory) ? b.editHistory : [];
+  openSheet("<h3>🕘 " + t("billNo") + " " + esc(b.no) + " — " + t("sb2History") + "</h3>" +
+    (hist.length ? "<div class='card'>" + hist.slice().reverse().map(function(h){
+      return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>" + esc(h.summary||"") + "</div><div class='sub'>" + esc(new Date(h.ts).toLocaleString()) + " · " + t("sb2EditedBy") + ": " + esc(h.who||"owner") + "</div></div></div>";
+    }).join("") + "</div>" : "<div class='card empty'>" + t("sb2EditHistEmpty") + "</div>") +
+    "<div class='savezone'><button class='btn block' id='bhOk' type='button'>OK</button></div>");
+  $("bhOk").onclick = closeSheet;
+}
+function sb2EditBill(b){
+  var finalized = b.finalized || (num(b.total)>0 && num(b.paid) >= num(b.total));
+  if(finalized && !b._sb2Unlocked){
+    sb2Confirm(t("sb2EditUnlock"), t("sb2EditBill"), function(){ b._sb2Unlocked = true; sb2EditBill(b); });
+    return;
+  }
+  var old = JSON.parse(JSON.stringify(b));
+  openSheet(
+    "<h3>✏️ " + t("sb2EditTitle") + " — " + t("billNo") + " " + esc(b.no) + "</h3>" +
+    "<label class='fl'>" + t("billFor") + "</label><select class='f' id='beCust'><option value=''>" + t("walkin") + "</option>" +
+      DB.customers.map(function(c){ return "<option value='" + esc(c.id) + "'" + (c.id===b.customerId?" selected":"") + ">" + esc(c.name) + "</option>"; }).join("") + "</select>" +
+    "<label class='fl'>" + t("currency") + "</label><select class='f' id='beCur'>" + curOptions(b.currency||shopCur()) + "</select>" +
+    "<div id='beRateWrap'><label class='fl' id='beRateLbl'></label><input class='f' id='beRate' type='number' inputmode='decimal' value='" + num(b.rate||1) + "' /></div>" +
+    "<label class='fl'>" + t("date") + "</label><input class='f' id='beDate' type='date' value='" + esc(b.date||todayStr()) + "' />" +
+    "<div id='beLines'></div>" +
+    "<button class='btn ghost block' id='beScan' type='button' style='margin-bottom:8px'>" + t("sb2Scan") + "</button>" +
+    "<button class='btn ghost block' id='beAddLine' type='button'>" + t("addLine") + "</button>" +
+    "<label class='fl' style='margin-top:12px'>" + t("discount") + "</label><input class='f' id='beDisc' type='number' inputmode='decimal' value='" + num(b.discount) + "' />" +
+    "<div class='note' id='beTotals'></div>" +
+    "<label class='fl'>" + t("paidAmt") + "</label><input class='f' id='bePaid' type='number' inputmode='decimal' value='" + num(b.paid) + "' />" +
+    "<label class='fl'>" + t("method") + "</label><select class='f' id='beMethod'><option value='cash'" + (b.method!=="bank"?" selected":"") + ">" + t("cash") + "</option><option value='bank'" + (b.method==="bank"?" selected":"") + ">" + t("bank") + "</option></select>" +
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='beCancel' type='button'>" + t("cancel") + "</button><button class='btn' id='beSave' type='button'>" + t("save") + "</button></div></div>"
+  );
+  function addLine(line){
+    var div = document.createElement("div"); div.className = "billline";
+    var free = line && line.itemId && !DB.items.some(function(x){ return x.id===line.itemId; });
+    var noItem = line && !line.itemId;
+    div.innerHTML = "<select class='f grow2 beItem'>" + itemOptions(line ? line.itemId : "") +
+      ((free||noItem) ? "<option value='__free' selected>" + esc(line.name||t("sb2FreeLine")) + "</option>" : "") +
+      "</select><input class='f grow1 beQty' type='number' inputmode='decimal' placeholder='Qty' value='" + (line?num(line.qty):1) + "' />" +
+      "<input class='f grow1 beRate' type='number' inputmode='decimal' placeholder='Rate' value='" + (line?num(line.rate):"") + "' />" +
+      "<button class='del' type='button'>×</button><div class='blTotal'></div>";
+    if(free||noItem){ div.dataset.freeName = line.name||""; div.dataset.freeCost = num(line.cost); div.dataset.freeItemId = line.itemId||""; }
+    div.querySelector(".del").onclick = function(){ div.remove(); calc(); };
+    div.querySelector(".beItem").addEventListener("change", function(){
+      var it = DB.items.filter(function(x){ return x.id===this.value; }.bind(this))[0];
+      if(it) div.querySelector(".beRate").value = it.sellingPrice;
+      calc();
+    });
+    div.querySelector(".beQty").addEventListener("input", calc);
+    div.querySelector(".beRate").addEventListener("input", calc);
+    $("beLines").appendChild(div);
+    return div;
+  }
+  function readLines(){
+    var lines = [];
+    $("beLines").querySelectorAll(".billline").forEach(function(div){
+      var iid = div.querySelector(".beItem").value; if(!iid) return;
+      var qty = num(div.querySelector(".beQty").value), rate = num(div.querySelector(".beRate").value);
+      if(iid === "__free"){
+        lines.push({ itemId: div.dataset.freeItemId||"", name: div.dataset.freeName||t("sb2FreeLine"), qty:qty, rate:rate, cost:num(div.dataset.freeCost) });
+        return;
+      }
+      var it = DB.items.filter(function(x){ return x.id===iid; })[0]; if(!it) return;
+      var oldLine = (old.lines||[]).filter(function(l){ return l.itemId===iid; })[0];
+      lines.push({ itemId:iid, name:it.name, qty:qty, rate:rate, cost: oldLine ? num(oldLine.cost) : num(it.purchasePrice) });
+    });
+    return lines;
+  }
+  function calc(){
+    var bc = $("beCur").value;
+    $("beLines").querySelectorAll(".billline").forEach(function(div){
+      var q = num(div.querySelector(".beQty").value), r = num(div.querySelector(".beRate").value);
+      div.querySelector(".blTotal").textContent = q + " × " + money(r,bc) + " = " + money(q*r,bc);
+    });
+    var lines = readLines();
+    var sub = lines.reduce(function(s,l){ return s + l.qty*l.rate; },0);
+    var disc = num($("beDisc").value);
+    var taxAmt = (sub-disc) * num(DB.settings.taxRate)/100;
+    var total = sub - disc + taxAmt;
+    $("beTotals").innerHTML = "Subtotal: <b>" + money(sub,bc) + "</b> · " + t("discount") + ": <b>" + money(disc,bc) + "</b> · " + esc(DB.settings.taxName) + " (" + DB.settings.taxRate + "%): <b>" + money(taxAmt,bc) + "</b><br>" + t("total") + ": <b style='font-size:18px'>" + money(total,bc) + "</b>";
+    return { lines:lines, sub:sub, disc:disc, taxAmt:taxAmt, total:total };
+  }
+  function syncRate(){
+    var c = $("beCur").value;
+    $("beRateWrap").style.display = c!==shopCur() ? "block" : "none";
+    $("beRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur());
+    calc();
+  }
+  (b.lines||[]).forEach(addLine);
+  if(!(b.lines||[]).length) addLine(null);
+  $("beAddLine").onclick = function(){ addLine(null); calc(); };
+  $("beScan").onclick = function(){
+    sb2OpenScanner(function(code){
+      var it = sb2FindByBarcode(code);
+      if(!it){ toast(t("sb2ScanNotFound") + code, true); return; }
+      var q = window.prompt ? window.prompt(t("sb2QtyAsk") + it.name, "1") : "1";
+      if(q === null) return;
+      var qty = num(q); if(!(qty>0)){ toast(t("invalidAmt"), true); return; }
+      var div = addLine({ itemId:it.id, qty:qty, rate:it.sellingPrice });
+      div.querySelector(".beItem").value = it.id;
+      calc();
+    });
+  };
+  $("beCur").addEventListener("change", syncRate);
+  $("beDisc").addEventListener("input", calc);
+  syncRate();
+  $("beCancel").onclick = closeSheet;
+  var saving = false;
+  $("beSave").onclick = function(){
+    if(saving) return; /* duplicate-submit guard */
+    var c = calc();
+    if(!c.lines.length){ toast(t("addLine"), true); return; }
+    if(c.lines.some(function(l){ return !(l.qty>0) || l.rate<0 || l.cost<0; }) || c.disc<0 || c.disc>c.sub || c.total<0 || num($("bePaid").value)<0){ toast(t("invalidAmt"), true); return; }
+    var rets = sb2BillReturns(b);
+    var retAmt = rets.reduce(function(s,r){ return s+num(r.amount); },0);
+    if(c.total + 0.001 < retAmt){ toast(t("sb2ReturnBlock"), true); return; }
+    var retQty = {};
+    rets.forEach(function(r){ if(r.itemId) retQty[r.itemId] = (retQty[r.itemId]||0) + num(r.qty); });
+    var needQty = {}, oldQty = {};
+    c.lines.forEach(function(l){ if(l.itemId) needQty[l.itemId] = (needQty[l.itemId]||0) + l.qty; });
+    (old.lines||[]).forEach(function(l){ if(l.itemId) oldQty[l.itemId] = (oldQty[l.itemId]||0) + num(l.qty); });
+    for(var iid in retQty){ if((needQty[iid]||0) + 0.001 < retQty[iid]){ toast(t("sb2ReturnBlock"), true); return; } }
+    for(var id2 in needQty){
+      var it = DB.items.filter(function(x){ return x.id===id2; })[0];
+      if(it && itemQty(it) + (oldQty[id2]||0) < needQty[id2]){ toast(t("blockNeg") + " (" + it.name + ")", true); return; }
+    }
+    var custId = $("beCust").value;
+    var paid = Math.min(num($("bePaid").value), Math.round(c.total*100)/100);
+    if(!custId && paid < c.total - 0.001){ toast(t("walkinCredit"), true); return; }
+    var bcur = $("beCur").value;
+    var cust = DB.customers.filter(function(x){ return x.id===custId; })[0];
+    var brate = bcur===shopCur() ? 1 : (num($("beRate").value)>0 ? num($("beRate").value) : num(cust && cust.rate));
+    if(bcur!==shopCur() && brate<=0){ toast(t("rateLbl").replace("{cur}",bcur).replace("{shop}",shopCur()), true); return; }
+    saving = true; $("beSave").disabled = true;
+    /* reverse old stock movements, apply new ones — balances/cash derive from the bill itself */
+    DB.movements = DB.movements.filter(function(m){ return m.ref !== "Bill #" + b.no; });
+    b.customerId = custId||""; b.customerName = cust ? cust.name : "";
+    b.date = $("beDate").value || b.date;
+    b.lines = c.lines; b.subtotal = c.sub; b.discount = c.disc; b.tax = c.taxAmt;
+    b.total = Math.round(c.total*100)/100; b.paid = paid;
+    b.currency = bcur; b.rate = brate; b.method = $("beMethod").value;
+    b.payType = paid>=b.total ? "cash" : (paid>0 ? "part" : "credit");
+    b.updatedAt = Date.now();
+    c.lines.forEach(function(l){
+      if(!l.itemId || !DB.items.some(function(x){ return x.id===l.itemId; })) return;
+      DB.movements.push({ id:uid("m"), ts:Date.now(), itemId:l.itemId, date:b.date, delta:-l.qty, note:"🧾 Sale — Bill #"+b.no+" (edited)", who:b.customerName||t("walkin"), ref:"Bill #"+b.no });
+    });
+    if(!Array.isArray(b.editHistory)) b.editHistory = [];
+    var summary = money(old.total, old.currency) + " → " + money(b.total, b.currency) +
+      " · paid " + money(old.paid, old.currency) + " → " + money(b.paid, b.currency) +
+      " · " + (old.lines||[]).length + " → " + c.lines.length + " " + t("items") +
+      (old.customerName !== b.customerName ? " · " + (old.customerName||t("walkin")) + " → " + (b.customerName||t("walkin")) : "") +
+      (finalized ? " · 🔓" : "");
+    b.editHistory.push({ ts:Date.now(), who:(DB.settings.shopName||"owner") + " (this phone)", summary:summary });
+    delete b._sb2Unlocked;
+    sb2Queue("bills", b.id, "upsert");
+    save(); closeSheet(); toast(t("sb2EditSaved")); render();
+  };
+}
+var _sb2RenderBills = renderBills;
+renderBills = function(){
+  _sb2RenderBills();
+  $("billsList").querySelectorAll("[data-bpdf]").forEach(function(x){
+    var id = x.getAttribute("data-bpdf");
+    var row = x.parentNode;
+    if(row.querySelector("[data-bedit]")) return;
+    var eb = document.createElement("button");
+    eb.className = "btn ghost"; eb.type = "button"; eb.setAttribute("data-bedit", id); eb.textContent = t("sb2EditBill");
+    eb.onclick = function(){ var b = DB.bills.filter(function(y){ return y.id===id; })[0]; if(b) sb2EditBill(b); };
+    var hb = document.createElement("button");
+    hb.className = "btn ghost"; hb.type = "button"; hb.setAttribute("data-bhist", id); hb.textContent = t("sb2History");
+    hb.onclick = function(){ var b = DB.bills.filter(function(y){ return y.id===id; })[0]; if(b) sb2OpenBillHistory(b); };
+    row.insertBefore(hb, row.firstChild);
+    row.insertBefore(eb, row.firstChild);
+  });
+};
+
+/* ================= ANDROID BACK NAVIGATION ================= */
+var sb2SheetClean = true, sb2SheetSnap = "", sb2SheetHist = 0, sb2SuppressPop = false, sb2ExitArmedAt = 0, sb2AllowExit = false;
+function sb2SheetSnapshot(){
+  var s = $("sheet"); if(!s) return "";
+  var parts = [];
+  s.querySelectorAll("input,select,textarea").forEach(function(el){
+    if(el.type==="file") return;
+    parts.push((el.id||el.className) + "=" + el.value);
+  });
+  return parts.join("|");
+}
+function sb2SheetDirty(){
+  var s = $("sheet");
+  if(!s || !s.classList.contains("open") || sb2SheetClean) return false;
+  return sb2SheetSnapshot() !== sb2SheetSnap;
+}
+var _sb2OpenSheet = openSheet;
+openSheet = function(html){
+  var wasOpen = $("sheet").classList.contains("open");
+  _sb2OpenSheet(html);
+  sb2SheetClean = false;
+  sb2SheetSnap = sb2SheetSnapshot();
+  if(!wasOpen){
+    sb2SheetHist++;
+    try{ history.pushState({ sb2:"sheet" }, ""); }catch(e){}
+  }
+  /* forms finish building synchronously after openSheet — snapshot after that */
+  setTimeout(function(){ if($("sheet").classList.contains("open")) sb2SheetSnap = sb2SheetSnapshot(); }, 0);
+};
+var _sb2CloseSheet = closeSheet;
+function sb2DoClose(fromPop){
+  sb2SheetClean = true;
+  if(!fromPop && sb2SheetHist > 0){
+    sb2SheetHist--; sb2SuppressPop = true;
+    try{ history.back(); }catch(e){ sb2SuppressPop = false; }
+  } else if(fromPop && sb2SheetHist > 0) sb2SheetHist--;
+  _sb2CloseSheet();
+}
+closeSheet = function(){
+  if(sb2SheetDirty()){
+    sb2Confirm(t("sb2Unsaved"), t("sb2Discard"), function(){ sb2SheetClean = true; sb2DoClose(false); });
+    return;
+  }
+  sb2DoClose(false);
+};
+var _sb2Go = go, _sb2ShowSub = showSub;
+go = function(view){
+  var changed = view !== currentView;
+  _sb2Go(view);
+  if(changed && !sb2SuppressPop){ try{ history.pushState({ sb2:"view", view:view }, ""); }catch(e){} }
+};
+showSub = function(name){
+  _sb2ShowSub(name);
+  if(!sb2SuppressPop){ try{ history.pushState({ sb2:"sub", sub:name }, ""); }catch(e){} }
+};
+function sb2VisibleSub(){
+  var found = null;
+  document.querySelectorAll(".subview").forEach(function(s){ if(s.style.display!=="none") found = s.id; });
+  return found;
+}
+window.addEventListener("popstate", function(){
+  if(sb2SuppressPop){ sb2SuppressPop = false; return; }
+  if(sb2AllowExit) return;
+  if(document.getElementById("sb2Overlay")){ sb2CloseOverlay(); try{ history.pushState({ sb2:"guard" }, ""); }catch(e){} return; }
+  var s = $("sheet");
+  if(s && s.classList.contains("open")){
+    if(sb2SheetDirty()){
+      try{ history.pushState({ sb2:"sheet" }, ""); }catch(e){}
+      sb2Confirm(t("sb2Unsaved"), t("sb2Discard"), function(){ sb2SheetClean = true; sb2DoClose(false); });
+      return;
+    }
+    sb2DoClose(true);
+    return;
+  }
+  sb2SuppressPop = true;
+  if(sb2VisibleSub()){ _sb2ShowSub(null); }
+  else if(currentView==="party"){ _sb2Go("khata"); }
+  else if(currentView==="item"){ _sb2Go("stock"); }
+  else if(currentView!=="dash"){ _sb2Go("dash"); }
+  else {
+    sb2SuppressPop = false;
+    if(Date.now() - sb2ExitArmedAt < 2000){ sb2AllowExit = true; try{ history.back(); }catch(e){} return; }
+    sb2ExitArmedAt = Date.now();
+    toast(t("sb2BackAgain"));
+    try{ history.pushState({ sb2:"guard" }, ""); }catch(e){}
+    return;
+  }
+  sb2SuppressPop = false;
+});
+window.addEventListener("beforeunload", function(e){
+  if(sb2SheetDirty()){ e.preventDefault(); e.returnValue = ""; }
+});
+try{
+  history.replaceState({ sb2:"root" }, "");
+  history.pushState({ sb2:"guard" }, "");
+}catch(e){}
+
+/* ================= BACKUP: history, password, snapshot, restore confirm ================= */
+var SB2_SNAP_KEY = "smartbook_snapshot_v1";
+function sb2RecordBackup(size, enc, kind){
+  sb2Ensure();
+  DB.backupHistory.unshift({ ts:Date.now(), size:size||0, enc:!!enc, kind:kind||"file" });
+  DB.backupHistory = DB.backupHistory.slice(0,20);
+}
+var _sb2BuildBackup = buildBackupPayload;
+buildBackupPayload = function(){
+  return _sb2BuildBackup().then(function(text){
+    sb2RecordBackup(text.length, !!(SEC.enabled && unlockedKey), "file");
+    return text;
+  });
+};
+function sb2Snapshot(reason){
+  if(isLocked) return Promise.resolve(false);
+  sb2Ensure();
+  var plain = JSON.stringify(DB);
+  function store(payload, enc){
+    try{
+      localStorage.setItem(SB2_SNAP_KEY, JSON.stringify({ ts:Date.now(), reason:reason||"auto", enc:!!enc, data:payload }));
+      return true;
+    }catch(e){ return false; }
+  }
+  if(SEC.enabled && unlockedKey){
+    var iv = new Uint8Array(12); crypto.getRandomValues(iv);
+    return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, unlockedKey, new TextEncoder().encode(plain)).then(function(ct){
+      return store(JSON.stringify({ __sb_enc_backup:1, v:1, saltH:SEC.saltH, hash:SEC.hash, saltE:SEC.saltE, iv:b64enc(iv.buffer), ct:b64enc(ct) }), true);
+    }).catch(function(){ return false; });
+  }
+  return Promise.resolve(store(plain, false));
+}
+function sb2GetSnapshot(){
+  try{ var r = localStorage.getItem(SB2_SNAP_KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; }
+}
+function sb2PwEncrypt(password, plain){
+  var salt = randB64(16);
+  return pinEncKey(password, salt).then(function(key){
+    var iv = new Uint8Array(12); crypto.getRandomValues(iv);
+    return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, key, new TextEncoder().encode(plain)).then(function(ct){
+      return JSON.stringify({ __sb_enc_backup_pw:1, v:1, salt:salt, iv:b64enc(iv.buffer), ct:b64enc(ct), createdAt:Date.now() }, null, 2);
+    });
+  });
+}
+function sb2PwDecrypt(password, env){
+  return pinEncKey(password, env.salt).then(function(key){
+    return crypto.subtle.decrypt({ name:"AES-GCM", iv:new Uint8Array(b64dec(env.iv)) }, key, b64dec(env.ct));
+  }).then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); });
+}
+function sb2PasswordBackup(){
+  if(isLocked) return;
+  var d = sb2Overlay("<h3 style='margin:2px 0 10px'>" + t("sb2PwBackup") + "</h3><p class='sub'>" + t("sb2PwAsk") + "</p>" +
+    "<input class='f' id='sb2Pw1' type='password' autocomplete='new-password' />" +
+    "<label class='fl'>" + t("sb2PwAgain") + "</label><input class='f' id='sb2Pw2' type='password' autocomplete='new-password' />" +
+    "<div class='btnrow'><button class='btn ghost' id='sb2PwCancel' type='button'>" + t("cancel") + "</button><button class='btn' id='sb2PwGo' type='button'>" + t("dpDownload") + "</button></div>");
+  d.querySelector("#sb2PwCancel").onclick = sb2CloseOverlay;
+  d.querySelector("#sb2PwGo").onclick = function(){
+    var p1 = d.querySelector("#sb2Pw1").value, p2 = d.querySelector("#sb2Pw2").value;
+    if(p1.length < 6){ toast(t("sb2PwAsk"), true); return; }
+    if(p1 !== p2){ toast(t("sb2PwMismatch"), true); return; }
+    DB.settings.lastBackupAt = Date.now();
+    sb2PwEncrypt(p1, JSON.stringify(DB, null, 2)).then(function(text){
+      sb2RecordBackup(text.length, true, "password");
+      downloadTextFile(text, "smartbook-backup-" + todayStr() + ".json");
+      save(); sb2CloseOverlay(); toast(t("dpBackupSaved")); render();
+    }).catch(function(){ toast(t("backupEncFail"), true); });
+  };
+}
+function sb2MergeDB(cur, inc){
+  var out = JSON.parse(JSON.stringify(cur));
+  ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","bin"].forEach(function(k){
+    if(!Array.isArray(out[k])) out[k] = [];
+    var ids = {};
+    out[k].forEach(function(o){ if(o && o.id) ids[o.id] = 1; });
+    (Array.isArray(inc[k]) ? inc[k] : []).forEach(function(o){
+      if(o && typeof o==="object" && o.id && !ids[o.id]){ out[k].push(o); ids[o.id] = 1; }
+    });
+  });
+  out.seq = out.seq || {};
+  Object.keys(inc.seq||{}).forEach(function(k){ out.seq[k] = Math.max(num(out.seq[k]), num(inc.seq[k])); });
+  return out;
+}
+var _sb2ApplyRestored = applyRestoredDB;
+applyRestoredDB = function(d, done){
+  var colls = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements"];
+  if(!d || typeof d!=="object" || !d.settings || colls.some(function(k){ return !Array.isArray(d[k]); })){
+    _sb2ApplyRestored(d, done); return;
+  }
+  var counts = t("sb2RestoreCounts").replace("{c}", d.customers.length).replace("{b}", d.bills.length).replace("{i}", d.items.length).replace("{e}", d.entries.length);
+  var curCounts = t("sb2RestoreCounts").replace("{c}", DB.customers.length).replace("{b}", DB.bills.length).replace("{i}", DB.items.length).replace("{e}", DB.entries.length);
+  var ov = sb2Overlay("<h3 style='margin:2px 0 10px'>📥 " + t("restoreTitle") + "</h3>" +
+    "<p class='sub'>" + t("sb2RestoreConfirm") + "<br/><b>" + esc(counts) + "</b><br/>" + esc(curCounts) + "</p>" +
+    "<button class='btn block' id='sb2RestMerge' type='button' style='margin-bottom:8px'>" + t("sb2RestoreMerge") + "</button>" +
+    "<button class='btn red block' id='sb2RestReplace' type='button' style='margin-bottom:8px'>" + t("sb2RestoreReplace") + "</button>" +
+    "<button class='btn ghost block' id='sb2RestCancel' type='button'>" + t("cancel") + "</button>");
+  ov.querySelector("#sb2RestCancel").onclick = sb2CloseOverlay;
+  ov.querySelector("#sb2RestReplace").onclick = function(){
+    sb2CloseOverlay();
+    sb2Snapshot("before-restore").then(function(){ _sb2ApplyRestored(d, done); sb2Ensure(); });
+  };
+  ov.querySelector("#sb2RestMerge").onclick = function(){
+    sb2CloseOverlay();
+    sb2Snapshot("before-restore").then(function(){ _sb2ApplyRestored(sb2MergeDB(DB, d), done); sb2Ensure(); });
+  };
+};
+var _sb2HandleBackupFile = handleBackupFile;
+handleBackupFile = function(f, done){
+  if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var d = null;
+    try{ d = JSON.parse(rd.result); }catch(e){}
+    if(d && d.__sb_enc_backup_pw===1 && d.salt && d.ct){
+      var ov = sb2Overlay("<h3 style='margin:2px 0 10px'>🔐 " + t("restoreTitle") + "</h3><p class='sub'>" + t("sb2PwRestore") + "</p>" +
+        "<input class='f' id='sb2PwIn' type='password' autocomplete='off' />" +
+        "<div class='btnrow'><button class='btn ghost' id='sb2PwCancel2' type='button'>" + t("cancel") + "</button><button class='btn' id='sb2PwGo2' type='button'>" + t("restoreGo") + "</button></div>");
+      ov.querySelector("#sb2PwCancel2").onclick = sb2CloseOverlay;
+      ov.querySelector("#sb2PwGo2").onclick = function(){
+        sb2PwDecrypt(ov.querySelector("#sb2PwIn").value, d).then(function(db){
+          sb2CloseOverlay(); applyRestoredDB(db, done);
+        }).catch(function(){ toast(t("sb2PwWrong"), true); });
+      };
+      return;
+    }
+    _sb2HandleBackupFile(f, done);
+  };
+  rd.readAsText(f);
+};
+var _sb2RenderBackupStatus = renderBackupStatus;
+renderBackupStatus = function(){
+  _sb2RenderBackupStatus();
+  var el = $("backupStatus"); if(!el || $("sb2BackupExtra")) return;
+  sb2Ensure();
+  var snap = sb2GetSnapshot();
+  var hist = DB.backupHistory;
+  var extra = document.createElement("div");
+  extra.id = "sb2BackupExtra";
+  extra.innerHTML =
+    "<div class='card'><h3 style='margin-top:0'>" + t("sb2BackupHist") + "</h3>" +
+    (hist.length ? hist.map(function(h){
+      return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>" + esc(new Date(h.ts).toLocaleString()) + "</div><div class='sub'>" + fmtBytes(h.size) + (h.enc ? " · 🔐" : "") + " · " + esc(h.kind||"file") + "</div></div></div>";
+    }).join("") : "<p class='sub'>" + t("sb2BackupHistEmpty") + "</p>") +
+    "<button class='btn ghost block' id='sb2PwBtn' type='button' style='margin-top:8px'>" + t("sb2PwBackup") + "</button></div>" +
+    "<div class='card'><h3 style='margin-top:0'>" + t("sb2Snapshot") + "</h3>" +
+    (snap ? "<p class='sub'>" + esc(new Date(snap.ts).toLocaleString()) + " · " + esc(snap.reason||"auto") + (snap.enc ? " · 🔐" : "") + "</p><button class='btn ghost block' id='sb2SnapRestore' type='button'>" + t("sb2SnapshotRestore") + "</button>"
+          : "<p class='sub'>" + t("sb2SnapshotNone") + "</p>") + "</div>" +
+    "<div class='card'><h3 style='margin-top:0'>" + t("sb2Cloud") + "</h3><p class='sub'>" + t("sb2CloudPending") + "</p>" +
+    "<button class='btn ghost block' id='sb2CloudBtn' type='button'>" + t("sb2Cloud") + "</button></div>";
+  el.appendChild(extra);
+  $("sb2PwBtn").onclick = sb2PasswordBackup;
+  $("sb2CloudBtn").onclick = function(){ showSub("cloud"); };
+  var sr = $("sb2SnapRestore");
+  if(sr) sr.onclick = function(){
+    var s2 = sb2GetSnapshot(); if(!s2) return;
+    try{
+      var d = JSON.parse(s2.data);
+      if(d && d.ct && d.saltE){ openRestorePinSheet(d, null); return; }
+      applyRestoredDB(d, null);
+    }catch(e){ toast(t("importBad"), true); }
+  };
+};
+
+/* ================= CLOUD LAYER (ready to connect, honest until configured) ================= */
+function sb2Queue(coll, id, op){
+  sb2Ensure();
+  DB.syncQueue.push({ coll:coll, id:id, op:op||"upsert", ts:Date.now() });
+  if(DB.syncQueue.length > 500) DB.syncQueue = DB.syncQueue.slice(-500);
+}
+function sb2ResolveConflict(local, remote){
+  /* Last-write-wins per record; every real conflict is logged, never silent. */
+  var lt = num(local && (local.updatedAt || local.ts)), rt = num(remote && (remote.updatedAt || remote.ts));
+  if(JSON.stringify(local) === JSON.stringify(remote)) return { winner:local, conflict:false };
+  var winner = rt > lt ? remote : local;
+  sb2Ensure();
+  DB.conflictLog.unshift({ ts:Date.now(), id:(local&&local.id)||(remote&&remote.id)||"", kept: rt>lt ? "remote" : "local", localTs:lt, remoteTs:rt });
+  DB.conflictLog = DB.conflictLog.slice(0,50);
+  return { winner:winner, conflict:true };
+}
+function sb2CloudToken(){
+  try{ return sessionStorage.getItem("sb2_cloud_token") || ""; }catch(e){ return ""; }
+}
+function sb2GoogleSignIn(){
+  if(!sb2CloudConfigured()){ toast(t("sb2SyncNotReady"), true); return; }
+  var redirect = encodeURIComponent(location.origin + location.pathname);
+  location.href = SB2_CLOUD.supabaseUrl + "/auth/v1/authorize?provider=google&redirect_to=" + redirect;
+}
+function sb2SyncNow(){
+  if(!sb2CloudConfigured() || !sb2CloudToken()){
+    toast(t("sb2SyncNotReady"), true);
+    return Promise.resolve({ ok:false, reason:"not-configured" });
+  }
+  var headers = { "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + sb2CloudToken(), "Content-Type":"application/json", "Prefer":"resolution=merge-duplicates" };
+  var rows = [];
+  sb2Ensure();
+  DB.syncQueue.forEach(function(q){
+    var rec = (DB[q.coll]||[]).filter(function(x){ return x.id===q.id; })[0];
+    rows.push({ collection:q.coll, record_id:q.id, op:q.op, data:rec||null, updated_at:new Date(q.ts).toISOString() });
+  });
+  var push = rows.length
+    ? fetch(SB2_CLOUD.supabaseUrl + "/rest/v1/sb_records", { method:"POST", headers:headers, body:JSON.stringify(rows) })
+    : Promise.resolve({ ok:true });
+  return push.then(function(r){
+    if(!r.ok) throw new Error("push " + r.status);
+    return fetch(SB2_CLOUD.supabaseUrl + "/rest/v1/sb_records?select=collection,record_id,op,data,updated_at", { headers:headers });
+  }).then(function(r){
+    if(!r.ok) throw new Error("pull " + r.status);
+    return r.json();
+  }).then(function(remote){
+    (remote||[]).forEach(function(row){
+      if(!Array.isArray(DB[row.collection]) || !row.data) return;
+      var idx = -1;
+      DB[row.collection].forEach(function(x,i){ if(x.id===row.record_id) idx = i; });
+      if(idx < 0){ if(row.op!=="delete") DB[row.collection].push(row.data); return; }
+      var res = sb2ResolveConflict(DB[row.collection][idx], row.data);
+      DB[row.collection][idx] = res.winner;
+    });
+    DB.syncQueue = [];
+    DB.settings.cloud.lastSyncAt = Date.now();
+    DB.settings.cloud.linked = true;
+    save(); render();
+    return { ok:true };
+  }).catch(function(e){
+    toast(t("errRetry"), true);
+    return { ok:false, reason:String(e && e.message || e) };
+  });
+}
+function sb2RenderCloud(){
+  var el = $("cloudBody"); if(!el) return;
+  sb2Ensure();
+  var configured = sb2CloudConfigured();
+  el.innerHTML =
+    "<h2 class='sec' style='margin-top:0'>" + t("sb2Cloud") + "</h2>" +
+    "<div class='note'>" + (configured ? "☁️ Cloud configured ✓" : t("sb2CloudPending")) + "</div>" +
+    "<div class='card'>" +
+    "<button class='btn block' id='sb2GoogleBtn' type='button'" + (configured ? "" : " disabled style='opacity:.55'") + ">" + t("sb2Google") + "</button>" +
+    "<div class='listrow' style='margin-top:10px'><div class='grow'><div class='nm' style='font-size:14.5px'>" + t("sb2CloudQueue") + "</div></div><div class='bal'>" + DB.syncQueue.length + "</div></div>" +
+    "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>" + t("sb2CloudConflicts") + "</div></div><div class='bal'>" + DB.conflictLog.length + "</div></div>" +
+    (DB.settings.cloud.lastSyncAt ? "<p class='sub'>" + esc(new Date(DB.settings.cloud.lastSyncAt).toLocaleString()) + "</p>" : "") +
+    "<button class='btn ghost block' id='sb2SyncBtn' type='button' style='margin-top:8px'>" + t("sb2SyncNow") + "</button></div>" +
+    "<div class='card'><h3 style='margin-top:0'>" + t("sb2Snapshot") + "</h3><p class='sub'>" + t("dpBackupRule") + "</p>" +
+    "<button class='btn ghost block' id='sb2CloudBackup' type='button'>" + t("backup") + "</button></div>";
+  $("sb2GoogleBtn").onclick = sb2GoogleSignIn;
+  $("sb2SyncBtn").onclick = function(){ sb2SyncNow().then(function(){ sb2RenderCloud(); }); };
+  $("sb2CloudBackup").onclick = function(){ showSub("backup"); };
+}
+(function sb2CloudInit(){
+  /* menu + subview */
+  var menu = $("moreMenu");
+  if(menu && !menu.querySelector("[data-go='cloud']")){
+    var b = document.createElement("button");
+    b.className = "menuitem"; b.type = "button"; b.setAttribute("data-go","cloud");
+    b.innerHTML = "<span class='ic'>☁️</span><span>" + t("sb2Cloud") + "</span><span class='arr'>›</span>";
+    var backupBtn = menu.querySelector("[data-go='backup']");
+    if(backupBtn && backupBtn.nextSibling) menu.insertBefore(b, backupBtn.nextSibling); else menu.appendChild(b);
+    b.addEventListener("click", function(){ showSub("cloud"); });
+  }
+  var more = $("view-more");
+  if(more && !$("sub-cloud")){
+    var sv = document.createElement("div");
+    sv.className = "subview"; sv.id = "sub-cloud"; sv.style.display = "none";
+    sv.innerHTML = "<button class='btn ghost subBack' type='button' aria-label='Back'>←</button><div id='cloudBody' style='margin-top:12px'></div>";
+    more.appendChild(sv);
+    sv.querySelector(".subBack").addEventListener("click", function(){ showSub(null); });
+  }
+  var _showSub = showSub;
+  showSub = function(name){ _showSub(name); if(name==="cloud") sb2RenderCloud(); };
+  /* OAuth return: capture token only when cloud is configured */
+  if(sb2CloudConfigured() && location.hash && location.hash.indexOf("access_token=") > -1){
+    try{
+      var tok = new URLSearchParams(location.hash.slice(1)).get("access_token");
+      if(tok){ sessionStorage.setItem("sb2_cloud_token", tok); history.replaceState({ sb2:"root" }, "", location.pathname); }
+    }catch(e){}
+  }
+  /* daily auto local snapshot (unlocked only; encrypted when PIN is on) */
+  setTimeout(function(){
+    if(isLocked || !DB.settings.setupDone || !hasAnyData()) return;
+    var snap = sb2GetSnapshot();
+    if(!snap || Date.now() - num(snap.ts) > 86400000) sb2Snapshot("auto-daily");
+  }, 1500);
+})();
+window.SB2 = { normCode:sb2NormCode, validCode:sb2ValidCode, findByBarcode:sb2FindByBarcode, barcodeTaken:sb2BarcodeTaken,
+  editBill:sb2EditBill, openScanner:sb2OpenScanner, snapshot:sb2Snapshot, getSnapshot:sb2GetSnapshot,
+  pwEncrypt:sb2PwEncrypt, pwDecrypt:sb2PwDecrypt, mergeDB:sb2MergeDB, queue:sb2Queue,
+  resolveConflict:sb2ResolveConflict, syncNow:sb2SyncNow, cloudConfigured:sb2CloudConfigured,
+  sheetDirty:sb2SheetDirty, renderCloud:sb2RenderCloud };
+
 
 /* ================= INIT ================= */
 try{ var _ref = new URLSearchParams(location.search).get("ref"); if(_ref && _ref !== DB.settings.referralCode && !DB.settings.referredBy){ DB.settings.referredBy = _ref.slice(0,30); save(); } }catch(e){}

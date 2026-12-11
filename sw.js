@@ -1,4 +1,4 @@
-var CACHE = "smartbook-v2";
+var CACHE = "smartbook-v3";
 var CORE = ["./", "index.html", "manifest.json", "privacy-policy.html", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(CORE); }).catch(function(){}).then(function(){ return self.skipWaiting(); }));
