@@ -4643,7 +4643,11 @@ var AI_GARBLE = [
   [/\bhazar\b/g," hazaar "], [/\bhazard\b/g," hazaar "],
   [/\bbil\b/g," bill "], [/\bbila\b/g," bill "], [/\bbilll+\b/g," bill "],
   [/\bbanaa\b/g," banao "], [/\bbana\b/g," banao "], [/\bbnna\b/g," banao "], [/\bbanna\b/g," banao "],
-  [/\btoday\b/g," aaj "], [/\b(kar|likh|de|bana)\s+do\b/g," $1 "]
+  [/\btoday\b/g," aaj "], [/\b(kar|likh|de|bana)\s+do\b/g," $1 "],
+  /* Roman Pashto (shopkeeper speech) */
+  [/\brakra(l)?\b/g," diye "], [/\bwarkra(l)?\b/g," diya "], [/\bnan\b/g," aaj "],
+  [/\bkharslaw\b/g," sale "], [/\bsomra\b/g," kitna "], [/\bgatta\b/g," munafa "],
+  [/\bpaisay\b/g," paisa "], [/\bpor\b/g," udhaar "], [/\bwakhist\b/g," liya "]
 ];
 function aiNorm(s){
   s = String(s||"").toLowerCase();
@@ -4944,8 +4948,12 @@ function aiParseCommand(raw){
   if(/best.?sell|sab se zyada bik|zyada bikne|top selling/.test(text))
     return { intent:"bestSelling" };
   if(/(poora|pura|full) khata|khata (dikhao|show)|ledger/.test(text)){
-    if(/supplier/.test(text)) return { intent:"supplierLedger", name: aiCandidateName(text) };
-    return { intent:"customerLedger", name: aiCandidateName(text) };
+    var lname = aiCandidateName(text);
+    if(/supplier/.test(text)) return { intent:"supplierLedger", name: lname };
+    /* "Ali ka khata dikhao" where Ali is a supplier, not a customer */
+    if(lname && aiMatchStrict(DB.suppliers, lname).length && !aiMatchStrict(DB.customers, lname).length)
+      return { intent:"supplierLedger", name: lname };
+    return { intent:"customerLedger", name: lname };
   }
   if(/search|dhoondo|dhundo|hai kya|milta hai/.test(text) && !/bill|stock mein/.test(text)){
     var sname = aiCandidateName(text);
@@ -6119,6 +6127,16 @@ function aiHandleAwait(raw){
     return false;
   }
   if(aw.kind==="choice"){
+    /* Voice haan = first (suggested) choice, nahi/cancel = cancel choice */
+    if(/^(haan|han|yes|ji|theek|ok|نعم)/.test(text)){
+      aiAwait = null; aiRunChoice(aw.msgId, 0); return true;
+    }
+    if(/^(nahi|nahin|no|cancel|لا)/.test(text)){
+      var ci = -1;
+      for(var cj=0;cj<aw.labels.length;cj++)
+        if(/cancel|nahi|نہیں|إلغاء/i.test(aw.labels[cj])) ci = cj;
+      if(ci>-1){ aiAwait = null; aiRunChoice(aw.msgId, ci); return true; }
+    }
     var cand = aiCandidateName(text);
     for(var i=0;i<aw.labels.length;i++){
       var lbl = aiNorm(aw.labels[i]);
