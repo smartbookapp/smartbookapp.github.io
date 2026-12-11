@@ -193,6 +193,7 @@
       <button data-range="month" type="button"></button>
     </div>
     <div class="grid2" id="dashStats"></div>
+    <button class="btn ghost block" id="dashHideBtn" type="button" style="margin-bottom:4px"></button>
     <h2 class="sec" data-t="quick"></h2>
     <div class="qa">
       <button class="primary" id="qaBill" type="button"><span class="ic">🧾</span><span data-t="newBill"></span></button>
@@ -201,6 +202,7 @@
       <button id="qaPurchase" type="button"><span class="ic">📦</span><span data-t="purchase"></span></button>
       <button id="qaExpense" type="button"><span class="ic">🧮</span><span data-t="expense"></span></button>
       <button id="qaCustomer" type="button"><span class="ic">👤</span><span data-t="addCustomer"></span></button>
+      <button id="qaImport" type="button"><span class="ic">⬆️</span><span data-t="importCust"></span></button>
       <button id="qaCalc" type="button"><span class="ic">🧮</span><span data-t="calculator"></span></button>
     </div>
     <div id="dashReferral"></div>
@@ -217,6 +219,7 @@
     </div>
     <input class="search" id="khataSearch" type="search" />
     <div id="khataSummary"></div>
+    <div class="btnrow" id="khataActions" style="margin-bottom:12px"><button class="btn" id="khataCollection" type="button"></button><button class="btn ghost" id="khataImport" type="button"></button><button class="btn ghost" id="khataHideBtn" type="button"></button></div>
     <div id="khataList"></div>
     <button class="btn block" id="khataAdd" type="button" style="margin-top:6px"></button>
   </section>
@@ -267,6 +270,8 @@
       <button class="menuitem" data-go="expenses" type="button"><span class="ic">🧮</span><span data-t="expenses"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="returns" type="button"><span class="ic">↩️</span><span data-t="returns"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="reports" type="button"><span class="ic">📊</span><span data-t="reports"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="collection" type="button"><span class="ic">💰</span><span data-t="collection"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="importcust" type="button"><span class="ic">⬆️</span><span data-t="importCust"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="profit" type="button"><span class="ic">📈</span><span data-t="profitDash"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="calc" type="button"><span class="ic">🧮</span><span data-t="calculator"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="bizcard" type="button"><span class="ic">🪪</span><span data-t="bizCard"></span><span class="arr">›</span></button>
@@ -297,6 +302,16 @@
     <div class="subview" id="sub-reports" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
       <div id="reportBody" style="margin-top:12px"></div>
+    </div>
+
+    <div class="subview" id="sub-collection" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="collectionBody" style="margin-top:12px"></div>
+    </div>
+
+    <div class="subview" id="sub-importcust" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="importBody" style="margin-top:12px"></div>
     </div>
 
     <div class="subview" id="sub-profit" style="display:none">
@@ -493,6 +508,23 @@ var L = {
     billSale:"Bill Sale", counterSale:"Counter / Day Book Sale", otherIncome:"Dusri Aamdani (Income)", saleReturnsLess:"Sale Returns (wapsi) −",
     cogsShort:"Bechi cheezon ki lagat (COGS)", salariesLine:"Salaries (tankhwah)", otherExpenses:"Dusre Kharchay", purchasesInfo:"Purchases (stock khareed) — sirf maloomat, profit mein dobara nahi kata",
     recvPayTitle:"Receivables & Payables (lena / dena)", last6Months:"Pichle 6 mahine — Income (hara) vs Expense (laal)",
+    collection:"Collection (Wasooli)", collectionTitle:"💰 Collection — kis se kitna lena hai", collectionTotal:"Kul lena hai", collectionEmpty:"Koi customer udhaar wala nahi — sab clear hai 🎉", collectionNote:"Sab se zyada udhaar wala sab se upar. Naam dabayein to khata khul jayega, 🔔 dabayein to WhatsApp reminder jayega.",
+    hideBalance:"👁 Balance chhupayein", showBalance:"👁 Balance dikhayein",
+    importCust:"Purana Khata Transfer Karo", importTitle:"⬆️ Purana Khata Transfer Karo", importHelp:"DigiKhata ya kisi purani list se customers yahan laayein — ek ek naam likhna nahi parega. Har line mein: Naam, Phone, Balance. Balance wo rakam hai jo customer ne deni hai (lena hai). Phone aur balance khali bhi chor sakte hain.",
+    importExample:"Misal:\nAhmed, 03001234567, 5000\nBilal, 03219876543, 12500\nChacha Noor, , 0",
+    importPasteLbl:"List yahan paste karein", importFileBtn:"📄 CSV / Excel file chunein", importPreviewBtn:"Pehle check karein (Preview)",
+    importPreview:"Preview", importCount:"customers milay", importTotalBal:"kul opening balance", importDup:"pehle se mojood naam (skip ho jayenge)", importBad:"galat lines (skip)", importConfirm:"✅ Import karein", importDone:"Import ho gaya", importImported:"customers add hue", importSkipped:"skip hue", importLimitSkip:"plan limit ki wajah se skip", importNone:"Pehle list paste karein ya CSV file chunein", importOpeningNote:"Balance Opening Balance ke tor par likha jayega, taake khata aur reports sahi rahein.",
+    impGuide:"DigiKhata, Khatabook, Tally ya Excel — jahan bhi purana hisaab hai, wahan se list nikaal kar yahan daal dein, saara khata Smart Book mein aa jayega. Tareeqa: (1) Purani app/Excel mein Customers ya Ledger kholein, (2) Export / Share / Save As mein CSV chunein (Excel/Tally mein: File → Save As → CSV), (3) wo file yahan chunein — ya rows copy karke neeche paste kar dein. Excel (.xlsx) file bhi chalegi, internet chahiye hoga. Koi direct Tally connection nahi hai — file ke zariye transfer hota hai, yehi sach hai.",
+    impBackupFirst:"Import se pehle Backup le lein, taake purana data mehfooz rahe. Purana data delete nahi hoga — naye customers/entries us ke saath judenge.",
+    impModeCustomers:"👥 Customers + Balance", impModeEntries:"📒 Entries (Udhaar/Paisa)",
+    impEntriesHelp:"Har line mein: Date, Naam, Rakam, Type. Type mein udhaar/diya/debit/Dr = udhaar diya, mila/credit/Cr/payment = paisa mila. Tally wali Debit/Credit alag column wali file bhi chalegi. Jo customer pehle se nahi hai, wo khud ban jayega.",
+    impEntriesExample:"Misal:\nDate,Name,Amount,Type\n01/12/2026,Ahmed,5000,udhaar\n05/12/2026,Ahmed,2000,mila\n2026-12-07,Bilal,12500,debit",
+    impMapTitle:"Column pehchan", impMapHelp:"File ke column saaf samajh nahi aaye — har cheez ke liye sahi column chunein, phir neeche wala button dabayein. Galat guess nahi kiya jayega.",
+    impMapAuto:"Column khud pehchan liye gaye hain. Agar kuch galat lage to yahan badal kar dobara preview kar lein.",
+    impMapNone:"ye column nahi hai", impApplyMap:"Isi hisaab se Preview karein",
+    impFName:"Customer ka naam", impFPhone:"Phone", impFBalance:"Balance (lena hai)", impFDate:"Date", impFAmount:"Rakam", impFType:"Type (udhaar/mila)", impFDebit:"Debit (udhaar diya)", impFCredit:"Credit (paisa mila)", impFNote:"Note",
+    impEntriesFound:"entries milin", impNewCustomers:"naye customers banenge", impDupEntries:"pehle se mojood entries (skip)", impEntriesAdded:"entries add huin",
+    impXlsxLoading:"Excel file khol raha hoon…", impXlsxFail:"Excel file nahi khuli — internet check karein, ya Excel mein File → Save As → CSV karke wo file dein",
     calcClear:"C", confDelBin:"Delete karein? Ye Recycle Bin mein chala jayega, wahan se restore ho sakta hai."
   },
   en: {
@@ -589,6 +621,23 @@ var L = {
     billSale:"Bill Sale", counterSale:"Counter / Day Book Sale", otherIncome:"Other Income", saleReturnsLess:"Sale Returns −",
     cogsShort:"Cost of goods sold (COGS)", salariesLine:"Salaries", otherExpenses:"Other Expenses", purchasesInfo:"Purchases (stock bought) — info only, not deducted twice in profit",
     recvPayTitle:"Receivables & Payables", last6Months:"Last 6 months — Income (green) vs Expense (red)",
+    collection:"Collection", collectionTitle:"💰 Collection — who owes you", collectionTotal:"Total to receive", collectionEmpty:"No customer owes anything — all clear 🎉", collectionNote:"Biggest amount on top. Tap a name to open the ledger, tap 🔔 for a WhatsApp reminder.",
+    hideBalance:"👁 Hide Balance", showBalance:"👁 Show Balance",
+    importCust:"Transfer Old Khata (Import)", importTitle:"⬆️ Transfer Your Old Khata", importHelp:"Bring customers from DigiKhata or any old list — no typing each name. One per line: Name, Phone, Balance. Balance is what the customer owes you. Phone and balance can be left empty.",
+    importExample:"Example:\nAhmed, 03001234567, 5000\nBilal, 03219876543, 12500\nChacha Noor, , 0",
+    importPasteLbl:"Paste your list here", importFileBtn:"📄 Choose CSV / Excel file", importPreviewBtn:"Check first (Preview)",
+    importPreview:"Preview", importCount:"customers found", importTotalBal:"total opening balance", importDup:"names already exist (will be skipped)", importBad:"bad lines (skipped)", importConfirm:"✅ Import now", importDone:"Import done", importImported:"customers added", importSkipped:"skipped", importLimitSkip:"skipped due to plan limit", importNone:"Paste a list or choose a CSV file first", importOpeningNote:"Balance is saved as Opening Balance so the ledger and reports stay correct.",
+    impGuide:"DigiKhata, Khatabook, Tally or Excel — wherever your old hisaab is, export the list and bring it here; the whole khata moves into Smart Book. How: (1) open Customers/Ledger in the old app or Excel, (2) Export / Share / Save As → choose CSV (in Excel/Tally: File → Save As → CSV), (3) choose that file here — or copy rows and paste below. Excel (.xlsx) files also work (needs internet). There is no direct Tally connection — transfer is by file, honestly.",
+    impBackupFirst:"Take a Backup before importing so your data stays safe. Existing data is never deleted — new customers/entries are added to it.",
+    impModeCustomers:"👥 Customers + Balance", impModeEntries:"📒 Entries (Udhaar/Payment)",
+    impEntriesHelp:"One per line: Date, Name, Amount, Type. Type: udhaar/gave/debit/Dr = gave credit, mila/got/credit/Cr/payment = received. Tally-style separate Debit/Credit columns also work. Missing customers are created automatically.",
+    impEntriesExample:"Example:\nDate,Name,Amount,Type\n01/12/2026,Ahmed,5000,udhaar\n05/12/2026,Ahmed,2000,mila\n2026-12-07,Bilal,12500,debit",
+    impMapTitle:"Column matching", impMapHelp:"The file columns were not fully clear — choose the right column for each thing, then tap the button below. Nothing will be guessed silently.",
+    impMapAuto:"Columns were detected automatically. If anything looks wrong, change it here and preview again.",
+    impMapNone:"not in file", impApplyMap:"Preview with these columns",
+    impFName:"Customer name", impFPhone:"Phone", impFBalance:"Balance (to receive)", impFDate:"Date", impFAmount:"Amount", impFType:"Type (udhaar/mila)", impFDebit:"Debit (gave)", impFCredit:"Credit (received)", impFNote:"Note",
+    impEntriesFound:"entries found", impNewCustomers:"new customers will be created", impDupEntries:"entries already exist (skipped)", impEntriesAdded:"entries added",
+    impXlsxLoading:"Opening Excel file…", impXlsxFail:"Excel file did not open — check internet, or in Excel use File → Save As → CSV and give that file",
     calcClear:"C", confDelBin:"Delete? It will go to the Recycle Bin, where it can be restored."
   }
 };
@@ -807,6 +856,7 @@ function applyI18n(){
   $("btnShareBackup").textContent = t("dpShare");
   $("btnImportPick").textContent = t("importBtn");
   syncKhataAdd();
+  var _dh=$("dashHideBtn"); if(_dh) _dh.textContent = hideBal ? t("showBalance") : t("hideBalance");
 }
 function syncKhataAdd(){ $("khataAdd").textContent = khataTab==="customers" ? ("＋ " + t("addCustomer").replace("+","").trim()) : ("＋ " + t("addSupplier").replace("+","").trim()); }
 
@@ -1034,6 +1084,7 @@ $("qaPaisa").addEventListener("click", function(){ openMoneyForm("payment"); });
 $("qaPurchase").addEventListener("click", function(){ go("more"); showSub("purchases"); openPurchaseForm(); });
 $("qaExpense").addEventListener("click", function(){ go("more"); showSub("expenses"); openExpenseForm(); });
 $("qaCustomer").addEventListener("click", function(){ go("khata"); openPartyForm("customer", null); });
+$("qaImport").addEventListener("click", function(){ go("more"); showSub("importcust"); });
 $("qaCalc").addEventListener("click", function(){ go("more"); showSub("calc"); });
 
 /* ================= KHATA ================= */
@@ -1044,6 +1095,11 @@ $("khataSearch").addEventListener("input", renderKhata);
 $("khataAdd").addEventListener("click", function(){ openPartyForm(khataTab==="customers"?"customer":"supplier", null); });
 function renderKhata(){
   syncKhataAdd();
+  $("khataCollection").textContent = "💰 " + t("collection");
+  $("khataImport").textContent = "⬆️ " + t("importCust");
+  $("khataHideBtn").textContent = hideBal ? t("showBalance") : t("hideBalance");
+  $("khataCollection").style.display = khataTab==="customers" ? "" : "none";
+  $("khataImport").style.display = khataTab==="customers" ? "" : "none";
   var q = ($("khataSearch").value||"").toLowerCase();
   var isC = khataTab==="customers";
   var arr = (isC?DB.customers:DB.suppliers).filter(function(p){ return !q || p.name.toLowerCase().indexOf(q)>-1 || (p.phone||"").indexOf(q)>-1; });
@@ -1106,7 +1162,7 @@ $("partyBack").addEventListener("click", function(){ go("khata"); });
 function partyHistory(type, id){
   var rows = [];
   var p = (type==="customer"?DB.customers:DB.suppliers).filter(function(x){ return x.id===id; })[0];
-  if(p && num(p.opening)>0) rows.push({ date:p.created||"", label:t("opening"), amount:num(p.opening), ts:0 });
+  if(p && num(p.opening)!==0) rows.push({ date:p.created||"", label:t("opening"), amount:num(p.opening), ts:0 });
   if(type==="customer"){
     DB.bills.forEach(function(b){ if(b.customerId===id){ rows.push({ date:b.date, label:t("billNo")+" "+b.no+(num(b.paid)>0?" · "+t("paidAmt")+": "+money(b.paid, partyCur(p)):""), amount:num(b.total)-num(b.paid), ts:b.ts||0, billId:b.id }); } });
   } else {
@@ -1996,6 +2052,8 @@ function renderMore(){
   if($("sub-calc").style.display!=="none") renderCalc();
   if($("sub-bizcard").style.display!=="none") renderBizCard();
   if($("sub-bin").style.display!=="none") renderBin();
+  if($("sub-collection").style.display!=="none") renderCollection();
+  if($("sub-importcust").style.display!=="none") renderImport();
 }
 
 /* ================= CALCULATOR ================= */
@@ -2678,16 +2736,407 @@ render = function(){
   if(currentView==="item") renderItem();
 };
 
+
+/* ================= COLLECTION (wasooli list) ================= */
+function collectionList(){
+  return DB.customers.map(function(c){ return { c:c, bal:customerBalance(c) }; })
+    .filter(function(x){ return x.bal > 0; })
+    .sort(function(a,b){ return (b.bal*partyRate(b.c)) - (a.bal*partyRate(a.c)); });
+}
+function renderCollection(){
+  var el = $("collectionBody"); if(!el) return;
+  var list = collectionList();
+  var total = list.reduce(function(s,x){ return s + x.bal*partyRate(x.c); }, 0);
+  var html = "<h2 class='sec' style='margin-top:0'>"+t("collectionTitle")+"</h2>"+
+    "<div class='stat' style='margin-bottom:12px'><div class='lbl'>"+t("collectionTotal")+" · "+list.length+" "+t("customers")+"</div><div class='val green'>"+money(total)+"</div></div>"+
+    "<p class='sub'>"+t("collectionNote")+"</p>";
+  if(!list.length){
+    html += "<div class='card empty'><div class='big'>🎉</div>"+t("collectionEmpty")+"</div>";
+  } else {
+    html += "<div class='card'>" + list.map(function(x){
+      var days = lastActivityDays(x.c);
+      return "<div class='listrow' data-coll='"+x.c.id+"' role='button'><div class='avatar'>"+esc((x.c.name||"?").charAt(0).toUpperCase())+"</div>"+
+        "<div class='grow'><div class='nm'>"+esc(x.c.name)+"</div><div class='sub'>"+esc(x.c.phone||"")+(days>=7?" · <span class='badge "+(days>=30?"b-unpaid":"b-part")+"'>"+days+" "+t("daysOld")+"</span>":"")+"</div></div>"+
+        "<div class='bal' style='color:var(--green)'>"+money(x.bal, partyCur(x.c))+"<small>"+t("lena")+"</small></div>"+
+        "<button class='btn wa' data-collwa='"+x.c.id+"' type='button' style='margin-left:8px;padding:8px 10px'>🔔</button></div>";
+    }).join("") + "</div>";
+  }
+  el.innerHTML = html;
+  el.querySelectorAll("[data-coll]").forEach(function(row){
+    row.addEventListener("click", function(){ openParty(row.getAttribute("data-coll"), "customer"); });
+  });
+  el.querySelectorAll("[data-collwa]").forEach(function(b){
+    b.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var c = DB.customers.filter(function(x){ return x.id===b.getAttribute("data-collwa"); })[0];
+      if(c) reminderWhatsApp(c, customerBalance(c));
+    });
+  });
+}
+
+/* ================= PURANA KHATA TRANSFER (DigiKhata / Khatabook / Tally / Excel se) ================= */
+var importRows = null, importBadLines = 0, importResultMsg = "";
+var impMode = "customers", impGrid = null, impMap = null, impBadReasons = [];
+function parseCsvLine(line){
+  var out = [], cur = "", q = false;
+  for(var i=0;i<line.length;i++){
+    var ch = line.charAt(i);
+    if(q){
+      if(ch==='"'){ if(line.charAt(i+1)==='"'){ cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    } else if(ch==='"'){ q = true; }
+    else if(ch==="," || ch==="\t" || ch===";"){ out.push(cur); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out.map(function(x){ return x.trim(); });
+}
+function parseImportBalance(v){
+  if(v==null) return 0;
+  var s2 = String(v).replace(/rs\.?|pkr|aed|afn|inr|usd|gbp|eur|sar|\$|,/gi,"").trim();
+  if(!s2) return 0;
+  var neg = /^\(.*\)$/.test(s2); if(neg) s2 = s2.replace(/[()]/g,"");
+  var n = parseFloat(s2);
+  if(isNaN(n)) return null;
+  return Math.round((neg?-n:n)*100)/100;
+}
+function parseImportDate(v){
+  if(!v) return todayStr();
+  var s2 = String(v).trim();
+  var m = s2.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");
+  m = s2.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if(m){ var y = m[3].length===2 ? "20"+m[3] : m[3];
+    return y+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0"); }
+  var mon = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  m = s2.match(/^(\d{1,2})[\s\-]([A-Za-z]{3,9})[\s\-](\d{2,4})$/);
+  if(m && mon[m[2].slice(0,3).toLowerCase()]){ var y2 = m[3].length===2 ? "20"+m[3] : m[3];
+    return y2+"-"+String(mon[m[2].slice(0,3).toLowerCase()]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0"); }
+  m = s2.match(/^([A-Za-z]{3,9})[\s\-](\d{1,2}),?\s+(\d{4})$/);
+  if(m && mon[m[1].slice(0,3).toLowerCase()])
+    return m[3]+"-"+String(mon[m[1].slice(0,3).toLowerCase()]).padStart(2,"0")+"-"+String(m[2]).padStart(2,"0");
+  var d = new Date(s2);
+  if(!isNaN(d)) return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  return null;
+}
+function parseImportType(v){
+  var s2 = String(v||"").trim().toLowerCase();
+  if(!s2) return null;
+  if(/udhaar|udhar|diya|gave|given|debit|^dr\.?$|lena|sale|bill/.test(s2)) return "udhaar";
+  if(/mila|received|got|credit|^cr\.?$|payment|paid|wasool|jama/.test(s2)) return "payment";
+  return null;
+}
+var IMP_FIELDS = {
+  customers:[["name","impFName"],["phone","impFPhone"],["balance","impFBalance"]],
+  entries:[["date","impFDate"],["name","impFName"],["phone","impFPhone"],["amount","impFAmount"],["type","impFType"],["debit","impFDebit"],["credit","impFCredit"],["note","impFNote"]]
+};
+function impDetectHeader(cells){
+  var map = {}, found = 0;
+  cells.forEach(function(h,i){
+    var x = String(h).toLowerCase().trim();
+    if(/^(name|customer|party|client|naam|grahak|particular)/.test(x) || /customer name|party name/.test(x)){ map.name=i; found++; }
+    else if(/phone|mobile|whatsapp|contact|number/.test(x)){ map.phone=i; found++; }
+    else if(/^(date|tarikh|tareekh)/.test(x)){ map.date=i; found++; }
+    else if(/debit|^dr/.test(x)){ map.debit=i; found++; }
+    else if(/credit|^cr/.test(x)){ map.credit=i; found++; }
+    else if(/type|kind|udhaar\/paisa|diya\/mila/.test(x)){ map.type=i; found++; }
+    else if(/note|remark|detail|description|narration/.test(x)){ map.note=i; found++; }
+    else if(/balance|amount|opening|udhaar|lena|due|rakam|total/.test(x)){ if(map.amount==null) map.amount=i; if(map.balance==null) map.balance=i; found++; }
+  });
+  return { map:map, found:found };
+}
+function impParseGrid(text){
+  var lines = String(text||"").split(/\r?\n/).filter(function(l){ return l.trim(); });
+  if(!lines.length) return null;
+  var grid = lines.map(parseCsvLine);
+  var det = impDetectHeader(grid[0]);
+  var hasHeader = det.found >= 1 && grid.length > 1;
+  var map = hasHeader ? det.map : {};
+  var mode = (map.date!=null || map.type!=null || map.debit!=null || map.credit!=null) ? "entries" : "customers";
+  return { grid:grid, hasHeader:hasHeader, map:map, mode:mode };
+}
+function impBuildRows(){
+  /* uses impGrid + impMap + impMode -> {rows, bad, reasons} */
+  var rows = [], bad = 0, reasons = [];
+  var start = impGrid.hasHeader ? 1 : 0;
+  function cell(r, f){ var i = impMap[f]; return (i==null || i<0) ? "" : (r[i]||""); }
+  for(var i=start;i<impGrid.grid.length;i++){
+    var r = impGrid.grid[i], lineNo = i+1;
+    var name = String(cell(r,"name")||"").trim();
+    if(!name){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": naam nahi"); continue; }
+    if(impMode==="customers"){
+      var bal = parseImportBalance(cell(r,"balance")!==""?cell(r,"balance"):cell(r,"amount"));
+      if(bal===null){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": balance samajh nahi aaya"); continue; }
+      rows.push({ name:name, phone:String(cell(r,"phone")||"").trim(), balance:bal });
+    } else {
+      var amt = null, type = parseImportType(cell(r,"type"));
+      var dr = parseImportBalance(cell(r,"debit")), cr = parseImportBalance(cell(r,"credit"));
+      if(dr>0){ amt = dr; type = "udhaar"; }
+      else if(cr>0){ amt = cr; type = "payment"; }
+      else {
+        amt = parseImportBalance(cell(r,"amount")!==""?cell(r,"amount"):cell(r,"balance"));
+        if(amt!==null && amt<0){ amt = Math.abs(amt); if(!type) type = "payment"; }
+        if(!type) type = "udhaar";
+      }
+      if(amt===null || amt<=0){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": rakam samajh nahi aayi"); continue; }
+      var date = parseImportDate(cell(r,"date"));
+      if(!date){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": date samajh nahi aayi"); continue; }
+      rows.push({ name:name, phone:String(cell(r,"phone")||"").trim(), amount:amt, type:type, date:date, note:String(cell(r,"note")||"").trim() });
+    }
+  }
+  return { rows:rows, bad:bad, reasons:reasons };
+}
+function parseImportText(text){
+  /* customers-mode convenience (kept for compatibility) */
+  var g = impParseGrid(text);
+  if(!g) return { rows:[], bad:0 };
+  var saveG = impGrid, saveM = impMap, saveMode = impMode;
+  impGrid = g; impMode = "customers";
+  impMap = g.hasHeader ? g.map : { name:0, phone:1, balance:2 };
+  var out = impBuildRows();
+  impGrid = saveG; impMap = saveM; impMode = saveMode;
+  return out;
+}
+function importPreviewData(){
+  var existing = {};
+  DB.customers.forEach(function(c){ existing[(c.name||"").trim().toLowerCase()] = true; });
+  var seen = {}, fresh = [], dup = 0;
+  (importRows||[]).forEach(function(r){
+    var k = r.name.trim().toLowerCase();
+    if(existing[k] || seen[k]){ dup++; return; }
+    seen[k] = true; fresh.push(r);
+  });
+  var limit = planLimit(curPlan(), "customers");
+  var room = limit===Infinity ? Infinity : Math.max(0, limit - DB.customers.length);
+  return { fresh:fresh, dup:dup, room:room,
+    totalBal: fresh.reduce(function(s,r){ return s+r.balance; },0) };
+}
+function impEntriesPreview(){
+  var byName = {};
+  DB.customers.forEach(function(c){ byName[(c.name||"").trim().toLowerCase()] = c; });
+  var existKeys = {};
+  DB.entries.forEach(function(e){
+    if(e.partyType!=="customer") return;
+    existKeys[e.partyId+"|"+e.date+"|"+num(e.amount)+"|"+e.type] = true;
+  });
+  var seen = {}, fresh = [], dup = 0, newNames = {};
+  (importRows||[]).forEach(function(r){
+    var k = r.name.trim().toLowerCase();
+    var c = byName[k];
+    var key = (c?c.id:"new:"+k)+"|"+r.date+"|"+r.amount+"|"+r.type;
+    if(existKeys[key] || seen[key]){ dup++; return; }
+    seen[key] = true; fresh.push(r);
+    if(!c) newNames[k] = r;
+  });
+  var limit = planLimit(curPlan(), "customers");
+  var room = limit===Infinity ? Infinity : Math.max(0, limit - DB.customers.length);
+  return { fresh:fresh, dup:dup, newCustomers:Object.keys(newNames).map(function(k){ return newNames[k]; }),
+    room:room,
+    totalUdhaar: fresh.filter(function(r){return r.type==="udhaar";}).reduce(function(s,r){return s+r.amount;},0),
+    totalPaisa: fresh.filter(function(r){return r.type==="payment";}).reduce(function(s,r){return s+r.amount;},0) };
+}
+function impMappingHtml(){
+  if(!impGrid) return "";
+  var cols = impGrid.grid[0].length;
+  var sample = impGrid.grid[impGrid.hasHeader?1:0] || [];
+  var needMap = !impGrid.hasHeader || impMap.name==null ||
+    (impMode==="entries" && impMap.amount==null && impMap.debit==null && impMap.credit==null);
+  var fields = IMP_FIELDS[impMode];
+  var html = "<div class='card'><h3 style='margin-top:0'>"+t("impMapTitle")+"</h3>"+
+    "<p class='sub'>"+(needMap ? t("impMapHelp") : t("impMapAuto"))+"</p>";
+  fields.forEach(function(f){
+    html += "<label class='fl'>"+t(f[1])+"</label><select class='f' data-impmap='"+f[0]+"'>"+
+      "<option value='-1'>— "+t("impMapNone")+" —</option>";
+    for(var i=0;i<cols;i++){
+      var lbl = (impGrid.hasHeader ? impGrid.grid[0][i] : "Column "+(i+1)) + (sample[i] ? "  ("+String(sample[i]).slice(0,24)+")" : "");
+      html += "<option value='"+i+"'"+(impMap[f[0]]===i?" selected":"")+">"+esc(lbl)+"</option>";
+    }
+    html += "</select>";
+  });
+  html += "<button class='btn block' id='impApplyMap' type='button' style='margin-top:10px'>"+t("impApplyMap")+"</button></div>";
+  return html;
+}
+function renderImport(){
+  var el = $("importBody"); if(!el) return;
+  var pv = "";
+  if(impGrid) pv += impMappingHtml();
+  if(importRows && impMode==="customers"){
+    var d = importPreviewData();
+    var over = d.room!==Infinity && d.fresh.length > d.room ? d.fresh.length - d.room : 0;
+    pv += "<div class='card'><h3 style='margin-top:0'>"+t("importPreview")+"</h3>"+
+      "<div class='listrow'><div class='grow'><div class='nm'>"+d.fresh.length+" "+t("importCount")+"</div><div class='sub'>"+t("importTotalBal")+": "+money(d.totalBal)+"</div>"+
+      (d.dup?"<div class='sub'>⚠ "+d.dup+" "+t("importDup")+"</div>":"")+
+      (importBadLines?"<div class='sub'>⚠ "+importBadLines+" "+t("importBad")+"</div>":"")+
+      impBadReasons.map(function(r){ return "<div class='sub'>⚠ "+esc(r)+"</div>"; }).join("")+
+      (over?"<div class='sub'>⚠ "+over+" "+t("importLimitSkip")+"</div>":"")+
+      "</div></div>"+
+      d.fresh.slice(0,8).map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.name)+"</div><div class='sub'>"+esc(r.phone)+"</div></div><div class='bal'>"+money(r.balance)+"</div></div>"; }).join("")+
+      (d.fresh.length>8?"<p class='sub'>… +"+(d.fresh.length-8)+"</p>":"")+
+      "<p class='sub'>"+t("importOpeningNote")+"</p>"+
+      "<button class='btn block' id='impConfirm' type='button' style='min-height:50px'"+(d.fresh.length?"":" disabled")+">"+t("importConfirm")+" ("+Math.min(d.fresh.length, d.room===Infinity?d.fresh.length:d.room)+")</button></div>";
+  }
+  if(importRows && impMode==="entries"){
+    var e = impEntriesPreview();
+    var overC = e.room!==Infinity && e.newCustomers.length > e.room ? e.newCustomers.length - e.room : 0;
+    pv += "<div class='card'><h3 style='margin-top:0'>"+t("importPreview")+"</h3>"+
+      "<div class='listrow'><div class='grow'><div class='nm'>"+e.fresh.length+" "+t("impEntriesFound")+"</div>"+
+      "<div class='sub'>"+t("udhaarDiya")+": "+money(e.totalUdhaar)+" · "+t("paisaMila")+": "+money(e.totalPaisa)+"</div>"+
+      "<div class='sub'>"+t("impNewCustomers")+": "+e.newCustomers.length+"</div>"+
+      (e.dup?"<div class='sub'>⚠ "+e.dup+" "+t("impDupEntries")+"</div>":"")+
+      (importBadLines?"<div class='sub'>⚠ "+importBadLines+" "+t("importBad")+"</div>":"")+
+      impBadReasons.map(function(r){ return "<div class='sub'>⚠ "+esc(r)+"</div>"; }).join("")+
+      (overC?"<div class='sub'>⚠ "+overC+" "+t("importLimitSkip")+"</div>":"")+
+      "</div></div>"+
+      e.fresh.slice(0,8).map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.name)+"</div><div class='sub'>"+esc(r.date)+" · "+(r.type==="udhaar"?t("udhaarDiya"):t("paisaMila"))+(r.note?" · "+esc(r.note):"")+"</div></div><div class='bal' style='color:"+(r.type==="udhaar"?"var(--green)":"var(--amber)")+"'>"+money(r.amount)+"</div></div>"; }).join("")+
+      (e.fresh.length>8?"<p class='sub'>… +"+(e.fresh.length-8)+"</p>":"")+
+      "<button class='btn block' id='impConfirm' type='button' style='min-height:50px'"+(e.fresh.length?"":" disabled")+">"+t("importConfirm")+" ("+e.fresh.length+")</button></div>";
+  }
+  el.innerHTML = "<h2 class='sec' style='margin-top:0'>"+t("importTitle")+"</h2>"+
+    "<div class='card'><p class='sub'>"+t("impGuide")+"</p>"+
+    "<p class='sub'>⚠ "+t("impBackupFirst")+" <button class='btn ghost' id='impGoBackup' type='button' style='padding:6px 10px'>"+t("backup")+"</button></p>"+
+    "<div class='seg' id='impSeg'><button data-impmode='customers' class='"+(impMode==="customers"?"on":"")+"' type='button'>"+t("impModeCustomers")+"</button>"+
+    "<button data-impmode='entries' class='"+(impMode==="entries"?"on":"")+"' type='button'>"+t("impModeEntries")+"</button></div>"+
+    "<p class='sub'>"+(impMode==="customers"?t("importHelp"):t("impEntriesHelp"))+"</p>"+
+    "<pre class='sub' style='white-space:pre-wrap;background:var(--bg,#f4f8fb);padding:10px;border-radius:10px'>"+esc(impMode==="customers"?t("importExample"):t("impEntriesExample"))+"</pre>"+
+    "<label class='fl'>"+t("importPasteLbl")+"</label>"+
+    "<textarea class='f' id='impText' rows='7' placeholder='Ahmed, 03001234567, 5000'></textarea>"+
+    "<div class='btnrow' style='margin-top:10px'><button class='btn ghost' id='impFileBtn' type='button'>"+t("importFileBtn")+"</button>"+
+    "<button class='btn' id='impPreviewBtn' type='button'>"+t("importPreviewBtn")+"</button></div>"+
+    "<input type='file' id='impFile' accept='.csv,.txt,.xlsx,.xls,text/csv,text/plain' style='display:none' /></div>" + pv +
+    "<div id='impResult'>"+(importResultMsg?"<div class='card' style='border:2px solid var(--green)'><div class='nm'>"+esc(importResultMsg)+"</div></div>":"")+"</div>";
+  el.querySelectorAll("[data-impmode]").forEach(function(b){
+    b.addEventListener("click", function(){ impMode = b.getAttribute("data-impmode"); importRows = null; renderImport(); });
+  });
+  $("impGoBackup").onclick = function(){ showSub("backup"); };
+  $("impPreviewBtn").onclick = function(){
+    var txt = $("impText").value;
+    if(!txt.trim()){ toast(t("importNone"), true); return; }
+    impLoadText(txt);
+  };
+  $("impFileBtn").onclick = function(){ $("impFile").click(); };
+  $("impFile").addEventListener("change", function(){
+    var f = this.files && this.files[0]; this.value = "";
+    if(!f) return;
+    if(/\.xlsx?$/i.test(f.name)) impLoadXlsx(f);
+    else { var rd = new FileReader(); rd.onload = function(){ impLoadText(String(rd.result||"")); }; rd.readAsText(f); }
+  });
+  var am = $("impApplyMap");
+  if(am) am.onclick = function(){
+    el.querySelectorAll("[data-impmap]").forEach(function(sel){
+      var v = parseInt(sel.value,10);
+      if(v>=0) impMap[sel.getAttribute("data-impmap")] = v; else delete impMap[sel.getAttribute("data-impmap")];
+    });
+    var out = impBuildRows();
+    importRows = out.rows; importBadLines = out.bad; impBadReasons = out.reasons;
+    renderImport();
+  };
+  var cf = $("impConfirm");
+  if(cf) cf.onclick = impMode==="customers" ? doImportCustomers : doImportEntries;
+}
+function impLoadText(txt){
+  var g = impParseGrid(txt);
+  if(!g){ toast(t("importNone"), true); return; }
+  impGrid = g; impMap = Object.assign({}, g.map);
+  if(g.hasHeader) impMode = g.mode;
+  else if(impMode==="customers") impMap = { name:0, phone:1, balance:2 };
+  else impMap = { date:0, name:1, amount:2, type:3, note:4 };
+  var out = impBuildRows();
+  importRows = out.rows; importBadLines = out.bad; impBadReasons = out.reasons;
+  importResultMsg = "";
+  renderImport();
+  var ta = $("impText"); if(ta) ta.value = String(txt).slice(0,6000);
+}
+function impLoadXlsx(file){
+  function fail(){ toast(t("impXlsxFail"), true); }
+  function convert(){
+    try{
+      var rd = new FileReader();
+      rd.onload = function(){
+        try{
+          var wb = window.XLSX.read(new Uint8Array(rd.result), { type:"array" });
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          impLoadText(window.XLSX.utils.sheet_to_csv(ws));
+        }catch(e){ fail(); }
+      };
+      rd.readAsArrayBuffer(file);
+    }catch(e){ fail(); }
+  }
+  if(window.XLSX){ convert(); return; }
+  toast(t("impXlsxLoading"));
+  var sc = document.createElement("script");
+  sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+  sc.onload = convert; sc.onerror = fail;
+  document.head.appendChild(sc);
+}
+function doImportCustomers(){
+  if(!importRows || !importRows.length) return;
+  var d = importPreviewData();
+  var toAdd = d.room===Infinity ? d.fresh : d.fresh.slice(0, d.room);
+  var limitSkip = d.fresh.length - toAdd.length;
+  toAdd.forEach(function(r){
+    DB.customers.push({ id: uid("p"), name:r.name, phone:r.phone, opening:r.balance,
+      created: todayStr(), currency: shopCur(), rate: 1, imported:true });
+  });
+  save();
+  var addedTotal = toAdd.reduce(function(s,r){ return s+r.balance; },0);
+  var msg = t("importDone")+" ✓ — "+toAdd.length+" "+t("importImported")+
+    ", "+(d.dup+importBadLines+limitSkip)+" "+t("importSkipped")+
+    (limitSkip?" ("+limitSkip+" "+t("importLimitSkip")+")":"")+
+    " · "+t("importTotalBal")+": "+money(addedTotal);
+  importRows = null; importBadLines = 0; impGrid = null; importResultMsg = msg;
+  toast(msg);
+  render();
+}
+function doImportEntries(){
+  if(!importRows || !importRows.length) return;
+  var e = impEntriesPreview();
+  var byName = {};
+  DB.customers.forEach(function(c){ byName[(c.name||"").trim().toLowerCase()] = c; });
+  var room = e.room, created = 0, added = 0, skippedLimit = 0;
+  var addU = 0, addP = 0;
+  e.fresh.forEach(function(r){
+    var k = r.name.trim().toLowerCase();
+    var c = byName[k];
+    if(!c){
+      if(room!==Infinity && created >= room){ skippedLimit++; return; }
+      c = { id: uid("p"), name:r.name, phone:r.phone||"", opening:0,
+        created: todayStr(), currency: shopCur(), rate: 1, imported:true };
+      DB.customers.push(c); byName[k] = c; created++;
+    }
+    DB.entries.push({ id: uid("e"), ts: Date.now(), date:r.date, type:r.type,
+      partyType:"customer", partyId:c.id, amount:r.amount,
+      currency: partyCur(c), rate: partyRate(c), method:"cash",
+      note:(r.note?r.note+" ":"")+"(import)" });
+    added++;
+    if(r.type==="udhaar") addU += r.amount; else addP += r.amount;
+  });
+  save();
+  var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s+(b>0?b*partyRate(c):0); },0);
+  var msg = t("importDone")+" ✓ — "+added+" "+t("impEntriesAdded")+", "+created+" "+t("impNewCustomers")+
+    ", "+(e.dup+importBadLines+skippedLimit)+" "+t("importSkipped")+
+    " · "+t("udhaarDiya")+": "+money(addU)+" · "+t("paisaMila")+": "+money(addP)+
+    " · "+t("collectionTotal")+": "+money(recv);
+  importRows = null; importBadLines = 0; impGrid = null; importResultMsg = msg;
+  toast(msg);
+  render();
+}
+
 /* ================= SECURITY WIRING: eye toggle, lock button, auto-lock ================= */
-$("eyeToggle").addEventListener("click", function(){
+function toggleHideBal(){
   hideBal = !hideBal;
   try{ localStorage.setItem("smartbook_hidebal", hideBal ? "1" : "0"); }catch(e){}
-  this.style.opacity = hideBal ? ".55" : "1";
+  DB.settings.hideBal = hideBal; save();
+  $("eyeToggle").style.opacity = hideBal ? ".55" : "1";
   toast(hideBal ? t("hideOn") : t("hideOff"));
   render();
   if(currentView==="party") renderParty();
   if(currentView==="item") renderItem();
-});
+}
+$("eyeToggle").addEventListener("click", toggleHideBal);
+$("dashHideBtn").addEventListener("click", toggleHideBal);
+$("khataHideBtn").addEventListener("click", toggleHideBal);
+$("khataCollection").addEventListener("click", function(){ go("more"); showSub("collection"); });
+$("khataImport").addEventListener("click", function(){ go("more"); showSub("importcust"); });
 $("eyeToggle").style.opacity = hideBal ? ".55" : "1";
 $("hdrLock").addEventListener("click", function(){ lockApp(); });
 $("lockBtn").addEventListener("click", tryUnlock);
