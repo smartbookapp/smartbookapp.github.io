@@ -1193,10 +1193,10 @@ function renderParty(){
   $("partyBody").innerHTML =
     "<div class='card'><div class='listrow'><div class='avatar' style='width:56px;height:56px;font-size:22px'>"+esc(p.name.charAt(0).toUpperCase())+"</div><div class='grow'><div class='nm' style='font-size:19px'>"+esc(p.name)+"</div><div class='sub'>"+esc(p.phone||"")+"</div></div></div>"+
     "<div class='stat' style='margin-top:10px'><div class='lbl'>"+t("balance")+" — "+(bal>0?(isC?t("lena"):t("dena")):t("clear"))+"</div><div class='val' style='font-size:26px;color:"+(bal>0?(isC?"var(--green)":"var(--amber)"):"var(--muted)")+"'>"+money(Math.abs(bal), partyCur(p))+"</div></div>"+
-    "<div class='btnrow' style='margin-top:12px'><button class='btn "+(isC?"red":"green")+"' id='pdUdhar' type='button'>"+(isC?t("udhaarDiya"):t("tookUdhar"))+"</button><button class='btn green' id='pdPay' type='button'>"+(isC?t("paisaMila"):t("tPaid"))+"</button></div>"+
-    "<div class='btnrow' style='margin-top:8px'><button class='btn ghost' id='pdPdf' type='button'>📄 "+t("statement")+" PDF</button><button class='btn wa' id='pdWa' type='button'>"+t("waBtn")+"</button><button class='btn ghost' id='pdEdit' type='button'>"+t("edit")+"</button></div>"+
-    (isC && bal>0 ? "<button class='btn wa block' id='pdRemind' type='button' style='margin-top:8px'>"+t("remindBtn")+" — "+money(bal, partyCur(p))+"</button>" : "")+"</div>"+
-    "<h2 class='sec'>"+t("history")+"</h2><div class='card hist'>"+(histHtml || "<div class='empty'>"+t("noneYet")+"</div>")+"</div>";
+    "<div class='btnrow' style='margin-top:12px'><button class='btn "+(isC?"red":"green")+"' id='pdUdhar' type='button'>"+(isC?t("udhaarDiya"):t("tookUdhar"))+"</button><button class='btn green' id='pdPay' type='button'>"+(isC?t("paisaMila"):t("tPaid"))+"</button></div></div>"+
+    "<h2 class='sec'>"+t("history")+"</h2><div class='card hist'>"+(histHtml || "<div class='empty'>"+t("noneYet")+"</div>")+"</div>"+
+    (isC && bal>0 ? "<button class='btn wa block' id='pdRemind' type='button' style='margin-top:12px'>"+t("remindBtn")+" — "+money(bal, partyCur(p))+"</button>" : "")+
+    "<div class='btnrow' style='margin-top:8px'><button class='btn ghost' id='pdPdf' type='button'>📄 "+t("statement")+" PDF</button><button class='btn wa' id='pdWa' type='button'>"+t("waBtn")+"</button><button class='btn ghost' id='pdEdit' type='button'>"+t("edit")+"</button></div>";
   $("pdUdhar").onclick = function(){ openMoneyForm("udhaar", curParty); };
   $("pdPay").onclick = function(){ openMoneyForm("payment", curParty); };
   $("pdEdit").onclick = function(){ openPartyForm(curParty.type, p); };
