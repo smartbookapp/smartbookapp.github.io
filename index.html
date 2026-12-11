@@ -210,6 +210,17 @@
   @keyframes aiPulse{ 0%{ transform:scale(1); } 50%{ transform:scale(1.09); } 100%{ transform:scale(1); } }
   .aiTypeRow{ display:flex; gap:8px; align-items:center; }
   .aiTypeRow input{ flex:1; margin-bottom:0; }
+  .aiWave{ display:flex; gap:4px; justify-content:center; align-items:flex-end; height:26px; margin:2px 0 4px; }
+  .aiWave span{ width:5px; height:6px; border-radius:3px; background:var(--sky); opacity:.35; }
+  .aiWave.on span{ opacity:1; animation:aiWaveBar .7s ease-in-out infinite alternate; }
+  .aiWave span:nth-child(2){ animation-delay:.1s; } .aiWave span:nth-child(3){ animation-delay:.2s; }
+  .aiWave span:nth-child(4){ animation-delay:.3s; } .aiWave span:nth-child(5){ animation-delay:.4s; }
+  .aiWave span:nth-child(6){ animation-delay:.5s; } .aiWave span:nth-child(7){ animation-delay:.6s; }
+  @keyframes aiWaveBar{ from{ height:6px; } to{ height:24px; } }
+  .aiCtlRow{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; padding:2px 0 6px; }
+  .aiCtlRow select{ width:auto; padding:6px 8px; font-weight:700; font-size:13.5px; }
+  .aiCtlBtn{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:7px 13px; font-weight:800; font-size:13.5px; }
+  .aiMsg.user{ cursor:pointer; }
   .aiSendBtn{ flex:none; width:52px; height:52px; border-radius:50%; font-size:20px; padding:0; }
   .iconbtn  .iconbtn{ background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:6px 12px; font-weight:700; min-height:40px; }
 </style>
@@ -584,7 +595,7 @@ var L = {
     impPhotoCheck:"📸 Photo se ye parha hai — naam/raqam check karke theek kar lein, phir Confirm karein. Galat line 🗑 se hata dein.", impPhotoDel:"line hatayein",
     calcClear:"C", confDelBin:"Delete karein? Ye Recycle Bin mein chala jayega, wahan se restore ho sakta hai.",
     aiAssistant:"Voice Entry", aiTitle:"Speak to Record",
-    aiGreet:"Assalam o alaikum! Bol kar batayein, main hisaab likh dunga.",
+    aiGreet:"Assalam o alaikum! Batayein, kya hisaab karna hai?",
     aiMicTap:"Mic dabaa kar bol dein", aiListening:"Sun raha hoon… bol dein 🎙️", aiHeard:"Suna",
     aiTypePh:"Ya yahan likhein…", aiSend:"Bhejein",
     aiNoVoice:"Is phone/browser par awaz wala option nahi chal raha — neeche likh kar dein, wo bilkul chalega.",
@@ -617,7 +628,26 @@ var L = {
     aiAskNewCust:"Ye naya customer hai. Naam ‘{name}’ sahi suna hai?", aiAskNewSupp:"Ye naya supplier hai. Naam ‘{name}’ sahi suna hai?",
     aiCreateYes:"Haan, bana do", aiFixName:"Naam theek karoon", aiCancelWord:"Cancel",
     aiMeanThis:"Kya aap ka matlab ‘{name}’ tha?", aiNoNewCust:"Nahi, naya ‘{name}’ bana do", aiNoNewSupp:"Nahi, naya supplier ‘{name}’ bana do",
-    aiTypeCorrectName:"Sahi naam neeche likh kar bhejein.", aiRenameBtn:"✏️ Naam theek karein", aiPrintBtn:"🖨️ Bill Print / PDF", aiBillWaBtn:"💬 Bill WhatsApp karein", aiNoBillYet:"Abhi koi bill nahi bana. Pehle bol kar bill banayein, phir ‘bill print karo’ bolein.", aiBillPrintReady:"Bill #{no} ka PDF khul raha hai. Agar print na khule to neeche Print wala button dabayein.", aiBillWaReady:"Bill #{no} WhatsApp par bhejne ke liye khul raha hai.", aiStockReduceDone:"{name} stock se {qty} kam kar diye. Ab stock: {total}.", aiRateDone:"{name} ka rate {amt} set kar diya.", aiStockKamReduce:"Stock mein sirf {qty} {name} hai, is liye kam nahi kiya.", aiBillNoStockQ:"Stock mein sirf {qty} {name} hai. Bill stock kam kiye baghair bana dun?", aiBillNoStockYes:"Haan, stock kam kiye baghair bana do", aiSpokenTotal:"Bola gaya total {spoken} rakha hai (qty × rate = {calc}).", aiLblSaleToday:"Aaj ki sale", aiLblSaleYesterday:"Kal ki sale", aiLblSaleMonth:"Is mahine ki sale", aiLblSaleAll:"Kul sale", aiLblPurchasesToday:"Aaj ki purchases", aiLblPurchasesYesterday:"Kal ki purchases", aiLblPurchasesMonth:"Is mahine ki purchases", aiLblPurchasesAll:"Kul purchases", aiLblExpensesToday:"Aaj ke kharchay", aiLblExpensesYesterday:"Kal ke kharchay", aiLblExpensesMonth:"Is mahine ke kharchay", aiLblExpensesAll:"Kul kharchay", aiLblProfitToday:"Aaj ka profit", aiLblProfitYesterday:"Kal ka profit", aiLblProfitMonth:"Is mahine ka profit", aiLblProfitAll:"Kul profit", aiLblLossToday:"Aaj ka loss", aiLblLossYesterday:"Kal ka loss", aiLblLossMonth:"Is mahine ka loss", aiLblLossAll:"Kul loss", aiLblReceivedToday:"Aaj paisa mila", aiLblReceivedYesterday:"Kal paisa mila", aiLblReceivedMonth:"Is mahine paisa mila", aiLblReceivedAll:"Kul paisa mila", aiLblPaidToday:"Aaj paisa diya", aiLblPaidYesterday:"Kal paisa diya", aiLblPaidMonth:"Is mahine paisa diya", aiLblPaidAll:"Kul paisa diya", aiLblUdhaarGayaToday:"Aaj udhaar gaya", aiLblUdhaarGayaYesterday:"Kal udhaar gaya", aiLblUdhaarGayaMonth:"Is mahine udhaar gaya", aiLblUdhaarGayaAll:"Kul udhaar gaya", aiTopOwing:"Sab se zyada udhaar {name} ka hai", aiNoOwing:"Kisi customer ka udhaar baqi nahi hai", aiSummaryTitle:"Aaj ka poora hisaab", aiStockItems:"items", aiAskBillAmt:"Kitne ka bill? Raqam bol dein, masalan ‘500’.", aiHeardNoAmt:"Suna: ‘{heard}’ — is mein raqam nahi mili. Sirf raqam bol dein, masalan ‘500’.", aiRenamed:"Naam theek ho gaya: {name} ✅"
+    aiTypeCorrectName:"Sahi naam neeche likh kar bhejein.", aiRenameBtn:"✏️ Naam theek karein", aiPrintBtn:"🖨️ Bill Print / PDF", aiBillWaBtn:"💬 Bill WhatsApp karein", aiNoBillYet:"Abhi koi bill nahi bana. Pehle bol kar bill banayein, phir ‘bill print karo’ bolein.", aiBillPrintReady:"Bill #{no} ka PDF khul raha hai. Agar print na khule to neeche Print wala button dabayein.", aiBillWaReady:"Bill #{no} WhatsApp par bhejne ke liye khul raha hai.", aiStockReduceDone:"{name} stock se {qty} kam kar diye. Ab stock: {total}.", aiRateDone:"{name} ka rate {amt} set kar diya.", aiStockKamReduce:"Stock mein sirf {qty} {name} hai, is liye kam nahi kiya.", aiBillNoStockQ:"Stock mein sirf {qty} {name} hai. Bill stock kam kiye baghair bana dun?", aiBillNoStockYes:"Haan, stock kam kiye baghair bana do", aiSpokenTotal:"Bola gaya total {spoken} rakha hai (qty × rate = {calc}).", aiLblSaleToday:"Aaj ki sale", aiLblSaleYesterday:"Kal ki sale", aiLblSaleMonth:"Is mahine ki sale", aiLblSaleAll:"Kul sale", aiLblPurchasesToday:"Aaj ki purchases", aiLblPurchasesYesterday:"Kal ki purchases", aiLblPurchasesMonth:"Is mahine ki purchases", aiLblPurchasesAll:"Kul purchases", aiLblExpensesToday:"Aaj ke kharchay", aiLblExpensesYesterday:"Kal ke kharchay", aiLblExpensesMonth:"Is mahine ke kharchay", aiLblExpensesAll:"Kul kharchay", aiLblProfitToday:"Aaj ka profit", aiLblProfitYesterday:"Kal ka profit", aiLblProfitMonth:"Is mahine ka profit", aiLblProfitAll:"Kul profit", aiLblLossToday:"Aaj ka loss", aiLblLossYesterday:"Kal ka loss", aiLblLossMonth:"Is mahine ka loss", aiLblLossAll:"Kul loss", aiLblReceivedToday:"Aaj paisa mila", aiLblReceivedYesterday:"Kal paisa mila", aiLblReceivedMonth:"Is mahine paisa mila", aiLblReceivedAll:"Kul paisa mila", aiLblPaidToday:"Aaj paisa diya", aiLblPaidYesterday:"Kal paisa diya", aiLblPaidMonth:"Is mahine paisa diya", aiLblPaidAll:"Kul paisa diya", aiLblUdhaarGayaToday:"Aaj udhaar gaya", aiLblUdhaarGayaYesterday:"Kal udhaar gaya", aiLblUdhaarGayaMonth:"Is mahine udhaar gaya", aiLblUdhaarGayaAll:"Kul udhaar gaya", aiTopOwing:"Sab se zyada udhaar {name} ka hai", aiNoOwing:"Kisi customer ka udhaar baqi nahi hai", aiSummaryTitle:"Aaj ka poora hisaab", aiStockItems:"items", aiAskBillAmt:"Kitne ka bill? Raqam bol dein, masalan ‘500’.", aiHeardNoAmt:"Suna: ‘{heard}’ — is mein raqam nahi mili. Sirf raqam bol dein, masalan ‘500’.", aiRenamed:"Naam theek ho gaya: {name} ✅", aiConfirmSave:"Haan, save karo", aiCancelled:"Theek hai, save nahi kiya.",
+    aiRbPayment:"{name} se {amt} wasool darj karoon?", aiRbUdhaar:"{name} ke naam {amt} udhaar darj karoon?",
+    aiRbSuppPay:"{name} supplier ko {amt} ada darj karoon?", aiRbSuppUdhar:"{name} supplier se {amt} udhaar darj karoon?",
+    aiRbExpense:"{cat} kharcha {amt} ({method}) darj karoon?", aiRbDaySale:"Aaj ki bikri {amt} darj karoon?",
+    aiRbBill:"{name} ka bill {amt} ({pay}) bana kar save karoon?", aiRbPurchase:"{name} se {item} {qty} × {rate} = {amt} purchase darj karoon?",
+    aiDupWarn:"⚠️ Ye entry abhi lagi hai. Dobara lagaoon?", aiAskBillItem:"Ji zaroor, {name} ka bill banate hain. Kaun si cheez di hai?",
+    aiAskBillQty:"Kitni {item} di hain?", aiAskBillPrice:"Ek {item} ki qeemat kitni hai?",
+    aiBillTotalIs:"Kul bill {amt} banta hai.", aiPayCash:"Cash", aiPayBank:"Bank", aiPayCredit:"Udhaar (khata)",
+    aiAskSuppPurchase:"Kis supplier se khareeda? Naam bol dein.", aiAskPurchaseItem:"Kya khareeda? Cheez ka naam bol dein.",
+    aiAskPurchaseQty:"Kitna khareeda? Quantity bol dein.", aiAskPurchaseRate:"Ek {item} kitne ka para?",
+    aiPurchaseDone:"Purchase #{no} darj ho gayi — {name}, {amt}. Stock bhi add ho gaya.",
+    aiBestSelling:"Sab se zyada bikne wali cheezein", aiNoSalesYet:"Abhi koi bikri nahi hui, is liye best-selling nahi bata sakta.",
+    aiLedgerOf:"{name} ka poora khata", aiSearchFound:"Mil gaya", aiReceiptBtn:"📕 Khata kholein",
+    aiStIdle:"Mic dabaa kar bol dein", aiStListening:"Sun raha hoon…", aiStProcessing:"Samajh raha hoon…",
+    aiStClarify:"Thodi aur maloomat chahiye", aiStConfirm:"Save karoon? Haan ya nahi bol dein",
+    aiStSaving:"Save kar raha hoon…", aiStSuccess:"Ho gaya ✅", aiStError:"Samajh nahi aaya — dobara bol dein",
+    aiReplay:"🔁 Dobara sunayein", aiStopWord:"⏹ Rokein", aiClearChat:"🗑", aiEditHeard:"✏️ Theek karein",
+    aiVoicePick:"Awaz", aiSpeed:"Raftaar", aiLblSaleYear:"Is saal ki sale", aiLblPurchasesYear:"Is saal ki purchases",
+    aiLblExpensesYear:"Is saal ke kharchay", aiLblProfitYear:"Is saal ka profit", aiLblLossYear:"Is saal ka loss",
+    aiLblReceivedYear:"Is saal paisa mila", aiLblPaidYear:"Is saal paisa diya", aiLblUdhaarGayaYear:"Is saal udhaar gaya"
   },
   en: {
     navHome:"Home", navKhata:"Ledger", navDay:"Day Book", navStock:"Stock", navBills:"Bills", navMore:"More",
@@ -740,7 +770,7 @@ var L = {
     impPhotoCheck:"📸 This is what the photo read — check and fix names/amounts, then Confirm. Remove wrong lines with 🗑.", impPhotoDel:"remove line",
     calcClear:"C", confDelBin:"Delete? It will go to the Recycle Bin, where it can be restored.",
     aiAssistant:"Voice Entry", aiTitle:"Speak to Record",
-    aiGreet:"Assalam o alaikum! Just speak, and I will record the entry.",
+    aiGreet:"Assalam o alaikum! Tell me, what accounting shall we do?",
     aiMicTap:"Tap the mic and speak", aiListening:"Listening… speak now 🎙️", aiHeard:"Heard",
     aiTypePh:"Or type here…", aiSend:"Send",
     aiNoVoice:"Voice input does not work on this phone/browser — type below instead, that always works.",
@@ -773,7 +803,26 @@ var L = {
     aiAskNewCust:"This is a new customer. Did I hear the name ‘{name}’ correctly?", aiAskNewSupp:"This is a new supplier. Did I hear the name ‘{name}’ correctly?",
     aiCreateYes:"Yes, create", aiFixName:"Fix the name", aiCancelWord:"Cancel",
     aiMeanThis:"Did you mean ‘{name}’?", aiNoNewCust:"No, create new ‘{name}’", aiNoNewSupp:"No, create new supplier ‘{name}’",
-    aiTypeCorrectName:"Type the correct name below and send.", aiRenameBtn:"✏️ Fix name", aiPrintBtn:"🖨️ Print / PDF bill", aiBillWaBtn:"💬 WhatsApp the bill", aiNoBillYet:"No bill yet. First make a bill by voice, then say ‘print bill’.", aiBillPrintReady:"Opening PDF for Bill #{no}. If print does not open, tap the Print button below.", aiBillWaReady:"Opening Bill #{no} to send on WhatsApp.", aiStockReduceDone:"Removed {qty} {name} from stock. Stock now: {total}.", aiRateDone:"Set {name} rate to {amt}.", aiStockKamReduce:"Only {qty} {name} in stock, so nothing was removed.", aiBillNoStockQ:"Only {qty} {name} in stock. Make the bill without deducting stock?", aiBillNoStockYes:"Yes, make it without deducting stock", aiSpokenTotal:"Kept your spoken total {spoken} (qty × rate = {calc}).", aiLblSaleToday:"Today's sales", aiLblSaleYesterday:"Yesterday's sales", aiLblSaleMonth:"This month's sales", aiLblSaleAll:"Total sales", aiLblPurchasesToday:"Today's purchases", aiLblPurchasesYesterday:"Yesterday's purchases", aiLblPurchasesMonth:"This month's purchases", aiLblPurchasesAll:"Total purchases", aiLblExpensesToday:"Today's expenses", aiLblExpensesYesterday:"Yesterday's expenses", aiLblExpensesMonth:"This month's expenses", aiLblExpensesAll:"Total expenses", aiLblProfitToday:"Today's profit", aiLblProfitYesterday:"Yesterday's profit", aiLblProfitMonth:"This month's profit", aiLblProfitAll:"Total profit", aiLblLossToday:"Today's loss", aiLblLossYesterday:"Yesterday's loss", aiLblLossMonth:"This month's loss", aiLblLossAll:"Total loss", aiLblReceivedToday:"Received today", aiLblReceivedYesterday:"Received yesterday", aiLblReceivedMonth:"Received this month", aiLblReceivedAll:"Total received", aiLblPaidToday:"Paid today", aiLblPaidYesterday:"Paid yesterday", aiLblPaidMonth:"Paid this month", aiLblPaidAll:"Total paid", aiLblUdhaarGayaToday:"Credit given today", aiLblUdhaarGayaYesterday:"Credit given yesterday", aiLblUdhaarGayaMonth:"Credit given this month", aiLblUdhaarGayaAll:"Total credit given", aiTopOwing:"{name} owes the most", aiNoOwing:"No customer owes anything", aiSummaryTitle:"Today's full summary", aiStockItems:"items", aiAskBillAmt:"How much is the bill? Just say the amount, e.g. ‘500’.", aiHeardNoAmt:"Heard: ‘{heard}’ — no amount in that. Just say the amount, e.g. ‘500’.", aiRenamed:"Name corrected: {name} ✅"
+    aiTypeCorrectName:"Type the correct name below and send.", aiRenameBtn:"✏️ Fix name", aiPrintBtn:"🖨️ Print / PDF bill", aiBillWaBtn:"💬 WhatsApp the bill", aiNoBillYet:"No bill yet. First make a bill by voice, then say ‘print bill’.", aiBillPrintReady:"Opening PDF for Bill #{no}. If print does not open, tap the Print button below.", aiBillWaReady:"Opening Bill #{no} to send on WhatsApp.", aiStockReduceDone:"Removed {qty} {name} from stock. Stock now: {total}.", aiRateDone:"Set {name} rate to {amt}.", aiStockKamReduce:"Only {qty} {name} in stock, so nothing was removed.", aiBillNoStockQ:"Only {qty} {name} in stock. Make the bill without deducting stock?", aiBillNoStockYes:"Yes, make it without deducting stock", aiSpokenTotal:"Kept your spoken total {spoken} (qty × rate = {calc}).", aiLblSaleToday:"Today's sales", aiLblSaleYesterday:"Yesterday's sales", aiLblSaleMonth:"This month's sales", aiLblSaleAll:"Total sales", aiLblPurchasesToday:"Today's purchases", aiLblPurchasesYesterday:"Yesterday's purchases", aiLblPurchasesMonth:"This month's purchases", aiLblPurchasesAll:"Total purchases", aiLblExpensesToday:"Today's expenses", aiLblExpensesYesterday:"Yesterday's expenses", aiLblExpensesMonth:"This month's expenses", aiLblExpensesAll:"Total expenses", aiLblProfitToday:"Today's profit", aiLblProfitYesterday:"Yesterday's profit", aiLblProfitMonth:"This month's profit", aiLblProfitAll:"Total profit", aiLblLossToday:"Today's loss", aiLblLossYesterday:"Yesterday's loss", aiLblLossMonth:"This month's loss", aiLblLossAll:"Total loss", aiLblReceivedToday:"Received today", aiLblReceivedYesterday:"Received yesterday", aiLblReceivedMonth:"Received this month", aiLblReceivedAll:"Total received", aiLblPaidToday:"Paid today", aiLblPaidYesterday:"Paid yesterday", aiLblPaidMonth:"Paid this month", aiLblPaidAll:"Total paid", aiLblUdhaarGayaToday:"Credit given today", aiLblUdhaarGayaYesterday:"Credit given yesterday", aiLblUdhaarGayaMonth:"Credit given this month", aiLblUdhaarGayaAll:"Total credit given", aiTopOwing:"{name} owes the most", aiNoOwing:"No customer owes anything", aiSummaryTitle:"Today's full summary", aiStockItems:"items", aiAskBillAmt:"How much is the bill? Just say the amount, e.g. ‘500’.", aiHeardNoAmt:"Heard: ‘{heard}’ — no amount in that. Just say the amount, e.g. ‘500’.", aiRenamed:"Name corrected: {name} ✅", aiConfirmSave:"Yes, save it", aiCancelled:"OK, nothing was saved.",
+    aiRbPayment:"Record {amt} received from {name}?", aiRbUdhaar:"Record {amt} credit for {name}?",
+    aiRbSuppPay:"Record {amt} paid to supplier {name}?", aiRbSuppUdhar:"Record {amt} credit taken from supplier {name}?",
+    aiRbExpense:"Record {cat} expense {amt} ({method})?", aiRbDaySale:"Record today's sale {amt}?",
+    aiRbBill:"Create and save {name}'s bill {amt} ({pay})?", aiRbPurchase:"Record purchase from {name}: {item} {qty} × {rate} = {amt}?",
+    aiDupWarn:"⚠️ This entry was just recorded. Record it again?", aiAskBillItem:"Sure, let's make {name}'s bill. What item did you give?",
+    aiAskBillQty:"How many {item}?", aiAskBillPrice:"What is the price of one {item}?",
+    aiBillTotalIs:"Total bill is {amt}.", aiPayCash:"Cash", aiPayBank:"Bank", aiPayCredit:"Credit (ledger)",
+    aiAskSuppPurchase:"Which supplier did you buy from? Say the name.", aiAskPurchaseItem:"What did you buy? Say the item name.",
+    aiAskPurchaseQty:"How much did you buy? Say the quantity.", aiAskPurchaseRate:"What did one {item} cost?",
+    aiPurchaseDone:"Purchase #{no} recorded — {name}, {amt}. Stock added too.",
+    aiBestSelling:"Best-selling items", aiNoSalesYet:"No sales yet, so I cannot show best-sellers.",
+    aiLedgerOf:"{name}'s full ledger", aiSearchFound:"Found", aiReceiptBtn:"📕 Open ledger",
+    aiStIdle:"Tap the mic and speak", aiStListening:"Listening…", aiStProcessing:"Understanding…",
+    aiStClarify:"Need a little more information", aiStConfirm:"Save it? Say yes or no",
+    aiStSaving:"Saving…", aiStSuccess:"Done ✅", aiStError:"Did not understand — please say again",
+    aiReplay:"🔁 Replay", aiStopWord:"⏹ Stop", aiClearChat:"🗑", aiEditHeard:"✏️ Edit",
+    aiVoicePick:"Voice", aiSpeed:"Speed", aiLblSaleYear:"This year's sales", aiLblPurchasesYear:"This year's purchases",
+    aiLblExpensesYear:"This year's expenses", aiLblProfitYear:"This year's profit", aiLblLossYear:"This year's loss",
+    aiLblReceivedYear:"Received this year", aiLblPaidYear:"Paid this year", aiLblUdhaarGayaYear:"Credit given this year"
   },
   ur: {
       "navHome": "ہوم",
@@ -1302,7 +1351,26 @@ var L = {
       "aiNoNewSupp": "نہیں، نیا سپلائر ‘{name}’ بنا دو",
       "aiTypeCorrectName": "صحیح نام نیچے لکھ کر بھیجیں۔",
       "aiRenameBtn": "✏️ نام ٹھیک کریں",
-      "aiPrintBtn": "🖨️ بل پرنٹ / PDF", "aiBillWaBtn": "💬 بل WhatsApp کریں", "aiNoBillYet": "ابھی کوئی بل نہیں بنا۔ پہلے بول کر بل بنائیں، پھر ’بل پرنٹ کرو‘ بولیں۔", "aiBillPrintReady": "بل #{no} کا PDF کھل رہا ہے۔ اگر پرنٹ نہ کھلے تو نیچے پرنٹ والا بٹن دبائیں۔", "aiBillWaReady": "بل #{no} WhatsApp پر بھیجنے کے لیے کھل رہا ہے۔", "aiStockReduceDone": "{name} اسٹاک سے {qty} کم کر دیے۔ اب اسٹاک: {total}۔", "aiRateDone": "{name} کا ریٹ {amt} مقرر کر دیا۔", "aiStockKamReduce": "اسٹاک میں صرف {qty} {name} ہے، اس لیے کم نہیں کیا۔", "aiBillNoStockQ": "اسٹاک میں صرف {qty} {name} ہے۔ بل اسٹاک کم کیے بغیر بنا دوں؟", "aiBillNoStockYes": "ہاں، اسٹاک کم کیے بغیر بنا دو", "aiSpokenTotal": "بولا گیا ٹوٹل {spoken} رکھا ہے (مقدار × ریٹ = {calc})۔", "aiLblSaleToday": "آج کی فروخت", "aiLblSaleYesterday": "کل کی فروخت", "aiLblSaleMonth": "اس مہینے کی فروخت", "aiLblSaleAll": "مجموعی فروخت", "aiLblPurchasesToday": "آج کی خریداری", "aiLblPurchasesYesterday": "کل کی خریداری", "aiLblPurchasesMonth": "اس مہینے کی خریداری", "aiLblPurchasesAll": "مجموعی خریداری", "aiLblExpensesToday": "آج کے اخراجات", "aiLblExpensesYesterday": "کل کے اخراجات", "aiLblExpensesMonth": "اس مہینے کے اخراجات", "aiLblExpensesAll": "مجموعی اخراجات", "aiLblProfitToday": "آج کا منافع", "aiLblProfitYesterday": "کل کا منافع", "aiLblProfitMonth": "اس مہینے کا منافع", "aiLblProfitAll": "مجموعی منافع", "aiLblLossToday": "آج کا نقصان", "aiLblLossYesterday": "کل کا نقصان", "aiLblLossMonth": "اس مہینے کا نقصان", "aiLblLossAll": "مجموعی نقصان", "aiLblReceivedToday": "آج پیسے ملے", "aiLblReceivedYesterday": "کل پیسے ملے", "aiLblReceivedMonth": "اس مہینے پیسے ملے", "aiLblReceivedAll": "مجموعی پیسے ملے", "aiLblPaidToday": "آج پیسے دیے", "aiLblPaidYesterday": "کل پیسے دیے", "aiLblPaidMonth": "اس مہینے پیسے دیے", "aiLblPaidAll": "مجموعی پیسے دیے", "aiLblUdhaarGayaToday": "آج ادھار گیا", "aiLblUdhaarGayaYesterday": "کل ادھار گیا", "aiLblUdhaarGayaMonth": "اس مہینے ادھار گیا", "aiLblUdhaarGayaAll": "مجموعی ادھار گیا", "aiTopOwing": "سب سے زیادہ ادھار {name} کا ہے", "aiNoOwing": "کسی گاہک کا ادھار باقی نہیں ہے", "aiSummaryTitle": "آج کا پورا حساب", "aiStockItems": "آئٹم", "aiAskBillAmt": "کتنے کا بل؟ رقم بول دیں، مثلاً ’500‘۔", "aiHeardNoAmt": "سنا: ’{heard}‘ — اس میں رقم نہیں ملی۔ صرف رقم بول دیں، مثلاً ’500‘۔", "aiRenamed": "نام ٹھیک ہو گیا: {name} ✅"
+      "aiPrintBtn": "🖨️ بل پرنٹ / PDF", "aiBillWaBtn": "💬 بل WhatsApp کریں", "aiNoBillYet": "ابھی کوئی بل نہیں بنا۔ پہلے بول کر بل بنائیں، پھر ’بل پرنٹ کرو‘ بولیں۔", "aiBillPrintReady": "بل #{no} کا PDF کھل رہا ہے۔ اگر پرنٹ نہ کھلے تو نیچے پرنٹ والا بٹن دبائیں۔", "aiBillWaReady": "بل #{no} WhatsApp پر بھیجنے کے لیے کھل رہا ہے۔", "aiStockReduceDone": "{name} اسٹاک سے {qty} کم کر دیے۔ اب اسٹاک: {total}۔", "aiRateDone": "{name} کا ریٹ {amt} مقرر کر دیا۔", "aiStockKamReduce": "اسٹاک میں صرف {qty} {name} ہے، اس لیے کم نہیں کیا۔", "aiBillNoStockQ": "اسٹاک میں صرف {qty} {name} ہے۔ بل اسٹاک کم کیے بغیر بنا دوں؟", "aiBillNoStockYes": "ہاں، اسٹاک کم کیے بغیر بنا دو", "aiSpokenTotal": "بولا گیا ٹوٹل {spoken} رکھا ہے (مقدار × ریٹ = {calc})۔", "aiLblSaleToday": "آج کی فروخت", "aiLblSaleYesterday": "کل کی فروخت", "aiLblSaleMonth": "اس مہینے کی فروخت", "aiLblSaleAll": "مجموعی فروخت", "aiLblPurchasesToday": "آج کی خریداری", "aiLblPurchasesYesterday": "کل کی خریداری", "aiLblPurchasesMonth": "اس مہینے کی خریداری", "aiLblPurchasesAll": "مجموعی خریداری", "aiLblExpensesToday": "آج کے اخراجات", "aiLblExpensesYesterday": "کل کے اخراجات", "aiLblExpensesMonth": "اس مہینے کے اخراجات", "aiLblExpensesAll": "مجموعی اخراجات", "aiLblProfitToday": "آج کا منافع", "aiLblProfitYesterday": "کل کا منافع", "aiLblProfitMonth": "اس مہینے کا منافع", "aiLblProfitAll": "مجموعی منافع", "aiLblLossToday": "آج کا نقصان", "aiLblLossYesterday": "کل کا نقصان", "aiLblLossMonth": "اس مہینے کا نقصان", "aiLblLossAll": "مجموعی نقصان", "aiLblReceivedToday": "آج پیسے ملے", "aiLblReceivedYesterday": "کل پیسے ملے", "aiLblReceivedMonth": "اس مہینے پیسے ملے", "aiLblReceivedAll": "مجموعی پیسے ملے", "aiLblPaidToday": "آج پیسے دیے", "aiLblPaidYesterday": "کل پیسے دیے", "aiLblPaidMonth": "اس مہینے پیسے دیے", "aiLblPaidAll": "مجموعی پیسے دیے", "aiLblUdhaarGayaToday": "آج ادھار گیا", "aiLblUdhaarGayaYesterday": "کل ادھار گیا", "aiLblUdhaarGayaMonth": "اس مہینے ادھار گیا", "aiLblUdhaarGayaAll": "مجموعی ادھار گیا", "aiTopOwing": "سب سے زیادہ ادھار {name} کا ہے", "aiNoOwing": "کسی گاہک کا ادھار باقی نہیں ہے", "aiSummaryTitle": "آج کا پورا حساب", "aiStockItems": "آئٹم", "aiAskBillAmt": "کتنے کا بل؟ رقم بول دیں، مثلاً ’500‘۔", "aiHeardNoAmt": "سنا: ’{heard}‘ — اس میں رقم نہیں ملی۔ صرف رقم بول دیں، مثلاً ’500‘۔", "aiRenamed": "نام ٹھیک ہو گیا: {name} ✅", "aiConfirmSave": "ہاں، محفوظ کرو", "aiCancelled": "ٹھیک ہے، محفوظ نہیں کیا۔",
+    "aiRbPayment": "{name} سے {amt} وصول درج کروں؟", "aiRbUdhaar": "{name} کے نام {amt} ادھار درج کروں؟",
+    "aiRbSuppPay": "{name} سپلائر کو {amt} ادا درج کروں؟", "aiRbSuppUdhar": "{name} سپلائر سے {amt} ادھار درج کروں؟",
+    "aiRbExpense": "{cat} خرچہ {amt} ({method}) درج کروں؟", "aiRbDaySale": "آج کی فروخت {amt} درج کروں؟",
+    "aiRbBill": "{name} کا بل {amt} ({pay}) بنا کر محفوظ کروں؟", "aiRbPurchase": "{name} سے {item} {qty} × {rate} = {amt} خریداری درج کروں؟",
+    "aiDupWarn": "⚠️ یہ اندراج ابھی لگا ہے۔ دوبارہ لگاؤں؟", "aiAskBillItem": "جی ضرور، {name} کا بل بناتے ہیں۔ کون سی چیز دی ہے؟",
+    "aiAskBillQty": "کتنی {item} دی ہیں؟", "aiAskBillPrice": "ایک {item} کی قیمت کتنی ہے؟",
+    "aiBillTotalIs": "کل بل {amt} بنتا ہے۔", "aiPayCash": "نقد", "aiPayBank": "بینک", "aiPayCredit": "ادھار (کھاتہ)",
+    "aiAskSuppPurchase": "کس سپلائر سے خریدا؟ نام بول دیں۔", "aiAskPurchaseItem": "کیا خریدا؟ چیز کا نام بول دیں۔",
+    "aiAskPurchaseQty": "کتنا خریدا؟ مقدار بول دیں۔", "aiAskPurchaseRate": "ایک {item} کتنے کا پڑا؟",
+    "aiPurchaseDone": "خریداری #{no} درج ہو گئی — {name}، {amt}۔ اسٹاک بھی شامل ہو گیا۔",
+    "aiBestSelling": "سب سے زیادہ بکنے والی چیزیں", "aiNoSalesYet": "ابھی کوئی فروخت نہیں ہوئی، اس لیے سب سے زیادہ بکنے والی نہیں بتا سکتا۔",
+    "aiLedgerOf": "{name} کا پورا کھاتہ", "aiSearchFound": "مل گیا", "aiReceiptBtn": "📕 کھاتہ کھولیں",
+    "aiStIdle": "مائیک دبا کر بول دیں", "aiStListening": "سن رہا ہوں…", "aiStProcessing": "سمجھ رہا ہوں…",
+    "aiStClarify": "تھوڑی اور معلومات چاہیے", "aiStConfirm": "محفوظ کروں؟ ہاں یا نہیں بول دیں",
+    "aiStSaving": "محفوظ کر رہا ہوں…", "aiStSuccess": "ہو گیا ✅", "aiStError": "سمجھ نہیں آیا — دوبارہ بول دیں",
+    "aiReplay": "🔁 دوبارہ سنائیں", "aiStopWord": "⏹ روکیں", "aiClearChat": "🗑", "aiEditHeard": "✏️ ٹھیک کریں",
+    "aiVoicePick": "آواز", "aiSpeed": "رفتار", "aiLblSaleYear": "اس سال کی فروخت", "aiLblPurchasesYear": "اس سال کی خریداری",
+    "aiLblExpensesYear": "اس سال کے اخراجات", "aiLblProfitYear": "اس سال کا منافع", "aiLblLossYear": "اس سال کا نقصان",
+    "aiLblReceivedYear": "اس سال پیسے ملے", "aiLblPaidYear": "اس سال پیسے دیے", "aiLblUdhaarGayaYear": "اس سال ادھار گیا"
   },
   ar: {
       "navHome": "الرئيسية",
@@ -1831,7 +1899,26 @@ var L = {
       "aiNoNewSupp": "لا، أنشئ موردًا جديدًا ‘{name}’",
       "aiTypeCorrectName": "اكتب الاسم الصحيح بالأسفل وأرسله.",
       "aiRenameBtn": "✏️ تصحيح الاسم",
-      "aiPrintBtn": "🖨️ طباعة / PDF الفاتورة", "aiBillWaBtn": "💬 إرسال الفاتورة واتساب", "aiNoBillYet": "لا توجد فاتورة بعد. أنشئ فاتورة بالصوت أولًا ثم قل «اطبع الفاتورة».", "aiBillPrintReady": "جارٍ فتح PDF الفاتورة #{no}. إذا لم تفتح الطباعة اضغط زر الطباعة بالأسفل.", "aiBillWaReady": "جارٍ فتح الفاتورة #{no} لإرسالها عبر واتساب.", "aiStockReduceDone": "أنقصت {qty} {name} من المخزون. المخزون الآن: {total}.", "aiRateDone": "تم تعيين سعر {name} إلى {amt}.", "aiStockKamReduce": "يوجد فقط {qty} {name} في المخزون، لذلك لم يُنقص شيء.", "aiBillNoStockQ": "يوجد فقط {qty} {name} في المخزون. هل أنشئ الفاتورة دون إنقاص المخزون؟", "aiBillNoStockYes": "نعم، أنشئها دون إنقاص المخزون", "aiSpokenTotal": "أبقيت المجموع المنطوق {spoken} (الكمية × السعر = {calc}).", "aiLblSaleToday": "مبيعات اليوم", "aiLblSaleYesterday": "مبيعات أمس", "aiLblSaleMonth": "مبيعات هذا الشهر", "aiLblSaleAll": "إجمالي المبيعات", "aiLblPurchasesToday": "مشتريات اليوم", "aiLblPurchasesYesterday": "مشتريات أمس", "aiLblPurchasesMonth": "مشتريات هذا الشهر", "aiLblPurchasesAll": "إجمالي المشتريات", "aiLblExpensesToday": "مصاريف اليوم", "aiLblExpensesYesterday": "مصاريف أمس", "aiLblExpensesMonth": "مصاريف هذا الشهر", "aiLblExpensesAll": "إجمالي المصاريف", "aiLblProfitToday": "ربح اليوم", "aiLblProfitYesterday": "ربح أمس", "aiLblProfitMonth": "ربح هذا الشهر", "aiLblProfitAll": "إجمالي الربح", "aiLblLossToday": "خسارة اليوم", "aiLblLossYesterday": "خسارة أمس", "aiLblLossMonth": "خسارة هذا الشهر", "aiLblLossAll": "إجمالي الخسارة", "aiLblReceivedToday": "المستلم اليوم", "aiLblReceivedYesterday": "المستلم أمس", "aiLblReceivedMonth": "المستلم هذا الشهر", "aiLblReceivedAll": "إجمالي المستلم", "aiLblPaidToday": "المدفوع اليوم", "aiLblPaidYesterday": "المدفوع أمس", "aiLblPaidMonth": "المدفوع هذا الشهر", "aiLblPaidAll": "إجمالي المدفوع", "aiLblUdhaarGayaToday": "الدين المعطى اليوم", "aiLblUdhaarGayaYesterday": "الدين المعطى أمس", "aiLblUdhaarGayaMonth": "الدين المعطى هذا الشهر", "aiLblUdhaarGayaAll": "إجمالي الدين المعطى", "aiTopOwing": "أكبر دين على {name}", "aiNoOwing": "لا يوجد دين على أي عميل", "aiSummaryTitle": "ملخص حساب اليوم كاملًا", "aiStockItems": "صنف", "aiAskBillAmt": "كم مبلغ الفاتورة؟ قل المبلغ فقط، مثل «500».", "aiHeardNoAmt": "سمعت: «{heard}» — لا يوجد مبلغ فيه. قل المبلغ فقط، مثل «500».", "aiRenamed": "تم تصحيح الاسم: {name} ✅"
+      "aiPrintBtn": "🖨️ طباعة / PDF الفاتورة", "aiBillWaBtn": "💬 إرسال الفاتورة واتساب", "aiNoBillYet": "لا توجد فاتورة بعد. أنشئ فاتورة بالصوت أولًا ثم قل «اطبع الفاتورة».", "aiBillPrintReady": "جارٍ فتح PDF الفاتورة #{no}. إذا لم تفتح الطباعة اضغط زر الطباعة بالأسفل.", "aiBillWaReady": "جارٍ فتح الفاتورة #{no} لإرسالها عبر واتساب.", "aiStockReduceDone": "أنقصت {qty} {name} من المخزون. المخزون الآن: {total}.", "aiRateDone": "تم تعيين سعر {name} إلى {amt}.", "aiStockKamReduce": "يوجد فقط {qty} {name} في المخزون، لذلك لم يُنقص شيء.", "aiBillNoStockQ": "يوجد فقط {qty} {name} في المخزون. هل أنشئ الفاتورة دون إنقاص المخزون؟", "aiBillNoStockYes": "نعم، أنشئها دون إنقاص المخزون", "aiSpokenTotal": "أبقيت المجموع المنطوق {spoken} (الكمية × السعر = {calc}).", "aiLblSaleToday": "مبيعات اليوم", "aiLblSaleYesterday": "مبيعات أمس", "aiLblSaleMonth": "مبيعات هذا الشهر", "aiLblSaleAll": "إجمالي المبيعات", "aiLblPurchasesToday": "مشتريات اليوم", "aiLblPurchasesYesterday": "مشتريات أمس", "aiLblPurchasesMonth": "مشتريات هذا الشهر", "aiLblPurchasesAll": "إجمالي المشتريات", "aiLblExpensesToday": "مصاريف اليوم", "aiLblExpensesYesterday": "مصاريف أمس", "aiLblExpensesMonth": "مصاريف هذا الشهر", "aiLblExpensesAll": "إجمالي المصاريف", "aiLblProfitToday": "ربح اليوم", "aiLblProfitYesterday": "ربح أمس", "aiLblProfitMonth": "ربح هذا الشهر", "aiLblProfitAll": "إجمالي الربح", "aiLblLossToday": "خسارة اليوم", "aiLblLossYesterday": "خسارة أمس", "aiLblLossMonth": "خسارة هذا الشهر", "aiLblLossAll": "إجمالي الخسارة", "aiLblReceivedToday": "المستلم اليوم", "aiLblReceivedYesterday": "المستلم أمس", "aiLblReceivedMonth": "المستلم هذا الشهر", "aiLblReceivedAll": "إجمالي المستلم", "aiLblPaidToday": "المدفوع اليوم", "aiLblPaidYesterday": "المدفوع أمس", "aiLblPaidMonth": "المدفوع هذا الشهر", "aiLblPaidAll": "إجمالي المدفوع", "aiLblUdhaarGayaToday": "الدين المعطى اليوم", "aiLblUdhaarGayaYesterday": "الدين المعطى أمس", "aiLblUdhaarGayaMonth": "الدين المعطى هذا الشهر", "aiLblUdhaarGayaAll": "إجمالي الدين المعطى", "aiTopOwing": "أكبر دين على {name}", "aiNoOwing": "لا يوجد دين على أي عميل", "aiSummaryTitle": "ملخص حساب اليوم كاملًا", "aiStockItems": "صنف", "aiAskBillAmt": "كم مبلغ الفاتورة؟ قل المبلغ فقط، مثل «500».", "aiHeardNoAmt": "سمعت: «{heard}» — لا يوجد مبلغ فيه. قل المبلغ فقط، مثل «500».", "aiRenamed": "تم تصحيح الاسم: {name} ✅", "aiConfirmSave": "نعم، احفظ", "aiCancelled": "حسنًا، لم يُحفظ شيء.",
+    "aiRbPayment": "هل أسجّل استلام {amt} من {name}؟", "aiRbUdhaar": "هل أسجّل {amt} دينًا على {name}؟",
+    "aiRbSuppPay": "هل أسجّل دفع {amt} للمورد {name}؟", "aiRbSuppUdhar": "هل أسجّل أخذ {amt} بالدين من المورد {name}؟",
+    "aiRbExpense": "هل أسجّل مصروف {cat} {amt} ({method})؟", "aiRbDaySale": "هل أسجّل مبيعات اليوم {amt}؟",
+    "aiRbBill": "هل أنشئ فاتورة {name} {amt} ({pay}) وأحفظها؟", "aiRbPurchase": "هل أسجّل شراء من {name}: {item} {qty} × {rate} = {amt}؟",
+    "aiDupWarn": "⚠️ سُجّل هذا القيد للتو. هل أسجّله مرة أخرى؟", "aiAskBillItem": "بالتأكيد، لننشئ فاتورة {name}. ما الصنف الذي أعطيته؟",
+    "aiAskBillQty": "كم {item} أعطيت؟", "aiAskBillPrice": "ما سعر {item} الواحد؟",
+    "aiBillTotalIs": "إجمالي الفاتورة {amt}.", "aiPayCash": "نقد", "aiPayBank": "بنك", "aiPayCredit": "دين (دفتر)",
+    "aiAskSuppPurchase": "من أي مورد اشتريت؟ قل الاسم.", "aiAskPurchaseItem": "ماذا اشتريت؟ قل اسم الصنف.",
+    "aiAskPurchaseQty": "كم اشتريت؟ قل الكمية.", "aiAskPurchaseRate": "كم كلف {item} الواحد؟",
+    "aiPurchaseDone": "سُجّل الشراء #{no} — {name}، {amt}. وأُضيف المخزون أيضًا.",
+    "aiBestSelling": "الأصناف الأكثر مبيعًا", "aiNoSalesYet": "لا مبيعات بعد، فلا أستطيع عرض الأكثر مبيعًا.",
+    "aiLedgerOf": "دفتر {name} كاملًا", "aiSearchFound": "وُجد", "aiReceiptBtn": "📕 افتح الدفتر",
+    "aiStIdle": "اضغط الميكروفون وتحدث", "aiStListening": "أستمع…", "aiStProcessing": "أفهم…",
+    "aiStClarify": "أحتاج معلومات إضافية", "aiStConfirm": "هل أحفظ؟ قل نعم أو لا",
+    "aiStSaving": "جارٍ الحفظ…", "aiStSuccess": "تم ✅", "aiStError": "لم أفهم — قل مرة أخرى",
+    "aiReplay": "🔁 إعادة", "aiStopWord": "⏹ إيقاف", "aiClearChat": "🗑", "aiEditHeard": "✏️ تعديل",
+    "aiVoicePick": "الصوت", "aiSpeed": "السرعة", "aiLblSaleYear": "مبيعات هذا العام", "aiLblPurchasesYear": "مشتريات هذا العام",
+    "aiLblExpensesYear": "مصاريف هذا العام", "aiLblProfitYear": "ربح هذا العام", "aiLblLossYear": "خسارة هذا العام",
+    "aiLblReceivedYear": "المستلم هذا العام", "aiLblPaidYear": "المدفوع هذا العام", "aiLblUdhaarGayaYear": "الدين المعطى هذا العام"
   }
 };
 function t(k){ var lang = DB.settings.lang || "ru"; return (L[lang] && L[lang][k]) || L.ru[k] || k; }
@@ -2011,6 +2098,7 @@ function inRange(dateStr, range){
   if(range==="yesterday") return diff===1;
   if(range==="week") return diff>=0 && diff<7;
   if(range==="month") return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+  if(range==="year") return d.getFullYear()===now.getFullYear();
   return true;
 }
 
@@ -4512,12 +4600,14 @@ function doImportEntries(){
 
 
 /* ================= BOL KAR HISAAB (voice-message chat) =================
-   Chat-style: shopkeeper taps the mic and speaks naturally, like a voice
-   message; the entry is added automatically and the assistant replies in a
-   bubble with an Undo button. No forms, no example lists, no confirm card.
-   It only asks a follow-up when truly ambiguous. On-device parser — no
-   cloud AI, hisaab never leaves the phone. Voice uses the browser's Web
-   Speech API when available; typing always works as a small fallback. */
+   Professional voice accounting agent: structured intent engine
+   (aiStructured), slot-filling conversation (asks only missing fields),
+   read-back confirmation before EVERY financial save, duplicate warning,
+   reports from real DB figures only. Speech: browser SpeechRecognition
+   (ur-PK / en-US / ar-SA / hi-IN / ps-AF) + speechSynthesis — there is NO
+   backend yet and API keys must never live in frontend code, so cloud
+   STT/TTS cannot be wired now; aiTranscribe() is the single plug-in point
+   for a future server STT endpoint. Hisaab never leaves the phone. */
 var aiRec = null, aiSpeakOn = true, aiChat = [], aiMsgSeq = 0;
 var aiUndoStore = {}, aiHandlerStore = {}, aiAwait = null;
 var aiLastCustomerId = "", aiLastSupplierId = "", aiLastItemId = "", aiLastBillId = "";
@@ -4529,7 +4619,7 @@ var AI_GARBLE = [
   [/\bhazar\b/g," hazaar "], [/\bhazard\b/g," hazaar "],
   [/\bbil\b/g," bill "], [/\bbila\b/g," bill "], [/\bbilll+\b/g," bill "],
   [/\bbanaa\b/g," banao "], [/\bbana\b/g," banao "], [/\bbnna\b/g," banao "], [/\bbanna\b/g," banao "],
-  [/\btoday\b/g," aaj "]
+  [/\btoday\b/g," aaj "], [/\b(kar|likh|de|bana)\s+do\b/g," $1 "]
 ];
 function aiNorm(s){
   s = String(s||"").toLowerCase();
@@ -4540,10 +4630,10 @@ function aiNorm(s){
     "گیا":" gaya ","گئی":" gayi ","آیا":" aaya ","نے":" ne ","اس نے":" isne ","اس":" is ","وہ":" woh ",
     "بیلنس":" balance ","کتنا":" kitna ","ہے":" hai ","آج":" aaj ","کلیکشن":" collection ","کس":" kis ","سے":" se ",
     "لینا":" lena ","دکھاؤ":" dikhao ","کرو":" karo ","میں":" mein ","کے":" ke ","کو":" ko ","ہزار":" hazaar ",
-    "سو":" so ","لاکھ":" lakh ","روپے":" rupay ","درہم":" dirham ","کھاتے":" khate ","کھاتا":" khata ","بتاؤ":" batao ",
+    "سو":" so ","لاکھ":" lakh ","روپے":" rupay ","درہم":" dirham ","کھاتے":" khate ","کھاتا":" khata ","کھاتہ":" khata ","بتاؤ":" batao ",
     "خرچہ":" kharcha ","خرچ":" kharch ","نیا":" naya ","کسٹمر":" customer ","نمبر":" number ","سپلائر":" supplier ",
     "بھیج":" bhejo ","بھیجو":" bhejo ","بکری":" bikri ","منافع":" munafa ","بل":" bill ","اسٹاک":" stock ",
-    "کھولو":" kholo ","دو":" do ","ایڈ":" add ","لکھ":" likh ","ہاں":" haan ","نہیں":" nahi "};
+    "کھولو":" kholo ","سلیمان":" sulaiman ","شامی":" shami ","شرٹ":" shirt ","پرچیز":" purchases ","میرا":" mera ","میری":" meri ","پورا":" poora ","دے":" de ","رعایت":" discount ","نقدی":" cash ","ادا":" ada ","خریدا":" khareeda ","خریدے":" khareeda ","کارٹن":" carton ","ہر":" har ","چیز":" cheez ","کتنی":" kitni ","دو":" do ","ایڈ":" add ","لکھ":" likh ","ہاں":" haan ","نہیں":" nahi "};
   var ar = {"منافع":" munafa ","لوحة المعلومات":" dashboard ","لوحة":" dashboard ","تقرير":" report ","ملخص":" summary ","خسارة":" loss ","مبيعات":" sale ","مشتريات":" purchases ","هذا الشهر":" is mahine ","الشهر":" mahine ","أمس":" kal ","امس":" kal ","النقد":" cash ","نقد":" cash ","البنك":" bank ","بنك":" bank ","المستحقات":" receivables ","الالتزامات":" payables ","أكبر دين":" sab se zyada udhaar ","قيمة المخزون":" stock value ","اطبع الفاتورة":" print bill ","اطبع":" print ","أرسل الفاتورة":" bill whatsapp ","واتساب":" whatsapp ","أنقص":" kam karo ","انقص":" kam karo ","سعر":" rate ","كيلو":" kilo ","المجموع":" total ","باسم":" ke naam se ","على حساب":" ke naam se ","استلمت":" received ","استلم":" received ","تحصيل":" wasool ","دفع لي":" paid ","دفع":" paid ","دفعلي":" paid ",
     "أخذ بالدين":" took udhaar ","اخذ بالدين":" took udhaar ","بالدين":" udhaar ","دين":" udhaar ","أخذ":" took ","اخذ":" took ",
     "أعطيت":" gave ","اعطيت":" gave ","عطيت":" gave ","كم رصيد":" kitna balance ","رصيد":" balance ","كم":" kitna ",
@@ -4556,11 +4646,15 @@ function aiNorm(s){
     "ابراهيم":" ibrahim ","سلمان":" sulaman ","سليمان":" sulaiman ","راشد":" rashid ","طارق":" tariq ","بلال":" bilal ",
     "حمزة":" hamza ","عثمان":" usman ","فيصل":" faisal ","ناصر":" nasir ","سالم":" salim ","كريم":" karim ",
     "وليد":" walid ","ماجد":" majid ","فهد":" fahd ","زياد":" ziyad ","عمران":" imran ","شريف":" sharif "};
+  var hi = {"वसूल":" wasool ","उधार":" udhaar ","दिया":" diya ","दिए":" diye ","रुपये":" rupay ","हज़ार":" hazaar ","हजार":" hazaar ","सौ":" so ","पांच":" paanch ","पाँच":" paanch ","एक":" ek ","दो":" do ","तीन":" teen ","चार":" char ","छह":" chhe ","सात":" saat ","आठ":" aath ","नौ":" nau ","दस":" das ","बीस":" bees ","पचास":" pachaas ","आज":" aaj ","बिक्री":" bikri ","कितनी":" kitni ","कितना":" kitna ","मुनाफा":" munafa ","खाता":" khata ","दिखाओ":" dikhao ","बिल":" bill ","बनाओ":" banao ","करो":" karo ","से":" se ","को":" ko ","का":" ka ","की":" ki ","में":" mein ","है":" hai ","हाँ":" haan ","नहीं":" nahi ","खर्चा":" kharcha ","किराया":" kiraya ","दुकान":" dukaan ","ग्राहक":" customer ","सामान":" saman ","कीमत":" rate ","कुल":" total ","पैसा":" paisa ","मिला":" mila ","लिया":" liya ","गया":" gaya ","बताओ":" batao ","नया":" naya ","नाम":" naam ","अहमद":" ahmed ","सुलेमान":" sulaiman ","सुलमान":" sulaman ","सामी":" sami ","शमी":" shami ","अली":" ali "};
+  var ps = {"پور":" udhaar ","پیسې":" paisa ","راکړه":" diye ","ورکړه":" diya ","نن":" aaj ","څومره":" kitna ","خرڅلاو":" sale ","ګټه":" munafa ","حساب":" hisaab ","بل":" bill ","جوړ":" banao ","یو":" ek ","دوه":" do ","درې":" teen ","څلور":" char ","پنځه":" paanch ","زر":" hazaar ","سل":" so ","هو":" haan ","نه":" nahi ","راکړل":" diye ","واخیست":" liya "};
+  for(var h in hi) s = s.split(h).join(hi[h]);
   /* Phrases first: "ke liye" (for) must not become liye (took=udhaar);
      banna/banana (make) before bana inside them gets replaced. */
-  s = s.split("کے لیے").join(" ke liye ").split("بننا").join(" banao ").split("بنانا").join(" banao ");
+  s = s.split("سلیمان").join(" sulaiman ").split("شامی").join(" shami ").split("کے لیے").join(" ke liye ").split("بننا").join(" banao ").split("بنانا").join(" banao ");
   for(var a in ar) s = s.split(a).join(ar[a]);
   for(var k in ur) s = s.split(k).join(ur[k]);
+  for(var q in ps) s = s.split(q).join(ps[q]);
   AI_GARBLE.forEach(function(g){ s = s.replace(g[0], g[1]); });
   /* "banana" = banao only in bill context (fruit item name otherwise) */
   if(/\bbill\b|ke liye|ka banana/.test(s)) s = s.replace(/\bbanana\b/g," banao ");
@@ -4594,14 +4688,14 @@ function aiParseAmount(text){
   return { amount: 0, rest: text };
 }
 var AI_STOP = {};
-("ke ka ki ko mein me se par per khate khata wasool wasooli karo kar do diya diye di mila mile paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi banao number phone mobile kholo open bill stock kharcha kharch hue hua expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao barha daalo dalo daal dal liya liye li ne is us isne usne woh wo ye yeh uska uske iska iske le gaya gayi laya layi aaya aya de wapas haan nahi ji bring brought take taken borrow borrowed paid pay pays naam bannaam banaam benaam print whatsapp kilo kg gram piece pieces packet rate total write kam set price qeemat bhi wala wali aur and phir collect collected make create for me my i he she they we you sir now just credit debit owes owed much how new yesterday ek aik one kal mahine mahina dashboard report summary loss nuqsan purchases kharidari cash bank dena zyada sab value receivables payables bil bila banaa bana bnna banna").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
+("ke ka ki ko mein me se par per khate khata wasool wasooli karo kar do diya diye di mila mile paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi banao number phone mobile kholo open bill stock kharcha kharch hue hua expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao barha daalo dalo daal dal liya liye li ne is us isne usne woh wo ye yeh uska uske iska iske le gaya gayi laya layi aaya aya de wapas haan nahi ji bring brought take taken borrow borrowed paid pay pays naam bannaam banaam benaam print whatsapp kilo kg gram piece pieces packet rate total write kam set price qeemat bhi wala wali aur and phir collect collected make create for me my i he she they we you sir now just credit debit owes owed much how new yesterday ek aik one kal mahine mahina dashboard report summary loss nuqsan purchases kharidari cash bank dena zyada sab value receivables payables bil bila banaa bana bnna banna mera meri dukaan poora pura ledger best selling bikne wali wala cheez cheezein har ada discount search dhoondo dhundo saal year nagad naqd carton").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
 function aiCandidateName(rest){
   var toks = String(rest||"").replace(/[^a-z\u0600-\u06FF ]/g," ").split(" ").filter(function(w){ return w && !AI_STOP[w]; });
   return toks.join(" ").trim();
 }
 function aiTitleCase(s){ return String(s||"").split(" ").map(function(w){ return w ? w.charAt(0).toUpperCase()+w.slice(1) : w; }).join(" "); }
 function aiTpl(key, vars){
-  var s = t(key);
+  var s = aiT(key);
   for(var k in (vars||{})) s = s.split("{"+k+"}").join(vars[k]);
   return s;
 }
@@ -4668,14 +4762,14 @@ function aiCloseMatches(arr, cand){
    [Haan, bana do] [Naam theek karoon] [Cancel]. Fix = type correct name in composer. */
 function aiAskCreateParty(kind, heardName, onCreate, onFixedName){
   var q = aiTpl(kind==="supplier" ? "aiAskNewSupp" : "aiAskNewCust", { name: esc(heardName) });
-  aiAskChoices(q, [t("aiCreateYes"), t("aiFixName"), t("aiCancelWord")], [
+  aiAskChoices(q, [aiT("aiCreateYes"), aiT("aiFixName"), aiT("aiCancelWord")], [
     function(){ onCreate(heardName); },
     function(){
-      aiSay(t("aiTypeCorrectName"));
+      aiSay(aiT("aiTypeCorrectName"));
       aiAwait = { kind:"fixPartyName", onFixedName: onFixedName };
       var inp = $("aiInput"); if(inp){ inp.value = heardName; inp.focus(); inp.select(); }
     },
-    function(){ aiSay(t("aiNothing")); }
+    function(){ aiSay(aiT("aiNothing")); }
   ]);
 }
 function aiFindInText(arr, text){
@@ -4689,6 +4783,7 @@ function aiFindInText(arr, text){
 /* Dashboard Q&A: metric + period pehchano. Figures dashboard wale hi
    functions se aate hain (periodTotals / cashBank / balances). */
 function aiDashPeriod(text){
+  if(/is saal|saal|this year|year/.test(text) && !/mahine/.test(text)) return "year";
   if(/\bkal\b|yesterday/.test(text)) return "yesterday";
   if(/is mahine|mahine|mahina|this month|month/.test(text)) return "month";
   if(/\bkul\b|total|lifetime|shuru se|all time/.test(text)) return "all";
@@ -4729,10 +4824,10 @@ function aiDashQuestion(text){
   return null;
 }
 function aiDashLabel(metric, period){
-  var per = period==="yesterday" ? "Yesterday" : period==="month" ? "Month" : period==="all" ? "All" : "Today";
+  var per = period==="yesterday" ? "Yesterday" : period==="month" ? "Month" : period==="year" ? "Year" : period==="all" ? "All" : "Today";
   var m = { sale:"Sale", purchases:"Purchases", expenses:"Expenses", profit:"Profit", loss:"Loss",
             received:"Received", paid:"Paid", udhaarGaya:"UdhaarGaya" }[metric];
-  return m ? t("aiLbl"+m+per) : metric;
+  return m ? aiT("aiLbl"+m+per) : metric;
 }
 function aiUdhaarGaya(period){
   var sum = 0;
@@ -4773,10 +4868,10 @@ function aiDashAnswer(cmd){
       ["💵", t("cashHand"), cb.cash],
       ["🏦", t("bankBal"), cb.bank]
     ];
-    aiSay("📊 <b>"+t("aiSummaryTitle")+"</b><br>" + rows.map(function(r){
+    aiSay("📊 <b>"+aiT("aiSummaryTitle")+"</b><br>" + rows.map(function(r){
       return r[0]+" "+r[1]+": <b>"+money(r[2])+"</b>";
     }).join("<br>"),
-    { speakText: t("aiSummaryTitle")+". " + rows.map(function(r){
+    { speakText: aiT("aiSummaryTitle")+". " + rows.map(function(r){
         return r[1]+" "+Math.round(Math.abs(r[2])); }).join(". ") });
     return;
   }
@@ -4790,13 +4885,13 @@ function aiDashAnswer(cmd){
   }
   if(metric==="stockValue"){
     var val = DB.items.reduce(function(s,it){ return s + itemQty(it)*num(it.purchasePrice); },0);
-    aiSay("📦 "+t("stockVal")+": <b>"+money(val)+"</b> ("+DB.items.length+" "+t("aiStockItems")+")",
+    aiSay("📦 "+t("stockVal")+": <b>"+money(val)+"</b> ("+DB.items.length+" "+aiT("aiStockItems")+")",
       { speakText: t("stockVal")+" "+Math.round(val) });
     return;
   }
   if(metric==="topOwing"){
     var list = collectionList();
-    if(!list.length){ aiSay("💰 "+t("aiNoOwing")); return; }
+    if(!list.length){ aiSay("💰 "+aiT("aiNoOwing")); return; }
     var top = list[0];
     aiSay("💰 "+aiTpl("aiTopOwing", { name: esc(top.c.name) })+": <b>"+money(top.bal, partyCur(top.c))+"</b>",
       { speakText: aiTpl("aiTopOwing", { name: top.c.name })+" "+Math.round(top.bal) });
@@ -4820,6 +4915,40 @@ function aiParseCommand(raw){
   var amt, name;
   if(/yaad dahani|yaad dilao|reminder|remind/.test(text)){
     return { intent:"reminder", name: aiCandidateName(text) };
+  }
+  /* ---- Best-selling / ledger / search (reports, direct answer) ---- */
+  if(/best.?sell|sab se zyada bik|zyada bikne|top selling/.test(text))
+    return { intent:"bestSelling" };
+  if(/(poora|pura|full) khata|khata (dikhao|show)|ledger/.test(text)){
+    if(/supplier/.test(text)) return { intent:"supplierLedger", name: aiCandidateName(text) };
+    return { intent:"customerLedger", name: aiCandidateName(text) };
+  }
+  if(/search|dhoondo|dhundo|hai kya|milta hai/.test(text) && !/bill|stock mein/.test(text)){
+    var sname = aiCandidateName(text);
+    if(sname && aiMatchIn(DB.items, sname).length && !aiMatchCustomers(sname).length)
+      return { intent:"searchProduct", name: sname };
+    return { intent:"searchCustomer", name: sname };
+  }
+  /* ---- Purchase: "das carton maal khareeda, har carton 100 ka" ---- */
+  if(/(khareeda|khareed|kharida|purchase kiya|bought|buy kiya)/.test(text) &&
+     !/kitni|kitna|how much/.test(text)){
+    var pnums = (text.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) || [])
+      .map(function(x){ return parseFloat(x.replace(/,/g,"")); });
+    var pamt = aiParseAmount(text);
+    var prate = 0, pqty = 0;
+    var harM = text.match(/har\s+\w+\s+(\d[\d,]*)/) || text.match(/rate\s*(\d[\d,]*)/);
+    if(harM) prate = parseFloat(harM[1].replace(/,/g,""));
+    if(pnums.length && pnums[0]!==prate) pqty = pnums[0];
+    if(!pqty && pamt.amount>0 && pamt.amount!==prate) pqty = pamt.amount;
+    if(!pqty){ var pw = aiParseAmount(text.replace(/[\d,]+/g," ")); if(pw.amount>0) pqty = pw.amount; }
+    var supInText = aiFindInText(DB.suppliers, text);
+    var itemInText = aiFindInText(DB.items, text);
+    var prest = aiCandidateName(text.replace(/[\d,]+/g," "));
+    if(supInText) prest = prest.replace(supInText.name.toLowerCase()," ").trim();
+    if(itemInText) prest = prest.replace(itemInText.name.toLowerCase()," ").trim();
+    return { intent:"purchase", supplierName: supInText ? supInText.name : "",
+             itemName: itemInText ? itemInText.name : prest, qty: pqty, rate: prate,
+             method: /bank/.test(text) ? "bank" : "cash", text: text };
   }
   /* ---- Dashboard sawal: har card awaz se pooch sakte hain ---- */
   var dashQ = aiDashQuestion(text);
@@ -4856,7 +4985,10 @@ function aiParseCommand(raw){
       var wa = aiParseAmount(text);
       if(wa.amount>1){ nums = [wa.amount]; bname = aiCandidateName(wa.rest); }
     }
-    return { intent:"bill", name: bname, nums: nums, text: text, print: /print|pdf/.test(text), whatsapp: /whatsapp/.test(text) };
+    var discM = text.match(/discount\s*(\d[\d,]*)/) || text.match(/(\d[\d,]*)\s*discount/);
+    return { intent:"bill", name: bname, nums: nums, text: text, print: /print|pdf/.test(text), whatsapp: /whatsapp/.test(text),
+             discount: discM ? parseFloat(discM[1].replace(/,/g,"")) : 0,
+             payMethod: /\bbank\b|card/.test(text) ? "bank" : (/cash|nagad|naqd/.test(text) ? "cash" : "credit") };
   }
   if(/(kitni|kitna).*(bachi|bacha|stock)|stock kitna|bachi hai|kitna stock/.test(text)){
     return { intent:"stockQty", name: aiCandidateName(text) };
@@ -4875,12 +5007,13 @@ function aiParseCommand(raw){
   }
   if(/kharcha|kharch|expense/.test(text)){
     amt = aiParseAmount(text);
-    return { intent:"expense", name: aiCandidateName(amt.rest), amount: amt.amount };
+    return { intent:"expense", name: aiCandidateName(amt.rest), amount: amt.amount,
+             method: /bank/.test(text) ? "bank" : "cash" };
   }
   if(/supplier/.test(text)){
     amt = aiParseAmount(text);
     var sKind = /(udhaar|udhar).*(liya|liye|lo)|se liya/.test(text) ? "supplierUdhaar" : "supplierPayment";
-    return { intent: sKind, name: aiCandidateName(amt.rest), amount: amt.amount };
+    return { intent: sKind, name: aiCandidateName(amt.rest), amount: amt.amount, method: /bank/.test(text) ? "bank" : "cash" };
   }
   if(/bikri|sale likho|aaj ki sale/.test(text)){
     amt = aiParseAmount(text);
@@ -4920,15 +5053,44 @@ function aiParseCommand(raw){
     return { intent:"direction", name:name, amount:amt.amount };
   return { intent:"unknown", name:name, amount:amt.amount };
 }
+function aiTtsLang(){
+  if(DB.settings.voiceLang==="hi-IN") return "hi-IN";
+  var ui = DB.settings.lang || "ru";
+  if(ui==="en") return "en-US";
+  if(ui==="ar") return "ar-SA";
+  return "ur-PK"; /* Roman Urdu + Urdu script both speak Urdu */
+}
+function aiVoices(){
+  try{ return (window.speechSynthesis && window.speechSynthesis.getVoices()) || []; }
+  catch(e){ return []; }
+}
+function aiPickVoice(){
+  var vs = aiVoices(); if(!vs.length) return null;
+  var saved = DB.settings.voiceName;
+  if(saved){ var sv = vs.filter(function(v){ return v.voiceURI===saved; })[0]; if(sv) return sv; }
+  var lang = aiTtsLang(), pre = lang.split("-")[0];
+  return vs.filter(function(v){ return v.lang===lang; })[0] ||
+         vs.filter(function(v){ return String(v.lang||"").indexOf(pre)===0; })[0] || null;
+}
 function aiSpeak(text){
+  aiLastSpoken = text;
   if(!aiSpeakOn || hideBal) return;
   try{
     if(!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
-    u.lang = aiSpeechLang();
+    u.lang = aiTtsLang();
+    var v = aiPickVoice(); if(v) u.voice = v;
+    u.rate = num(DB.settings.voiceRate) > 0 ? num(DB.settings.voiceRate) : 0.95;
     window.speechSynthesis.speak(u);
   }catch(e){}
+}
+function aiReplay(){
+  if(aiLastSpoken){ var t0 = aiLastSpoken; aiSpeakOn = true; aiSpeak(t0); }
+}
+function aiStopSpeaking(){
+  try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+  aiStopVoice(); aiSetState("IDLE");
 }
 function aiPlain(html){ return String(html||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim(); }
 function aiRenderChat(){
@@ -4947,11 +5109,20 @@ function aiRenderChat(){
     }
     if(m.hasUndo){
       inner += m.undone
-        ? "<div><button class='aiUndoBtn' type='button' disabled>"+esc(t("aiUndone"))+"</button></div>"
-        : "<div><button class='aiUndoBtn' type='button' data-ai-undo='"+m.id+"'>"+esc(t("aiUndo"))+"</button></div>";
+        ? "<div><button class='aiUndoBtn' type='button' disabled>"+esc(aiT("aiUndone"))+"</button></div>"
+        : "<div><button class='aiUndoBtn' type='button' data-ai-undo='"+m.id+"'>"+esc(aiT("aiUndo"))+"</button></div>";
     }
-    return "<div class='aiMsgRow "+m.role+"'><div class='aiMsg "+m.role+"'>"+inner+"</div></div>";
+    return "<div class='aiMsgRow "+m.role+"'><div class='aiMsg "+m.role+"'"+
+      (m.role==="user" ? " data-ai-edit='"+m.id+"' title='"+esc(aiT("aiEditHeard"))+"'" : "")+
+      ">"+inner+"</div></div>";
   }).join("");
+  log.querySelectorAll("[data-ai-edit]").forEach(function(b){
+    b.onclick = function(){
+      var mm = aiChat.filter(function(x){ return x.id===b.getAttribute("data-ai-edit"); })[0];
+      var inp = $("aiInput");
+      if(mm && inp){ inp.value = aiPlain(mm.html).replace(/^🎙️\s*/,""); inp.focus(); inp.select(); }
+    };
+  });
   log.querySelectorAll("[data-ai-undo]").forEach(function(b){
     b.onclick = function(){ aiDoUndo(b.getAttribute("data-ai-undo")); };
   });
@@ -4995,16 +5166,17 @@ function aiSay(html, opts){
 }
 function aiUserBubble(text){ return aiPush("user", esc(text)); }
 function aiAskChoices(questionHtml, labels, handlers, speakText){
+  aiSetState("NEEDS_CLARIFICATION");
   var m = aiSay(questionHtml, { choices: labels, choiceHandlers: handlers, speakText: speakText || aiPlain(questionHtml) });
   aiAwait = { kind:"choice", msgId: m.id, labels: labels, handlers: handlers };
   return m;
 }
 function aiAskYesNo(questionHtml, onYes, onNo, speakText){
   var m = aiSay(questionHtml, {
-    choices: [t("aiYes"), t("aiNo")],
+    choices: [aiT("aiYes"), aiT("aiNo")],
     choiceHandlers: [
       function(){ aiAwait = null; onYes(); },
-      function(){ aiAwait = null; if(onNo) onNo(); else aiSay(t("aiNothing")); }
+      function(){ aiAwait = null; if(onNo) onNo(); else aiSay(aiT("aiNothing")); }
     ],
     speakText: speakText || aiPlain(questionHtml)
   });
@@ -5019,6 +5191,120 @@ function aiRunChoice(msgId, idx){
   aiRenderChat();
   var h = aiHandlerStore[msgId];
   if(h && h.choices && h.choices[idx]) h.choices[idx]();
+}
+
+/* ================= MASTER VOICE AGENT CORE =================
+   Hindi assistant replies (key prompts) when Hindi voice is selected. */
+var AI_HI = {
+  aiGreet:"नमस्ते! बताइए, क्या हिसाब करना है?", aiConfirmSave:"हाँ, सेव करो", aiNo:"नहीं",
+  aiCancelled:"ठीक है, सेव नहीं किया।", aiDone:"हो गया ✅", aiNewBal:"नया बैलेंस",
+  aiRbPayment:"{name} से {amt} वसूल दर्ज करूँ?", aiRbUdhaar:"{name} के नाम {amt} उधार दर्ज करूँ?",
+  aiRbExpense:"{cat} खर्चा {amt} ({method}) दर्ज करूँ?", aiDupWarn:"⚠️ यह एंट्री अभी लगी है। दोबारा लगाऊँ?",
+  aiAskBillItem:"जी ज़रूर, {name} का बिल बनाते हैं। कौन सी चीज़ दी है?",
+  aiAskBillQty:"कितनी {item} दी हैं?", aiAskBillPrice:"एक {item} की कीमत कितनी है?",
+  aiBillTotalIs:"कुल बिल {amt} बनता है।", aiPayCash:"नकद", aiPayBank:"बैंक", aiPayCredit:"उधार (खाता)",
+  aiAskAmount:"कितने? रकम बोल दीजिए।", aiAskName:"किसके खाते में? नाम बोल दीजिए।",
+  aiNoUnderstand:"समझ नहीं आया। ऐसे बोलकर देखिए:\n• ‘सुलमान ने 1000 दिए’\n• ‘अहमद को 500 उधार दिया’\n• ‘आज की वसूली कितनी है?’",
+  aiWasoolDone:"{name} के खाते में {amt} वसूल लिख दिया।", aiUdhaarDone:"{name} को {amt} उधार लिख दिया।",
+  aiStIdle:"माइक दबाकर बोलिए", aiStListening:"सुन रहा हूँ…", aiStConfirm:"सेव करूँ? हाँ या नहीं बोलिए"
+};
+function aiT(k){
+  if(DB.settings.voiceLang==="hi-IN" && AI_HI[k]) return AI_HI[k];
+  return t(k);
+}
+/* Conversation states shown in the status line. */
+var aiState = "IDLE", aiLastSpoken = "", aiSaving = false, aiLastSaved = null;
+function aiSetState(state, detail){
+  aiState = state;
+  var st = $("aiStatus"); if(!st) return;
+  var key = { IDLE:"aiStIdle", LISTENING:"aiStListening", PROCESSING:"aiStProcessing",
+    NEEDS_CLARIFICATION:"aiStClarify", AWAITING_CONFIRMATION:"aiStConfirm",
+    EXECUTING:"aiStSaving", SUCCESS:"aiStSuccess", ERROR:"aiStError" }[state];
+  st.textContent = detail || (key ? aiT(key) : state);
+  var wave = $("aiWave");
+  if(wave) wave.className = "aiWave" + (state==="LISTENING" ? " on" : "");
+  var mic = $("aiMicBtn");
+  if(mic) mic.classList.toggle("listening", state==="LISTENING");
+}
+function aiMethodOf(text){ return /\bbank\b|card/.test(text||"") ? "bank" : "cash"; }
+function aiMethodWord(m){ return m==="bank" ? aiT("aiPayBank") : aiT("aiPayCash"); }
+/* Read-back confirmation before EVERY financial save. Voice haan/nahi or
+   tap. Duplicate guard: same entry again within 2 minutes warns first. */
+function aiConfirm(readbackHtml, speakText, dupKey, onSave, onCancel){
+  var dup = dupKey && aiLastSaved && aiLastSaved.key===dupKey && (Date.now()-aiLastSaved.ts) < 120000;
+  var q = (dup ? aiT("aiDupWarn")+"<br>" : "") + readbackHtml;
+  aiSetState("AWAITING_CONFIRMATION");
+  var m = aiSay(q, {
+    choices: [aiT("aiConfirmSave"), aiT("aiNo")],
+    choiceHandlers: [
+      function(){
+        aiAwait = null;
+        if(aiSaving) return; /* double-tap / double-submit guard */
+        aiSaving = true; aiSetState("EXECUTING");
+        try{ onSave(); } finally { aiSaving = false; }
+        if(dupKey) aiLastSaved = { key: dupKey, ts: Date.now() };
+        aiSetState("SUCCESS");
+      },
+      function(){
+        aiAwait = null; aiSetState("IDLE");
+        if(onCancel) onCancel(); else aiSay(aiT("aiCancelled"));
+      }
+    ],
+    speakText: (dup ? aiPlain(aiT("aiDupWarn"))+" " : "") + (speakText || aiPlain(readbackHtml))
+  });
+  aiAwait = { kind:"confirm", msgId: m.id,
+    onYes: function(){ m.choiceUsed = false; aiRunChoice(m.id, 0); },
+    onNo: function(){ m.choiceUsed = false; aiRunChoice(m.id, 1); } };
+  return m;
+}
+function aiRemoveCreatedParty(kind, party){
+  if(!party) return;
+  var refs = DB.entries.some(function(e){ return e.partyId===party.id; }) ||
+             DB.bills.some(function(b){ return b.customerId===party.id; }) ||
+             DB.purchases.some(function(x){ return x.supplierId===party.id; });
+  if(refs) return;
+  var arr = kind==="supplier" ? DB.suppliers : DB.customers;
+  var i = arr.findIndex(function(x){ return x.id===party.id; });
+  if(i>-1) arr.splice(i,1);
+  aiRefresh();
+}
+/* Structured intent: real DB IDs only, missing slots, confidence. */
+var AI_INTENT_MAP = { bill:"CREATE_INVOICE", payment:"RECEIVE_PAYMENT", udhaar:"CREATE_CREDIT_SALE",
+  supplierPayment:"PAY_SUPPLIER", supplierUdhaar:"CREATE_CREDIT_SALE", expense:"CREATE_EXPENSE",
+  purchase:"CREATE_PURCHASE", dashQ:"CHECK_SALES", todaySale:"CHECK_SALES", todayCollection:"CHECK_SALES",
+  profit:"CHECK_PROFIT", balance:"CHECK_BALANCE", kulLena:"CHECK_BALANCE",
+  customerLedger:"CHECK_CUSTOMER_LEDGER", openCustomer:"CHECK_CUSTOMER_LEDGER",
+  supplierLedger:"CHECK_SUPPLIER_LEDGER", stockQty:"CHECK_STOCK", stockAdd:"CHECK_STOCK",
+  stockReduce:"CHECK_STOCK", stockRate:"CHECK_STOCK", searchCustomer:"SEARCH_CUSTOMER",
+  searchProduct:"SEARCH_PRODUCT", bestSelling:"CHECK_SALES", collectionList:"CHECK_BALANCE" };
+function aiStructured(cmd){
+  var out = { intent: AI_INTENT_MAP[cmd.intent] || cmd.intent, customerId:"", supplierId:"",
+    productId:"", amount: cmd.amount||0, qty: cmd.qty||0, unitPrice: cmd.rate||0,
+    paymentMethod: cmd.method || cmd.payMethod || "", date: todayStr(), missing: [],
+    confidence: cmd.intent==="unknown" ? 0.3 : (cmd.intent==="direction" ? 0.6 : 0.9) };
+  if(cmd.intent==="dashQ"){
+    out.intent = cmd.metric==="purchases" ? "CHECK_PURCHASES" :
+      (cmd.metric==="profit" ? "CHECK_PROFIT" : "CHECK_SALES");
+    out.confidence = 0.95;
+  }
+  if(cmd.name){
+    var cs = aiMatchStrict(DB.customers, cmd.name);
+    if(cs.length===1) out.customerId = cs[0].id;
+    var ss = aiMatchStrict(DB.suppliers, cmd.name);
+    if(ss.length===1) out.supplierId = ss[0].id;
+    var is = aiMatchStrict(DB.items, cmd.name);
+    if(is.length===1) out.productId = is[0].id;
+  }
+  if(/CREATE_INVOICE|RECEIVE_PAYMENT|CREATE_CREDIT_SALE/.test(out.intent) && !out.customerId && !cmd.name) out.missing.push("customer");
+  if(out.intent==="PAY_SUPPLIER" && !out.supplierId && !cmd.name) out.missing.push("supplier");
+  if(/RECEIVE_PAYMENT|CREATE_CREDIT_SALE|PAY_SUPPLIER|CREATE_EXPENSE/.test(out.intent) && !(out.amount>0)) out.missing.push("amount");
+  if(out.intent==="CREATE_PURCHASE"){
+    if(!cmd.supplierName) out.missing.push("supplier");
+    if(!cmd.itemName) out.missing.push("product");
+    if(!(cmd.qty>0)) out.missing.push("qty");
+    if(!(cmd.rate>0)) out.missing.push("unitPrice");
+  }
+  return out;
 }
 function aiRefresh(){
   save(); render();
@@ -5056,7 +5342,7 @@ function aiWithCustomer(cmd, cb, opts){
   if(!name){
     var ctx = aiContextCustomer();
     if(ctx){ aiLastCustomerId = ctx.id; cb(ctx, false); return; }
-    aiSay(t("aiAskName"));
+    aiSay(aiT("aiAskName"));
     aiAwait = { kind:"nameFor", cmd: cmd, cb: cb, opts: opts, party:"customer" };
     return;
   }
@@ -5071,17 +5357,17 @@ function aiWithCustomer(cmd, cb, opts){
   var nn = aiTitleCase(name);
   if(opts.noCreate){ aiSay(aiTpl("aiCustNotFound", { name: esc(nn) })); return; }
   function createNamed(finalName){
-    if(limitReached("customers")){ aiSay(t("aiLimit")); return; }
+    if(limitReached("customers")){ aiSay(aiT("aiLimit")); return; }
     cb(aiCreateCustomer(finalName, cmd.phone||""), true);
   }
   var close = aiCloseMatches(DB.customers, name);
   if(close.length){
     var labels = close.map(function(c){ return c.name+" — "+money(customerBalance(c), partyCur(c)); });
     labels.push(aiTpl("aiNoNewCust", { name: nn }));
-    labels.push(t("aiCancelWord"));
+    labels.push(aiT("aiCancelWord"));
     var handlers = close.map(function(c){ return function(){ aiLastCustomerId = c.id; cb(c, false); }; });
     handlers.push(function(){ aiAskCreateParty("customer", nn, createNamed, function(fixed){ cmd.name = fixed; aiWithCustomer(cmd, cb, opts); }); });
-    handlers.push(function(){ aiSay(t("aiNothing")); });
+    handlers.push(function(){ aiSay(aiT("aiNothing")); });
     aiAskChoices(aiTpl("aiMeanThis", { name: esc(close[0].name) }), labels, handlers);
     return;
   }
@@ -5092,14 +5378,14 @@ function aiWithSupplier(cmd, cb){
   if(!name){
     var ctx = aiContextSupplier();
     if(ctx){ aiLastSupplierId = ctx.id; cb(ctx, false); return; }
-    aiSay(t("aiAskSuppName"));
+    aiSay(aiT("aiAskSuppName"));
     aiAwait = { kind:"nameFor", cmd: cmd, cb: cb, party:"supplier" };
     return;
   }
   var ms = aiMatchStrict(DB.suppliers, name);
   if(ms.length===1){ aiLastSupplierId = ms[0].id; cb(ms[0], false); return; }
   if(ms.length>1){
-    aiAskChoices(t("aiWhichSupp"),
+    aiAskChoices(aiT("aiWhichSupp"),
       ms.map(function(s){ return s.name+" — "+money(supplierBalance(s), partyCur(s)); }),
       ms.map(function(s){ return function(){ aiLastSupplierId = s.id; cb(s, false); }; }));
     return;
@@ -5115,10 +5401,10 @@ function aiWithSupplier(cmd, cb){
   if(closeS.length){
     var labelsS = closeS.map(function(x){ return x.name+" — "+money(supplierBalance(x), partyCur(x)); });
     labelsS.push(aiTpl("aiNoNewSupp", { name: nn }));
-    labelsS.push(t("aiCancelWord"));
+    labelsS.push(aiT("aiCancelWord"));
     var handlersS = closeS.map(function(x){ return function(){ aiLastSupplierId = x.id; cb(x, false); }; });
     handlersS.push(function(){ aiAskCreateParty("supplier", nn, createNamedS, function(fixed){ cmd.name = fixed; aiWithSupplier(cmd, cb); }); });
-    handlersS.push(function(){ aiSay(t("aiNothing")); });
+    handlersS.push(function(){ aiSay(aiT("aiNothing")); });
     aiAskChoices(aiTpl("aiMeanThis", { name: esc(closeS[0].name) }), labelsS, handlersS);
     return;
   }
@@ -5132,14 +5418,14 @@ function aiWithItem(cmd, cb, opts){
       var last = DB.items.filter(function(x){ return x.id===aiLastItemId; })[0];
       if(last){ cb(last, false); return; }
     }
-    aiSay(t("aiAskItem"));
+    aiSay(aiT("aiAskItem"));
     aiAwait = { kind:"itemFor", cmd: cmd, cb: cb, opts: opts };
     return;
   }
   var ms = aiMatchIn(DB.items, name);
   if(ms.length===1){ aiLastItemId = ms[0].id; cb(ms[0], false); return; }
   if(ms.length>1){
-    aiAskChoices(t("aiWhichItem"),
+    aiAskChoices(aiT("aiWhichItem"),
       ms.map(function(it){ return it.name+" — "+itemQty(it)+" "+t("qty"); }),
       ms.map(function(it){ return function(){ aiLastItemId = it.id; cb(it, false); }; }));
     return;
@@ -5147,7 +5433,7 @@ function aiWithItem(cmd, cb, opts){
   var nn = aiTitleCase(name);
   if(opts.noCreate){ aiSay(aiTpl("aiItemNotFound", { name: esc(nn) })); return; }
   aiAskYesNo(aiTpl("aiAskCreateItem", { name: esc(nn) }), function(){
-    if(limitReached("items")){ aiSay(t("aiLimit")); return; }
+    if(limitReached("items")){ aiSay(aiT("aiLimit")); return; }
     var it = { id: uid("i"), name: nn, sku:"", openingQty:0, purchasePrice:0, sellingPrice:0, minLevel:5, expiry:"" };
     DB.items.push(it);
     aiLastItemId = it.id;
@@ -5168,36 +5454,36 @@ function aiExpenseCategory(word){
 }
 /* ---- auto-save actions (each replies with Undo) ---- */
 function aiAskRename(party){
-  aiSay(t("aiTypeCorrectName"));
+  aiSay(aiT("aiTypeCorrectName"));
   aiAwait = { kind:"renameParty", partyId: party.id };
   var inp = $("aiInput"); if(inp){ inp.value = party.name; inp.focus(); inp.select(); }
 }
-function aiSaveCustomerEntry(kind, c, amount, createdCustomer){
+function aiSaveCustomerEntry(kind, c, amount, createdCustomer, method){
   var e = { id: uid("e"), ts: Date.now(), date: todayStr(), type: kind, partyType:"customer", partyId: c.id,
-    amount: amount, currency: partyCur(c), rate: partyRate(c), method:"cash", note:"Bol Kar Hisaab" };
+    amount: amount, currency: partyCur(c), rate: partyRate(c), method: method||"cash", note:"Bol Kar Hisaab" };
   DB.entries.push(e);
   aiLastCustomerId = c.id;
   aiRefresh();
   var bal = customerBalance(c);
   var tpl = kind==="payment" ? "aiWasoolDone" : "aiUdhaarDone";
-  aiSay(t("aiDone")+" "+aiTpl(tpl, { name: esc(c.name), amt: money(amount, partyCur(c)) })+
-        " "+t("aiNewBal")+": <b>"+aiBalText(bal, partyCur(c))+"</b>",
-    { actions: [t("aiRenameBtn")],
+  aiSay(aiT("aiDone")+" "+aiTpl(tpl, { name: esc(c.name), amt: money(amount, partyCur(c)) })+
+        " "+aiT("aiNewBal")+": <b>"+aiBalText(bal, partyCur(c))+"</b>",
+    { actions: [aiT("aiRenameBtn")],
       actionHandlers: [function(){ aiAskRename(c); }],
       undo: { kind:"entry", entryId: e.id, customerId: c.id, createdCustomerId: createdCustomer ? c.id : null },
-      speakText: t("aiDone")+" "+aiTpl(tpl, { name: c.name, amt: Math.round(amount) })+" "+t("aiNewBal")+" "+Math.round(Math.abs(bal)) });
+      speakText: aiT("aiDone")+" "+aiTpl(tpl, { name: c.name, amt: Math.round(amount) })+" "+aiT("aiNewBal")+" "+Math.round(Math.abs(bal)) });
 }
-function aiSaveSupplierEntry(kind, s, amount, createdSupplier){
+function aiSaveSupplierEntry(kind, s, amount, createdSupplier, method){
   var e = { id: uid("e"), ts: Date.now(), date: todayStr(),
     type: kind==="supplierPayment" ? "payment" : "udhaar", partyType:"supplier", partyId: s.id,
-    amount: amount, currency: partyCur(s), rate: partyRate(s), method:"cash", note:"Bol Kar Hisaab" };
+    amount: amount, currency: partyCur(s), rate: partyRate(s), method: method||"cash", note:"Bol Kar Hisaab" };
   DB.entries.push(e);
   aiLastSupplierId = s.id;
   aiRefresh();
   var bal = supplierBalance(s);
   var tpl = kind==="supplierPayment" ? "aiSuppPaidDone" : "aiSuppUdharDone";
-  aiSay(t("aiDone")+" "+aiTpl(tpl, { name: esc(s.name), amt: money(amount, partyCur(s)) })+
-        " "+t("aiNewBal")+": <b>"+money(Math.abs(bal), partyCur(s))+" ("+(bal>0?t("dena"):t("clear"))+")</b>",
+  aiSay(aiT("aiDone")+" "+aiTpl(tpl, { name: esc(s.name), amt: money(amount, partyCur(s)) })+
+        " "+aiT("aiNewBal")+": <b>"+money(Math.abs(bal), partyCur(s))+" ("+(bal>0?t("dena"):t("clear"))+")</b>",
     { undo: { kind:"entry", entryId: e.id, supplierId: s.id, createdSupplierId: createdSupplier ? s.id : null } });
 }
 function aiDoUndo(msgId){
@@ -5216,7 +5502,7 @@ function aiDoUndo(msgId){
       if(!refs){ removeFrom(DB.customers, cid); if(aiLastCustomerId===cid) aiLastCustomerId = ""; }
     } else if(u.customerId){
       var c = DB.customers.filter(function(x){ return x.id===u.customerId; })[0];
-      if(c) note = c.name+" "+t("aiBalIs")+" "+aiBalText(customerBalance(c), partyCur(c))+".";
+      if(c) note = c.name+" "+aiT("aiBalIs")+" "+aiBalText(customerBalance(c), partyCur(c))+".";
     }
     if(u.createdSupplierId){
       var sid = u.createdSupplierId;
@@ -5225,13 +5511,22 @@ function aiDoUndo(msgId){
       if(!srefs){ removeFrom(DB.suppliers, sid); if(aiLastSupplierId===sid) aiLastSupplierId = ""; }
     } else if(u.supplierId){
       var s = DB.suppliers.filter(function(x){ return x.id===u.supplierId; })[0];
-      if(s) note = s.name+" "+t("aiBalIs")+" "+money(Math.abs(supplierBalance(s)), partyCur(s))+".";
+      if(s) note = s.name+" "+aiT("aiBalIs")+" "+money(Math.abs(supplierBalance(s)), partyCur(s))+".";
     }
   } else if(u.kind==="customer"){
     var refs2 = DB.entries.some(function(e){ return e.partyId===u.customerId; }) ||
                 DB.bills.some(function(b){ return b.customerId===u.customerId; });
     if(!refs2){ removeFrom(DB.customers, u.customerId); if(aiLastCustomerId===u.customerId) aiLastCustomerId = ""; }
-    else note = t("aiUndoCustKept");
+    else note = aiT("aiUndoCustKept");
+  } else if(u.kind==="purchase"){
+    var pur2 = DB.purchases.filter(function(x){ return x.id===u.purchaseId; })[0];
+    removeFrom(DB.purchases, u.purchaseId);
+    removeFrom(DB.movements, u.movementId);
+    if(pur2 && DB.seq.purchase === pur2.no + 1) DB.seq.purchase = pur2.no;
+    if(u.createdItemId && !DB.movements.some(function(x){ return x.itemId===u.createdItemId; }))
+      removeFrom(DB.items, u.createdItemId);
+    if(u.createdSupplierId) aiRemoveCreatedParty("supplier",
+      DB.suppliers.filter(function(x){ return x.id===u.createdSupplierId; })[0]);
   } else if(u.kind==="expense"){
     removeFrom(DB.expenses, u.expenseId);
   } else if(u.kind==="stock"){
@@ -5260,12 +5555,12 @@ function aiDoUndo(msgId){
       if(!brefs){ removeFrom(DB.customers, bcid); if(aiLastCustomerId===bcid) aiLastCustomerId = ""; }
     } else if(u.customerId){
       var bc = DB.customers.filter(function(x){ return x.id===u.customerId; })[0];
-      if(bc) note = bc.name+" "+t("aiBalIs")+" "+aiBalText(customerBalance(bc), partyCur(bc))+".";
+      if(bc) note = bc.name+" "+aiT("aiBalIs")+" "+aiBalText(customerBalance(bc), partyCur(bc))+".";
     }
   }
   m.undone = true;
   aiRefresh();
-  aiSay(t("aiUndone")+(note ? " "+esc(note) : ""));
+  aiSay(aiT("aiUndone")+(note ? " "+esc(note) : ""));
 }
 function aiBillLabeled(text){
   function grab(re){ var m = text.match(re); return m ? parseFloat(m[1].replace(/,/g,"")) : 0; }
@@ -5281,17 +5576,17 @@ function aiLastBill(){
   return DB.bills.slice().sort(function(a,b2){ return ((b2.ts||0)-(a.ts||0)) || (b2.no-a.no); })[0] || null;
 }
 function aiPrintBill(b){
-  if(!b){ aiSay(t("aiNoBillYet")); return; }
+  if(!b){ aiSay(aiT("aiNoBillYet")); return; }
   aiSay(aiTpl("aiBillPrintReady", { no: b.no }),
-    { actions: [t("aiPrintBtn"), t("aiBillWaBtn")],
+    { actions: [aiT("aiPrintBtn"), aiT("aiBillWaBtn")],
       actionHandlers: [function(){ billPDF(b); }, function(){ billWhatsApp(b); }] });
   if(window.jspdf){ try{ billPDF(b); }catch(e){} }
   else { closeSheet(); go("bills"); }
 }
 function aiWhatsAppBill(b){
-  if(!b){ aiSay(t("aiNoBillYet")); return; }
+  if(!b){ aiSay(aiT("aiNoBillYet")); return; }
   aiSay(aiTpl("aiBillWaReady", { no: b.no }),
-    { actions: [t("aiBillWaBtn"), t("aiPrintBtn")],
+    { actions: [aiT("aiBillWaBtn"), aiT("aiPrintBtn")],
       actionHandlers: [function(){ billWhatsApp(b); }, function(){ billPDF(b); }] });
   try{ billWhatsApp(b); }catch(e){}
 }
@@ -5308,7 +5603,7 @@ function aiBillCommand(cmd){
   found.sort(function(a,b){ return a.pos-b.pos; });
   var custName = cust ? cust.name : cmd.name;
   found.forEach(function(f){ custName = custName.replace(f.item.name.toLowerCase()," ").replace(/\s+/g," ").trim(); });
-  var billCmd = { intent:"bill", name: custName, nums: cmd.nums, text: text, print: cmd.print, whatsapp: cmd.whatsapp };
+  var billCmd = { intent:"bill", name: custName, nums: cmd.nums, text: text, print: cmd.print, whatsapp: cmd.whatsapp, discount: cmd.discount||0, payMethod: cmd.payMethod||"credit" };
   aiWithCustomer(billCmd, function(c, createdCustomer){
     /* Amount follow-up re-runs this: remember resolved customer so a
        misheard name ("Shami") doesn't ask "matlab Sami tha?" twice. */
@@ -5355,12 +5650,25 @@ function aiBillCommand(cmd){
       if(total2>0) rate2 = Math.round((total2/qty2)*100)/100;
       var restName = billCmd.name.toLowerCase().replace(c.name.toLowerCase()," ").replace(/\s+/g," ").trim();
       if(restName && aiCloseMatches([c], restName).length) restName = ""; /* misheard name is not an item */
-      lines.push({ item: null, name: restName ? aiTitleCase(restName) : t("aiSaman"), qty: qty2, rate: rate2, total: total2 });
+      lines.push({ item: null, name: restName ? aiTitleCase(restName) : aiT("aiSaman"), qty: qty2, rate: rate2, total: total2 });
     }
     var grand = lines.reduce(function(s,l){ return s+(l.total||0); },0);
     if(!(grand>0)){
-      aiSay(t("aiAskBillAmt"));
-      aiAwait = { kind:"billTotal", cmd: cmd, customer: c, createdCustomer: createdCustomer, item: found.length?found[0].item:null, qty: lines.length?lines[0].qty:1 };
+      /* Slot-filling: item -> qty -> price. A bare amount reply is still
+         accepted as the bill total (old habit / regression). */
+      var knownLine = lines.filter(function(l){ return l.item || (l.name && l.name!==aiT("aiSaman")); })[0];
+      if(knownLine && knownLine.qty>0){
+        aiSay(aiTpl("aiAskBillPrice", { item: esc(knownLine.name) }));
+        aiSetState("NEEDS_CLARIFICATION");
+        aiAwait = { kind:"billSlot", stage:"price", cmd: cmd, customer: c,
+                    createdCustomer: createdCustomer, itemName: knownLine.name,
+                    item: knownLine.item || null, qty: knownLine.qty };
+      } else {
+        aiSay(aiTpl("aiAskBillItem", { name: esc(c.name) }));
+        aiSetState("NEEDS_CLARIFICATION");
+        aiAwait = { kind:"billSlot", stage:"item", cmd: cmd, customer: c,
+                    createdCustomer: createdCustomer };
+      }
       return;
     }
     if(lab.total>0 && found.length>1 && Math.abs(lab.total-grand)>0.01){
@@ -5369,12 +5677,18 @@ function aiBillCommand(cmd){
       lines.forEach(function(l){ l.total = Math.round(l.total*scale*100)/100; l.rate = Math.round((l.total/l.qty)*100)/100; });
       grand = lab.total;
     }
+    var disc = Math.min(num(cmd.discount), grand);
+    var taxAmt = Math.round((grand-disc) * num(DB.settings.taxRate)/100 * 100)/100;
+    var finalTotal = Math.round((grand - disc + taxAmt)*100)/100;
+    var payMethod = cmd.payMethod || "credit";
     function createBill(deduct){
       var movementIds = [];
       var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: todayStr(), customerId: c.id, customerName: c.name,
         lines: lines.map(function(l){ return { itemId: (deduct && l.item) ? l.item.id : "", name: l.name, qty: l.qty, rate: l.rate, cost: l.item ? num(l.item.purchasePrice) : 0 }; }),
-        subtotal: grand, discount: 0, tax: 0, total: grand, paid: 0, currency: partyCur(c), rate: partyRate(c),
-        method:"cash", payType:"credit" };
+        subtotal: grand, discount: disc, tax: taxAmt, total: finalTotal,
+        paid: payMethod==="credit" ? 0 : finalTotal, currency: partyCur(c), rate: partyRate(c),
+        method: payMethod==="bank" ? "bank" : "cash",
+        payType: payMethod==="bank" ? "card" : payMethod };
       DB.bills.push(bill);
       if(deduct) lines.forEach(function(l){
         if(!l.item) return;
@@ -5387,48 +5701,176 @@ function aiBillCommand(cmd){
       var lineTxt = lines.map(function(l){
         return "• "+esc(l.name)+" "+l.qty+" × "+money(l.rate, partyCur(c))+" = <b>"+money(l.total, partyCur(c))+"</b>";
       }).join("<br>");
-      aiSay(t("aiDone")+" "+aiTpl("aiBillDone", { no: bill.no, name: esc(c.name), amt: money(grand, partyCur(c)) })+
+      aiSay(aiT("aiDone")+" "+aiTpl("aiBillDone", { no: bill.no, name: esc(c.name), amt: money(finalTotal, partyCur(c)) })+
             "<br>"+lineTxt+(spokenNote ? "<br>"+spokenNote : "")+
-            "<br>"+t("aiNewBal")+": <b>"+aiBalText(customerBalance(c), partyCur(c))+"</b>",
-        { actions: [t("aiPrintBtn"), t("aiBillWaBtn")],
+            "<br>"+aiT("aiNewBal")+": <b>"+aiBalText(customerBalance(c), partyCur(c))+"</b>",
+        { actions: [aiT("aiPrintBtn"), aiT("aiBillWaBtn")],
           actionHandlers: [function(){ billPDF(bill); }, function(){ billWhatsApp(bill); }],
           undo: { kind:"bill", billId: bill.id, movementIds: movementIds, customerId: c.id,
                   createdCustomerId: (createdCustomer || cmd._createdCust) ? c.id : null } });
       if(cmd.print) aiPrintBill(bill);
       else if(cmd.whatsapp) aiWhatsAppBill(bill);
     }
+    var payWord = payMethod==="bank" ? aiT("aiPayBank") : (payMethod==="cash" ? aiT("aiPayCash") : aiT("aiPayCredit"));
+    var lineRb = lines.map(function(l){
+      return "• "+esc(l.name)+" "+l.qty+" × "+money(l.rate, partyCur(c))+" = "+money(l.total, partyCur(c));
+    }).join("<br>");
+    function confirmBill(deduct){
+      aiConfirm(lineRb+"<br>"+aiTpl("aiBillTotalIs", { amt: money(finalTotal, partyCur(c)) })+"<br>"+
+          aiTpl("aiRbBill", { name: esc(c.name), amt: money(finalTotal, partyCur(c)), pay: payWord }),
+        null, "bill|"+c.id+"|"+finalTotal+"|"+lines.map(function(l){ return l.name+"x"+l.qty; }).join(","),
+        function(){ createBill(deduct); },
+        function(){ if(createdCustomer || cmd._createdCust) aiRemoveCreatedParty("customer", c); aiSay(aiT("aiCancelled")); });
+    }
     var short = lines.filter(function(l){ return l.item && itemQty(l.item) < l.qty; })[0];
     if(short){
       aiAskChoices(aiTpl("aiBillNoStockQ", { qty: itemQty(short.item), name: esc(short.item.name) }),
-        [t("aiBillNoStockYes"), t("aiCancelWord")],
-        [function(){ createBill(false); }, function(){ aiSay(t("aiNothing")); }]);
+        [aiT("aiBillNoStockYes"), aiT("aiCancelWord")],
+        [function(){ confirmBill(false); }, function(){ aiSay(aiT("aiNothing")); }]);
       return;
     }
-    createBill(true);
+    confirmBill(true);
   });
+}
+function aiPurchaseFlow(cmd){
+  /* Slot-filling: item -> qty -> rate -> supplier -> read-back confirm. */
+  if(!cmd.itemName){
+    aiSay(aiT("aiAskPurchaseItem")); aiSetState("NEEDS_CLARIFICATION");
+    aiAwait = { kind:"purchaseSlot", cmd:cmd, field:"itemName" }; return;
+  }
+  if(!(cmd.qty>0)){
+    aiSay(aiT("aiAskPurchaseQty")); aiSetState("NEEDS_CLARIFICATION");
+    aiAwait = { kind:"purchaseSlot", cmd:cmd, field:"qty" }; return;
+  }
+  if(!(cmd.rate>0)){
+    aiSay(aiTpl("aiAskPurchaseRate", { item: esc(aiTitleCase(cmd.itemName)) }));
+    aiSetState("NEEDS_CLARIFICATION");
+    aiAwait = { kind:"purchaseSlot", cmd:cmd, field:"rate" }; return;
+  }
+  var supCmd = { intent:"purchase", name: cmd.supplierName||"" };
+  function withSup(s, createdSupplier){
+    var total = Math.round(cmd.qty*cmd.rate*100)/100;
+    aiConfirm(aiTpl("aiRbPurchase", { name: esc(s.name), item: esc(aiTitleCase(cmd.itemName)),
+        qty: cmd.qty, rate: money(cmd.rate), amt: money(total) }),
+      null, "purchase|"+s.id+"|"+cmd.itemName.toLowerCase()+"|"+cmd.qty+"|"+cmd.rate,
+      function(){
+        var it = aiMatchStrict(DB.items, cmd.itemName)[0] || aiMatchIn(DB.items, cmd.itemName)[0];
+        var createdItem = false;
+        if(!it){
+          if(limitReached("items")){ aiSay(aiT("aiLimit")); return; }
+          it = { id: uid("i"), name: aiTitleCase(cmd.itemName), sku:"", openingQty:0,
+                 purchasePrice: cmd.rate, sellingPrice:0, minLevel:5, expiry:"" };
+          DB.items.push(it); createdItem = true;
+        }
+        var pur = { id: uid("pu"), ts: Date.now(), no: DB.seq.purchase++, date: todayStr(),
+          supplierId: s.id, supplierName: s.name,
+          lines: [{ itemId: it.id, name: it.name, qty: cmd.qty, rate: cmd.rate }],
+          total: total, paid: 0, method: cmd.method||"cash" };
+        DB.purchases.push(pur);
+        var mv = { id: uid("m"), ts: Date.now(), itemId: it.id, date: pur.date, delta: +cmd.qty,
+          note: "📦 Purchase #"+pur.no, who: s.name, ref: "Purchase #"+pur.no };
+        DB.movements.push(mv);
+        if(cmd.rate>0) it.purchasePrice = cmd.rate;
+        aiLastSupplierId = s.id; aiLastItemId = it.id;
+        aiRefresh();
+        aiSay(aiT("aiDone")+" "+aiTpl("aiPurchaseDone", { no: pur.no, name: esc(s.name), amt: money(total) })+
+              "<br>"+aiT("aiNewBal")+": <b>"+money(Math.abs(supplierBalance(s)), partyCur(s))+" ("+t("dena")+")</b>",
+          { undo: { kind:"purchase", purchaseId: pur.id, movementId: mv.id, itemId: it.id,
+                    createdItemId: createdItem ? it.id : null,
+                    createdSupplierId: createdSupplier ? s.id : null, supplierId: s.id } });
+      },
+      function(){ if(createdSupplier) aiRemoveCreatedParty("supplier", s); aiSay(aiT("aiCancelled")); });
+  }
+  if(!cmd.supplierName){
+    aiSay(aiT("aiAskSuppPurchase")); aiSetState("NEEDS_CLARIFICATION");
+    aiAwait = { kind:"purchaseSlot", cmd:cmd, field:"supplierName" }; return;
+  }
+  aiWithSupplier(supCmd, withSup);
+}
+function aiLedgerAnswer(kind, party){
+  var isC = kind==="customer";
+  var bal = isC ? customerBalance(party) : supplierBalance(party);
+  var rows = partyHistory(kind, party.id).slice(-10);
+  var run = 0;
+  var all = partyHistory(kind, party.id);
+  var lines = rows.map(function(r){
+    return "• "+esc(r.date)+" "+esc(r.label)+" — <b>"+money(r.amount, partyCur(party))+"</b>";
+  }).join("<br>");
+  aiSay("📕 <b>"+aiTpl("aiLedgerOf", { name: esc(party.name) })+"</b><br>"+
+        (lines || aiT("aiNoSalesYet"))+"<br>"+aiT("aiBalIs")+" <b>"+aiBalText(bal, partyCur(party))+"</b>",
+    { actions: [aiT("aiOpenKhata")],
+      actionHandlers: [function(){ closeSheet(); openParty(party.id, kind); renderParty(); }],
+      speakText: party.name+" "+aiT("aiBalIs")+" "+Math.round(Math.abs(bal)) });
+  aiSetState("SUCCESS");
 }
 function aiDispatch(cmd){
   var today = todayStr();
+  cmd.structured = aiStructured(cmd);
+  if(cmd.intent==="bestSelling"){
+    var agg = {};
+    DB.bills.forEach(function(b){ (b.lines||[]).forEach(function(l){
+      if(!agg[l.name]) agg[l.name] = { qty:0, amt:0 };
+      agg[l.name].qty += num(l.qty); agg[l.name].amt += num(l.qty)*num(l.rate);
+    }); });
+    var top = Object.keys(agg).sort(function(a,b){ return agg[b].qty-agg[a].qty; }).slice(0,5);
+    if(!top.length){ aiSay("📊 "+aiT("aiNoSalesYet")); aiSetState("SUCCESS"); return; }
+    aiSay("📊 <b>"+aiT("aiBestSelling")+"</b><br>"+top.map(function(n,i){
+      return (i+1)+". "+esc(n)+" — "+agg[n].qty+" × · <b>"+money(agg[n].amt)+"</b>";
+    }).join("<br>"), { speakText: aiT("aiBestSelling")+": "+top[0] });
+    aiSetState("SUCCESS"); return;
+  }
+  if(cmd.intent==="customerLedger"){
+    aiWithCustomer(cmd, function(c){ aiLedgerAnswer("customer", c); }, { noCreate:true });
+    return;
+  }
+  if(cmd.intent==="supplierLedger"){
+    if(!cmd.name){ aiSay(aiT("aiAskSuppName")); aiAwait = { kind:"nameFor", cmd:cmd, party:"supplier", cb:function(s2){ aiLedgerAnswer("supplier", s2); } }; return; }
+    var sms = aiMatchStrict(DB.suppliers, cmd.name);
+    if(sms.length===1){ aiLedgerAnswer("supplier", sms[0]); return; }
+    if(sms.length>1){
+      aiAskChoices(aiT("aiWhichSupp"), sms.map(function(x){ return x.name; }),
+        sms.map(function(x){ return function(){ aiLedgerAnswer("supplier", x); }; }));
+      return;
+    }
+    aiSay(aiTpl("aiCustNotFound", { name: esc(aiTitleCase(cmd.name)) })); return;
+  }
+  if(cmd.intent==="searchCustomer"){
+    var found = cmd.name ? aiMatchIn(DB.customers, cmd.name) : [];
+    if(!found.length){ aiSay(aiTpl("aiCustNotFound", { name: esc(aiTitleCase(cmd.name||"")) })); return; }
+    aiSay("🔎 "+aiT("aiSearchFound")+":<br>"+found.slice(0,5).map(function(c){
+      return "• "+esc(c.name)+" — <b>"+aiBalText(customerBalance(c), partyCur(c))+"</b>";
+    }).join("<br>"), { speakText: aiT("aiSearchFound")+" "+found[0].name });
+    aiSetState("SUCCESS"); return;
+  }
+  if(cmd.intent==="searchProduct"){
+    var fitems = cmd.name ? aiMatchIn(DB.items, cmd.name) : [];
+    if(!fitems.length){ aiSay(aiTpl("aiItemNotFound", { name: esc(aiTitleCase(cmd.name||"")) })); return; }
+    aiSay("🔎 "+aiT("aiSearchFound")+":<br>"+fitems.slice(0,5).map(function(it){
+      return "• "+esc(it.name)+" — "+itemQty(it)+" "+t("qty")+" · "+money(it.sellingPrice);
+    }).join("<br>"), { speakText: aiT("aiSearchFound")+" "+fitems[0].name+" "+itemQty(fitems[0]) });
+    aiSetState("SUCCESS"); return;
+  }
+  if(cmd.intent==="purchase"){ aiPurchaseFlow(cmd); return; }
   if(cmd.intent==="dashQ"){ aiDashAnswer(cmd); return; }
   if(cmd.intent==="todayCollection"){
     var sum = 0;
     DB.entries.forEach(function(e){ if(e.date===today && e.type==="payment" && e.partyType==="customer") sum += toShop(e.amount, e.currency, e.rate); });
     DB.bills.forEach(function(b){ if(b.date===today) sum += toShop(b.paid, b.currency, b.rate); });
-    aiSay("💵 "+t("aiTodayColl")+": <b>"+money(sum)+"</b>",
-      { speakText: t("aiTodayColl")+" "+Math.round(sum) });
+    aiSay("💵 "+aiT("aiTodayColl")+": <b>"+money(sum)+"</b>",
+      { speakText: aiT("aiTodayColl")+" "+Math.round(sum) });
     return;
   }
   if(cmd.intent==="todaySale"){
     var P0 = periodTotals("today");
-    aiSay("🧾 "+t("aiTodaySale")+": <b>"+money(P0.sales)+"</b>",
-      { speakText: t("aiTodaySale")+" "+Math.round(P0.sales) });
+    aiSay("🧾 "+aiT("aiTodaySale")+": <b>"+money(P0.sales)+"</b>",
+      { speakText: aiT("aiTodaySale")+" "+Math.round(P0.sales) });
     return;
   }
   if(cmd.intent==="profit"){
     var profit, lbl;
-    if(cmd.period==="today"){ var Pt = periodTotals("today"); profit = Pt.sales - Pt.cogs - Pt.exp; lbl = t("aiProfitToday"); }
-    else if(cmd.period==="all"){ profit = profitCalc("all").profit; lbl = t("aiProfitAll"); }
-    else { profit = profitCalc(monthKeyOf(today)).profit; lbl = t("aiProfitMonth"); }
+    if(cmd.period==="today"){ var Pt = periodTotals("today"); profit = Pt.sales - Pt.cogs - Pt.exp; lbl = aiT("aiProfitToday"); }
+    else if(cmd.period==="all"){ profit = profitCalc("all").profit; lbl = aiT("aiProfitAll"); }
+    else { profit = profitCalc(monthKeyOf(today)).profit; lbl = aiT("aiProfitMonth"); }
     aiSay("📈 "+lbl+": <b>"+money(profit)+"</b>", { speakText: lbl+" "+Math.round(profit) });
     return;
   }
@@ -5445,28 +5887,28 @@ function aiDispatch(cmd){
       return "• "+esc(x.c.name)+" — <b>"+money(x.bal, partyCur(x.c))+"</b>";
     }).join("<br>");
     aiSay("💰 "+t("collectionTotal")+": <b>"+money(total)+"</b><br>"+lines,
-      { actions: [t("aiOpenColl")],
+      { actions: [aiT("aiOpenColl")],
         actionHandlers: [function(){ closeSheet(); go("more"); showSub("collection"); }],
         speakText: t("collectionTotal")+" "+Math.round(total) });
     return;
   }
   if(cmd.intent==="addCustomer"){
     if(!cmd.name){
-      aiSay(t("aiAskName"));
+      aiSay(aiT("aiAskName"));
       aiAwait = { kind:"nameFor", cmd: cmd, party:"addCustomer" };
       return;
     }
     var dup = aiMatchCustomers(cmd.name);
     if(dup.length===1){
       aiLastCustomerId = dup[0].id;
-      aiSay("👤 "+esc(dup[0].name)+" — "+t("aiAlreadyCust")+". "+t("aiBalIs")+" <b>"+aiBalText(customerBalance(dup[0]), partyCur(dup[0]))+"</b>");
+      aiSay("👤 "+esc(dup[0].name)+" — "+aiT("aiAlreadyCust")+". "+aiT("aiBalIs")+" <b>"+aiBalText(customerBalance(dup[0]), partyCur(dup[0]))+"</b>");
       return;
     }
-    if(limitReached("customers")){ aiSay(t("aiLimit")); return; }
+    if(limitReached("customers")){ aiSay(aiT("aiLimit")); return; }
     var nc = aiCreateCustomer(aiTitleCase(cmd.name), cmd.phone||"");
     aiRefresh();
-    aiSay(t("aiDone")+" "+aiTpl("aiCustDone", { name: esc(nc.name) })+(nc.phone ? " 📱 "+esc(nc.phone) : ""),
-      { actions: [t("aiRenameBtn")], actionHandlers: [function(){ aiAskRename(nc); }],
+    aiSay(aiT("aiDone")+" "+aiTpl("aiCustDone", { name: esc(nc.name) })+(nc.phone ? " 📱 "+esc(nc.phone) : ""),
+      { actions: [aiT("aiRenameBtn")], actionHandlers: [function(){ aiAskRename(nc); }],
         undo: { kind:"customer", customerId: nc.id } });
     return;
   }
@@ -5475,8 +5917,8 @@ function aiDispatch(cmd){
       var bal = customerBalance(c);
       var undoOpt = createdCustomer ? { undo: { kind:"customer", customerId: c.id } } : {};
       if(cmd.intent==="openCustomer"){
-        aiSay("👤 "+esc(c.name)+" "+t("aiBalIs")+" <b>"+aiBalText(bal, partyCur(c))+"</b>",
-          Object.assign({ actions: [t("aiOpenKhata")],
+        aiSay("👤 "+esc(c.name)+" "+aiT("aiBalIs")+" <b>"+aiBalText(bal, partyCur(c))+"</b>",
+          Object.assign({ actions: [aiT("aiOpenKhata")],
             actionHandlers: [function(){ closeSheet(); openParty(c.id, "customer"); renderParty(); }] }, undoOpt));
         return;
       }
@@ -5486,12 +5928,12 @@ function aiDispatch(cmd){
           return;
         }
         aiSay("🔔 "+esc(c.name)+" se <b>"+money(bal, partyCur(c))+"</b> "+t("lena")+" hai.",
-          Object.assign({ actions: [t("aiReminderBtn")],
+          Object.assign({ actions: [aiT("aiReminderBtn")],
             actionHandlers: [function(){ reminderWhatsApp(c, customerBalance(c)); }] }, undoOpt));
         return;
       }
-      aiSay("👤 "+esc(c.name)+" "+t("aiBalIs")+" <b>"+aiBalText(bal, partyCur(c))+"</b>",
-        Object.assign({ speakText: c.name+" "+t("aiBalIs")+" "+Math.round(Math.abs(bal)) }, undoOpt));
+      aiSay("👤 "+esc(c.name)+" "+aiT("aiBalIs")+" <b>"+aiBalText(bal, partyCur(c))+"</b>",
+        Object.assign({ speakText: c.name+" "+aiT("aiBalIs")+" "+Math.round(Math.abs(bal)) }, undoOpt));
     });
     return;
   }
@@ -5509,7 +5951,7 @@ function aiDispatch(cmd){
         note:"🎙️ Bol Kar Hisaab stock kam", who:"", ref:"Bol Kar Hisaab" };
       DB.movements.push(mv);
       aiRefresh();
-      aiSay(t("aiDone")+" "+aiTpl("aiStockReduceDone", { name: esc(it.name), qty: cmd.qty, total: itemQty(it) }),
+      aiSay(aiT("aiDone")+" "+aiTpl("aiStockReduceDone", { name: esc(it.name), qty: cmd.qty, total: itemQty(it) }),
         { undo: { kind:"stock", movementId: mv.id, itemId: it.id } });
     }, { noCreate:true });
     return;
@@ -5520,14 +5962,14 @@ function aiDispatch(cmd){
       var old = num(it.sellingPrice);
       it.sellingPrice = cmd.amount;
       aiRefresh();
-      aiSay(t("aiDone")+" "+aiTpl("aiRateDone", { name: esc(it.name), amt: money(cmd.amount) }),
+      aiSay(aiT("aiDone")+" "+aiTpl("aiRateDone", { name: esc(it.name), amt: money(cmd.amount) }),
         { undo: { kind:"rate", itemId: it.id, oldRate: old } });
     }, { noCreate:true });
     return;
   }
   if(cmd.intent==="stockQty"){
     aiWithItem(cmd, function(it){
-      aiSay("📦 "+esc(it.name)+" — "+t("aiStockQtyIs")+": <b>"+itemQty(it)+" "+t("qty")+"</b>",
+      aiSay("📦 "+esc(it.name)+" — "+aiT("aiStockQtyIs")+": <b>"+itemQty(it)+" "+t("qty")+"</b>",
         { speakText: it.name+" "+itemQty(it) });
     }, { noCreate:true });
     return;
@@ -5539,7 +5981,7 @@ function aiDispatch(cmd){
         note:"🎙️ Bol Kar Hisaab stock add", who:"", ref:"Bol Kar Hisaab" };
       DB.movements.push(mv);
       aiRefresh();
-      aiSay(t("aiDone")+" "+aiTpl("aiStockDone", { name: esc(it.name), qty: cmd.qty, total: itemQty(it) }),
+      aiSay(aiT("aiDone")+" "+aiTpl("aiStockDone", { name: esc(it.name), qty: cmd.qty, total: itemQty(it) }),
         { undo: { kind:"stock", movementId: mv.id, itemId: it.id, createdItemId: createdItem ? it.id : null } });
     });
     return;
@@ -5547,31 +5989,42 @@ function aiDispatch(cmd){
   if(cmd.intent==="expense"){
     if(!(cmd.amount>0)){ aiAskAmount(cmd, "amount"); return; }
     var cat = aiExpenseCategory(cmd.name);
-    var ex = { id: uid("x"), ts: Date.now(), date: today, category: cat, amount: cmd.amount, method:"cash", note:"Bol Kar Hisaab" };
-    DB.expenses.push(ex);
-    aiRefresh();
-    aiSay(t("aiDone")+" "+aiTpl("aiExpenseDone", { cat: esc(cat), amt: money(cmd.amount) }),
-      { undo: { kind:"expense", expenseId: ex.id } });
+    aiConfirm(aiTpl("aiRbExpense", { cat: esc(cat), amt: money(cmd.amount), method: aiMethodWord(cmd.method) }),
+      null, "expense|"+cat+"|"+cmd.amount,
+      function(){
+        var ex = { id: uid("x"), ts: Date.now(), date: today, category: cat, amount: cmd.amount, method: cmd.method||"cash", note:"Bol Kar Hisaab" };
+        DB.expenses.push(ex);
+        aiRefresh();
+        aiSay(aiT("aiDone")+" "+aiTpl("aiExpenseDone", { cat: esc(cat), amt: money(cmd.amount) }),
+          { undo: { kind:"expense", expenseId: ex.id } });
+      });
     return;
   }
   if(cmd.intent==="daySale"){
     if(!(cmd.amount>0)){ aiAskAmount(cmd, "amount"); return; }
-    var se = { id: uid("e"), ts: Date.now(), date: today, type:"sale", partyType:"", partyId:"", amount: cmd.amount, method:"cash", note:"Bol Kar Hisaab" };
-    DB.entries.push(se);
-    aiRefresh();
-    aiSay(t("aiDone")+" "+aiTpl("aiSaleDone", { amt: money(cmd.amount) }),
-      { undo: { kind:"entry", entryId: se.id } });
+    aiConfirm(aiTpl("aiRbDaySale", { amt: money(cmd.amount) }), null, "daysale|"+cmd.amount,
+      function(){
+        var se = { id: uid("e"), ts: Date.now(), date: today, type:"sale", partyType:"", partyId:"", amount: cmd.amount, method: cmd.method||"cash", note:"Bol Kar Hisaab" };
+        DB.entries.push(se);
+        aiRefresh();
+        aiSay(aiT("aiDone")+" "+aiTpl("aiSaleDone", { amt: money(cmd.amount) }),
+          { undo: { kind:"entry", entryId: se.id } });
+      });
     return;
   }
   if(cmd.intent==="supplierPayment" || cmd.intent==="supplierUdhaar"){
     if(!(cmd.amount>0)){ aiAskAmount(cmd, "amount"); return; }
     aiWithSupplier(cmd, function(s, createdSupplier){
-      aiSaveSupplierEntry(cmd.intent, s, cmd.amount, createdSupplier);
+      var rbKey = cmd.intent==="supplierPayment" ? "aiRbSuppPay" : "aiRbSuppUdhar";
+      aiConfirm(aiTpl(rbKey, { name: esc(s.name), amt: money(cmd.amount, partyCur(s)) }),
+        null, cmd.intent+"|"+s.id+"|"+cmd.amount,
+        function(){ aiSaveSupplierEntry(cmd.intent, s, cmd.amount, createdSupplier, cmd.method); },
+        function(){ if(createdSupplier) aiRemoveCreatedParty("supplier", s); aiSay(aiT("aiCancelled")); });
     });
     return;
   }
   if(cmd.intent==="direction"){
-    aiAskChoices(t("aiDirectionQ"), [t("aiWasoolWord"), t("aiUdhaarWord")], [
+    aiAskChoices(aiT("aiDirectionQ"), [aiT("aiWasoolWord"), aiT("aiUdhaarWord")], [
       function(){ aiDispatch({ intent:"payment", name: cmd.name, amount: cmd.amount }); },
       function(){ aiDispatch({ intent:"udhaar", name: cmd.name, amount: cmd.amount }); }
     ]);
@@ -5584,16 +6037,25 @@ function aiDispatch(cmd){
       var sups = aiMatchIn(DB.suppliers, cmd.name);
       if(sups.length===1){
         aiLastSupplierId = sups[0].id;
-        aiSaveSupplierEntry(cmd.intent==="payment" ? "supplierUdhaar" : "supplierPayment", sups[0], cmd.amount, false);
+        var sKind2 = cmd.intent==="payment" ? "supplierUdhaar" : "supplierPayment";
+        aiConfirm(aiTpl(sKind2==="supplierPayment" ? "aiRbSuppPay" : "aiRbSuppUdhar",
+            { name: esc(sups[0].name), amt: money(cmd.amount, partyCur(sups[0])) }),
+          null, sKind2+"|"+sups[0].id+"|"+cmd.amount,
+          function(){ aiSaveSupplierEntry(sKind2, sups[0], cmd.amount, false, cmd.method); });
         return;
       }
     }
     aiWithCustomer(cmd, function(c, createdCustomer){
-      aiSaveCustomerEntry(cmd.intent, c, cmd.amount, createdCustomer);
+      aiConfirm(aiTpl(cmd.intent==="payment" ? "aiRbPayment" : "aiRbUdhaar",
+          { name: esc(c.name), amt: money(cmd.amount, partyCur(c)) }),
+        null, cmd.intent+"|"+c.id+"|"+cmd.amount,
+        function(){ aiSaveCustomerEntry(cmd.intent, c, cmd.amount, createdCustomer, cmd.method); },
+        function(){ if(createdCustomer) aiRemoveCreatedParty("customer", c); aiSay(aiT("aiCancelled")); });
     });
     return;
   }
-  aiSay(t("aiNoUnderstand"));
+  aiSetState("ERROR");
+  aiSay(aiT("aiNoUnderstand"));
 }
 function aiHandleAwait(raw){
   if(!aiAwait) return false;
@@ -5602,14 +6064,14 @@ function aiHandleAwait(raw){
   if(aw.kind==="fixPartyName" || aw.kind==="renameParty"){
     var fixed = aiTitleCase(String(raw||"").trim());
     aiAwait = null;
-    if(!fixed){ aiSay(t("aiNothing")); return true; }
+    if(!fixed){ aiSay(aiT("aiNothing")); return true; }
     if(aw.kind==="fixPartyName"){ aw.onFixedName(fixed); return true; }
     var party = DB.customers.concat(DB.suppliers).filter(function(x){ return x.id===aw.partyId; })[0];
     if(party){ party.name = fixed; aiRefresh(); aiSay(aiTpl("aiRenamed", { name: esc(fixed) })); }
     return true;
   }
-  if(aw.kind==="yesno"){
-    if(/^(haan|han|yes|ji|theek|kar do|bana do|bana dein)/.test(text)){
+  if(aw.kind==="confirm" || aw.kind==="yesno"){
+    if(/^(haan|han|yes|ji|theek|kar do|bana do|bana dein|save|ok|naعم|نعم)/.test(text) || /\b(save karo|save kar do)\b/.test(text)){
       aiAwait = null;
       var m1 = aiChat.filter(function(x){ return x.id===aw.msgId; })[0];
       if(m1) m1.choiceUsed = true;
@@ -5617,12 +6079,12 @@ function aiHandleAwait(raw){
       aw.onYes();
       return true;
     }
-    if(/^(nahi|nahin|no|mat|rehne do)/.test(text)){
+    if(/^(nahi|nahin|no|mat|rehne do|cancel|لا)/.test(text)){
       aiAwait = null;
       var m2 = aiChat.filter(function(x){ return x.id===aw.msgId; })[0];
       if(m2) m2.choiceUsed = true;
       aiRenderChat();
-      if(aw.onNo) aw.onNo(); else aiSay(t("aiNothing"));
+      if(aw.onNo) aw.onNo(); else aiSay(aiT("aiNothing"));
       return true;
     }
     aiAwait = null;
@@ -5643,6 +6105,84 @@ function aiHandleAwait(raw){
     aiAwait = null;
     return false;
   }
+  if(aw.kind==="billSlot"){
+    var bamt = aiParseAmount(text);
+    if(aw.stage==="item"){
+      var cand = aiCandidateName(bamt.rest);
+      if(bamt.amount>0 && !cand){
+        /* bare amount = bill total (old flow) */
+        aiAwait = null;
+        var cmdB = aw.cmd; cmdB.name = aw.customer.name; cmdB.nums = [1, bamt.amount];
+        cmdB.text = "bill "+aw.customer.name.toLowerCase()+" "+bamt.amount;
+        aiBillCommand(cmdB); return true;
+      }
+      if(!cand){
+        aw.fails = (aw.fails||0)+1;
+        if(aw.fails>=2){ aiAwait = null; aiSay(aiT("aiNoUnderstand")); return true; }
+        aiSay(aiTpl("aiAskBillItem", { name: esc(aw.customer.name) })); return true;
+      }
+      var qty = bamt.amount>0 ? bamt.amount : 0;
+      var itemObj = aiMatchStrict(DB.items, cand)[0] || aiMatchIn(DB.items, cand)[0] || null;
+      var itemName = itemObj ? itemObj.name : aiTitleCase(cand);
+      if(!qty){
+        aiSay(aiTpl("aiAskBillQty", { item: esc(itemName) }));
+        aiSetState("NEEDS_CLARIFICATION");
+        aiAwait = { kind:"billSlot", stage:"qty", cmd: aw.cmd, customer: aw.customer,
+                    createdCustomer: aw.createdCustomer, itemName: itemName, item: itemObj };
+        return true;
+      }
+      aiSay(aiTpl("aiAskBillPrice", { item: esc(itemName) }));
+      aiSetState("NEEDS_CLARIFICATION");
+      aiAwait = { kind:"billSlot", stage:"price", cmd: aw.cmd, customer: aw.customer,
+                  createdCustomer: aw.createdCustomer, itemName: itemName, item: itemObj, qty: qty };
+      return true;
+    }
+    if(aw.stage==="qty"){
+      if(bamt.amount>0){
+        aiSay(aiTpl("aiAskBillPrice", { item: esc(aw.itemName) }));
+        aiSetState("NEEDS_CLARIFICATION");
+        aiAwait = { kind:"billSlot", stage:"price", cmd: aw.cmd, customer: aw.customer,
+                    createdCustomer: aw.createdCustomer, itemName: aw.itemName, item: aw.item, qty: bamt.amount };
+        return true;
+      }
+      aw.fails = (aw.fails||0)+1;
+      if(aw.fails>=2){ aiAwait = null; aiSay(aiT("aiNoUnderstand")); return true; }
+      aiSay(aiTpl("aiAskBillQty", { item: esc(aw.itemName) })); return true;
+    }
+    if(aw.stage==="price"){
+      if(bamt.amount>0){
+        aiAwait = null;
+        var cmdP = aw.cmd;
+        cmdP.name = aw.customer.name;
+        cmdP.nums = [aw.qty, Math.round(aw.qty*bamt.amount*100)/100];
+        cmdP.text = "bill "+aw.customer.name.toLowerCase()+" "+aw.itemName.toLowerCase()+
+                    " "+aw.qty+" rate "+bamt.amount;
+        aiBillCommand(cmdP); return true;
+      }
+      aw.fails = (aw.fails||0)+1;
+      if(aw.fails>=2){ aiAwait = null; aiSay(aiT("aiNoUnderstand")); return true; }
+      aiSay(aiTpl("aiHeardNoAmt", { heard: esc(String(raw||"").trim()) })); return true;
+    }
+    aiAwait = null; return false;
+  }
+  if(aw.kind==="purchaseSlot"){
+    var pamt2 = aiParseAmount(text);
+    if(aw.field==="qty" || aw.field==="rate"){
+      if(pamt2.amount>0){
+        aiAwait = null; aw.cmd[aw.field] = pamt2.amount; aiPurchaseFlow(aw.cmd); return true;
+      }
+      aw.fails = (aw.fails||0)+1;
+      if(aw.fails>=2){ aiAwait = null; aiSay(aiT("aiNoUnderstand")); return true; }
+      aiSay(aiT("aiAskAmount")); return true;
+    }
+    var pnm = aiCandidateName(text);
+    if(!pnm){
+      aw.fails = (aw.fails||0)+1;
+      if(aw.fails>=2){ aiAwait = null; aiSay(aiT("aiNoUnderstand")); return true; }
+      aiSay(aiT(aw.field==="supplierName" ? "aiAskSuppPurchase" : "aiAskPurchaseItem")); return true;
+    }
+    aiAwait = null; aw.cmd[aw.field] = pnm; aiPurchaseFlow(aw.cmd); return true;
+  }
   if(aw.kind==="amountFor" || aw.kind==="billTotal"){
     var amt = aiParseAmount(text);
     if(amt.amount>0){
@@ -5658,7 +6198,7 @@ function aiHandleAwait(raw){
       return true;
     }
     aw.fails = (aw.fails||0) + 1;
-    if(aw.fails >= 2){ aiAwait = null; aiSay(t("aiNoUnderstand")); return true; }
+    if(aw.fails >= 2){ aiAwait = null; aiSay(aiT("aiNoUnderstand")); return true; }
     aiSay(aiTpl("aiHeardNoAmt", { heard: esc(String(raw||"").trim()) }));
     return true;
   }
@@ -5671,7 +6211,7 @@ function aiHandleAwait(raw){
     var nm = aiCandidateName(text);
     if(!nm){
       aw.fails = (aw.fails||0) + 1;
-      if(aw.fails >= 2){ aiAwait = null; aiSay(t("aiNoUnderstand")); return true; }
+      if(aw.fails >= 2){ aiAwait = null; aiSay(aiT("aiNoUnderstand")); return true; }
       aiSay(t(aw.kind==="itemFor" ? "aiAskItem" : "aiAskName"));
       return true;
     }
@@ -5690,8 +6230,13 @@ function aiHandle(raw, fromVoice){
   raw = String(raw||"").trim();
   if(!raw) return;
   aiUserBubble((fromVoice ? "🎙️ " : "") + raw);
+  aiSetState("PROCESSING");
   if(aiHandleAwait(raw)) return;
-  aiDispatch(aiParseCommand(raw));
+  var cmd = aiParseCommand(raw);
+  cmd.raw = raw;
+  if(!cmd.method) cmd.method = aiMethodOf(aiNorm(raw));
+  cmd.structured = aiStructured(cmd);
+  aiDispatch(cmd);
 }
 function openAssistant(){
   if(isLocked) return;
@@ -5700,24 +6245,40 @@ function openAssistant(){
     if(curParty.type==="supplier") aiLastSupplierId = curParty.id;
   }
   var hasVoice = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  var voiceOpts = aiVoices().filter(function(v){
+      return /^(ur|en|ar|hi|ps)/.test(String(v.lang||""));
+    }).slice(0, 30).map(function(v){
+      return "<option value='"+esc(v.voiceURI)+"'"+(DB.settings.voiceName===v.voiceURI?" selected":"")+">"+esc(v.name)+" ("+esc(v.lang)+")</option>";
+    }).join("");
   openSheet(
-    "<div class='aiChatHead'><h3>🎙️ "+t("aiTitle")+"</h3>"+
-    "<div class='aiHeadBtns'><button class='aiHeadBtn' id='aiSpeakBtn' type='button' aria-label='Spoken reply'>"+(aiSpeakOn?"🔊":"🔇")+"</button>"+
+    "<div class='aiChatHead'><h3>🎙️ "+aiT("aiTitle")+"</h3>"+
+    "<div class='aiHeadBtns'><button class='aiHeadBtn' id='aiClearBtn' type='button' aria-label='Clear'>"+aiT("aiClearChat")+"</button>"+
+    "<button class='aiHeadBtn' id='aiSpeakBtn' type='button' aria-label='Spoken reply'>"+(aiSpeakOn?"🔊":"🔇")+"</button>"+
     "<button class='aiHeadBtn' id='aiCloseBtn' type='button' aria-label='Close'>×</button></div></div>"+
     "<div class='aiChatLog' id='aiChatLog'></div>"+
-    "<div class='aiStatus' id='aiStatus'>"+(hasVoice ? t("aiMicTap") : t("aiNoVoice"))+"</div>"+
-    "<div style='text-align:center;padding:2px 0 0'><select id='aiVoiceLang' class='f' style='width:auto;display:inline-block;padding:6px 10px;font-weight:700'>"+
+    "<div class='aiWave' id='aiWave'><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>"+
+    "<div class='aiStatus' id='aiStatus'>"+(hasVoice ? aiT("aiStIdle") : aiT("aiNoVoice"))+"</div>"+
+    "<div class='aiCtlRow'><select id='aiVoiceLang' class='f'>"+
     "<option value='ur-PK'"+(aiSpeechLang()==="ur-PK"?" selected":"")+">🎙️ اردو / Urdu</option>"+
     "<option value='en-US'"+(aiSpeechLang()==="en-US"?" selected":"")+">🎙️ English</option>"+
-    "<option value='ar-SA'"+(aiSpeechLang()==="ar-SA"?" selected":"")+">🎙️ العربية / Arabic</option></select></div>"+
+    "<option value='ar-SA'"+(aiSpeechLang()==="ar-SA"?" selected":"")+">🎙️ العربية / Arabic</option>"+
+    "<option value='hi-IN'"+(aiSpeechLang()==="hi-IN"?" selected":"")+">🎙️ हिन्दी / Hindi</option>"+
+    "<option value='ps-AF'"+(aiSpeechLang()==="ps-AF"?" selected":"")+">🎙️ پښتو / Pashto</option></select>"+
+    (voiceOpts ? "<select id='aiVoicePick' class='f' aria-label='"+esc(aiT("aiVoicePick"))+"'><option value=''>"+esc(aiT("aiVoicePick"))+"</option>"+voiceOpts+"</select>" : "")+
+    "<select id='aiSpeed' class='f' aria-label='"+esc(aiT("aiSpeed"))+"'>"+
+    "<option value='0.8'"+(num(DB.settings.voiceRate)===0.8?" selected":"")+">0.8×</option>"+
+    "<option value='0.95'"+((!num(DB.settings.voiceRate)||num(DB.settings.voiceRate)===0.95)?" selected":"")+">1×</option>"+
+    "<option value='1.15'"+(num(DB.settings.voiceRate)===1.15?" selected":"")+">1.15×</option></select>"+
+    "<button class='aiCtlBtn' id='aiReplayBtn' type='button'>"+aiT("aiReplay")+"</button>"+
+    "<button class='aiCtlBtn' id='aiStopBtn' type='button'>"+aiT("aiStopWord")+"</button></div>"+
     "<div class='aiComposer'>"+
     "<button class='aiMic' id='aiMicBtn' type='button' aria-label='Mic'>🎙️</button>"+
-    "<div class='aiTypeRow'><input class='f' id='aiInput' placeholder='"+esc(t("aiTypePh"))+"' autocomplete='off' />"+
-    "<button class='btn aiSendBtn' id='aiSendBtn' type='button' aria-label='"+esc(t("aiSend"))+"'>➤</button></div>"+
+    "<div class='aiTypeRow'><input class='f' id='aiInput' placeholder='"+esc(aiT("aiTypePh"))+"' autocomplete='off' />"+
+    "<button class='btn aiSendBtn' id='aiSendBtn' type='button' aria-label='"+esc(aiT("aiSend"))+"'>➤</button></div>"+
     "</div>"
   );
   $("sheet").classList.add("aiSheet");
-  if(!aiChat.length) aiPush("assistant", esc(t("aiGreet")));
+  if(!aiChat.length) aiPush("assistant", esc(aiT("aiGreet")));
   else aiRenderChat();
   $("aiSendBtn").onclick = function(){
     var v = $("aiInput").value;
@@ -5735,6 +6296,16 @@ function openAssistant(){
   };
   $("aiMicBtn").onclick = aiStartVoice;
   $("aiVoiceLang").onchange = function(){ DB.settings.voiceLang = this.value; save(); };
+  var vp = $("aiVoicePick");
+  if(vp) vp.onchange = function(){ DB.settings.voiceName = this.value; save(); aiReplay(); };
+  $("aiSpeed").onchange = function(){ DB.settings.voiceRate = parseFloat(this.value); save(); };
+  $("aiReplayBtn").onclick = aiReplay;
+  $("aiStopBtn").onclick = aiStopSpeaking;
+  $("aiClearBtn").onclick = function(){
+    aiChat = []; aiUndoStore = {}; aiHandlerStore = {}; aiAwait = null;
+    aiPush("assistant", esc(aiT("aiGreet"))); aiSetState("IDLE");
+  };
+  aiSetState("IDLE");
 }
 function aiStopVoice(){ if(aiRec){ try{ aiRec.stop(); }catch(e){} aiRec = null; } }
 function aiSpeechLang(){
@@ -5742,7 +6313,7 @@ function aiSpeechLang(){
      Urdu even when the UI is English. Saved choice wins; default ur-PK,
      Arabic UI defaults to ar-SA. */
   var saved = DB.settings.voiceLang;
-  if(saved==="ur-PK" || saved==="en-US" || saved==="ar-SA") return saved;
+  if(saved==="ur-PK" || saved==="en-US" || saved==="ar-SA" || saved==="hi-IN" || saved==="ps-AF") return saved;
   if((DB.settings.lang||"ru")==="ar") return "ar-SA";
   return "ur-PK";
 }
@@ -5759,44 +6330,27 @@ function aiBestAlternative(result){
   }
   return best;
 }
-function aiStartVoice(){
+/* Single STT plug-in point. Today: browser SpeechRecognition. When a
+   server exists, replace the body with a POST of recorded audio to the
+   server STT endpoint (key stays server-side) and call onText(transcript). */
+function aiTranscribe(onText, onError, onInterim){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var st = $("aiStatus"), mic = $("aiMicBtn");
-  if(!SR){ if(st) st.textContent = t("aiNoVoice"); return; }
-  if(aiRec){ aiStopVoice(); return; }
-  var rec;
-  try{ rec = new SR(); }catch(e){ if(st) st.textContent = t("aiNoVoice"); return; }
-  aiRec = rec;
-  rec.lang = aiSpeechLang();
-  rec.continuous = false;
-  rec.interimResults = true;
-  rec.maxAlternatives = 5;
-  var finalText = "", interimText = "";
-  rec.onstart = function(){ if(mic) mic.classList.add("listening"); if(st) st.textContent = t("aiListening"); };
-  rec.onresult = function(ev){
-    var interim = "";
-    for(var i=ev.resultIndex;i<ev.results.length;i++){
-      if(ev.results[i].isFinal) finalText += aiBestAlternative(ev.results[i]);
-      else interim += ev.results[i][0].transcript;
-    }
-    interimText = interim.trim();
-    var heard = (finalText + interim).trim();
-    if(heard && st) st.textContent = t("aiHeard")+": "+heard;
-  };
-  rec.onerror = function(ev){
-    if(mic) mic.classList.remove("listening");
-    if(st) st.textContent = (ev && (ev.error==="not-allowed" || ev.error==="service-not-allowed")) ? t("aiVoiceDenied") : t("aiVoiceErr");
-  };
-  rec.onend = function(){
-    if(mic) mic.classList.remove("listening");
-    aiRec = null;
-    var heard = (finalText || interimText).trim();
-    if(heard){
-      if(st) st.textContent = t("aiMicTap");
-      aiHandle(heard, true);
-    } else if(st && st.textContent===t("aiListening")) st.textContent = t("aiMicTap");
-  };
-  try{ rec.start(); }catch(e){ aiRec = null; if(st) st.textContent = t("aiVoiceErr"); }
+  if(!SR){ onError("unsupported"); return null; }
+  aiRec = aiTranscribe(
+    function(heard){
+      aiRec = null;
+      if(heard){ aiHandle(heard, true); }
+      else aiSetState("IDLE");
+    },
+    function(err){
+      aiRec = null;
+      if(err==="unsupported"){ aiSetState("ERROR", aiT("aiNoVoice")); }
+      else if(err==="not-allowed" || err==="service-not-allowed"){ aiSetState("ERROR", aiT("aiVoiceDenied")); }
+      else if(err!=="aborted" && err!=="no-speech"){ aiSetState("ERROR", aiT("aiVoiceErr")); }
+    },
+    function(heard){ aiSetState("LISTENING", aiT("aiHeard")+": "+heard); }
+  );
+  if(!aiRec && aiState==="LISTENING") aiSetState("ERROR", aiT("aiNoVoice"));
 }
 $("qaAI").addEventListener("click", openAssistant);
 $("aiFab").addEventListener("click", openAssistant);
