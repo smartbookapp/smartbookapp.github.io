@@ -753,7 +753,7 @@ var L = {
     aiWhichCust:"Which {name}?", aiWhichSupp:"Which supplier?", aiWhichItem:"Which item?",
     aiAskName:"Whose account? Please say the name.", aiAskSuppName:"Which supplier? Please say the name.",
     aiAskAmount:"How much? Please say the amount.", aiAskItem:"Which item? Please say the name.", aiAskQty:"How many? Please say the quantity.",
-    aiNoUnderstand:"I did not understand. Try saying it like this:\n• ‘Sulaman ne 1000 diye’ (Sulaman paid 1000)\n• ‘Ahmed ko 500 udhaar diya’ (gave Ahmed 500 credit)\n• ‘Aaj ki wasooli kitni hai?’ (today’s collection)",
+    aiNoUnderstand:"I did not understand. Try saying it like this:\n• ‘Sami paid 1000’\n• ‘Gave Ahmed 500 credit’\n• ‘How much is Sami balance?’",
     aiCustNotFound:"{name} was not found in your ledger.", aiItemNotFound:"{name} was not found in stock.",
     aiTodayColl:"Today's collection", aiOpenColl:"💰 Open full Collection", aiOpenKhata:"📕 Open ledger",
     aiBalIs:"balance is", aiTodaySale:"Today's sales", aiProfitToday:"Today's profit",
@@ -4525,8 +4525,8 @@ var AI_GARBLE = [
   [/\budhar\b/g," udhaar "], [/\boodhar\b/g," udhaar "], [/\budaar\b/g," udhaar "],
   [/\bpaisa\b/g," paisa "], [/\bpyasa\b/g," paisa "], [/\bdeer\b/g," diye "],
   [/\bthee\b/g," diye "], [/\bkhata\b/g," khata "], [/\bkatha\b/g," khata "],
-  [/\bhazar\b/g," hazaar "], [/\bhazard\b/g," hazaar "], [/\bsemi\b/g," "],
-  [/\bbring\b/g," "], [/\btoday\b/g," aaj "]
+  [/\bhazar\b/g," hazaar "], [/\bhazard\b/g," hazaar "],
+  [/\btoday\b/g," aaj "]
 ];
 function aiNorm(s){
   s = String(s||"").toLowerCase();
@@ -4541,6 +4541,19 @@ function aiNorm(s){
     "خرچہ":" kharcha ","خرچ":" kharch ","نیا":" naya ","کسٹمر":" customer ","نمبر":" number ","سپلائر":" supplier ",
     "بھیج":" bhejo ","بھیجو":" bhejo ","بکری":" bikri ","منافع":" munafa ","بل":" bill ","اسٹاک":" stock ",
     "کھولو":" kholo ","دو":" do ","ایڈ":" add ","لکھ":" likh ","ہاں":" haan ","نہیں":" nahi "};
+  var ar = {"استلمت":" received ","استلم":" received ","تحصيل":" wasool ","دفع لي":" paid ","دفع":" paid ","دفعلي":" paid ",
+    "أخذ بالدين":" took udhaar ","اخذ بالدين":" took udhaar ","بالدين":" udhaar ","دين":" udhaar ","أخذ":" took ","اخذ":" took ",
+    "أعطيت":" gave ","اعطيت":" gave ","عطيت":" gave ","كم رصيد":" kitna balance ","رصيد":" balance ","كم":" kitna ",
+    "على":" ","من":" from ","إلى":" ","الى":" ","ألف":" thousand ","الف":" thousand ","خمسمائة":" five hundred ",
+    "خمسمئة":" five hundred ","مائتين":" two hundred ","مائتان":" two hundred ","مائة":" hundred ","مية":" hundred ",
+    "درهم":" dirham ","ريال":" ","عميل جديد":" new customer ","زبون جديد":" new customer ","عميل":" customer ",
+    "فاتورة":" bill ","مخزون":" stock ","مصروف":" expense ","مصاريف":" expense ","ربح":" profit ","اليوم":" aaj ",
+    "أضف":" add ","اضف":" add ","جديد":" new ","سامي":" sami ","أحمد":" ahmed ","احمد":" ahmed ","محمد":" muhammad ",
+    "علي":" ali ","خالد":" khalid ","عمر":" omar ","يوسف":" yusuf ","حسن":" hassan ","إبراهيم":" ibrahim ",
+    "ابراهيم":" ibrahim ","سلمان":" sulaman ","سليمان":" sulaiman ","راشد":" rashid ","طارق":" tariq ","بلال":" bilal ",
+    "حمزة":" hamza ","عثمان":" usman ","فيصل":" faisal ","ناصر":" nasir ","سالم":" salim ","كريم":" karim ",
+    "وليد":" walid ","ماجد":" majid ","فهد":" fahd ","زياد":" ziyad ","عمران":" imran ","شريف":" sharif "};
+  for(var a in ar) s = s.split(a).join(ar[a]);
   for(var k in ur) s = s.split(k).join(ur[k]);
   AI_GARBLE.forEach(function(g){ s = s.replace(g[0], g[1]); });
   return s.replace(/['’`]/g,"").replace(/\s+/g," ").trim();
@@ -4573,7 +4586,7 @@ function aiParseAmount(text){
   return { amount: 0, rest: text };
 }
 var AI_STOP = {};
-("ke ka ki ko mein me se par per khate khata wasool wasooli karo kar do diya diye di mila mile paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi banao number phone mobile kholo open bill stock kharcha kharch hue hua expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao barha daalo dalo daal dal liya liye li ne is us isne usne woh wo ye yeh uska uske iska iske le gaya gayi laya layi aaya aya de wapas haan nahi ji").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
+("ke ka ki ko mein me se par per khate khata wasool wasooli karo kar do diya diye di mila mile paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi banao number phone mobile kholo open bill stock kharcha kharch hue hua expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao barha daalo dalo daal dal liya liye li ne is us isne usne woh wo ye yeh uska uske iska iske le gaya gayi laya layi aaya aya de wapas haan nahi ji bring brought take taken borrow borrowed paid pay pays collect collected make create for me my i he she they we you sir now just credit debit owes owed much how new yesterday").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
 function aiCandidateName(rest){
   var toks = String(rest||"").replace(/[^a-z\u0600-\u06FF ]/g," ").split(" ").filter(function(w){ return w && !AI_STOP[w]; });
   return toks.join(" ").trim();
@@ -4669,7 +4682,8 @@ function aiParseCommand(raw){
   }
   if(/kul.*(lena|receiv)|total.*(lena|receiv)|kitna lena hai kul/.test(text))
     return { intent:"kulLena" };
-  if(/aaj.*(wasool|collection|mila)|aaj ki collection|today.*(collect|received)|aaj kitna wasool/.test(text))
+  if(/aaj.*(wasool|collection|mila)|aaj ki collection|aaj kitna wasool/.test(text) ||
+     (/(collection|collected)/.test(text) && /aaj/.test(text) && !/from/.test(text)))
     return { intent:"todayCollection" };
   if(/kis kis|kis se lena|collection (dikhao|list|show|kholo)|wasooli list|who owes|lena hai kis/.test(text) ||
      (text.indexOf("collection")>-1 && /(dikhao|show|list|kholo)/.test(text)))
@@ -4717,18 +4731,23 @@ function aiParseCommand(raw){
   if(/khata kholo|kholo|khata dikhao|open/.test(text)){
     return { intent:"openCustomer", name: aiCandidateName(text) };
   }
-  if(/(kitna|kitni).*(lena|baqi|hai)|baqi kitna|how much/.test(text)){
+  if(/(kitna|kitni).*(lena|baqi|hai)|baqi kitna|how much|^kitna /.test(text)){
     if(name && aiMatchIn(DB.items, name).length && !aiMatchCustomers(name).length)
       return { intent:"stockQty", name:name };
     return { intent:"balance", name:name };
   }
   if(/udhaar|udhar|credit/.test(text))
     return { intent:"udhaar", name:name, amount:amt.amount };
-  if(/le gaya|le gayi|liya|liye|took/.test(text))
+  if(/le gaya|le gayi|liya|liye|\btook\b|\btake\b|borrow/.test(text))
     return { intent:"udhaar", name:name, amount:amt.amount };
-  if(/ko .*?(diye|diya)|gave/.test(text))
+  /* "Sami gave 1000" = received; "gave Sami 500" / "I gave Sami" = credit given */
+  if(/\bgave\b/.test(text) && !/^(i|we) gave\b/.test(text) && !/^gave\b/.test(text))
+    return { intent:"payment", name:name, amount:amt.amount };
+  if(/ko .*?(diye|diya)|\bgave\b/.test(text))
     return { intent:"udhaar", name:name, amount:amt.amount };
-  if(/wasool|paisa mila|payment|mila|mile|received|jama|laya|layi|le aaya|de gaya|de gayi|wapas|ne .*?(diye|diya)|aaya|add karo|add kar/.test(text))
+  if(/wasool|paisa mila|payment|mila|mile|received|jama|laya|layi|le aaya|de gaya|de gayi|wapas|ne .*?(diye|diya)|aaya|add karo|add kar|\bpaid\b|\bpay\b|\bbring\b|\bbrought\b|\bcollect(ed)?\b/.test(text))
+    return { intent:"payment", name:name, amount:amt.amount };
+  if(/\bfrom\b/.test(text) && amt.amount>0)
     return { intent:"payment", name:name, amount:amt.amount };
   if(/diye|diya/.test(text))
     return { intent:"payment", name:name, amount:amt.amount };
