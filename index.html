@@ -17,7 +17,7 @@
 <meta property="og:type" content="website" />
 <meta name="theme-color" content="#0284c7" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>Smart Book — Zabi App</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
 <style>
@@ -525,6 +525,10 @@ var L = {
     impFName:"Customer ka naam", impFPhone:"Phone", impFBalance:"Balance (lena hai)", impFDate:"Date", impFAmount:"Rakam", impFType:"Type (udhaar/mila)", impFDebit:"Debit (udhaar diya)", impFCredit:"Credit (paisa mila)", impFNote:"Note",
     impEntriesFound:"entries milin", impNewCustomers:"naye customers banenge", impDupEntries:"pehle se mojood entries (skip)", impEntriesAdded:"entries add huin",
     impXlsxLoading:"Excel file khol raha hoon…", impXlsxFail:"Excel file nahi khuli — internet check karein, ya Excel mein File → Save As → CSV karke wo file dein",
+    impPhotoBtn:"📸 Photo se Transfer (sab se asaan)", impPhotoHelp:"Purane khate ki report ka screenshot ya photo lagayein, app khud naam aur raqam parh lega. Photo saaf ho to result acha aayega. Photo aap ke phone se bahar nahi jati — parhna phone ke andar hota hai, sirf pehli dafa parhne wala program internet se aata hai.",
+    impPhotoReading:"Photo parh raha hai…", impPhotoFail:"Photo nahi parhi gayi — internet check karein (pehli dafa internet lazmi hai), saaf aur seedhi photo lagayein, ya neeche paste wala tareeqa istemal karein",
+    impPhotoNone:"Photo mein koi customer nahi mila — report wali saaf photo lagayein jis mein naam aur raqam saaf dikhai dein",
+    impPhotoCheck:"📸 Photo se ye parha hai — naam/raqam check karke theek kar lein, phir Confirm karein. Galat line 🗑 se hata dein.", impPhotoDel:"line hatayein",
     calcClear:"C", confDelBin:"Delete karein? Ye Recycle Bin mein chala jayega, wahan se restore ho sakta hai."
   },
   en: {
@@ -638,6 +642,10 @@ var L = {
     impFName:"Customer name", impFPhone:"Phone", impFBalance:"Balance (to receive)", impFDate:"Date", impFAmount:"Amount", impFType:"Type (udhaar/mila)", impFDebit:"Debit (gave)", impFCredit:"Credit (received)", impFNote:"Note",
     impEntriesFound:"entries found", impNewCustomers:"new customers will be created", impDupEntries:"entries already exist (skipped)", impEntriesAdded:"entries added",
     impXlsxLoading:"Opening Excel file…", impXlsxFail:"Excel file did not open — check internet, or in Excel use File → Save As → CSV and give that file",
+    impPhotoBtn:"📸 Transfer from Photo (easiest)", impPhotoHelp:"Attach a screenshot or photo of your old khata report — the app reads names and amounts itself. A clear photo gives a better result. The photo never leaves your phone — reading happens on the phone; only the reading program downloads the first time.",
+    impPhotoReading:"Reading photo…", impPhotoFail:"Could not read the photo — check internet (needed the first time), use a clear straight photo, or use the paste method below",
+    impPhotoNone:"No customers found in the photo — attach a clear report photo where names and amounts are visible",
+    impPhotoCheck:"📸 This is what the photo read — check and fix names/amounts, then Confirm. Remove wrong lines with 🗑.", impPhotoDel:"remove line",
     calcClear:"C", confDelBin:"Delete? It will go to the Recycle Bin, where it can be restored."
   }
 };
@@ -2777,6 +2785,7 @@ function renderCollection(){
 /* ================= PURANA KHATA TRANSFER (DigiKhata / Khatabook / Tally / Excel se) ================= */
 var importRows = null, importBadLines = 0, importResultMsg = "";
 var impMode = "customers", impGrid = null, impMap = null, impBadReasons = [];
+var impFromPhoto = false, impPhotoStatus = "";
 function parseCsvLine(line){
   var out = [], cur = "", q = false;
   for(var i=0;i<line.length;i++){
@@ -2964,14 +2973,22 @@ function renderImport(){
     var d = importPreviewData();
     var over = d.room!==Infinity && d.fresh.length > d.room ? d.fresh.length - d.room : 0;
     pv += "<div class='card'><h3 style='margin-top:0'>"+t("importPreview")+"</h3>"+
-      "<div class='listrow'><div class='grow'><div class='nm'>"+d.fresh.length+" "+t("importCount")+"</div><div class='sub'>"+t("importTotalBal")+": "+money(d.totalBal)+"</div>"+
+      "<div class='listrow'><div class='grow'><div class='nm'><span id='impSumCount'>"+d.fresh.length+"</span> "+t("importCount")+"</div><div class='sub'>"+t("importTotalBal")+": <span id='impSumTotal'>"+money(d.totalBal)+"</span></div>"+
       (d.dup?"<div class='sub'>⚠ "+d.dup+" "+t("importDup")+"</div>":"")+
       (importBadLines?"<div class='sub'>⚠ "+importBadLines+" "+t("importBad")+"</div>":"")+
       impBadReasons.map(function(r){ return "<div class='sub'>⚠ "+esc(r)+"</div>"; }).join("")+
       (over?"<div class='sub'>⚠ "+over+" "+t("importLimitSkip")+"</div>":"")+
       "</div></div>"+
-      d.fresh.slice(0,8).map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.name)+"</div><div class='sub'>"+esc(r.phone)+"</div></div><div class='bal'>"+money(r.balance)+"</div></div>"; }).join("")+
-      (d.fresh.length>8?"<p class='sub'>… +"+(d.fresh.length-8)+"</p>":"")+
+      (impFromPhoto
+        ? "<p class='sub'>"+t("impPhotoCheck")+"</p>"+importRows.map(function(r,i){
+            return "<div class='listrow' style='align-items:flex-start'><div class='grow'>"+
+              "<input class='f' data-phname='"+i+"' value='"+esc(r.name)+"' style='margin-bottom:6px' />"+
+              "<input class='f' data-phphone='"+i+"' value='"+esc(r.phone||"")+"' placeholder='Phone' style='margin-bottom:0' /></div>"+
+              "<div style='width:118px'><input class='f' data-phbal='"+i+"' inputmode='decimal' value='"+r.balance+"' style='margin-bottom:6px;text-align:right' />"+
+              "<button class='btn ghost' data-phdel='"+i+"' type='button' style='width:100%;padding:6px'>🗑 "+t("impPhotoDel")+"</button></div></div>";
+          }).join("")
+        : d.fresh.slice(0,8).map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.name)+"</div><div class='sub'>"+esc(r.phone)+"</div></div><div class='bal'>"+money(r.balance)+"</div></div>"; }).join("")+
+          (d.fresh.length>8?"<p class='sub'>… +"+(d.fresh.length-8)+"</p>":""))+
       "<p class='sub'>"+t("importOpeningNote")+"</p>"+
       "<button class='btn block' id='impConfirm' type='button' style='min-height:50px'"+(d.fresh.length?"":" disabled")+">"+t("importConfirm")+" ("+Math.min(d.fresh.length, d.room===Infinity?d.fresh.length:d.room)+")</button></div>";
   }
@@ -2994,6 +3011,10 @@ function renderImport(){
   el.innerHTML = "<h2 class='sec' style='margin-top:0'>"+t("importTitle")+"</h2>"+
     "<div class='card'><p class='sub'>"+t("impGuide")+"</p>"+
     "<p class='sub'>⚠ "+t("impBackupFirst")+" <button class='btn ghost' id='impGoBackup' type='button' style='padding:6px 10px'>"+t("backup")+"</button></p>"+
+    "<button class='btn block' id='impPhotoBtn' type='button' style='min-height:56px;font-size:17px;margin-bottom:8px'>"+t("impPhotoBtn")+"</button>"+
+    "<p class='sub'>"+t("impPhotoHelp")+"</p>"+
+    (impPhotoStatus?"<p class='sub' id='impPhotoStatus' style='font-weight:700'>"+esc(impPhotoStatus)+"</p>":"<p class='sub' id='impPhotoStatus' style='font-weight:700'></p>")+
+    "<input type='file' id='impPhotoFile' accept='image/*' style='display:none' />"+
     "<div class='seg' id='impSeg'><button data-impmode='customers' class='"+(impMode==="customers"?"on":"")+"' type='button'>"+t("impModeCustomers")+"</button>"+
     "<button data-impmode='entries' class='"+(impMode==="entries"?"on":"")+"' type='button'>"+t("impModeEntries")+"</button></div>"+
     "<p class='sub'>"+(impMode==="customers"?t("importHelp"):t("impEntriesHelp"))+"</p>"+
@@ -3005,9 +3026,40 @@ function renderImport(){
     "<input type='file' id='impFile' accept='.csv,.txt,.xlsx,.xls,text/csv,text/plain' style='display:none' /></div>" + pv +
     "<div id='impResult'>"+(importResultMsg?"<div class='card' style='border:2px solid var(--green)'><div class='nm'>"+esc(importResultMsg)+"</div></div>":"")+"</div>";
   el.querySelectorAll("[data-impmode]").forEach(function(b){
-    b.addEventListener("click", function(){ impMode = b.getAttribute("data-impmode"); importRows = null; renderImport(); });
+    b.addEventListener("click", function(){ impMode = b.getAttribute("data-impmode"); importRows = null; impFromPhoto = false; renderImport(); });
   });
   $("impGoBackup").onclick = function(){ showSub("backup"); };
+  $("impPhotoBtn").onclick = function(){ $("impPhotoFile").click(); };
+  $("impPhotoFile").addEventListener("change", function(){
+    var f = this.files && this.files[0]; this.value = "";
+    if(f) impLoadPhoto(f);
+  });
+  if(impFromPhoto && importRows){
+    function phSync(){
+      var d2 = importPreviewData();
+      var sc = $("impSumCount"), st = $("impSumTotal");
+      if(sc) sc.textContent = d2.fresh.length;
+      if(st) st.textContent = money(d2.totalBal);
+      var cf2 = $("impConfirm");
+      if(cf2){ cf2.disabled = !d2.fresh.length;
+        cf2.textContent = t("importConfirm")+" ("+Math.min(d2.fresh.length, d2.room===Infinity?d2.fresh.length:d2.room)+")"; }
+    }
+    el.querySelectorAll("[data-phname]").forEach(function(inp){
+      inp.addEventListener("input", function(){ importRows[+inp.getAttribute("data-phname")].name = inp.value; phSync(); });
+    });
+    el.querySelectorAll("[data-phphone]").forEach(function(inp){
+      inp.addEventListener("input", function(){ importRows[+inp.getAttribute("data-phphone")].phone = inp.value.trim(); });
+    });
+    el.querySelectorAll("[data-phbal]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var v = parseImportBalance(inp.value);
+        importRows[+inp.getAttribute("data-phbal")].balance = (v===null?0:v); phSync();
+      });
+    });
+    el.querySelectorAll("[data-phdel]").forEach(function(b){
+      b.addEventListener("click", function(){ importRows.splice(+b.getAttribute("data-phdel"),1); renderImport(); });
+    });
+  }
   $("impPreviewBtn").onclick = function(){
     var txt = $("impText").value;
     if(!txt.trim()){ toast(t("importNone"), true); return; }
@@ -3042,7 +3094,7 @@ function impLoadText(txt){
   else impMap = { date:0, name:1, amount:2, type:3, note:4 };
   var out = impBuildRows();
   importRows = out.rows; importBadLines = out.bad; impBadReasons = out.reasons;
-  importResultMsg = "";
+  importResultMsg = ""; impFromPhoto = false; impPhotoStatus = "";
   renderImport();
   var ta = $("impText"); if(ta) ta.value = String(txt).slice(0,6000);
 }
@@ -3068,6 +3120,86 @@ function impLoadXlsx(file){
   sc.onload = convert; sc.onerror = fail;
   document.head.appendChild(sc);
 }
+/* ---- Photo se Transfer: screenshot/photo OCR (Tesseract.js, phone ke andar) ---- */
+function parseOcrCustomers(text){
+  var skipRe = /grand\s*total|total\s*(amount|balance)?\s*$|customer\s*list|party\s*(list|report|statement)|ledger\s*report|report\s*generated|no\.?\s*of\s*customer|as\s*of|you'?ll\s*(get|give)|collection|customers?\s*details|details\s*you|digikhata|khatabook|start\s*using|install|smart\s*book|page\s*\d|balance\s*report|outstanding|receivable|payable/i;
+  var headerRe = /^(customers?|details|name|phone|mobile|amount|balance|date|collection|you'?ll\s*(get|give)|total|sr\.?|s\.?no\.?|#)+$/i;
+  var rows = [], pendingName = "";
+  String(text||"").split(/\r?\n/).forEach(function(raw){
+    var line = String(raw||"").replace(/[|]/g," ").replace(/\s+/g," ").trim();
+    if(!line) return;
+    if(skipRe.test(line) || headerRe.test(line.replace(/[^A-Za-z' ]/g," ").replace(/\s+/g," ").trim())){ pendingName = ""; return; }
+    /* tareekh wali line (report ki date) customer nahi */
+    if(/^\d{1,2}[\s\/\-](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{1,2})[\s\/\-]\d{2,4}/i.test(line) && !/[A-Za-z]{3,}\s+\d{3,}/.test(line.replace(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/gi,""))){ pendingName = ""; return; }
+    var phone = "";
+    var pm = line.match(/\+\d{1,3}(?:[\s\-]\d{3,4}){2,3}\b/) || line.match(/\+\d[\d\-]{7,}\d/) || line.match(/\b0\d{3}[\s\-]\d{7}\b/) || line.match(/\b0\d{10}\b/);
+    if(pm){
+      phone = pm[0].replace(/[\s\-]/g,"");
+      if(/^\+92(971\d{9})$/.test(phone)) phone = "+" + phone.slice(3);
+      line = line.replace(pm[0]," ").replace(/\s+/g," ").trim();
+    }
+    var nums = line.match(/\(?-?\d[\d,]*(\.\d+)?\)?/g) || [];
+    var amtTok = nums.length ? nums[nums.length-1] : null;
+    var name = line;
+    if(amtTok) name = line.slice(0, line.lastIndexOf(amtTok)).trim();
+    name = name.replace(/\b(rs\.?|pkr|aed|afn|inr|usd|gbp|sar)\b/gi,"").replace(/[\-–—:;,.]+$/,"").replace(/\s+/g," ").trim();
+    var hasLetters = /[A-Za-z]{2,}/.test(name);
+    if(!amtTok){
+      /* naam agli line par raqam ke saath jur sakta hai (lamba naam do line mein) */
+      if(hasLetters && !phone && name.length <= 40) pendingName = pendingName ? pendingName + " " + name : name;
+      else if(phone) pendingName = "";
+      return;
+    }
+    var bal = parseImportBalance(amtTok);
+    if(bal === null){ pendingName = ""; return; }
+    if(!hasLetters){
+      /* sirf raqam wali line customer nahi — pending naam bhi chor dein */
+      pendingName = ""; return;
+    } else if(pendingName){
+      name = pendingName + " " + name;
+    }
+    pendingName = "";
+    if(skipRe.test(name) || name.length < 2) return;
+    rows.push({ name:name, phone:phone, balance:bal });
+  });
+  return rows;
+}
+function impPhotoSetStatus(msg){
+  impPhotoStatus = msg;
+  var el = $("impPhotoStatus"); if(el) el.textContent = msg;
+}
+function impLoadPhoto(file){
+  function fail(){ impPhotoSetStatus(""); toast(t("impPhotoFail"), true); }
+  function run(){
+    impPhotoSetStatus(t("impPhotoReading")+" 0%");
+    try{
+      window.Tesseract.recognize(file, "eng", {
+        workerPath: "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/worker.min.js",
+        corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0",
+        langPath: "https://tessdata.projectnaptha.com/4.0.0",
+        logger: function(m){
+          if(m && m.status === "recognizing text")
+            impPhotoSetStatus(t("impPhotoReading")+" "+Math.round((m.progress||0)*100)+"%");
+        }
+      }).then(function(res){
+        var rows = parseOcrCustomers(res && res.data ? res.data.text : "");
+        impPhotoSetStatus("");
+        if(!rows.length){ toast(t("impPhotoNone"), true); renderImport(); return; }
+        impMode = "customers"; impGrid = null; impMap = null;
+        importRows = rows; importBadLines = 0; impBadReasons = [];
+        importResultMsg = ""; impFromPhoto = true;
+        renderImport();
+      }).catch(fail);
+    }catch(e){ fail(); }
+  }
+  if(window.Tesseract){ run(); return; }
+  impPhotoSetStatus(t("impPhotoReading"));
+  var sc = document.createElement("script");
+  sc.src = "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/tesseract.min.js";
+  sc.onload = run; sc.onerror = fail;
+  document.head.appendChild(sc);
+}
+
 function doImportCustomers(){
   if(!importRows || !importRows.length) return;
   var d = importPreviewData();
@@ -3083,7 +3215,7 @@ function doImportCustomers(){
     ", "+(d.dup+importBadLines+limitSkip)+" "+t("importSkipped")+
     (limitSkip?" ("+limitSkip+" "+t("importLimitSkip")+")":"")+
     " · "+t("importTotalBal")+": "+money(addedTotal);
-  importRows = null; importBadLines = 0; impGrid = null; importResultMsg = msg;
+  importRows = null; importBadLines = 0; impGrid = null; importResultMsg = msg; impFromPhoto = false; impPhotoStatus = "";
   toast(msg);
   render();
 }
