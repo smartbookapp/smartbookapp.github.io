@@ -9548,13 +9548,14 @@ function gemSelfTestOne(endpointName, wsUrl, token, setupOverride){
       clearTimeout(timer); finish(); };
   });
 }
-function gemMintToken(){
+function gemMintToken(opts){
   var g = gemSettings();
   return sb2EnsureFreshToken().then(function(freshTok){
     return fetch(gemTokenEndpoint(), { method:"POST",
       headers:{ "Content-Type":"application/json", "apikey":SB2_CLOUD.anonKey,
                 "Authorization":"Bearer " + freshTok },
-      body: JSON.stringify({ model:g.model, voice:g.voice }) });
+      body: JSON.stringify({ model:(opts && opts.model) || g.model, voice:g.voice,
+        lock: !(opts && opts.unlock) }) });
   }).then(function(r){
     if(!r.ok) throw new Error("token " + r.status);
     return r.json();
@@ -9579,15 +9580,18 @@ function gemSelfTest(){
     { name:"minimal-setup v1beta", url:GEMINI_CFG.wsBase, setup:minimal },
     { name:"minimal constrained v1beta",
       url:GEMINI_CFG.wsBase.replace("BidiGenerateContent","BidiGenerateContentConstrained"), setup:minimal },
-    { name:"minimal constrained v1alpha",
-      url:GEMINI_CFG.wsBase.replace("v1beta","v1alpha").replace("BidiGenerateContent","BidiGenerateContentConstrained"),
-      setup:minimal }
+    { name:"gemini-4-live minimal v1beta", url:GEMINI_CFG.wsBase, model:"gemini-4-live",
+      setup:{ setup:{ model:"models/gemini-4-live",
+        generationConfig:{ responseModalities:["AUDIO"],
+          speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName:g.voice } } } },
+        sessionResumption:{} } } },
+    { name:"unlocked-token full v1beta", url:GEMINI_CFG.wsBase, setup:null, unlock:true }
   ];
   var chain = Promise.resolve();
   variants.forEach(function(v){
     chain = chain.then(function(){
       if(results.some(function(r){ return r.setupComplete && r.audioParts > 0; })) return null;
-      return gemMintToken().then(function(token){
+      return gemMintToken(v).then(function(token){
         return gemSelfTestOne(v.name, v.url, token, v.setup);
       }).then(function(r){ results.push(r); });
     });
