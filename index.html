@@ -8984,18 +8984,28 @@ function gemTokenEndpoint(){
 function gemConfigured(){ return !!(gemTokenEndpoint() && sb2CloudToken()); }
 function gemOnline(){ return navigator.onLine !== false; }
 var gemState = { status:"idle", ws:null, stream:null, ctx:null, proc:null, src:null,
-  playCtx:null, playQueue:[], playing:[], nextPlayAt:0, resumeHandle:"", lastError:"" };
+  playCtx:null, playQueue:[], playing:[], nextPlayAt:0, resumeHandle:"", lastError:"",
+  inText:"", outText:"", levelTimer:0, setupTimer:0 };
 function gemStatusText(){
   if(!gemOnline()) return "📴 Offline mode — Gemini Live band hai, local voice + likh kar kaam chalega. Nayi entries PENDING SYNC mark hongi.";
   if(!gemConfigured()) return "🎙️ Gemini Live ke liye pehle Google sign-in karein (Cloud / Google wala hissa) — phir Live chalega. Abhi local voice assistant chal raha hai.";
   return "🟢 Gemini Live tayyar hai — male voice (" + gemSettings().voice + "), Urdu + English.";
 }
+var GEM_STATE_LABEL = { idle:"Ready", connecting:"Connecting", live:"Listening",
+  thinking:"Processing", speaking:"Speaking", offline:"Disconnected",
+  error:"Error", "setup-pending":"Sign-in needed" };
 function gemSetStatus(s, detail){
   gemState.status = s;
   var el = document.getElementById("gemStatus");
-  if(el) el.textContent = detail || gemStatusText();
+  if(el) el.textContent = (GEM_STATE_LABEL[s] ? "[" + GEM_STATE_LABEL[s] + "] " : "") +
+    (detail || gemStatusText());
   var btn = document.getElementById("gemLiveBtn");
-  if(btn) btn.textContent = (s==="live"||s==="connecting") ? "⏹ Live band karein" : "🎙️ Gemini Live shuru karein";
+  if(btn) btn.textContent = (s==="live"||s==="connecting"||s==="speaking"||s==="thinking")
+    ? "⏹ Live band karein (Stop)" : "🎙️ Gemini Live shuru karein (Start)";
+  var rb = document.getElementById("gemReconnectBtn");
+  if(rb) rb.style.display = (s==="error" || s==="offline") ? "" : "none";
+  var dot = document.getElementById("gemMicDot");
+  if(dot) dot.textContent = (s==="live"||s==="speaking"||s==="thinking") ? "🔴 Mic ON" : "⚪ Mic OFF";
 }
 
 /* ---------- offline pending-sync queue (persistent, idempotent) ---------- */
@@ -9075,8 +9085,9 @@ window.addEventListener("offline", function(){
 /* ---------- system instruction + tool schemas ---------- */
 function gemSystemInstruction(){
   return "You are Smart Book's professional male business assistant for a shopkeeper. " +
-    "Speak naturally in the language the user uses: Urdu (clear Pakistani pronunciation) or English, " +
-    "and handle Urdu-English mixed sentences. Greet warmly (Assalamualaikum / Wa alaikum assalam), keep answers short and clear, medium speed, warm and confident, never robotic. " +
+    "Speak naturally in the language the user uses: Urdu (clear Pakistani pronunciation), Pashto, or English, " +
+    "and handle mixed Urdu/Pashto/English sentences. If the user speaks Pashto, reply in Pashto. " +
+    "Greet warmly (Assalamualaikum / Wa alaikum assalam), keep answers short and clear, medium speed, warm and confident, never robotic. " +
     "You help with bills/invoices, udhaar (credit), payments received, supplier payments, stock/inventory, purchases, expenses, customer balances and reports. " +
     "CRITICAL RULES: (1) Never invent customer names, prices, quantities, balances or results — every number must come from a tool result. " +
     "(2) Before ANY financial change (bill, payment, credit, expense, purchase, stock), first call the tool WITHOUT confirmed to get the read-back, speak the read-back to the user, and only after the user clearly says yes/haan call again with confirmed=true and the confirmation_id. " +
@@ -9130,8 +9141,7 @@ function gemSetupMessage(){
     generationConfig: {
       responseModalities: ["AUDIO"],
       speechConfig: {
-        voiceConfig: { prebuiltVoiceConfig: { voiceName: g.voice } },
-        languageCode: GEMINI_CFG.languageCode
+        voiceConfig: { prebuiltVoiceConfig: { voiceName: g.voice } }
       }
     },
     systemInstruction: { parts: [{ text: gemSystemInstruction() }] },
@@ -9352,7 +9362,7 @@ function gemStopPlayback(){
   gemState.playing = []; gemState.nextPlayAt = 0;
 }
 function gemHandleMessage(msg){
-  if(msg.setupComplete){ gemSetStatus("live", "🟢 Gemini Live chal raha hai — boliye, Urdu ya English."); return; }
+  if(msg.setupComplete){ clearTimeout(gemState.setupTimer); gemSetStatus("live", "🟢 Gemini Live chal raha hai — boliye, Urdu, Pashto ya English."); return; }
   if(msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.newHandle)
     gemState.resumeHandle = msg.sessionResumptionUpdate.newHandle;
   if(msg.goAway){ gemSetStatus("connecting", "Session khatam honay wala hai — dobara connect kar raha hoon…");
@@ -9362,15 +9372,20 @@ function gemHandleMessage(msg){
   if(sc){
     if(sc.interrupted){ gemStopPlayback(); gemSetStatus("live", "🎙️ Sun raha hoon…"); }
     if(sc.inputTranscription && sc.inputTranscription.text)
-      aiUserBubble("🎙️ " + sc.inputTranscription.text);
+      gemState.inText += sc.inputTranscription.text;
     if(sc.outputTranscription && sc.outputTranscription.text)
-      aiSay(esc(sc.outputTranscription.text), { speak:false });
+      gemState.outText += sc.outputTranscription.text;
     var parts = (sc.modelTurn && sc.modelTurn.parts) || [];
     parts.forEach(function(p){
       if(p.inlineData && p.inlineData.data) gemPlayPcm24(p.inlineData.data);
       if(p.text) aiSay(esc(p.text), { speak:false });
     });
-    if(sc.turnComplete) gemSetStatus("live", "🎙️ Sun raha hoon…");
+    if(sc.turnComplete){
+      if(gemState.inText.trim()) aiUserBubble("🎙️ " + gemState.inText.trim());
+      if(gemState.outText.trim()) aiSay(esc(gemState.outText.trim()), { speak:false });
+      gemState.inText = ""; gemState.outText = "";
+      gemSetStatus("live", "🎙️ Sun raha hoon — Urdu, Pashto ya English boliye…");
+    }
   }
   if(msg.toolCall && msg.toolCall.functionCalls){
     gemSetStatus("thinking", "🤔 Hisaab check kar raha hoon…");
@@ -9395,7 +9410,16 @@ function gemStart(){
   }
   gemSetStatus("connecting", "Gemini Live se connect ho raha hai…");
   var g = gemSettings();
-  return sb2EnsureFreshToken().then(function(freshTok){
+  /* iPhone/Safari: create+resume audio contexts inside the tap gesture,
+     and request the mic immediately (not after network round-trips). */
+  try{
+    var AC0 = window.AudioContext || window.webkitAudioContext;
+    if(!gemState.playCtx) gemState.playCtx = new AC0();
+    if(gemState.playCtx.state === "suspended") gemState.playCtx.resume();
+  }catch(e){}
+  var micPromise = navigator.mediaDevices.getUserMedia(
+    { audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+  var tokenPromise = sb2EnsureFreshToken().then(function(freshTok){
     return fetch(gemTokenEndpoint(), {
       method:"POST",
       headers:{ "Content-Type":"application/json", "apikey":SB2_CLOUD.anonKey,
@@ -9405,26 +9429,39 @@ function gemStart(){
   }).then(function(r){
     if(!r.ok) throw new Error("token " + r.status);
     return r.json();
-  }).then(function(tok){
+  });
+  return Promise.all([micPromise, tokenPromise]).then(function(pair){
+    var stream = pair[0], tok = pair[1];
     var token = tok.token || tok.name;
-    if(!token) throw new Error("token missing");
-    return navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } })
-      .then(function(stream){
+    if(!token){ stream.getTracks().forEach(function(t){ t.stop(); }); throw new Error("token missing"); }
+    return (function(stream){
         var ws = new WebSocket(GEMINI_CFG.wsBase + "?access_token=" + encodeURIComponent(token));
         gemState.ws = ws; gemState.stream = stream;
         ws.onopen = function(){
           ws.send(JSON.stringify(gemSetupMessage()));
           var AC = window.AudioContext || window.webkitAudioContext;
           var ctx = new AC(); gemState.ctx = ctx;
+          if(ctx.state === "suspended") ctx.resume();
           var src = ctx.createMediaStreamSource(stream); gemState.src = src;
           var proc = ctx.createScriptProcessor(4096, 1, 1); gemState.proc = proc;
+          var mute = ctx.createGain(); mute.gain.value = 0; /* no mic->speaker echo */
           proc.onaudioprocess = function(ev){
+            var ch = ev.inputBuffer.getChannelData(0), peak = 0;
+            for(var i=0;i<ch.length;i+=64){ var a = Math.abs(ch[i]); if(a>peak) peak=a; }
+            var bar = document.getElementById("gemMicLevel");
+            if(bar) bar.style.width = Math.min(100, Math.round(peak*160)) + "%";
             if(ws.readyState!==1) return;
-            var data = gemPcm16Base64(ev.inputBuffer.getChannelData(0), ctx.sampleRate);
+            var data = gemPcm16Base64(ch, ctx.sampleRate);
             ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:data, mimeType:"audio/pcm;rate=16000" } } }));
           };
-          src.connect(proc); proc.connect(ctx.destination);
-          gemSetStatus("live", "🟢 Gemini Live chal raha hai — boliye, Urdu ya English.");
+          src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+          gemState.setupTimer = setTimeout(function(){
+            if(gemState.ws===ws && gemState.status==="connecting"){
+              gemState.lastError = "setup timeout";
+              gemSetStatus("error", "⚠️ Gemini Live setup ka jawab nahi aaya (15s) — Reconnect dabayein.");
+              try{ ws.close(); }catch(e){}
+            }
+          }, 15000);
         };
         ws.onmessage = function(ev){
           var handle = function(txt){ try{ gemHandleMessage(JSON.parse(txt)); }catch(e){} };
@@ -9432,17 +9469,21 @@ function gemStart(){
           else if(ev.data && ev.data.text) ev.data.text().then(handle);
         };
         ws.onerror = function(){ gemState.lastError = "websocket"; };
-        ws.onclose = function(){
+        ws.onclose = function(ev){
           if(gemState.ws===ws){ gemState.ws = null; gemCleanupAudio();
-            gemSetStatus("idle", "Live band ho gaya. Dobara shuru karne ke liye Gemini Live button dabayein."); }
+            clearTimeout(gemState.setupTimer);
+            if(gemState.status !== "error")
+              gemSetStatus("error", "Live band ho gaya (code " + (ev && ev.code || "?") +
+                ((ev && ev.reason) ? ": " + ev.reason : "") + ") — Reconnect dabayein.");
+          }
         };
         return { ok:true };
-      });
+    })(stream);
   }).catch(function(e){
     gemState.lastError = String(e && e.message || e);
     gemCleanupAudio(); gemState.ws = null;
     var mic = /NotAllowed|Permission|denied/i.test(gemState.lastError);
-    gemSetStatus("error", mic ? "🎙️ Mic ki ijazat nahi mili — browser settings mein microphone Allow karein, ya likh kar kaam karein."
+    gemSetStatus("error", mic ? "[Permission denied] 🎙️ Mic ki ijazat nahi mili — browser settings mein microphone Allow karein, ya likh kar kaam karein."
                               : "⚠️ Gemini Live connect nahi hua (" + gemState.lastError + ") — local voice istemal karein ya dobara koshish karein.");
     return { ok:false, reason:gemState.lastError };
   });
@@ -9462,6 +9503,102 @@ function gemStop(reason){
   return { ok:true, stopped:reason||"user" };
 }
 
+/* ---------- built-in Live self-test (no mic): token + WS + setup + text turn.
+   Tries the app endpoint, then the constrained endpoint with a fresh token.
+   Reports statuses/close codes/audio bytes/transcription — never tokens. */
+function gemSelfTestOne(endpointName, wsUrl, token){
+  return new Promise(function(resolve){
+    var out = { endpoint:endpointName, wsOpen:false, setupComplete:false,
+      closeCode:null, closeReason:"", audioParts:0, audioBytes:0,
+      outText:"", turnComplete:false, error:"" };
+    var ws, done = false;
+    function finish(){ if(done) return; done = true;
+      try{ if(ws) ws.close(); }catch(e){} resolve(out); }
+    var timer = setTimeout(function(){ out.error = out.error || "timeout 25s"; finish(); }, 25000);
+    try{ ws = new WebSocket(wsUrl + "?access_token=" + encodeURIComponent(token)); }
+    catch(e){ out.error = String(e && e.message || e); clearTimeout(timer); resolve(out); return; }
+    ws.onopen = function(){ out.wsOpen = true;
+      ws.send(JSON.stringify(gemSetupMessage())); };
+    ws.onmessage = function(ev){
+      var handle = function(txt){
+        var msg; try{ msg = JSON.parse(txt); }catch(e){ return; }
+        if(msg.setupComplete){ out.setupComplete = true;
+          ws.send(JSON.stringify({ clientContent:{ turns:[{ role:"user",
+            parts:[{ text:"Assalamualaikum. Sirf itna jawab dein: main sun raha hoon." }] }],
+            turnComplete:true } }));
+          return; }
+        if(msg.error) out.error = JSON.stringify(msg.error).slice(0, 300);
+        var sc = msg.serverContent;
+        if(sc){
+          if(sc.outputTranscription && sc.outputTranscription.text)
+            out.outText += sc.outputTranscription.text;
+          ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(function(part){
+            if(part.inlineData && part.inlineData.data){
+              out.audioParts++; out.audioBytes += part.inlineData.data.length; }
+            if(part.text) out.outText += part.text;
+          });
+          if(sc.turnComplete){ out.turnComplete = true; clearTimeout(timer); finish(); }
+        }
+      };
+      if(typeof ev.data === "string") handle(ev.data);
+      else if(ev.data && ev.data.text) ev.data.text().then(handle);
+    };
+    ws.onerror = function(){ out.error = out.error || "websocket error"; };
+    ws.onclose = function(ev){ out.closeCode = ev.code; out.closeReason = ev.reason || "";
+      clearTimeout(timer); finish(); };
+  });
+}
+function gemMintToken(){
+  var g = gemSettings();
+  return sb2EnsureFreshToken().then(function(freshTok){
+    return fetch(gemTokenEndpoint(), { method:"POST",
+      headers:{ "Content-Type":"application/json", "apikey":SB2_CLOUD.anonKey,
+                "Authorization":"Bearer " + freshTok },
+      body: JSON.stringify({ model:g.model, voice:g.voice }) });
+  }).then(function(r){
+    if(!r.ok) throw new Error("token " + r.status);
+    return r.json();
+  }).then(function(tok){
+    var token = tok.token || tok.name;
+    if(!token) throw new Error("token missing");
+    return token;
+  });
+}
+function gemSelfTest(){
+  if(!gemConfigured()){ aiSay("🎙️ Self-test ke liye pehle Google sign-in karein.", { speak:false });
+    return Promise.resolve({ ok:false, reason:"not-configured" }); }
+  gemSetStatus("connecting", "Live self-test chal raha hai (mic ke baghair)…");
+  var results = [];
+  return gemMintToken().then(function(token){
+    return gemSelfTestOne("BidiGenerateContent", GEMINI_CFG.wsBase, token);
+  }).then(function(r1){
+    results.push(r1);
+    if(r1.setupComplete && r1.audioParts > 0) return null;
+    return gemMintToken().then(function(token2){
+      return gemSelfTestOne("BidiGenerateContentConstrained",
+        GEMINI_CFG.wsBase.replace("BidiGenerateContent", "BidiGenerateContentConstrained"), token2);
+    }).then(function(r2){ results.push(r2); });
+  }).then(function(){
+    var best = results.filter(function(r){ return r.setupComplete; })[0] || results[0];
+    var ok = !!(best && best.setupComplete && best.audioParts > 0);
+    aiSay("🧪 <b>Gemini Live self-test</b><br>" + results.map(function(r){
+      return esc(r.endpoint) + ": open=" + r.wsOpen + ", setup=" + r.setupComplete +
+        ", audioParts=" + r.audioParts + ", audioBytes=" + r.audioBytes +
+        ", turnComplete=" + r.turnComplete + ", close=" + r.closeCode +
+        (r.closeReason ? " (" + esc(r.closeReason) + ")" : "") +
+        (r.error ? ", error=" + esc(r.error) : "") +
+        (r.outText ? "<br>Jawab: " + esc(r.outText.slice(0, 200)) : "");
+    }).join("<br>"), { speak:false });
+    gemSetStatus(ok ? "idle" : "error",
+      ok ? "✅ Self-test pass — Live connect + audio jawab aa raha hai. Ab Start dabaa kar bolein."
+         : "⚠️ Self-test fail — upar wali report dekhein, Reconnect/Test dobara karein.");
+    return { ok:ok, results:results };
+  }).catch(function(e){
+    gemSetStatus("error", "⚠️ Self-test fail: " + String(e && e.message || e));
+    return { ok:false, reason:String(e && e.message || e), results:results };
+  });
+}
+
 /* ---------- UI injection into existing assistant sheet ---------- */
 function gemInjectUI(){
   var log = document.getElementById("aiChatLog");
@@ -9470,10 +9607,16 @@ function gemInjectUI(){
   var box = document.createElement("div");
   box.innerHTML =
     "<div class='aiStatus' id='gemStatus' style='font-size:12px'>" + esc(gemStatusText()) + "</div>" +
+    "<div class='aiStatus' style='font-size:11px;opacity:.85'>Gemini Live (male voice) — neeche wala mic purana local assistant hai</div>" +
+    "<div class='aiStatus' id='gemMicDot' style='font-size:11px'>⚪ Mic OFF</div>" +
+    "<div style='height:6px;background:rgba(127,127,127,.25);border-radius:3px;margin:2px 24px 6px;overflow:hidden'>" +
+      "<div id='gemMicLevel' style='height:100%;width:0%;background:#22c55e;transition:width .1s'></div></div>" +
     "<div class='aiStatus' id='gemPending' style='font-size:11px;opacity:.8'>" +
       (gemPendingCount() ? "⏳ " + gemPendingCount() + " entry PENDING SYNC hai" : "") + "</div>" +
     "<div class='aiCtlRow'>" +
-    "<button class='aiCtlBtn' id='gemLiveBtn' type='button'>🎙️ Gemini Live shuru karein</button>" +
+    "<button class='aiCtlBtn' id='gemLiveBtn' type='button'>🎙️ Gemini Live shuru karein (Start)</button>" +
+    "<button class='aiCtlBtn' id='gemReconnectBtn' type='button' style='display:none'>🔁 Reconnect</button>" +
+    "<button class='aiCtlBtn' id='gemTestBtn' type='button'>🧪 Live test</button>" +
     "<select id='gemVoice' class='f' aria-label='Gemini male voice'>" +
       GEMINI_CFG.voices.map(function(v){ return "<option value='"+v+"'"+(g.voice===v?" selected":"")+">"+v+" (male)</option>"; }).join("") +
     "</select>" +
@@ -9484,6 +9627,12 @@ function gemInjectUI(){
   document.getElementById("gemLiveBtn").onclick = function(){
     if(gemState.ws) gemStop("user"); else gemStart();
   };
+  document.getElementById("gemReconnectBtn").onclick = function(){
+    if(gemState.ws) gemStop("reconnect");
+    setTimeout(function(){ gemStart(); }, 300);
+  };
+  document.getElementById("gemTestBtn").onclick = function(){ gemSelfTest(); };
+  gemSetStatus(gemState.status);
   document.getElementById("gemVoice").onchange = function(){
     gemSettings().voice = this.value; save(); gemSetStatus(gemState.status);
   };
@@ -9510,7 +9659,8 @@ window.SB_GEMINI = { config:GEMINI_CFG, settings:gemSettings, setupMessage:gemSe
     online:gemOnline(), pending:gemPendingCount(), model:gemSettings().model,
     voice:gemSettings().voice, lastError:gemState.lastError }; },
   pendingSync:function(){ return DB.pendingSync.slice(); }, syncPending:gemSyncPending,
-  handleMessage:gemHandleMessage, systemInstruction:gemSystemInstruction };
+  handleMessage:gemHandleMessage, systemInstruction:gemSystemInstruction,
+  selfTest:gemSelfTest };
 
 
 /* ================= PLAY-QUALITY: error boundary, splash, shortcuts ================= */
