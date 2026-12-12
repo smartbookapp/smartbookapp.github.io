@@ -7,13 +7,17 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230284c7'/%3E%3Cpath d='M18 14h22a6 6 0 0 1 6 6v30H24a6 6 0 0 1-6-6z' fill='white'/%3E%3Cpath d='M18 14v30a6 6 0 0 0 6 6h22' fill='none' stroke='%230ea5e9' stroke-width='3'/%3E%3Ctext x='32' y='40' font-family='Arial' font-size='20' font-weight='bold' fill='%230284c7' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
 <link rel="manifest" href="manifest.json" />
-<meta name="description" content="Smart Book by Zabi App — dukaan daron ke liye asaan udhaar khata, bill, stock aur roz ka hisaab. Data sirf aap ke phone mein mehfooz, PIN lock ke saath." />
+<meta name="description" content="Smart Book is a simple bookkeeping app for small business owners — udhaar khata, bills, stock aur roz ka hisaab phone par, Urdu aur English mein. WhatsApp par PDF bill bhejein, data PIN lock aur backup ke saath mehfooz." />
+<link rel="canonical" href="https://smartbookapp.github.io/" />
 <meta name="application-name" content="Smart Book" />
 <meta name="apple-mobile-web-app-title" content="Smart Book" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta property="og:title" content="Smart Book — Zabi App" />
-<meta property="og:description" content="Dukaan ka udhaar khata, bill, stock aur hisaab — phone par, asaan Urdu me, bilkul free shuru karein." />
+<meta property="og:title" content="Smart Book — Bookkeeping App for Small Business" />
+<meta property="og:url" content="https://smartbookapp.github.io/" />
+<meta property="og:image" content="https://smartbookapp.github.io/icons/icon-512.png" />
+<meta name="twitter:card" content="summary" />
+<meta property="og:description" content="Dukaan ka udhaar khata, bill, stock aur hisaab — phone par, asaan Urdu aur English mein. WhatsApp PDF bill, PIN lock aur backup ke saath." />
 <meta property="og:type" content="website" />
 <meta name="theme-color" content="#0284c7" />
 <meta name="referrer" content="no-referrer" />
@@ -35,7 +39,10 @@
   }
 })();
 </script>
-<title>Smart Book — Zabi App</title>
+<title>Smart Book — Bookkeeping App for Small Business | Dukaan Khata</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Smart Book","url":"https://smartbookapp.github.io/","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android","inLanguage":["en","ur"],"description":"Simple bookkeeping app for small business owners: customer credit ledger (udhaar khata), bills with WhatsApp PDF sending, stock tracking, PIN lock and password-protected backup. Works offline on the phone.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
 <style>
   :root{
     --sky:#0369a1; --sky2:#0284c7; --sky-soft:#e0f2fe; --ink:#0f172a; --muted:#64748b;
@@ -272,6 +279,14 @@
   #sbPrintArea{ display:none; font-family:Arial,sans-serif; color:#111; padding:24px; }
   #sbPrintArea table{ width:100%; border-collapse:collapse; margin:12px 0; }
   #sbPrintArea td,#sbPrintArea th{ border-bottom:1px solid #ccc; padding:6px 4px; text-align:left; }
+  .seofoot{max-width:860px;margin:0 auto;padding:6px 14px 18px;color:var(--muted);font-size:14.5px}
+  .seofoot h2{font-size:17px;color:var(--ink);margin:18px 0 6px}
+  .seofoot p{margin:6px 0}
+  .seofoot table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0}
+  .seofoot td{padding:9px 12px;border-bottom:1px solid var(--line)}
+  .seofoot tr:last-child td{border-bottom:0;font-weight:800;color:var(--ink)}
+  .seofoot .amt{text-align:right;font-weight:700;white-space:nowrap}
+  .seofoot a{color:var(--sky);font-weight:700}
 </style>
 </head>
 <body>
@@ -280,7 +295,7 @@
 <header class="topbar">
   <div class="row">
     <div>
-      <div class="shopname" id="hdrShop">Smart Book</div>
+      <h1 class="shopname" id="hdrShop" style="margin:0">Smart Book</h1>
       <div class="shopsub" id="hdrSub">Shop Khata · Hisab Kitab</div>
     </div>
     <div style="display:flex;gap:6px">
@@ -490,6 +505,39 @@
     <div style="margin-top:6px"><a href="privacy-policy.html" style="color:var(--sky);text-decoration:none;font-weight:700">Privacy Policy</a></div>
   </footer>
 </main>
+
+<!-- ============ ABOUT / FEATURES (visible info for new visitors) ============ -->
+<section class="seofoot" id="aboutSmartBook">
+  <h2>Smart Book — bookkeeping app for small business</h2>
+  <p lang="ur" dir="rtl">سمارٹ بک دکانداروں کے لیے آسان کھاتہ ایپ ہے — ادھار، بل، اسٹاک اور روز کا حساب موبائل پر، اردو اور انگریزی میں۔</p>
+  <p>Smart Book keeps your shop ledger on your phone: who took goods on credit (udhaar), who paid, and how much balance is left. Example khata entry:</p>
+  <table>
+    <tr><td>Udhaar diya — Ahmed ko samaan diya <span lang="ur" dir="rtl">(ادھار دیا)</span></td><td class="amt">Rs 5,000</td></tr>
+    <tr><td>Paisa mila — Ahmed ne kuch raqam wapas di <span lang="ur" dir="rtl">(پیسے ملے)</span></td><td class="amt">− Rs 2,000</td></tr>
+    <tr><td>Baqi balance — Ahmed ke zimme abhi <span lang="ur" dir="rtl">(باقی بیلنس)</span></td><td class="amt">Rs 3,000</td></tr>
+  </table>
+  <p>Har customer ka khata alag, har entry tareekh ke saath — purani copy (register) ki tension khatam.</p>
+
+  <h2>WhatsApp par PDF bill aur statement bhejein</h2>
+  <p>Bill banayein aur ek tap mein customer ko <strong>WhatsApp par PDF bill</strong> bhej dein. Customer ka poora khata statement bhi PDF bana kar WhatsApp par bheja ja sakta hai, taake customer ko khud pata ho ke kitna udhaar baqi hai — jhagda aur bhool dono kam.</p>
+  <p lang="ur" dir="rtl">بل بنائیں اور واٹس ایپ پر پی ڈی ایف بل گاہک کو بھیج دیں۔</p>
+
+  <h2>Data mehfooz — PIN lock aur backup</h2>
+  <p>Aap ka hisaab sirf aap ke phone mein rehta hai. <strong>PIN lock</strong> lagayein taake koi aur app khol kar khata na dekh sake. <strong>Password wala backup</strong> bana kar mehfooz jagah rakhein — phone badal jaye ya app dobara lagana pare to backup se poora khata wapas aa jata hai. Backup aur data ki hifazat har plan mein free hai.</p>
+  <p lang="ur" dir="rtl">آپ کا حساب پن لاک اور پاس ورڈ والے بیک اپ کے ساتھ محفوظ رہتا ہے۔</p>
+
+  <h2>Stock tracking bhi isi app mein</h2>
+  <p>Samaan ka stock, khareed (purchase) aur kam stock ki warning bhi Smart Book mein hai — bill bante hi stock khud kam ho jata hai. Tafseel: <a href="stock-tracking.html">Inventory app for small business — stock tracking</a>.</p>
+  <p><a href="privacy-policy.html">Privacy Policy</a></p>
+</section>
+<noscript>
+  <section class="seofoot">
+    <h2>Smart Book — bookkeeping app for small business</h2>
+    <p>Smart Book dukaan daron ke liye udhaar khata, bill, stock aur roz ke hisaab ki app hai. Isay chalane ke liye browser mein JavaScript on karein. <span lang="ur" dir="rtl">سمارٹ بک دکانداروں کے لیے کھاتہ ایپ ہے۔</span></p>
+    <p><a href="stock-tracking.html">Stock tracking</a> · <a href="privacy-policy.html">Privacy Policy</a></p>
+  </section>
+</noscript>
+
 
 <nav class="bottom">
   <div class="in">

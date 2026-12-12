@@ -2,8 +2,8 @@
    App shell precached; pages network-first (fresh version when online,
    cache when offline); CDN libraries (jsPDF etc.) runtime-cached so PDF
    keeps working offline after first use. */
-var CACHE = "smartbook-v5"; /* v5: drop any pre-SRI/opaque CDN copies */
-var CORE = ["./", "index.html", "manifest.json", "privacy-policy.html",
+var CACHE = "smartbook-v6"; /* v6: SEO info sections + stock-tracking page */
+var CORE = ["./", "index.html", "manifest.json", "privacy-policy.html", "stock-tracking.html",
             "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", function(e){
   e.waitUntil(
