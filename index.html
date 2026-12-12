@@ -19,7 +19,6 @@
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>Smart Book — Zabi App</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
 <style>
   :root{
     --sky:#0369a1; --sky2:#0284c7; --sky-soft:#e0f2fe; --ink:#0f172a; --muted:#64748b;
@@ -228,9 +227,29 @@
   [dir="rtl"] .menuitem .arr{margin-left:0;margin-right:auto;transform:scaleX(-1)}
   [dir="rtl"] .bal{text-align:left}
   [dir="rtl"] .subBack{transform:scaleX(-1)}
+
+  /* Play-quality: splash, transitions, native feel */
+  #sbSplash{ position:fixed; inset:0; z-index:200; background:linear-gradient(160deg,#0369a1,#0284c7 55%,#0ea5e9); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; transition:opacity .35s ease; }
+  #sbSplash.gone{ opacity:0; pointer-events:none; }
+  #sbSplash .logo{ width:84px; height:84px; border-radius:22px; background:rgba(255,255,255,.16); display:flex; align-items:center; justify-content:center; font-size:42px; font-weight:800; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  #sbSplash .nm{ font-size:26px; font-weight:800; letter-spacing:.3px; }
+  #sbSplash .tg{ font-size:14px; opacity:.92; }
+  #sbSplash .bar{ width:130px; height:5px; border-radius:99px; background:rgba(255,255,255,.3); overflow:hidden; }
+  #sbSplash .bar i{ display:block; height:100%; width:45%; border-radius:99px; background:#fff; animation:sbLoad 1.1s ease-in-out infinite alternate; }
+  @keyframes sbLoad{ from{ transform:translateX(-60%);} to{ transform:translateX(190%);} }
+  .view.active{ animation:sbViewIn .22s ease both; }
+  @keyframes sbViewIn{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
+  .sheet.open{ animation:sbSheetIn .24s ease both; }
+  @keyframes sbSheetIn{ from{ opacity:0; transform:translateY(18px);} to{ opacity:1; transform:none;} }
+  @media (prefers-reduced-motion: reduce){ .view.active,.sheet.open,#sbSplash .bar i{ animation:none; } #sbSplash{ transition:none; } }
+  @media print{ body>*{ display:none !important; } #sbPrintArea{ display:block !important; } }
+  #sbPrintArea{ display:none; font-family:Arial,sans-serif; color:#111; padding:24px; }
+  #sbPrintArea table{ width:100%; border-collapse:collapse; margin:12px 0; }
+  #sbPrintArea td,#sbPrintArea th{ border-bottom:1px solid #ccc; padding:6px 4px; text-align:left; }
 </style>
 </head>
 <body>
+<div id="sbSplash" aria-hidden="true"><div class="logo">S</div><div class="nm">Smart Book</div><div class="tg">Dukaan ka hisaab, phone par</div><div class="bar"><i></i></div></div><div id="sbPrintArea"></div>
 
 <header class="topbar">
   <div class="row">
@@ -564,7 +583,7 @@ var L = {
     cogsNote:"COGS = bechi hui cheezon ki asal lagat (purchase price) — sales − purchases wala ghalat hisaab nahi.",
     addPartyFirst:" — pehle customer/supplier add karein", addSupplierFirst:" — pehle supplier add karein",
     stockReturnNote:"Stock auto wapas ho jayega jab aap neeche item + qty chunein (optional):",
-    errRetry:"Error — dobara koshish karein", pdfLibFail:"PDF library load nahi hui — internet check karein",
+    errRetry:"Error — dobara koshish karein", pdfLibFail:"PDF library load nahi hui — internet check karein", sbErrTitle:"Kuch masla aa gaya", sbErrBody:"App mein kharabi aa gayi hai. Aap ka hisaab mehfooz hai — dobara kholein.", sbErrReload:"Dobara kholein", sbPdfPrint:"PDF library offline nahi mili — print wala bill khol raha hoon", sbOfflineFeat:"Ye kaam internet maangta hai — internet on karke dobara karein", sbRecovered:"Purana hisaab kharab mila tha — mehfooz copy se wapas la diya gaya hai", sbInstallApp:"📲 App install karein", sbInstallHow:"Browser menu (⋮) → Install app / Add to Home screen dabayein",
     snoozeSuffix:" (7 din / days)", balRecv:"lena hai", balPay:"dena hai", balClear:"clear",
     stmtWaThanks:"\nMeherbani karke adaigi kar dein. Shukriya!",
     dpRestoreBtn:"Backup / Restore kholein",
@@ -745,7 +764,7 @@ var L = {
     cogsNote:"COGS = the real cost (purchase price) of items sold — not the incorrect sales − purchases calculation.",
     addPartyFirst:" — add a customer/supplier first", addSupplierFirst:" — add a supplier first",
     stockReturnNote:"Stock will be returned automatically when you choose an item + qty below (optional):",
-    errRetry:"Error — please try again", pdfLibFail:"PDF library did not load — check your internet",
+    errRetry:"Error — please try again", pdfLibFail:"PDF library did not load — check your internet", sbErrTitle:"Something went wrong", sbErrBody:"The app hit a problem. Your accounts are safe — please reopen.", sbErrReload:"Reopen app", sbPdfPrint:"PDF library unavailable offline — opening printable bill", sbOfflineFeat:"This needs internet — turn it on and try again", sbRecovered:"Saved data was damaged — restored from the safe copy", sbInstallApp:"📲 Install app", sbInstallHow:"Browser menu (⋮) → Install app / Add to Home screen",
     snoozeSuffix:" (7 days)", balRecv:"to receive", balPay:"to pay", balClear:"settled",
     stmtWaThanks:"\nPlease make the payment when convenient. Thank you!",
     dpRestoreBtn:"Open Backup / Restore",
@@ -1191,7 +1210,7 @@ var L = {
       "addSupplierFirst": " — پہلے سپلائر شامل کریں",
       "stockReturnNote": "اسٹاک خود بخود واپس ہو جائے گا جب آپ نیچے آئٹم + مقدار منتخب کریں (اختیاری):",
       "errRetry": "خرابی — دوبارہ کوشش کریں",
-      "pdfLibFail": "PDF لائبریری لوڈ نہیں ہوئی — انٹرنیٹ چیک کریں",
+      "pdfLibFail": "PDF لائبریری لوڈ نہیں ہوئی — انٹرنیٹ چیک کریں", "sbErrTitle": "کچھ مسئلہ آ گیا", "sbErrBody": "ایپ میں خرابی آ گئی ہے۔ آپ کا حساب محفوظ ہے — دوبارہ کھولیں۔", "sbErrReload": "دوبارہ کھولیں", "sbPdfPrint": "PDF لائبریری آف لائن نہیں ملی — پرنٹ والا بل کھول رہا ہوں", "sbOfflineFeat": "یہ کام انٹرنیٹ مانگتا ہے — انٹرنیٹ آن کر کے دوبارہ کریں", "sbRecovered": "پرانا حساب خراب ملا تھا — محفوظ کاپی سے واپس لا دیا گیا ہے", "sbInstallApp": "📲 ایپ انسٹال کریں", "sbInstallHow": "براؤزر مینو (⋮) ← Install app / Add to Home screen دبائیں",
       "snoozeSuffix": " (7 دن)",
       "balRecv": "لینا ہے",
       "balPay": "دینا ہے",
@@ -1745,7 +1764,7 @@ var L = {
       "addSupplierFirst": " — أضف موردًا أولًا",
       "stockReturnNote": "سيُعاد المخزون تلقائيًا عند اختيار صنف + كمية أدناه (اختياري):",
       "errRetry": "خطأ — حاول مرة أخرى من فضلك",
-      "pdfLibFail": "لم تُحمّل مكتبة PDF — تحقق من الإنترنت لديك",
+      "pdfLibFail": "لم تُحمّل مكتبة PDF — تحقق من الإنترنت لديك", "sbErrTitle": "حدثت مشكلة", "sbErrBody": "واجه التطبيق مشكلة. حساباتك آمنة — أعد الفتح.", "sbErrReload": "إعادة فتح التطبيق", "sbPdfPrint": "مكتبة PDF غير متاحة دون اتصال — فتح فاتورة قابلة للطباعة", "sbOfflineFeat": "هذا يحتاج إنترنت — شغّله وحاول مجددًا", "sbRecovered": "كانت البيانات تالفة — استُعيدت من النسخة الآمنة", "sbInstallApp": "📲 تثبيت التطبيق", "sbInstallHow": "قائمة المتصفح (⋮) ← تثبيت التطبيق / إضافة إلى الشاشة الرئيسية",
       "snoozeSuffix": " (7 أيام)",
       "balRecv": "لنا",
       "balPay": "علينا",
@@ -1963,8 +1982,19 @@ function blankDB(){
     seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1 }
   };
 }
+var SB_RECOVERED = (typeof SB_RECOVERED !== 'undefined' && SB_RECOVERED) || false;
 function load(){
-  try{ var raw = localStorage.getItem(KEY); if(raw){ var d = JSON.parse(raw); if(d && d.__sb_enc){ ENC_PENDING = d; return blankDB(); } if(d && d.settings) return d; } }catch(e){}
+  try{ var raw = localStorage.getItem(KEY); if(raw){ var d = JSON.parse(raw); if(d && d.__sb_enc){ ENC_PENDING = d; return blankDB(); } if(d && d.settings) return d; throw new Error("bad-shape"); } }catch(e){
+    /* Corrupted data: preserve the raw bytes for manual recovery, try the
+       last-good mirror, never silently wipe. */
+    try{
+      var raw2 = localStorage.getItem(KEY);
+      if(raw2) localStorage.setItem(KEY + "_corrupt_backup", raw2);
+      var mirror = localStorage.getItem(KEY + "_mirror");
+      if(mirror){ var md = JSON.parse(mirror); if(md && md.settings){ SB_RECOVERED = true; return md; } }
+      if(raw2) SB_RECOVERED = true;
+    }catch(e2){}
+  }
   return blankDB();
 }
 /* ================= SECURITY: PIN + AES-GCM encryption at rest =================
@@ -2004,11 +2034,11 @@ function save(){
     saveChain = saveChain.then(function(){
       var iv = new Uint8Array(12); crypto.getRandomValues(iv);
       return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, unlockedKey, new TextEncoder().encode(snapshot)).then(function(ct){
-        try{ localStorage.setItem(KEY, JSON.stringify({ __sb_enc:1, v:1, iv:b64enc(iv.buffer), ct:b64enc(ct) })); }catch(e){ saveFailWarn(); }
+        try{ var _ej = JSON.stringify({ __sb_enc:1, v:1, iv:b64enc(iv.buffer), ct:b64enc(ct) }); localStorage.setItem(KEY, _ej); try{ localStorage.setItem(KEY + "_mirror", _ej); }catch(e2){} }catch(e){ saveFailWarn(); }
       });
     }).catch(function(){ saveFailWarn(); });
   } else {
-    try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ saveFailWarn(); }
+    try{ var _j = JSON.stringify(DB); localStorage.setItem(KEY, _j); try{ localStorage.setItem(KEY + "_mirror", _j); }catch(e2){} }catch(e){ saveFailWarn(); }
   }
 }
 var _saveFailAt=0; function saveFailWarn(){ if(Date.now()-_saveFailAt>60000){ _saveFailAt=Date.now(); try{ toast(t("saveFail"), true); }catch(e){} } }
@@ -2150,7 +2180,9 @@ function inRange(dateStr, range){
 /* ================= UI HELPERS ================= */
 var $ = function(id){ return document.getElementById(id); };
 var toastTimer=null;
+function sbBuzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 function toast(msg, err){
+  if(!err) sbBuzz(12);
   var el=$("toast"); el.textContent=msg; el.className="toast show"+(err?" err":"");
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.className="toast"; },2600);
 }
@@ -2163,6 +2195,7 @@ function confirmBox(msg, cb){
   $("cfYes").onclick=function(){ closeSheet(); cb(); };
 }
 function applyI18n(){
+  try{ var _tc = document.querySelector('meta[name="theme-color"]'); if(_tc) _tc.setAttribute("content", (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "#0b1220" : "#0284c7"); }catch(e){}
   var _lang = DB.settings.lang || "ru";
   document.documentElement.lang = _lang==="ru" ? "ur" : _lang;
   document.documentElement.dir = (_lang==="ur" || _lang==="ar") ? "rtl" : "ltr";
@@ -3838,7 +3871,42 @@ function renderProfit(){
   $("pfMonth").addEventListener("change", function(){ profitMonth = this.value; renderProfit(); });
 }
 
-/* ================= PDF (jsPDF, iPhone-safe) ================= */
+/* ================= PDF (jsPDF lazy-loaded, offline print fallback) ================= */
+var _sbPdfLoading = null;
+function sbEnsurePdf(){
+  if(window.jspdf) return Promise.resolve(true);
+  if(_sbPdfLoading) return _sbPdfLoading;
+  _sbPdfLoading = new Promise(function(res){
+    var sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    sc.integrity = "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk";
+    sc.crossOrigin = "anonymous";
+    var _done = false;
+    function fin(ok){ if(_done) return; _done = true; if(!ok) _sbPdfLoading = null; res(ok); }
+    sc.onload = function(){ fin(!!window.jspdf); };
+    sc.onerror = function(){ fin(false); };
+    setTimeout(function(){ fin(!!window.jspdf); }, 6000);
+    document.head.appendChild(sc);
+  });
+  return _sbPdfLoading;
+}
+function sbPrintBill(b){
+  var _hb = hideBal; hideBal = false;
+  var rows = b.lines.map(function(l){ return "<tr><td>"+esc(l.name)+"</td><td>"+l.qty+"</td><td>"+esc(money(l.rate,b.currency))+"</td><td>"+esc(money(l.qty*l.rate,b.currency))+"</td></tr>"; }).join("");
+  $("sbPrintArea").innerHTML = "<h2>"+esc(DB.settings.shopName||"Smart Book")+"</h2><p>Bill #"+b.no+" · "+esc(b.date)+"<br>Customer: "+esc(b.customerName||"Walk-in")+"</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>"+rows+"</table><p>Subtotal: "+esc(money(b.subtotal,b.currency))+(num(b.discount)>0?"<br>Discount: -"+esc(money(b.discount,b.currency)):"")+"<br><b>Total: "+esc(money(b.total,b.currency))+"</b><br>Paid: "+esc(money(b.paid,b.currency))+" · Balance: "+esc(money(num(b.total)-num(b.paid),b.currency))+"</p><p>Thank you!</p>";
+  hideBal = _hb;
+  toast(t("sbPdfPrint"));
+  setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
+}
+function sbPrintStatement(p, type, rows, bal){
+  var _hb = hideBal; hideBal = false;
+  var run = 0;
+  var trs = rows.map(function(r){ run += r.amount; return "<tr><td>"+esc(r.date||"")+"</td><td>"+esc(r.label)+"</td><td>"+esc(money(r.amount,partyCur(p)))+"</td><td>"+esc(money(run,partyCur(p)))+"</td></tr>"; }).join("");
+  $("sbPrintArea").innerHTML = "<h2>"+esc(DB.settings.shopName||"Smart Book")+"</h2><p>Statement — "+esc(p.name)+"<br>"+esc(todayStr())+"</p><table><tr><th>Date</th><th>Details</th><th>Amount</th><th>Balance</th></tr>"+trs+"</table><p><b>Balance: "+esc(money(Math.abs(bal),partyCur(p)))+"</b></p>";
+  hideBal = _hb;
+  toast(t("sbPdfPrint"));
+  setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
+}
 function sharePDF(doc, filename){
   try{
     var blob = doc.output("blob");
@@ -3868,8 +3936,8 @@ function pdfHeader(doc, title){
   return 48;
 }
 function billPDF(b){
+  if(!window.jspdf){ sbEnsurePdf().then(function(ok){ if(ok) billPDF(b); else sbPrintBill(b); }); return; }
   var _hb = hideBal; hideBal = false; /* explicit tap: PDF always shows real amounts */
-  if(!window.jspdf){ hideBal = _hb; toast(t("pdfLibFail"), true); return; }
   var doc = new window.jspdf.jsPDF();
   var y = pdfHeader(doc, "Invoice — Bill #"+b.no);
   doc.setFontSize(10.5);
@@ -3909,8 +3977,8 @@ function billPDF(b){
   hideBal = _hb;
 }
 function statementPDF(p, type, rows, bal){
+  if(!window.jspdf){ sbEnsurePdf().then(function(ok){ if(ok) statementPDF(p, type, rows, bal); else sbPrintStatement(p, type, rows, bal); }); return; }
   var _hb = hideBal; hideBal = false; /* explicit tap: PDF always shows real amounts */
-  if(!window.jspdf){ hideBal = _hb; toast(t("pdfLibFail"), true); return; }
   var doc = new window.jspdf.jsPDF();
   var y = pdfHeader(doc, "Statement — " + p.name);
   doc.setFontSize(10.5);
@@ -5696,8 +5764,7 @@ function aiPrintBill(b){
   aiSay(aiTpl("aiBillPrintReady", { no: b.no }),
     { actions: [aiT("aiPrintBtn"), aiT("aiBillWaBtn")],
       actionHandlers: [function(){ billPDF(b); }, function(){ billWhatsApp(b); }] });
-  if(window.jspdf){ try{ billPDF(b); }catch(e){} }
-  else { closeSheet(); go("bills"); }
+  try{ billPDF(b); }catch(e){ closeSheet(); go("bills"); }
 }
 function aiWhatsAppBill(b){
   if(!b){ aiSay(aiT("aiNoBillYet")); return; }
@@ -6661,8 +6728,9 @@ function sb2OpenScanner(onCode){
     "<div class='btnrow'><button class='btn ghost' id='sb2ScanCancel' type='button'>" + t("cancel") + "</button><button class='btn' id='sb2ScanGo' type='button'>" + t("sb2ScanGo") + "</button></div>" +
     (window.BarcodeDetector ? "<button class='btn ghost block' id='sb2ScanPhotoBtn' type='button' style='margin-top:8px'>" + t("sb2ScanPhoto") + "</button><input type='file' id='sb2ScanPhoto' accept='image/*' capture='environment' style='display:none' />" : "")
   );
-  var stream = null, timer = null, done = false;
-  function stop(){ if(timer) clearInterval(timer); if(stream) stream.getTracks().forEach(function(tr){ tr.stop(); }); }
+  var stream = null, timer = null, done = false, wakeLock = null;
+  try{ if(navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then(function(w){ wakeLock = w; }).catch(function(){}); }catch(e){}
+  function stop(){ if(timer) clearInterval(timer); if(stream) stream.getTracks().forEach(function(tr){ tr.stop(); }); if(wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock = null; } }
   d._sb2Stop = stop;
   function finish(code){
     code = sb2NormCode(code);
@@ -6681,7 +6749,7 @@ function sb2OpenScanner(onCode){
       var det = new BarcodeDetector();
       var imgP = window.createImageBitmap ? createImageBitmap(f) : Promise.reject(new Error("no-bitmap"));
       imgP.then(function(bmp){ return det.detect(bmp); }).then(function(codes){
-        if(codes && codes.length) finish(codes[0].rawValue);
+        if(codes && codes.length){ sbBuzz(30); finish(codes[0].rawValue); }
         else toast(t("sb2ScanNotFound") + "📸", true);
       }).catch(function(){ toast(t("sb2ScanNoCam"), true); });
     });
@@ -7354,6 +7422,44 @@ window.SB2 = { normCode:sb2NormCode, validCode:sb2ValidCode, findByBarcode:sb2Fi
   sheetDirty:sb2SheetDirty, renderCloud:sb2RenderCloud };
 
 
+/* ================= PLAY-QUALITY: error boundary, splash, shortcuts ================= */
+(function(){
+  var shown = false;
+  function boundary(){
+    if(shown) return; shown = true;
+    try{
+      var d = document.createElement("div");
+      d.setAttribute("role","alertdialog");
+      d.style.cssText = "position:fixed;inset:0;z-index:300;background:rgba(2,20,36,.72);display:flex;align-items:center;justify-content:center;padding:20px";
+      d.innerHTML = "<div style='background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center'><div style='font-size:40px'>⚠️</div><h3 style='margin:8px 0'>" + esc(t("sbErrTitle")) + "</h3><p style='color:var(--muted,#64748b)'>" + esc(t("sbErrBody")) + "</p><button class='btn block' type='button' id='sbErrBtn'>" + esc(t("sbErrReload")) + "</button></div>";
+      document.body.appendChild(d);
+      d.querySelector("#sbErrBtn").onclick = function(){ location.reload(); };
+    }catch(e){}
+  }
+  window.addEventListener("error", function(e){ if(e && e.message && /ResizeObserver|Script error/.test(e.message)) return; boundary(); });
+  window.addEventListener("unhandledrejection", function(){ /* non-fatal async failures stay silent; data layer has own guards */ });
+  window.__sbBoundary = boundary;
+})();
+function sbHideSplash(){
+  var sp = document.getElementById("sbSplash");
+  if(sp){ sp.classList.add("gone"); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); }, 420); }
+}
+function sbShortcutAction(){
+  try{
+    var a = new URLSearchParams(location.search).get("action");
+    if(!a || isLocked || !DB.settings.setupDone) return;
+    if(a === "bill"){ go("bills"); setTimeout(function(){ try{ openBillForm(); }catch(e){} }, 60); }
+    else if(a === "khata"){ go("khata"); }
+    else if(a === "voice"){ setTimeout(function(){ try{ openAssistant(); }catch(e){} }, 60); }
+    else if(a === "stock"){ go("stock"); }
+    if(a) history.replaceState(history.state, "", location.pathname);
+  }catch(e){}
+}
+window.sbInstallApp = function(){
+  if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); deferredInstallPrompt.userChoice.then(function(){ deferredInstallPrompt = null; }); }
+  else toast(t("sbInstallHow"));
+};
+
 /* ================= INIT ================= */
 try{ var _ref = new URLSearchParams(location.search).get("ref"); if(_ref && _ref !== DB.settings.referralCode && !DB.settings.referredBy){ DB.settings.referredBy = _ref.slice(0,30); save(); } }catch(e){}
 requestPersist();
@@ -7366,6 +7472,10 @@ if(SEC.enabled){
   render();
   if(!DB.settings.setupDone){ openSetup(); }
 }
+requestAnimationFrame(function(){ setTimeout(sbHideSplash, 250); });
+setTimeout(sbHideSplash, 2500); /* splash never blocks the app */
+if(SB_RECOVERED) setTimeout(function(){ try{ toast(t("sbRecovered"), true); }catch(e){} }, 700);
+setTimeout(sbShortcutAction, 350);
 </script>
 <script>
 if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }

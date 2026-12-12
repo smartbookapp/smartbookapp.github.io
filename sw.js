@@ -1,25 +1,75 @@
-var CACHE = "smartbook-v3";
-var CORE = ["./", "index.html", "manifest.json", "privacy-policy.html", "icons/icon-192.png", "icons/icon-512.png"];
+/* Smart Book service worker — full offline after first load.
+   App shell precached; pages network-first (fresh version when online,
+   cache when offline); CDN libraries (jsPDF etc.) runtime-cached so PDF
+   keeps working offline after first use. */
+var CACHE = "smartbook-v4";
+var CORE = ["./", "index.html", "manifest.json", "privacy-policy.html",
+            "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(CORE); }).catch(function(){}).then(function(){ return self.skipWaiting(); }));
+  e.waitUntil(
+    caches.open(CACHE).then(function(c){
+      return Promise.all(CORE.map(function(u){
+        return c.add(u).catch(function(){ /* one missing file must not block install */ });
+      }));
+    }).then(function(){ return self.skipWaiting(); })
+  );
 });
 self.addEventListener("activate", function(e){
-  e.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.filter(function(k){ return k !== CACHE; }).map(function(k){ return caches.delete(k); }));
-  }).then(function(){ return self.clients.claim(); }));
+  e.waitUntil(
+    caches.keys().then(function(keys){
+      return Promise.all(keys.filter(function(k){ return k !== CACHE; })
+        .map(function(k){ return caches.delete(k); }));
+    }).then(function(){ return self.clients.claim(); })
+  );
 });
 self.addEventListener("fetch", function(e){
   if(e.request.method !== "GET") return;
   var url = new URL(e.request.url);
-  if(url.origin !== location.origin) return;
-  /* Network-first: hamesha taza version, internet na ho to cache se */
+  var sameOrigin = url.origin === location.origin;
+  var cdnLib = url.hostname === "cdnjs.cloudflare.com" || url.hostname === "cdn.jsdelivr.net";
+  if(!sameOrigin && !cdnLib) return; /* supabase/tessdata etc. go straight to network */
+  if(e.request.mode === "navigate"){
+    /* App shell: fresh when online, cached shell when offline (any route) */
+    e.respondWith(
+      fetch(e.request).then(function(res){
+        if(res && res.ok){
+          var copy = res.clone();
+          caches.open(CACHE).then(function(c){ c.put("index.html", copy); });
+        }
+        return res;
+      }).catch(function(){
+        return caches.match("index.html").then(function(m){ return m || caches.match("./"); });
+      })
+    );
+    return;
+  }
+  if(cdnLib){
+    /* Libraries: cache-first (versioned URLs), fill cache on first use */
+    e.respondWith(
+      caches.match(e.request).then(function(hit){
+        if(hit) return hit;
+        return fetch(e.request).then(function(res){
+          if(res && (res.ok || res.type === "opaque")){
+            var copy = res.clone();
+            caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+  /* Same-origin assets: stale-while-revalidate */
   e.respondWith(
-    fetch(e.request).then(function(res){
-      if(res && res.ok){
-        var copy = res.clone();
-        caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
-      }
-      return res;
-    }).catch(function(){ return caches.match(e.request).then(function(m){ return m || caches.match("index.html"); }); })
+    caches.match(e.request).then(function(hit){
+      var net = fetch(e.request).then(function(res){
+        if(res && res.ok){
+          var copy = res.clone();
+          caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+        }
+        return res;
+      }).catch(function(){ return hit; });
+      return hit || net;
+    })
   );
 });

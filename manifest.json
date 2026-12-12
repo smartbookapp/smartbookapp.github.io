@@ -1,1 +1,30 @@
-{"background_color":"#ffffff","description":"Smart Book by Zabi App — dukaan daron ke liye udhaar khata, bill, stock aur roz ka hisaab.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icons/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icons/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icons/icon-512.png","type":"image/png"}],"lang":"ur","name":"Smart Book","orientation":"portrait","scope":".","short_name":"Smart Book","start_url":".","theme_color":"#0284c7"}
+{
+  "name": "Smart Book — Dukaan Khata",
+  "short_name": "Smart Book",
+  "id": "./",
+  "description": "Smart Book by Zabi App — dukaan daron ke liye udhaar khata, bill, stock aur roz ka hisaab. Offline chalta hai, data sirf aap ke phone mein.",
+  "lang": "ur",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0284c7",
+  "theme_color": "#0284c7",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/home.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Smart Book dashboard — aaj ki bikri, profit, lena dena" },
+    { "src": "screenshots/bill.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Bill banana — stock aur khata khud update" }
+  ],
+  "shortcuts": [
+    { "name": "Naya Bill", "short_name": "Bill", "description": "Naya bill banayein", "url": "./?action=bill", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Khata", "short_name": "Khata", "description": "Customers ka khata kholein", "url": "./?action=khata", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Bol Kar Hisaab", "short_name": "Voice", "description": "Awaz se hisaab likhein", "url": "./?action=voice", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Stock", "short_name": "Stock", "description": "Stock dekhein", "url": "./?action=stock", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
