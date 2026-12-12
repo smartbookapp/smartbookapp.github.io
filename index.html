@@ -193,6 +193,15 @@
   .bizcard .owner{ font-size:16px; font-weight:700; opacity:.95; margin-top:3px; }
   .bizcard .line{ font-size:15px; margin-top:7px; opacity:.97; word-break:break-word; }
   .bizcard .brand{ margin-top:16px; font-size:12.5px; font-weight:800; letter-spacing:.4px; opacity:.85; }
+  .billprev{ border-radius:14px; padding:16px 14px; color:#fff; margin:6px 0 12px; overflow:hidden; }
+  .billprev .bp-name{ font-size:22px; font-weight:900; line-height:1.25; word-break:break-word; }
+  .billprev .bp-line{ font-size:13.5px; opacity:.95; margin-top:3px; word-break:break-word; white-space:pre-line; }
+  .billprev img.bp-logo{ max-height:64px; max-width:150px; background:#fff; border-radius:10px; padding:4px; object-fit:contain; }
+  .swrow{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .swbtn{ border:2.5px solid var(--line); border-radius:12px; padding:9px 12px; font-weight:800; cursor:pointer; color:#fff; min-height:44px; }
+  .swbtn.on{ border-color:var(--ink); box-shadow:0 0 0 2px var(--card), 0 0 0 4.5px var(--ink); }
+  .togrow{ display:flex; align-items:center; gap:10px; padding:9px 2px; font-weight:700; cursor:pointer; }
+  .togrow input{ width:22px; height:22px; accent-color:#0284c7; flex:none; }
   /* Profit bars */
   .barRow{ display:flex; align-items:flex-end; gap:10px; height:130px; padding:8px 2px 0; }
   .barCol{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:3px; }
@@ -259,7 +268,7 @@
   .sheet.open{ animation:sbSheetIn .24s ease both; }
   @keyframes sbSheetIn{ from{ opacity:0; transform:translateY(18px);} to{ opacity:1; transform:none;} }
   @media (prefers-reduced-motion: reduce){ .view.active,.sheet.open,#sbSplash .bar i{ animation:none; } #sbSplash{ transition:none; } }
-  @media print{ body>*{ display:none !important; } #sbPrintArea{ display:block !important; } }
+  @media print{ body>*{ display:none !important; } #sbPrintArea{ display:block !important; } @page{ margin:14mm 12mm 16mm; } }
   #sbPrintArea{ display:none; font-family:Arial,sans-serif; color:#111; padding:24px; }
   #sbPrintArea table{ width:100%; border-collapse:collapse; margin:12px 0; }
   #sbPrintArea td,#sbPrintArea th{ border-bottom:1px solid #ccc; padding:6px 4px; text-align:left; }
@@ -602,7 +611,15 @@ var L = {
     stockReturnNote:"Stock auto wapas ho jayega jab aap neeche item + qty chunein (optional):",
     errRetry:"Error — dobara koshish karein", pdfLibFail:"PDF library load nahi hui — internet check karein", sbErrTitle:"Kuch masla aa gaya", sbErrBody:"App mein kharabi aa gayi hai. Aap ka hisaab mehfooz hai — dobara kholein.", sbErrReload:"Dobara kholein", sbPdfPrint:"PDF library offline nahi mili — print wala bill khol raha hoon", sbOfflineFeat:"Ye kaam internet maangta hai — internet on karke dobara karein", sbRecovered:"Purana hisaab kharab mila tha — mehfooz copy se wapas la diya gaya hai", sbInstallApp:"📲 App install karein", sbInstallHow:"Browser menu (⋮) → Install app / Add to Home screen dabayein",
     snoozeSuffix:" (7 din / days)", balRecv:"lena hai", balPay:"dena hai", balClear:"clear",
-    stmtWaThanks:"\nMeherbani karke adaigi kar dein. Shukriya!",
+    stmtWaThanks:"\nMeherbani karke adaigi kar dein. Shukriya!", brandWa:"Ye hisaab Smart Book App se bheja gaya — muft hisaab app, aap bhi download karke use karein", brandPdf:"Ye hisaab Smart Book App se bheja gaya - muft download karein",
+    billCust:"🧾 Bill Customize — Bill ki Shakal", billCustHint:"Apni company ka naam (Urdu mein bhi likh sakte hain), address, phone, logo aur rang chunein — bill, PDF, print aur WhatsApp par yahi shakal aayegi. Neeche preview live dikhta hai.",
+    billTagline:"Tagline / slogan (optional)", billPhone2:"Doosra phone (optional)", billEmail:"Email / website (optional)", billTrn:"TRN / Tax number (optional)",
+    billLogo:"Company logo (tasveer)", billLogoRemove:"Logo hatayein", billLogoBig:"Logo ki tasveer bohat bari hai — chhoti tasveer chunein",
+    billTheme:"Bill ka rang", themeSky:"Sky Blue", themeNavy:"Navy", themeGreen:"Green", themeMaroon:"Maroon", themeBlackGold:"Black / Gold",
+    billHeaderStyle:"Header ki shakal", hdrCenter:"Beech mein (classic)", hdrLeft:"Logo left, naam saath",
+    billFooterNote:"Bill ke aakhir mein note", billFooterPh:"Shukriya! Dobara tashreef layein", billTerms:"Terms / sharaait (optional)",
+    billShowLogo:"Logo dikhayein", billShowContact:"Address / phone dikhayein", billShowQr:"Payment QR dikhayein",
+    billPreview:"Preview — bill aisa dikhega", billBrandAlways:"Neeche chhota 'Smart Book App' hamesha rahega — is se naye dukaan dar app download karte hain.",
     dpRestoreBtn:"Backup / Restore kholein",
     calculator:"Calculator", bizCard:"Business Card", recycleBin:"Recycle Bin", profitDash:"Profit Dashboard",
     ownerName:"Maalik ka naam (Owner)", waNumber:"WhatsApp number", cardShare:"Card share karein", cardWa:"WhatsApp par bhejein", cardCopy:"Card ka text copy karein", cardPng:"Card ki tasveer (PNG) download", cardSaved:"Business card save ho gaya ✓", cardHint:"Card par wahi maloomat dikhegi jo neeche likhein ge. Save karne se dukaan ka naam, phone aur address Settings mein bhi update ho jayega.",
@@ -783,7 +800,15 @@ var L = {
     stockReturnNote:"Stock will be returned automatically when you choose an item + qty below (optional):",
     errRetry:"Error — please try again", pdfLibFail:"PDF library did not load — check your internet", sbErrTitle:"Something went wrong", sbErrBody:"The app hit a problem. Your accounts are safe — please reopen.", sbErrReload:"Reopen app", sbPdfPrint:"PDF library unavailable offline — opening printable bill", sbOfflineFeat:"This needs internet — turn it on and try again", sbRecovered:"Saved data was damaged — restored from the safe copy", sbInstallApp:"📲 Install app", sbInstallHow:"Browser menu (⋮) → Install app / Add to Home screen",
     snoozeSuffix:" (7 days)", balRecv:"to receive", balPay:"to pay", balClear:"settled",
-    stmtWaThanks:"\nPlease make the payment when convenient. Thank you!",
+    stmtWaThanks:"\nPlease make the payment when convenient. Thank you!", brandWa:"Sent with Smart Book App — free accounting app, download and use it too", brandPdf:"Sent with Smart Book App - download free",
+    billCust:"🧾 Bill Customize — Bill Look", billCustHint:"Set your company name (Urdu script works too), address, phone, logo and colour — the bill, PDF, print and WhatsApp will all use this look. The preview below updates live.",
+    billTagline:"Tagline / slogan (optional)", billPhone2:"Second phone (optional)", billEmail:"Email / website (optional)", billTrn:"TRN / Tax number (optional)",
+    billLogo:"Company logo (image)", billLogoRemove:"Remove logo", billLogoBig:"Logo image is too large — choose a smaller image",
+    billTheme:"Bill colour", themeSky:"Sky Blue", themeNavy:"Navy", themeGreen:"Green", themeMaroon:"Maroon", themeBlackGold:"Black / Gold",
+    billHeaderStyle:"Header style", hdrCenter:"Centered (classic)", hdrLeft:"Logo left, name beside",
+    billFooterNote:"Note at the end of the bill", billFooterPh:"Thank you! Please visit again", billTerms:"Terms (optional)",
+    billShowLogo:"Show logo", billShowContact:"Show address / phone", billShowQr:"Show payment QR",
+    billPreview:"Preview — your bill will look like this", billBrandAlways:"The small 'Smart Book App' line at the bottom always stays — it brings new shopkeepers to the app.",
     dpRestoreBtn:"Open Backup / Restore",
     calculator:"Calculator", bizCard:"Business Card", recycleBin:"Recycle Bin", profitDash:"Profit Dashboard",
     ownerName:"Owner name", waNumber:"WhatsApp number", cardShare:"Share card", cardWa:"Send on WhatsApp", cardCopy:"Copy card text", cardPng:"Download card image (PNG)", cardSaved:"Business card saved ✓", cardHint:"The card shows exactly what you write below. Saving also updates the shop name, phone and address in Settings.",
@@ -1232,7 +1257,15 @@ var L = {
       "balRecv": "لینا ہے",
       "balPay": "دینا ہے",
       "balClear": "صاف",
-      "stmtWaThanks": "\nمہربانی کر کے ادائیگی کر دیں۔ شکریہ!",
+      "stmtWaThanks": "\nمہربانی کر کے ادائیگی کر دیں۔ شکریہ!", "brandWa": "یہ حساب Smart Book App سے بھیجا گیا — مفت حساب ایپ، آپ بھی ڈاؤن لوڈ کر کے استعمال کریں", "brandPdf": "Ye hisaab Smart Book App se bheja gaya - muft download karein",
+      "billCust": "🧾 بل کسٹمائز — بل کی شکل", "billCustHint": "اپنی کمپنی کا نام (اردو میں بھی لکھ سکتے ہیں)، پتہ، فون، لوگو اور رنگ چنیں — بل، PDF، پرنٹ اور واٹس ایپ پر یہی شکل آئے گی۔ نیچے پیش نظارہ لائیو دکھتا ہے۔",
+      "billTagline": "ٹیگ لائن / نعرہ (اختیاری)", "billPhone2": "دوسرا فون (اختیاری)", "billEmail": "ای میل / ویب سائٹ (اختیاری)", "billTrn": "TRN / ٹیکس نمبر (اختیاری)",
+      "billLogo": "کمپنی لوگو (تصویر)", "billLogoRemove": "لوگو ہٹائیں", "billLogoBig": "لوگو کی تصویر بہت بڑی ہے — چھوٹی تصویر چنیں",
+      "billTheme": "بل کا رنگ", "themeSky": "آسمانی نیلا", "themeNavy": "نیوی", "themeGreen": "سبز", "themeMaroon": "میرون", "themeBlackGold": "کالا / سنہرا",
+      "billHeaderStyle": "ہیڈر کی شکل", "hdrCenter": "درمیان میں (کلاسک)", "hdrLeft": "لوگو بائیں، نام ساتھ",
+      "billFooterNote": "بل کے آخر میں نوٹ", "billFooterPh": "شکریہ! دوبارہ تشریف لائیں", "billTerms": "شرائط (اختیاری)",
+      "billShowLogo": "لوگو دکھائیں", "billShowContact": "پتہ / فون دکھائیں", "billShowQr": "ادائیگی QR دکھائیں",
+      "billPreview": "پیش نظارہ — بل ایسا دکھے گا", "billBrandAlways": "نیچے چھوٹا 'Smart Book App' ہمیشہ رہے گا — اس سے نئے دکاندار ایپ ڈاؤن لوڈ کرتے ہیں۔",
       "dpRestoreBtn": "بیک اپ / بحالی کھولیں",
       "calculator": "کیلکولیٹر",
       "bizCard": "کاروباری کارڈ",
@@ -1786,7 +1819,15 @@ var L = {
       "balRecv": "لنا",
       "balPay": "علينا",
       "balClear": "مسدّد",
-      "stmtWaThanks": "\nيرجى السداد عندما يكون ذلك مناسبًا. شكرًا لك!",
+      "stmtWaThanks": "\nيرجى السداد عندما يكون ذلك مناسبًا. شكرًا لك!", "brandWa": "أُرسل هذا الحساب عبر Smart Book App — تطبيق حسابات مجاني، حمّله واستخدمه أنت أيضًا", "brandPdf": "Sent with Smart Book App - download free",
+      "billCust": "🧾 تخصيص الفاتورة — شكل الفاتورة", "billCustHint": "ضع اسم شركتك (الكتابة بالأردية تعمل أيضًا) والعنوان والهاتف والشعار واللون — ستظهر الفاتورة وPDF والطباعة وواتساب بهذا الشكل. المعاينة بالأسفل مباشرة.",
+      "billTagline": "الشعار النصي (اختياري)", "billPhone2": "هاتف ثانٍ (اختياري)", "billEmail": "البريد / الموقع (اختياري)", "billTrn": "TRN / الرقم الضريبي (اختياري)",
+      "billLogo": "شعار الشركة (صورة)", "billLogoRemove": "إزالة الشعار", "billLogoBig": "صورة الشعار كبيرة جدًا — اختر صورة أصغر",
+      "billTheme": "لون الفاتورة", "themeSky": "أزرق سماوي", "themeNavy": "كحلي", "themeGreen": "أخضر", "themeMaroon": "عنابي", "themeBlackGold": "أسود / ذهبي",
+      "billHeaderStyle": "شكل الترويسة", "hdrCenter": "في الوسط (كلاسيكي)", "hdrLeft": "الشعار يسارًا والاسم بجانبه",
+      "billFooterNote": "ملاحظة في نهاية الفاتورة", "billFooterPh": "شكرًا لكم! تفضلوا بزيارتنا مجددًا", "billTerms": "الشروط (اختياري)",
+      "billShowLogo": "إظهار الشعار", "billShowContact": "إظهار العنوان / الهاتف", "billShowQr": "إظهار رمز QR للدفع",
+      "billPreview": "معاينة — هكذا ستبدو فاتورتك", "billBrandAlways": "سطر 'Smart Book App' الصغير في الأسفل يبقى دائمًا — فهو يجلب تجارًا جددًا إلى التطبيق.",
       "dpRestoreBtn": "فتح النسخ الاحتياطي / الاستعادة",
       "calculator": "الآلة الحاسبة",
       "bizCard": "بطاقة الأعمال",
@@ -1994,7 +2035,7 @@ var KEY = "smartbook_public_v1";
 var DB = load();
 function blankDB(){
   return {
-    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[], trialStart:"" },
+    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[], trialStart:"", billTagline:"", billPhone2:"", billEmail:"", billTrn:"", billLogo:"", billTheme:"sky", billHeaderStyle:"center", billFooterNote:"", billTerms:"", billShowLogo:true, billShowContact:true, billShowQr:true },
     customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[], bin:[],
     seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1 }
   };
@@ -2485,7 +2526,7 @@ function reminderWhatsApp(p, bal){
       "\nMeherbani kar ke jab asani ho adaigi kar dein, bohat shukriya." + payDetailsText() +
       (s.shopName ? "\n— " + s.shopName : "");
   var ph = waPhone(p.phone);
-  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(sbBrandWa(txt)), "_blank", "noopener");
   hideBal = _hb;
 }
 function lastActivityDays(c){
@@ -3439,6 +3480,300 @@ function renderPlans(){
 
 /* ================= SETTINGS ================= */
 var COUNTRIES = { "Pakistan":{cur:"PKR",tax:"Sales Tax"}, "Afghanistan":{cur:"AFN",tax:"Tax"}, "UAE":{cur:"AED",tax:"VAT"}, "India":{cur:"INR",tax:"GST"}, "USA":{cur:"USD",tax:"Sales Tax"}, "UK":{cur:"GBP",tax:"VAT"} };
+/* ================= BILL CUSTOMIZATION (company look on every bill) =================
+   Owner sets company name (Urdu/Arabic script welcome), tagline, address,
+   phones, email, TRN, logo, colour theme, header style, footer note, terms.
+   Applied to bill PDF, print view, WhatsApp header, statement PDF/print and
+   the business card. Smart Book branding footer stays always (growth rule).
+   PDF header is drawn on a canvas and embedded as an image — that is what
+   makes Urdu/Arabic company names render correctly in jsPDF (its built-in
+   fonts cannot shape Urdu script). */
+var BILL_THEMES = {
+  sky:       { bg:"#0284c7", bg2:"#38bdf8", fg:"#ffffff", accent:"#0284c7", rgb:[2,132,199] },
+  navy:      { bg:"#1e3a8a", bg2:"#2563eb", fg:"#ffffff", accent:"#1e3a8a", rgb:[30,58,138] },
+  green:     { bg:"#166534", bg2:"#22c55e", fg:"#ffffff", accent:"#166534", rgb:[22,101,52] },
+  maroon:    { bg:"#7f1d1d", bg2:"#b91c1c", fg:"#ffffff", accent:"#7f1d1d", rgb:[127,29,29] },
+  blackgold: { bg:"#111827", bg2:"#374151", fg:"#fbbf24", accent:"#b45309", rgb:[17,24,39] }
+};
+function billThemeOf(name){ return BILL_THEMES[name] || BILL_THEMES.sky; }
+function billStr(v, max){ return String(v == null ? "" : v).slice(0, max || 300); }
+/* Normalized bill look. `over` lets the settings preview pass unsaved values. */
+function billCfg(over){
+  var s = DB.settings || {};
+  var c = {
+    name: billStr(s.shopName, 120) || "Smart Book",
+    tagline: billStr(s.billTagline, 160),
+    address: billStr(s.address, 400),
+    phone: billStr(s.phone, 60), phone2: billStr(s.billPhone2, 60),
+    email: billStr(s.billEmail, 120), trn: billStr(s.billTrn, 60),
+    logo: safeImgSrc(s.billLogo),
+    theme: BILL_THEMES[s.billTheme] ? s.billTheme : "sky",
+    style: s.billHeaderStyle === "left" ? "left" : "center",
+    footerNote: billStr(s.billFooterNote, 300), terms: billStr(s.billTerms, 500),
+    showLogo: s.billShowLogo !== false, showContact: s.billShowContact !== false,
+    showQr: s.billShowQr !== false
+  };
+  if(over) Object.keys(over).forEach(function(k){ c[k] = over[k]; });
+  c.th = billThemeOf(c.theme);
+  return c;
+}
+function billContactLines(c){
+  if(!c.showContact) return [];
+  var lines = [];
+  if(c.address) c.address.split(/\n+/).forEach(function(x){ if(x.trim()) lines.push(x.trim()); });
+  var ph = [c.phone, c.phone2].filter(Boolean).join("  ·  ");
+  if(ph) lines.push("📞 " + ph);
+  if(c.email) lines.push(c.email);
+  if(c.trn) lines.push("TRN: " + c.trn);
+  return lines;
+}
+/* WhatsApp header: company name + details, exactly like a real shop bill. */
+function billWaHeader(c){
+  c = c || billCfg();
+  var lines = ["*" + c.name + "*"];
+  if(c.tagline) lines.push(c.tagline);
+  billContactLines(c).forEach(function(x){ lines.push(x); });
+  return lines.join("\n");
+}
+function billFooterText(c){
+  c = c || billCfg();
+  var out = [];
+  if(c.footerNote) out.push(c.footerNote);
+  if(c.terms) out.push(c.terms);
+  return out.join("\n");
+}
+/* HTML header for print view + settings preview (same look both places). */
+function billHeaderHtml(c){
+  c = c || billCfg();
+  var th = c.th, center = c.style === "center";
+  var logo = (c.showLogo && c.logo)
+    ? "<img class='bp-logo' alt='' src='" + esc(c.logo) + "' style='" + (center ? "display:block;margin:0 auto 8px" : "float:inline-start;margin-inline-end:12px") + "' />" : "";
+  var lines = "";
+  if(c.tagline) lines += "<div class='bp-line' style='font-weight:700'>" + esc(c.tagline) + "</div>";
+  billContactLines(c).forEach(function(x){ lines += "<div class='bp-line'>" + esc(x) + "</div>"; });
+  return "<div class='billprev' dir='auto' style='background:linear-gradient(135deg," + th.bg + "," + th.bg2 + ");color:" + th.fg +
+    ";text-align:" + (center ? "center" : "start") + "'>" + logo +
+    "<div class='bp-name'>" + esc(c.name) + "</div>" + lines +
+    "<div style='clear:both'></div></div>";
+}
+function billFooterHtml(c){
+  c = c || billCfg();
+  var out = "";
+  if(c.footerNote) out += "<p style='text-align:center;font-weight:700;margin-top:18px'>" + esc(c.footerNote) + "</p>";
+  if(c.terms) out += "<p style='font-size:12px;color:#555;white-space:pre-line'>" + esc(c.terms) + "</p>";
+  return out;
+}
+/* Logo Image cache so canvas/PDF/card can draw it synchronously. */
+var _billLogoImg = null, _billLogoSrc = "";
+function billLogoImage(c){
+  c = c || billCfg();
+  if(!c.showLogo || !c.logo) return null;
+  if(_billLogoSrc !== c.logo){
+    _billLogoSrc = c.logo; _billLogoImg = null;
+    try{ var im = new Image(); im.onload = function(){ _billLogoImg = im; }; im.src = c.logo; }catch(e){}
+    return null; /* first use may draw without logo; loaded for next time */
+  }
+  return _billLogoImg;
+}
+/* Canvas header image for jsPDF — Urdu/Arabic names shape correctly here. */
+function billHeaderCanvas(c){
+  c = c || billCfg();
+  try{
+    var W = 1240, center = c.style === "center";
+    var logoImg = billLogoImage(c);
+    var contact = billContactLines(c);
+    var rows = [{ txt:c.name, size:66, weight:"900", gap:82 }];
+    if(c.tagline) rows.push({ txt:c.tagline, size:36, weight:"700", gap:50 });
+    contact.forEach(function(x){ rows.push({ txt:x, size:34, weight:"400", gap:47 }); });
+    var logoH = (logoImg && center) ? 150 : 0;
+    var H = 44 + logoH + rows.reduce(function(a,r){ return a + r.gap; }, 0) + 26;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var x = cv.getContext("2d"); if(!x) return null;
+    var g = x.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, c.th.bg); g.addColorStop(1, c.th.bg2);
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var textX = 56, maxW = W - 112;
+    if(logoImg && !center){
+      var lw = 190, lh = Math.min(H - 56, 190);
+      x.fillStyle = "#ffffff";
+      if(x.roundRect){ x.beginPath(); x.roundRect(44, (H-lh)/2, lw, lh, 22); x.fill(); }
+      else x.fillRect(44, (H-lh)/2, lw, lh);
+      x.drawImage(logoImg, 56, (H-lh)/2 + 12, lw - 24, lh - 24);
+      textX = 44 + lw + 36; maxW = W - textX - 44;
+    }
+    if(logoImg && center){
+      var cw = 210, ch = 126;
+      x.fillStyle = "#ffffff";
+      if(x.roundRect){ x.beginPath(); x.roundRect((W-cw)/2, 30, cw, ch, 22); x.fill(); }
+      else x.fillRect((W-cw)/2, 30, cw, ch);
+      x.drawImage(logoImg, (W-cw)/2 + 12, 42, cw - 24, ch - 24);
+    }
+    x.fillStyle = c.th.fg; x.textBaseline = "top";
+    var y = 40 + logoH;
+    rows.forEach(function(r){
+      var size = r.size;
+      x.font = r.weight + " " + size + "px Arial, sans-serif";
+      while(x.measureText(r.txt).width > maxW && size > 20){ size -= 3; x.font = r.weight + " " + size + "px Arial, sans-serif"; }
+      try{ x.direction = /[\u0600-\u06FF]/.test(r.txt) ? "rtl" : "ltr"; }catch(e){}
+      x.textAlign = center ? "center" : "left";
+      x.fillText(r.txt, center ? W/2 : textX, y);
+      y += r.gap;
+    });
+    return { img: cv.toDataURL("image/png"), hMm: 210 * H / W };
+  }catch(e){ return null; }
+}
+/* Footer note / terms in PDF: canvas image when script needs shaping. */
+function pdfNoteBlock(doc, text, y, bold){
+  if(!text) return y;
+  if(/[\u0600-\u06FF]/.test(text)){
+    try{
+      var W = 1080, lines = String(text).split(/\n+/).filter(Boolean);
+      var cv = document.createElement("canvas"); cv.width = W; cv.height = lines.length * 52 + 16;
+      var x = cv.getContext("2d");
+      x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, cv.height);
+      x.fillStyle = "#222222"; x.textBaseline = "top"; x.textAlign = "center";
+      try{ x.direction = "rtl"; }catch(e){}
+      lines.forEach(function(ln, i){
+        var size = 36; x.font = (bold ? "700 " : "400 ") + size + "px Arial, sans-serif";
+        while(x.measureText(ln).width > W - 40 && size > 18){ size -= 2; x.font = (bold ? "700 " : "400 ") + size + "px Arial, sans-serif"; }
+        x.fillText(ln, W/2, 8 + i * 52);
+      });
+      var hMm = 182 * cv.height / W;
+      if(y + hMm > 276){ doc.addPage(); y = 20; }
+      doc.addImage(cv.toDataURL("image/png"), "PNG", 14, y, 182, hMm);
+      return y + hMm + 3;
+    }catch(e){ /* fall through to plain text */ }
+  }
+  doc.setFontSize(bold ? 10.5 : 8.5); doc.setFont("helvetica", bold ? "bold" : "normal");
+  var wrapped = doc.splitTextToSize ? doc.splitTextToSize(text, 182) : [text];
+  wrapped.forEach(function(ln){ if(y > 274){ doc.addPage(); y = 20; } doc.text(ln, 105, y, { align:"center" }); y += 5.5; });
+  doc.setFont("helvetica", "normal");
+  return y + 2;
+}
+/* Restore-time sanitization for bill fields (crafted backup cannot inject). */
+function sanitizeBillSettings(st){
+  if(!st || typeof st !== "object") return st;
+  st.billTagline = billStr(st.billTagline, 160); st.billPhone2 = billStr(st.billPhone2, 60);
+  st.billEmail = billStr(st.billEmail, 120); st.billTrn = billStr(st.billTrn, 60);
+  st.billFooterNote = billStr(st.billFooterNote, 300); st.billTerms = billStr(st.billTerms, 500);
+  st.billLogo = safeImgSrc(st.billLogo);
+  if(st.billLogo.length > 600000) st.billLogo = "";
+  if(!BILL_THEMES[st.billTheme]) st.billTheme = "sky";
+  st.billHeaderStyle = st.billHeaderStyle === "left" ? "left" : "center";
+  st.billShowLogo = st.billShowLogo !== false;
+  st.billShowContact = st.billShowContact !== false;
+  st.billShowQr = st.billShowQr !== false;
+  return st;
+}
+var _billLogoPending; /* undefined = unchanged, "" = removed, dataURL = new */
+function renderBillCustomize(){
+  var box = $("billCustBox"); if(!box) return;
+  var s = DB.settings, c = billCfg();
+  _billLogoPending = undefined;
+  function val(id){ var e = $(id); return e ? e.value : ""; }
+  function previewCfg(){
+    return billCfg({
+      name: val("stShop").trim() || c.name,
+      address: val("stAddr"), phone: val("stPhone").trim(),
+      tagline: val("blcTagline").trim(), phone2: val("blcPhone2").trim(),
+      email: val("blcEmail").trim(), trn: val("blcTrn").trim(),
+      logo: _billLogoPending !== undefined ? _billLogoPending : c.logo,
+      theme: box.getAttribute("data-theme") || c.theme,
+      style: val("blcStyle") || c.style,
+      showLogo: $("blcShowLogo") ? $("blcShowLogo").checked : c.showLogo,
+      showContact: $("blcShowContact") ? $("blcShowContact").checked : c.showContact,
+      showQr: $("blcShowQr") ? $("blcShowQr").checked : c.showQr
+    });
+  }
+  function drawPreview(){
+    var p = $("blcPreview"); if(!p) return;
+    var pc = previewCfg();
+    p.innerHTML = billHeaderHtml(pc) +
+      (pc.footerNote || val("blcFooter").trim() ? "<div style='text-align:center;font-weight:700;margin:-4px 0 10px'>" + esc(val("blcFooter").trim()) + "</div>" : "");
+    box.querySelectorAll(".swbtn").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-th") === pc.theme);
+    });
+    var rm = $("blcLogoRemove");
+    if(rm) rm.style.display = pc.logo ? "" : "none";
+    var im = $("blcLogoImg");
+    if(im){ if(pc.logo){ im.src = pc.logo; im.style.display = ""; } else im.style.display = "none"; }
+  }
+  var swatches = Object.keys(BILL_THEMES).map(function(k){
+    var th = BILL_THEMES[k];
+    var lbl = { sky:t("themeSky"), navy:t("themeNavy"), green:t("themeGreen"), maroon:t("themeMaroon"), blackgold:t("themeBlackGold") }[k];
+    return "<button class='swbtn" + (k === c.theme ? " on" : "") + "' type='button' data-th='" + k +
+      "' style='background:linear-gradient(135deg," + th.bg + "," + th.bg2 + ");color:" + th.fg + "'>" + esc(lbl) + "</button>";
+  }).join("");
+  box.setAttribute("data-theme", c.theme);
+  box.innerHTML =
+    "<h3 style='margin:18px 0 8px'>" + t("billCust") + "</h3>" +
+    "<div class='note'>" + t("billCustHint") + "</div>" +
+    "<label class='fl'>" + t("billPreview") + "</label><div id='blcPreview'></div>" +
+    "<label class='fl'>" + t("billTagline") + "</label><input class='f' id='blcTagline' value='" + esc(c.tagline) + "' />" +
+    "<label class='fl'>" + t("billPhone2") + "</label><input class='f' id='blcPhone2' inputmode='tel' value='" + esc(c.phone2) + "' />" +
+    "<label class='fl'>" + t("billEmail") + "</label><input class='f' id='blcEmail' value='" + esc(c.email) + "' />" +
+    "<label class='fl'>" + t("billTrn") + "</label><input class='f' id='blcTrn' value='" + esc(c.trn) + "' />" +
+    "<label class='fl'>" + t("billLogo") + "</label><input class='f' id='blcLogoFile' type='file' accept='image/*' />" +
+    "<img id='blcLogoImg' alt='' style='max-width:150px;max-height:90px;border-radius:12px;margin:4px 0 8px;" + (c.logo ? "" : "display:none") + "' " + (c.logo ? "src='" + esc(c.logo) + "'" : "") + " />" +
+    "<div><button class='btn ghost' id='blcLogoRemove' type='button' style='" + (c.logo ? "" : "display:none") + "'>" + t("billLogoRemove") + "</button></div>" +
+    "<label class='fl'>" + t("billTheme") + "</label><div class='swrow'>" + swatches + "</div>" +
+    "<label class='fl'>" + t("billHeaderStyle") + "</label><select class='f' id='blcStyle'>" +
+      "<option value='center'" + (c.style === "center" ? " selected" : "") + ">" + t("hdrCenter") + "</option>" +
+      "<option value='left'" + (c.style === "left" ? " selected" : "") + ">" + t("hdrLeft") + "</option></select>" +
+    "<label class='fl'>" + t("billFooterNote") + "</label><input class='f' id='blcFooter' placeholder='" + esc(t("billFooterPh")) + "' value='" + esc(c.footerNote) + "' />" +
+    "<label class='fl'>" + t("billTerms") + "</label><textarea class='f' id='blcTerms' rows='2'>" + esc(c.terms) + "</textarea>" +
+    "<label class='togrow'><input type='checkbox' id='blcShowLogo'" + (c.showLogo ? " checked" : "") + " />" + t("billShowLogo") + "</label>" +
+    "<label class='togrow'><input type='checkbox' id='blcShowContact'" + (c.showContact ? " checked" : "") + " />" + t("billShowContact") + "</label>" +
+    "<label class='togrow'><input type='checkbox' id='blcShowQr'" + (c.showQr ? " checked" : "") + " />" + t("billShowQr") + "</label>" +
+    "<div class='note'>" + t("billBrandAlways") + "</div>";
+  ["blcTagline","blcPhone2","blcEmail","blcTrn","blcFooter","blcStyle","blcShowLogo","blcShowContact","blcShowQr","stShop","stAddr","stPhone"]
+    .forEach(function(id){ var e = $(id); if(e){ e.addEventListener("input", drawPreview); e.addEventListener("change", drawPreview); } });
+  box.querySelectorAll(".swbtn").forEach(function(b){
+    b.onclick = function(){ box.setAttribute("data-theme", b.getAttribute("data-th")); drawPreview(); };
+  });
+  $("blcLogoRemove").onclick = function(){ _billLogoPending = ""; drawPreview(); };
+  $("blcLogoFile").addEventListener("change", function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    if(!sbFileOk(f, 5, /\.(png|jpe?g|webp|gif|bmp)$/i)){ toast(t("billLogoBig"), true); this.value = ""; return; }
+    var rd = new FileReader();
+    rd.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var scale = Math.min(1, 512 / Math.max(img.width, img.height));
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.width * scale)); cv.height = Math.max(1, Math.round(img.height * scale));
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        var url = cv.toDataURL("image/png");
+        if(url.length > 400000) url = cv.toDataURL("image/jpeg", 0.85);
+        if(url.length > 400000){ toast(t("billLogoBig"), true); return; }
+        _billLogoPending = url; _billLogoSrc = ""; billLogoImage(billCfg({ logo: url }));
+        drawPreview(); toast("Logo ✓ — " + t("save"));
+      };
+      img.onerror = function(){ toast(t("billLogoBig"), true); };
+      img.src = rd.result;
+    };
+    rd.onerror = function(){ toast(t("billLogoBig"), true); };
+    rd.readAsDataURL(f);
+  });
+  drawPreview();
+}
+function readBillCustomizeInto(s){
+  if(!$("blcTagline")) return;
+  s.billTagline = $("blcTagline").value.trim().slice(0, 160);
+  s.billPhone2 = $("blcPhone2").value.trim().slice(0, 60);
+  s.billEmail = $("blcEmail").value.trim().slice(0, 120);
+  s.billTrn = $("blcTrn").value.trim().slice(0, 60);
+  s.billFooterNote = $("blcFooter").value.trim().slice(0, 300);
+  s.billTerms = $("blcTerms").value.trim().slice(0, 500);
+  s.billTheme = BILL_THEMES[$("billCustBox").getAttribute("data-theme")] ? $("billCustBox").getAttribute("data-theme") : "sky";
+  s.billHeaderStyle = $("blcStyle").value === "left" ? "left" : "center";
+  s.billShowLogo = $("blcShowLogo").checked;
+  s.billShowContact = $("blcShowContact").checked;
+  s.billShowQr = $("blcShowQr").checked;
+  if(_billLogoPending !== undefined) s.billLogo = safeImgSrc(_billLogoPending);
+  _billLogoPending = undefined; _billLogoSrc = ""; billLogoImage();
+}
+
 function renderSettings(){
   var s = DB.settings;
   $("settingsForm").innerHTML =
@@ -3449,7 +3784,7 @@ function renderSettings(){
     "<label class='fl'>"+t("taxName")+"</label><input class='f' id='stTaxName' value='"+esc(s.taxName)+"' />"+
     "<label class='fl'>"+t("taxRate")+"</label><input class='f' id='stTaxRate' type='number' inputmode='decimal' value='"+num(s.taxRate)+"' />"+
     "<label class='fl'>"+t("shopPhone")+"</label><input class='f' id='stPhone' inputmode='tel' value='"+esc(s.phone)+"' />"+
-    "<label class='fl'>"+t("shopAddr")+"</label><input class='f' id='stAddr' value='"+esc(s.address)+"' />"+
+    "<label class='fl'>"+t("shopAddr")+"</label><textarea class='f' id='stAddr' rows='2'>"+esc(s.address)+"</textarea>"+
     "<h3 style='margin:18px 0 8px'>"+t("payTitle")+"</h3>"+
     "<div id='payAccList'></div>"+
     "<button class='btn ghost block' id='payAccAdd' type='button' style='margin-bottom:8px'>"+t("payAdd")+"</button>"+
@@ -3457,6 +3792,7 @@ function renderSettings(){
     "<label class='fl'>"+t("openCash")+"</label><input class='f' id='stCash' type='number' inputmode='decimal' value='"+num(s.openingCash)+"' />"+
     "<label class='fl'>"+t("openBank")+"</label><input class='f' id='stBank' type='number' inputmode='decimal' value='"+num(s.openingBank)+"' />"+
     "<label class='fl'>"+t("language")+"</label><select class='f' id='stLang'><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='ur'"+(s.lang==="ur"?" selected":"")+">اردو</option><option value='en'"+(s.lang==="en"?" selected":"")+">English</option><option value='ar'"+(s.lang==="ar"?" selected":"")+">العربية</option></select>"+
+    "<div id='billCustBox'></div>"+
     "<div class='savezone'><button class='btn block' id='stSave' type='button'>"+t("save")+"</button></div><div id='secBox'></div><div id='dpBox'></div>";
   $("stCountry").addEventListener("change", function(){ var c = COUNTRIES[this.value]; if(c){ $("stCur").value = c.cur; $("stTaxName").value = c.tax; } });
   var pendingAccounts = JSON.parse(JSON.stringify(migratePayAccounts(s)));
@@ -3548,8 +3884,10 @@ function renderSettings(){
     var first = s.payAccounts[0] || { method:"", number:"", qr:"" };
     s.payMethod = first.method; s.payNumber = first.number; s.payQr = first.qr;
     s.openingCash = num($("stCash").value); s.openingBank = num($("stBank").value); s.lang = $("stLang").value; s.setupDone = true;
+    readBillCustomizeInto(s);
     save(); requestPersist(); toast(t("settingsSaved")); render();
   };
+  renderBillCustomize();
   renderSecurity();
   renderDataProtection();
 }
@@ -3720,35 +4058,42 @@ function calcKey(k){
 
 /* ================= BUSINESS CARD ================= */
 function cardData(){
-  var s = DB.settings;
+  var s = DB.settings, c = billCfg();
   return {
-    shop: s.shopName || "Smart Book",
-    owner: s.cardOwner || "",
-    phone: s.phone || "",
+    shop: c.name, tagline: c.tagline, owner: s.cardOwner || "",
+    phone: c.phone, phone2: c.phone2, email: c.email, trn: c.trn, logo: c.showLogo ? c.logo : "",
     whatsapp: s.cardWhatsapp || s.phone || "",
-    address: s.address || ""
+    address: c.showContact ? c.address : "", th: c.th
   };
 }
 function cardText(){
   var c = cardData();
   var lines = ["*" + c.shop + "*"];
+  if(c.tagline) lines.push(c.tagline);
   if(c.owner) lines.push(c.owner);
-  if(c.phone) lines.push("📞 " + c.phone);
+  if(c.phone) lines.push("📞 " + c.phone + (c.phone2 ? " · " + c.phone2 : ""));
   if(c.whatsapp && c.whatsapp !== c.phone) lines.push("💬 WhatsApp: " + c.whatsapp);
-  if(c.address) lines.push("📍 " + c.address);
-  return lines.join("\n");
+  if(c.address) lines.push("📍 " + c.address.replace(/\n+/g, ", "));
+  if(c.email) lines.push(c.email);
+  if(c.trn) lines.push("TRN: " + c.trn);
+  return sbBrandWa(lines.join("\n"));
 }
 function renderBizCard(){
   var el = $("bizBody"); if(!el) return;
   var c = cardData();
   el.innerHTML =
     "<h2 class='sec' style='margin-top:0'>🪪 "+t("bizCard")+"</h2>"+
-    "<div class='bizcard'><div class='shop'>"+esc(c.shop)+"</div>"+
+    "<div class='bizcard' dir='auto' style='background:linear-gradient(135deg,"+c.th.bg+","+c.th.bg2+");color:"+c.th.fg+"'>"+
+    (c.logo ? "<img alt='' src='"+esc(c.logo)+"' style='max-height:64px;max-width:150px;background:#fff;border-radius:10px;padding:4px;object-fit:contain;margin-bottom:10px' />" : "")+
+    "<div class='shop'>"+esc(c.shop)+"</div>"+
+    (c.tagline ? "<div class='owner'>"+esc(c.tagline)+"</div>" : "")+
     (c.owner ? "<div class='owner'>"+esc(c.owner)+"</div>" : "")+
     (c.phone ? "<div class='line'>📞 "+esc(c.phone)+"</div>" : "")+
     (c.whatsapp && c.whatsapp!==c.phone ? "<div class='line'>💬 WhatsApp: "+esc(c.whatsapp)+"</div>" : "")+
     (c.address ? "<div class='line'>📍 "+esc(c.address)+"</div>" : "")+
-    "<div class='brand'>SMART BOOK · ZABI APP</div></div>"+
+    (c.email ? "<div class='line'>"+esc(c.email)+"</div>" : "")+
+    (c.trn ? "<div class='line'>TRN: "+esc(c.trn)+"</div>" : "")+
+    "<div class='brand'>SMART BOOK APP · smartbookapp.github.io</div></div>"+
     "<div class='note'>"+t("cardHint")+"</div>"+
     "<label class='fl'>"+t("shopName")+" *</label><input class='f' id='bcShop' value='"+esc(DB.settings.shopName||"")+"' />"+
     "<label class='fl'>"+t("ownerName")+"</label><input class='f' id='bcOwner' value='"+esc(c.owner)+"' />"+
@@ -3789,19 +4134,23 @@ function downloadCardPng(){
   var cv = document.createElement("canvas"); cv.width = 1000; cv.height = 600;
   var x = cv.getContext("2d");
   var g = x.createLinearGradient(0,0,1000,600);
-  g.addColorStop(0,"#0284c7"); g.addColorStop(0.55,"#0ea5e9"); g.addColorStop(1,"#38bdf8");
+  g.addColorStop(0,c.th.bg); g.addColorStop(0.55,c.th.bg2); g.addColorStop(1,c.th.bg2);
   x.fillStyle = g; x.fillRect(0,0,1000,600);
   x.fillStyle = "rgba(255,255,255,.14)";
   x.beginPath(); x.arc(920,60,190,0,7); x.fill();
   x.beginPath(); x.arc(60,580,150,0,7); x.fill();
-  x.fillStyle = "#ffffff"; x.textBaseline = "top";
+  x.fillStyle = c.th.fg; x.textBaseline = "top";
+  var _logoImg = billLogoImage();
+  if(_logoImg){ x.fillStyle = "#ffffff"; x.fillRect(60, 44, 170, 120); x.drawImage(_logoImg, 72, 56, 146, 96); x.fillStyle = c.th.fg; }
   function fit(text, weight, size, maxW){
     x.font = weight + " " + size + "px Arial, sans-serif";
     while(x.measureText(text).width > maxW && size > 18){ size -= 2; x.font = weight + " " + size + "px Arial, sans-serif"; }
     return size;
   }
-  var y = 64;
+  var y = _logoImg ? 190 : 64;
+  try{ x.direction = /[\u0600-\u06FF]/.test(c.shop) ? "rtl" : "ltr"; }catch(e){}
   fit(c.shop, "900", 58, 880); x.fillText(c.shop, 60, y); y += 78;
+  if(c.tagline){ fit(c.tagline, "700", 36, 880); x.fillText(c.tagline, 60, y); y += 56; }
   if(c.owner){ fit(c.owner, "700", 38, 880); x.fillText(c.owner, 60, y); y += 62; }
   y += 18;
   x.font = "400 36px Arial, sans-serif";
@@ -3809,7 +4158,7 @@ function downloadCardPng(){
   if(c.whatsapp && c.whatsapp !== c.phone){ x.fillText("WhatsApp: " + c.whatsapp, 60, y); y += 54; }
   if(c.address){ fit(c.address, "400", 34, 880); x.fillText(c.address, 60, y); y += 54; }
   x.font = "800 25px Arial, sans-serif"; x.globalAlpha = 0.85;
-  x.fillText("SMART BOOK · ZABI APP", 60, 520); x.globalAlpha = 1;
+  x.fillText("SMART BOOK APP · smartbookapp.github.io", 60, 520); x.globalAlpha = 1;
   var finish = function(blob){
     if(!blob){ toast(t("shareFail"), true); return; }
     var file = null;
@@ -3984,6 +4333,36 @@ function renderProfit(){
   $("pfMonth").addEventListener("change", function(){ profitMonth = this.value; renderProfit(); });
 }
 
+/* ================= SMART BOOK BRANDING (outgoing docs/messages) ================= */
+var SB_BRAND_URL = "https://smartbookapp.github.io";
+function sbBrandWa(txt){
+  if(!txt || txt.indexOf("smartbookapp.github.io") > -1) return txt;
+  return txt + "\n\n\u2014 " + t("brandWa") + " \uD83D\uDCF1\n" + SB_BRAND_URL;
+}
+function sbBrandFooterHtml(){
+  return "<div style='margin-top:30px;border-top:2px solid #0284c7;padding-top:10px;text-align:center;color:#0369a1;font-family:Arial,sans-serif'>" +
+    "<span style='display:inline-block;background:#0284c7;color:#fff;font-weight:900;border-radius:5px;padding:2px 8px;margin-inline-end:6px'>Z</span>" +
+    "<b>Smart Book App</b> \u00B7 smartbookapp.github.io<br><span style='font-size:12px'>" + esc(t("brandWa")) + "</span></div>";
+}
+function sbPdfFooter(doc){
+  var n = 1;
+  try{ n = doc.getNumberOfPages(); }catch(e){}
+  for(var i = 1; i <= n; i++){
+    try{ doc.setPage(i); }catch(e){}
+    doc.setDrawColor(2,132,199); doc.setLineWidth(0.6); doc.line(14, 283, 196, 283);
+    doc.setFillColor(2,132,199); doc.rect(14, 285.5, 7, 7, "F");
+    doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(9);
+    doc.text("Z", 16.1, 290.6);
+    doc.setTextColor(3,105,161); doc.setFontSize(9.5);
+    doc.text("Smart Book App", 23.5, 288.6);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(90,90,90);
+    doc.text(t("brandPdf"), 23.5, 292.4);
+    doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(3,105,161);
+    doc.text("smartbookapp.github.io", 196, 290.6, { align:"right" });
+  }
+  doc.setTextColor(20,20,20);
+}
+
 /* ================= PDF (jsPDF lazy-loaded, offline print fallback) ================= */
 var _sbPdfLoading = null;
 function sbEnsurePdf(){
@@ -4006,7 +4385,11 @@ function sbEnsurePdf(){
 function sbPrintBill(b){
   var _hb = hideBal; hideBal = false;
   var rows = b.lines.map(function(l){ return "<tr><td>"+esc(l.name)+"</td><td>"+num(l.qty)+"</td><td>"+esc(money(l.rate,b.currency))+"</td><td>"+esc(money(l.qty*l.rate,b.currency))+"</td></tr>"; }).join("");
-  $("sbPrintArea").innerHTML = "<h2>"+esc(DB.settings.shopName||"Smart Book")+"</h2><p>Bill #"+esc(b.no)+" · "+esc(b.date)+"<br>Customer: "+esc(b.customerName||"Walk-in")+"</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>"+rows+"</table><p>Subtotal: "+esc(money(b.subtotal,b.currency))+(num(b.discount)>0?"<br>Discount: -"+esc(money(b.discount,b.currency)):"")+"<br><b>Total: "+esc(money(b.total,b.currency))+"</b><br>Paid: "+esc(money(b.paid,b.currency))+" · Balance: "+esc(money(num(b.total)-num(b.paid),b.currency))+"</p><p>Thank you!</p>";
+  var _c = billCfg();
+  var _qr = _c.showQr ? payAccountsList().filter(function(a){ return safeImgSrc(a.qr); }).map(function(a){
+    return "<div style='display:inline-block;text-align:center;margin:8px 14px 0 0'><img alt='QR' src='"+esc(safeImgSrc(a.qr))+"' style='width:120px;height:120px' /><div style='font-size:12px'>"+esc([a.method,a.number].filter(Boolean).join(" — "))+"</div></div>";
+  }).join("") : "";
+  $("sbPrintArea").innerHTML = billHeaderHtml(_c)+"<p><b>Bill #"+esc(b.no)+"</b> · "+esc(b.date)+"<br>Customer: "+esc(b.customerName||"Walk-in")+"</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>"+rows+"</table><p>Subtotal: "+esc(money(b.subtotal,b.currency))+(num(b.discount)>0?"<br>Discount: -"+esc(money(b.discount,b.currency)):"")+(num(b.tax)>0?"<br>"+esc(DB.settings.taxName)+": "+esc(money(b.tax,b.currency)):"")+"<br><b>Total: "+esc(money(b.total,b.currency))+"</b><br>Paid: "+esc(money(b.paid,b.currency))+" · Balance: "+esc(money(num(b.total)-num(b.paid),b.currency))+"</p>"+_qr+billFooterHtml(_c)+sbBrandFooterHtml();
   hideBal = _hb;
   toast(t("sbPdfPrint"));
   setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
@@ -4015,7 +4398,7 @@ function sbPrintStatement(p, type, rows, bal){
   var _hb = hideBal; hideBal = false;
   var run = 0;
   var trs = rows.map(function(r){ run += r.amount; return "<tr><td>"+esc(r.date||"")+"</td><td>"+esc(r.label)+"</td><td>"+esc(money(r.amount,partyCur(p)))+"</td><td>"+esc(money(run,partyCur(p)))+"</td></tr>"; }).join("");
-  $("sbPrintArea").innerHTML = "<h2>"+esc(DB.settings.shopName||"Smart Book")+"</h2><p>Statement — "+esc(p.name)+"<br>"+esc(todayStr())+"</p><table><tr><th>Date</th><th>Details</th><th>Amount</th><th>Balance</th></tr>"+trs+"</table><p><b>Balance: "+esc(money(Math.abs(bal),partyCur(p)))+"</b></p>";
+  $("sbPrintArea").innerHTML = billHeaderHtml()+"<p><b>Statement — "+esc(p.name)+"</b><br>"+esc(todayStr())+"</p><table><tr><th>Date</th><th>Details</th><th>Amount</th><th>Balance</th></tr>"+trs+"</table><p><b>Balance: "+esc(money(Math.abs(bal),partyCur(p)))+"</b></p>"+billFooterHtml()+sbBrandFooterHtml();
   hideBal = _hb;
   toast(t("sbPdfPrint"));
   setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
@@ -4026,7 +4409,7 @@ function sharePDF(doc, filename){
     var file = null;
     try{ file = new File([blob], filename, { type:"application/pdf" }); }catch(e){}
     if(file && navigator.canShare && navigator.canShare({ files:[file] })){
-      navigator.share({ files:[file], title: filename }).catch(function(){ fallbackOpen(blob); });
+      navigator.share({ files:[file], title: filename, text: t("brandWa") + " " + SB_BRAND_URL }).catch(function(){ fallbackOpen(blob); });
     } else { fallbackOpen(blob); }
   }catch(e){ toast(t("shareFail"), true); }
   function fallbackOpen(blob){
@@ -4038,15 +4421,27 @@ function sharePDF(doc, filename){
   }
 }
 function pdfHeader(doc, title){
-  var s = DB.settings;
-  doc.setFillColor(2,132,199); doc.rect(0,0,210,30,"F");
-  doc.setTextColor(255,255,255); doc.setFontSize(17); doc.setFont("helvetica","bold");
-  doc.text(s.shopName || "Smart Book", 14, 13);
-  doc.setFontSize(9.5); doc.setFont("helvetica","normal");
-  doc.text([s.address||"", s.phone||""].filter(Boolean).join("  ·  "), 14, 20);
-  doc.setFontSize(13); doc.text(title, 14, 40);
-  doc.setTextColor(20,20,20);
-  return 48;
+  var c = billCfg();
+  var head = billHeaderCanvas(c);
+  var y;
+  if(head && head.img){
+    try{ doc.addImage(head.img, "PNG", 0, 0, 210, head.hMm); y = head.hMm + 9; }
+    catch(e){ head = null; }
+  }
+  if(!head){
+    var rgb = c.th.rgb;
+    doc.setFillColor(rgb[0], rgb[1], rgb[2]); doc.rect(0,0,210,32,"F");
+    doc.setTextColor(255,255,255); doc.setFontSize(17); doc.setFont("helvetica","bold");
+    doc.text(c.name, c.style === "center" ? 105 : 14, 13, c.style === "center" ? { align:"center" } : undefined);
+    doc.setFontSize(9.5); doc.setFont("helvetica","normal");
+    var sub = [c.tagline].concat(billContactLines(c)).filter(Boolean).join("  ·  ");
+    doc.text(sub.slice(0, 110), c.style === "center" ? 105 : 14, 21, c.style === "center" ? { align:"center" } : undefined);
+    y = 41;
+  }
+  doc.setTextColor(20,20,20); doc.setFontSize(13); doc.setFont("helvetica","bold");
+  doc.text(title, 14, y);
+  doc.setFont("helvetica","normal");
+  return y + 8;
 }
 function billPDF(b){
   if(!window.jspdf){ sbEnsurePdf().then(function(ok){ if(ok) billPDF(b); else sbPrintBill(b); }); return; }
@@ -4057,22 +4452,23 @@ function billPDF(b){
   doc.text("Customer: " + (b.customerName||"Walk-in"), 14, y); doc.text("Date: " + b.date, 150, y); y += 8;
   doc.setFont("helvetica","bold"); doc.text("Item", 14, y); doc.text("Qty", 118, y); doc.text("Rate", 140, y); doc.text("Amount", 172, y); doc.setFont("helvetica","normal"); y += 3;
   doc.line(14, y, 196, y); y += 6;
-  b.lines.forEach(function(l){ if(y > 275){ doc.addPage(); y = 20; } doc.text(String(l.name).slice(0,42), 14, y); doc.text(String(l.qty), 118, y); doc.text(money(l.rate, b.currency), 140, y); doc.text(money(l.qty*l.rate, b.currency), 172, y); y += 6; });
-  if(y > 255){ doc.addPage(); y = 20; }
+  b.lines.forEach(function(l){ if(y > 268){ doc.addPage(); y = 20; } doc.text(String(l.name).slice(0,42), 14, y); doc.text(String(l.qty), 118, y); doc.text(money(l.rate, b.currency), 140, y); doc.text(money(l.qty*l.rate, b.currency), 172, y); y += 6; });
+  if(y > 246){ doc.addPage(); y = 20; }
   y += 2; doc.line(14, y, 196, y); y += 7;
   doc.text("Subtotal: " + money(b.subtotal, b.currency), 130, y); y += 6;
   if(num(b.discount)>0){ doc.text("Discount: -" + money(b.discount, b.currency), 130, y); y += 6; }
   if(num(b.tax)>0){ doc.text(DB.settings.taxName + ": " + money(b.tax, b.currency), 130, y); y += 6; }
   doc.setFont("helvetica","bold"); doc.text("Total: " + money(b.total, b.currency), 130, y); y += 6; doc.setFont("helvetica","normal");
   doc.text("Paid: " + money(b.paid, b.currency) + "   Balance: " + money(num(b.total)-num(b.paid), b.currency), 130, y); y += 12;
-  var _accs = payAccountsList();
+  var _bc = billCfg();
+  var _accs = _bc.showQr ? payAccountsList() : [];
   if(_accs.length){
-    if(y > 235){ doc.addPage(); y = 20; }
+    if(y > 226){ doc.addPage(); y = 20; }
     doc.setFontSize(11); doc.setFont("helvetica","bold");
     doc.text(t("payScan"), 14, y); doc.setFont("helvetica","normal"); y += 6;
     _accs.forEach(function(a){
       var blockH = a.qr ? 40 : 14;
-      if(y + blockH > 282){ doc.addPage(); y = 20; }
+      if(y + blockH > 272){ doc.addPage(); y = 20; }
       if(safeImgSrc(a.qr)){
         try{ doc.addImage(a.qr, a.qr.indexOf("data:image/jpeg")===0 ? "JPEG" : "PNG", 14, y, 34, 34); }catch(e){}
       }
@@ -4085,7 +4481,12 @@ function billPDF(b){
     });
     doc.setFontSize(8.5); doc.text(t("payDirect"), 14, y+2); y += 10;
   }
-  doc.setFontSize(9); doc.text("Thank you! — " + (DB.settings.shopName||"Smart Book"), 14, y);
+  y += 4;
+  y = pdfNoteBlock(doc, _bc.footerNote, y, true);
+  y = pdfNoteBlock(doc, _bc.terms, y, false);
+  if(y > 274){ doc.addPage(); y = 20; }
+  doc.setFontSize(9); doc.text("Thank you! — " + _bc.name, 14, y);
+  sbPdfFooter(doc);
   sharePDF(doc, "bill-"+b.no+".pdf");
   hideBal = _hb;
 }
@@ -4101,32 +4502,37 @@ function statementPDF(p, type, rows, bal){
   var run = 0;
   rows.forEach(function(r){
     run += r.amount;
-    if(y > 275){ doc.addPage(); y = 20; }
+    if(y > 268){ doc.addPage(); y = 20; }
     doc.text(String(r.date||""), 14, y); doc.text(String(r.label).slice(0,48), 42, y); doc.text(money(r.amount, partyCur(p)), 150, y); doc.text(money(run, partyCur(p)), 176, y); y += 6;
   });
+  if(y > 264){ doc.addPage(); y = 20; }
   y += 3; doc.line(14, y, 196, y); y += 8;
   doc.setFont("helvetica","bold"); doc.setFontSize(12);
   doc.text("Balance: " + money(Math.abs(bal), partyCur(p)) + (bal>0 ? (type==="customer" ? " ("+t("balRecv")+")" : " ("+t("balPay")+")") : (bal<0 ? " ("+t("advance")+")" : " ("+t("balClear")+")")), 14, y);
+  pdfNoteBlock(doc, billCfg().footerNote, y + 9, true);
+  sbPdfFooter(doc);
   sharePDF(doc, "statement-" + p.name.replace(/\s+/g,"-") + ".pdf");
   hideBal = _hb;
 }
 function billWhatsApp(b){
   var _hb = hideBal; hideBal = false; /* explicit tap: message shows real amounts */
   var s = DB.settings;
-  var txt = "*" + (s.shopName||"Smart Book") + "*\nBill #" + b.no + " · " + b.date + "\n" +
+  var _c = billCfg();
+  var txt = billWaHeader(_c) + "\nBill #" + b.no + " · " + b.date + "\n" +
     b.lines.map(function(l){ return "• " + l.name + " × " + l.qty + " = " + money(l.qty*l.rate, b.currency); }).join("\n") +
-    "\n*Total: " + money(b.total, b.currency) + "*\nPaid: " + money(b.paid, b.currency) + " · Balance: " + money(num(b.total)-num(b.paid), b.currency) + payDetailsText();
+    "\n*Total: " + money(b.total, b.currency) + "*\nPaid: " + money(b.paid, b.currency) + " · Balance: " + money(num(b.total)-num(b.paid), b.currency) + payDetailsText() +
+    (billFooterText(_c) ? "\n\n" + billFooterText(_c) : "");
   var cust = DB.customers.filter(function(c){ return c.id===b.customerId; })[0];
   var ph = cust ? waPhone(cust.phone) : "";
-  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(sbBrandWa(txt)), "_blank", "noopener");
   hideBal = _hb;
 }
 function statementWhatsApp(p, type, bal){
   var _hb = hideBal; hideBal = false;
   var s = DB.settings;
-  var txt = "*" + (s.shopName||"Smart Book") + "*\n" + p.name + " — Balance: *" + money(Math.abs(bal), partyCur(p)) + "* " + (bal>0 ? (type==="customer"?"("+t("balRecv")+")":"("+t("balPay")+")") : (bal<0?("("+t("advance")+")"):("("+t("balClear")+")"))) + t("stmtWaThanks");
+  var txt = billWaHeader() + "\n" + p.name + " — Balance: *" + money(Math.abs(bal), partyCur(p)) + "* " + (bal>0 ? (type==="customer"?"("+t("balRecv")+")":"("+t("balPay")+")") : (bal<0?("("+t("advance")+")"):("("+t("balClear")+")"))) + t("stmtWaThanks");
   var ph = waPhone(p.phone);
-  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(sbBrandWa(txt)), "_blank", "noopener");
   hideBal = _hb;
 }
 
@@ -4263,6 +4669,7 @@ function applyRestoredDB(d, done){
   merged.settings.usedCodes = Array.isArray(merged.settings.usedCodes) ? merged.settings.usedCodes.filter(function(c){ return typeof c === "string"; }).slice(0, 500) : [];
   colls.forEach(function(k){ merged[k] = d[k].filter(function(o){ return o && typeof o==="object"; }); });
   if(merged.settings.lastBackupAt == null) merged.settings.lastBackupAt = 0;
+  sanitizeBillSettings(merged.settings); _billLogoSrc = ""; _billLogoImg = null;
   ENC_PENDING = null;
   DB = merged;
   save(); toast(t("importOk"));
