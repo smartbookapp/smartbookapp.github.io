@@ -2312,6 +2312,130 @@ function safeImgSrc(v){
   return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(x) ? x : "";
 }
 
+/* ================= BILL PHOTOS (tasveer bill ke saath) ================= */
+Object.assign(L.ru,{bpAdd:"📷 Tasveer lagao (zyada se zyada 3)",bpCamera:"📸 Camera",bpGallery:"🖼 Gallery",bpMax:"Bill par zyada se zyada 3 tasveerein lag sakti hain",bpBad:"Ye tasveer nahi khuli — JPG/PNG tasveer chunein (SVG nahi chalegi)",bpBig:"Tasveer bohat bari hai — chhoti tasveer chunein",bpNote:"Tasveer bill ke saath save hogi — PDF aur print mein bhi aayegi.",bpWa:"📷 Bill ke saath tasveer hai — PDF mein tasveer bhi shamil hai.",bpView:"Tasveer dekhein",bpDownload:"⬇ Download",bpShare:"Share karein",bpClose:"Band karein",bpRemove:"Tasveer hatayein",bpStorageWarn:"⚠️ Data bohat bara ho raha hai — backup zaroor lein, purani tasveerein phone ki jagah leti hain.",bpPhotos:"Bill ki tasveerein"});
+Object.assign(L.en,{bpAdd:"📷 Add photo (max 3)",bpCamera:"📸 Camera",bpGallery:"🖼 Gallery",bpMax:"A bill can have at most 3 photos",bpBad:"That image could not be opened — choose a JPG/PNG photo (SVG not allowed)",bpBig:"Photo is too large — choose a smaller photo",bpNote:"The photo is saved with the bill and appears in the PDF and print.",bpWa:"📷 A photo is attached with this bill — it is included in the PDF.",bpView:"View photo",bpDownload:"⬇ Download",bpShare:"Share",bpClose:"Close",bpRemove:"Remove photo",bpStorageWarn:"⚠️ Your data is getting large — please take a backup; photos take phone space.",bpPhotos:"Bill photos"});
+Object.assign(L.ur,{bpAdd:"📷 تصویر لگائیں (زیادہ سے زیادہ 3)",bpCamera:"📸 کیمرہ",bpGallery:"🖼 گیلری",bpMax:"بل پر زیادہ سے زیادہ 3 تصویریں لگ سکتی ہیں",bpBad:"یہ تصویر نہیں کھلی — JPG/PNG تصویر چنیں (SVG نہیں چلے گی)",bpBig:"تصویر بہت بڑی ہے — چھوٹی تصویر چنیں",bpNote:"تصویر بل کے ساتھ محفوظ ہوگی — PDF اور پرنٹ میں بھی آئے گی۔",bpWa:"📷 بل کے ساتھ تصویر ہے — PDF میں تصویر بھی شامل ہے۔",bpView:"تصویر دیکھیں",bpDownload:"⬇ ڈاؤن لوڈ",bpShare:"شیئر کریں",bpClose:"بند کریں",bpRemove:"تصویر ہٹائیں",bpStorageWarn:"⚠️ ڈیٹا بہت بڑا ہو رہا ہے — بیک اپ ضرور لیں، تصویریں فون کی جگہ لیتی ہیں۔",bpPhotos:"بل کی تصویریں"});
+Object.assign(L.ar,{bpAdd:"📷 إضافة صورة (3 كحد أقصى)",bpCamera:"📸 الكاميرا",bpGallery:"🖼 المعرض",bpMax:"يمكن أن تحتوي الفاتورة على 3 صور كحد أقصى",bpBad:"تعذر فتح الصورة — اختر صورة JPG/PNG (SVG غير مسموح)",bpBig:"الصورة كبيرة جدًا — اختر صورة أصغر",bpNote:"تُحفظ الصورة مع الفاتورة وتظهر في PDF والطباعة.",bpWa:"📷 توجد صورة مرفقة مع هذه الفاتورة — وهي مضمنة في PDF.",bpView:"عرض الصورة",bpDownload:"⬇ تنزيل",bpShare:"مشاركة",bpClose:"إغلاق",bpRemove:"إزالة الصورة",bpStorageWarn:"⚠️ بياناتك تكبر — خذ نسخة احتياطية؛ الصور تأخذ مساحة الهاتف.",bpPhotos:"صور الفاتورة"});
+var BP_MAX=3, BP_MAX_CHARS=420000;
+function sanitizeBillPhotos(arr){
+  if(!Array.isArray(arr)) return [];
+  var out=[];
+  for(var i=0;i<arr.length && out.length<BP_MAX;i++){
+    var it=arr[i], src=safeImgSrc(typeof it==="string"?it:(it&&it.src));
+    if(!src || src.length>BP_MAX_CHARS) continue;
+    out.push({src:src, w:Math.max(1,Math.min(4000,num(it&&it.w)||800)), h:Math.max(1,Math.min(4000,num(it&&it.h)||600))});
+  }
+  return out;
+}
+function billPhotos(b){ return sanitizeBillPhotos(b&&b.photos); }
+function bpDbSizeWarn(){ try{ if(JSON.stringify(DB).length>3500000) toast(t("bpStorageWarn"),true); }catch(e){} }
+function compressBillPhoto(f, cb){
+  if(!f || !sbFileOk(f,15,/\.(png|jpe?g|webp|gif|bmp)$/i) || /^image\/svg/i.test(f.type||"")){ toast(t("bpBad"),true); cb(null); return; }
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var scale=Math.min(1,1024/Math.max(img.width,img.height));
+      var cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(img.width*scale)); cv.height=Math.max(1,Math.round(img.height*scale));
+      var cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0,cv.width,cv.height);
+      var q=0.82, url=cv.toDataURL("image/jpeg",q);
+      while(url.length>400000 && q>0.35){ q-=0.12; url=cv.toDataURL("image/jpeg",q); }
+      if(!safeImgSrc(url) || url.length>BP_MAX_CHARS){ toast(t("bpBig"),true); cb(null); return; }
+      cb({src:url,w:cv.width,h:cv.height});
+    };
+    img.onerror=function(){ toast(t("bpBad"),true); cb(null); };
+    img.src=rd.result;
+  };
+  rd.onerror=function(){ toast(t("bpBad"),true); cb(null); };
+  rd.readAsDataURL(f);
+}
+function billPhotoPickerHtml(prefix){
+  return "<label class='fl' style='margin-top:12px'>"+t("bpAdd")+"</label>"+
+   "<div class='btnrow'><button class='btn ghost' id='"+prefix+"CamBtn' type='button'>"+t("bpCamera")+"</button>"+
+   "<button class='btn ghost' id='"+prefix+"GalBtn' type='button'>"+t("bpGallery")+"</button></div>"+
+   "<input id='"+prefix+"Cam' type='file' accept='image/*' capture='environment' style='display:none' />"+
+   "<input id='"+prefix+"Gal' type='file' accept='image/png,image/jpeg,image/webp,image/gif' multiple style='display:none' />"+
+   "<div id='"+prefix+"Thumbs' style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'></div>"+
+   "<div class='note'>"+t("bpNote")+"</div>";
+}
+function wireBillPhotos(prefix, photos, onChange){
+  var box=$(prefix+"Thumbs"); if(!box) return;
+  function draw(){
+    box.innerHTML=photos.map(function(ph,i){
+      return "<span style='position:relative;display:inline-block'><img data-bpview='"+i+"' alt='' src='"+esc(ph.src)+"' style='width:76px;height:76px;object-fit:cover;border-radius:12px;cursor:pointer' />"+
+      "<button type='button' data-bprm='"+i+"' aria-label='"+esc(t("bpRemove"))+"' style='position:absolute;top:-6px;inset-inline-end:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer'>×</button></span>";
+    }).join("");
+    box.querySelectorAll("[data-bprm]").forEach(function(b){ b.onclick=function(){ photos.splice(num(b.getAttribute("data-bprm")),1); draw(); if(onChange)onChange(); }; });
+    box.querySelectorAll("[data-bpview]").forEach(function(im){ im.onclick=function(){ openBillPhoto(photos[num(im.getAttribute("data-bpview"))]); }; });
+  }
+  function handle(input){
+    var files=Array.prototype.slice.call(input.files||[]); input.value="";
+    if(!files.length) return;
+    if(photos.length>=BP_MAX){ toast(t("bpMax"),true); return; }
+    files=files.slice(0,BP_MAX-photos.length);
+    var i=0;
+    (function next(){
+      if(i>=files.length){ draw(); if(onChange)onChange(); bpDbSizeWarn(); return; }
+      compressBillPhoto(files[i++],function(ph){ if(ph && photos.length<BP_MAX) photos.push(ph); next(); });
+    })();
+  }
+  $(prefix+"CamBtn").onclick=function(){ $(prefix+"Cam").click(); };
+  $(prefix+"GalBtn").onclick=function(){ $(prefix+"Gal").click(); };
+  $(prefix+"Cam").addEventListener("change",function(){ handle(this); });
+  $(prefix+"Gal").addEventListener("change",function(){ handle(this); });
+  draw();
+}
+function bpDataUrlFile(ph,name){
+  try{
+    var parts=ph.src.split(","), mime=(parts[0].match(/:(.*?);/)||[])[1]||"image/jpeg";
+    var bin=atob(parts[1]), arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    return new File([arr],name,{type:mime});
+  }catch(e){ return null; }
+}
+function openBillPhoto(ph){
+  if(!ph||!safeImgSrc(ph.src)) return;
+  var old=$("bpOverlay"); if(old) old.remove();
+  var ov=document.createElement("div"); ov.id="bpOverlay";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px";
+  ov.innerHTML="<img alt='' src='"+esc(ph.src)+"' style='max-width:100%;max-height:76vh;border-radius:14px' />"+
+   "<div class='btnrow' style='width:100%;max-width:460px'><a class='btn ghost' id='bpDl' download='bill-photo.jpg' href='"+esc(ph.src)+"' style='text-align:center;text-decoration:none'>"+t("bpDownload")+"</a>"+
+   "<button class='btn ghost' id='bpShareBtn' type='button'>"+t("bpShare")+"</button>"+
+   "<button class='btn' id='bpCloseBtn' type='button'>"+t("bpClose")+"</button></div>";
+  document.body.appendChild(ov);
+  ov.querySelector("#bpCloseBtn").onclick=function(){ ov.remove(); };
+  ov.addEventListener("click",function(e){ if(e.target===ov) ov.remove(); });
+  ov.querySelector("#bpShareBtn").onclick=function(){
+    var file=bpDataUrlFile(ph,"bill-photo.jpg");
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})) navigator.share({files:[file],title:t("bpPhotos")}).catch(function(){});
+    else toast(t("shareFail"),true);
+  };
+}
+function billPhotosHtml(b){
+  var phs=billPhotos(b); if(!phs.length) return "";
+  return "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'>"+phs.map(function(ph,i){
+    return "<img data-billphoto='"+esc(b.id)+":"+i+"' alt='"+esc(t("bpPhotos"))+"' src='"+esc(ph.src)+"' style='width:76px;height:76px;object-fit:cover;border-radius:12px;cursor:pointer' />";
+  }).join("")+"</div>";
+}
+function wireBillPhotoThumbs(root){
+  (root||document).querySelectorAll("[data-billphoto]").forEach(function(im){
+    im.onclick=function(){
+      var parts=im.getAttribute("data-billphoto").split(":");
+      var b=DB.bills.filter(function(x){return x.id===parts[0];})[0];
+      if(b) openBillPhoto(billPhotos(b)[num(parts[1])]);
+    };
+  });
+}
+function openBillPhotoAdd(b){
+  var photos=billPhotos(b);
+  openSheet("<h3>📷 "+t("bpAdd")+" — "+t("billNo")+" "+esc(b.no)+"</h3>"+billPhotoPickerHtml("bpa")+
+    "<div class='savezone'><button class='btn block' id='bpaDone' type='button'>OK</button></div>");
+  wireBillPhotos("bpa",photos,function(){ b.photos=photos.slice(); save(); });
+  $("bpaDone").onclick=function(){ b.photos=photos.slice(); save(); closeSheet(); render(); };
+}
+
 /* ================= BALANCES (single source of truth) ================= */
 function customerBalance(c){
   var bal = num(c.opening);
@@ -2943,10 +3067,11 @@ function renderBills(){
   $("billsList").innerHTML = (billTotal>200 ? "<div class='note'>"+billTotal+" — pehle 200 dikha rahe hain, search karein</div>" : "") + arr.map(function(b){
     var st = billStatus(b);
     return "<div class='card'><div class='listrow' style='padding-top:0'><div class='grow'><div class='nm'>"+t("billNo")+" "+esc(b.no)+" — "+esc(b.customerName||t("walkin"))+"</div><div class='sub'>"+esc(b.date)+" · "+b.lines.length+" "+t("items")+"</div></div><div class='bal'>"+money(b.total, b.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div>"+
-    "<div class='btnrow'><button class='btn ghost' data-bdel='"+esc(b.id)+"' type='button'>🗑</button><button class='btn ghost' data-bpdf='"+esc(b.id)+"' type='button'>📄 PDF</button><button class='btn wa' data-bwa='"+esc(b.id)+"' type='button'>"+t("waBtn")+"</button></div></div>";
+    billPhotosHtml(b)+"<div class='btnrow'><button class='btn ghost' data-bdel='"+esc(b.id)+"' type='button'>🗑</button><button class='btn ghost' data-bpdf='"+esc(b.id)+"' type='button'>📄 PDF</button><button class='btn wa' data-bwa='"+esc(b.id)+"' type='button'>"+t("waBtn")+"</button></div></div>";
   }).join("");
   $("billsList").querySelectorAll("[data-bpdf]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bpdf"); })[0]; if(b) billPDF(b); }); });
   $("billsList").querySelectorAll("[data-bdel]").forEach(function(x){ x.addEventListener("click", function(){ confirmBox(t("confDelBin"), function(){ deleteToBin("bills", x.getAttribute("data-bdel")); render(); }); }); });
+  wireBillPhotoThumbs($("billsList"));
   $("billsList").querySelectorAll("[data-bwa]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bwa"); })[0]; if(b) billWhatsApp(b); }); });
 }
 function itemOptions(selId, allowNew){
@@ -2967,6 +3092,7 @@ function openBillForm(){
     "<div class='note' id='blTotals'></div>"+
     "<label class='fl'>"+t("payType")+"</label><select class='f' id='blPayType'><option value='cash'>"+t("ptCash")+"</option><option value='card'>"+t("ptCard")+"</option><option value='credit'>"+t("ptCredit")+"</option></select>"+
     "<label class='fl'>"+t("paidAmt")+"</label><input class='f' id='blPaid' type='number' inputmode='decimal' value='0' />"+
+    billPhotoPickerHtml("blp")+
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='blCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='blSave' type='button'>"+t("save")+" Bill</button></div></div>"
   );
   function addLine(){
@@ -3029,6 +3155,7 @@ function openBillForm(){
   $("blDisc").addEventListener("input", calc);
   $("blPayType").addEventListener("change", function(){ if(this.value==="credit") $("blPaid").value = 0; });
   addLine(); calc();
+  var _blPhotos=[]; wireBillPhotos("blp",_blPhotos);
   $("blCancel").onclick = closeSheet;
   $("blSave").onclick = function(){
     var unnamed = false;
@@ -3073,7 +3200,7 @@ function openBillForm(){
     var brate = bcur===shopCur() ? 1 : (num($("blRate").value)>0 ? num($("blRate").value) : num(cust && cust.rate));
     if(bcur!==shopCur() && brate<=0){ toast(t("rateLbl").replace("{cur}",bcur).replace("{shop}",shopCur()), true); $("blRate").focus(); return; }
     if(cust && bcur!==shopCur() && bcur===partyCur(cust)) cust.rate = brate;
-    var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: $("blDate").value||todayStr(), customerId: custId||"", customerName: cust?cust.name:"", lines: c.lines, subtotal: c.sub, discount: c.disc, tax: c.taxAmt, total: Math.round(c.total*100)/100, paid: paid, currency: bcur, rate: brate, method: $("blPayType").value==="card" ? "bank" : "cash", payType: $("blPayType").value };
+    var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: $("blDate").value||todayStr(), customerId: custId||"", customerName: cust?cust.name:"", lines: c.lines, subtotal: c.sub, discount: c.disc, tax: c.taxAmt, total: Math.round(c.total*100)/100, paid: paid, currency: bcur, rate: brate, method: $("blPayType").value==="card" ? "bank" : "cash", payType: $("blPayType").value, photos: sanitizeBillPhotos(_blPhotos) };
     DB.bills.push(bill);
     c.lines.forEach(function(l){
       DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: bill.date, delta: -l.qty, note: "🧾 Sale — Bill #"+bill.no, who: bill.customerName||t("walkin"), ref: "Bill #"+bill.no });
@@ -4437,7 +4564,7 @@ function sbPrintBill(b){
   var _qr = _c.showQr ? payAccountsList().filter(function(a){ return safeImgSrc(a.qr); }).map(function(a){
     return "<div style='display:inline-block;text-align:center;margin:8px 14px 0 0'><img alt='QR' src='"+esc(safeImgSrc(a.qr))+"' style='width:120px;height:120px' /><div style='font-size:12px'>"+esc([a.method,a.number].filter(Boolean).join(" — "))+"</div></div>";
   }).join("") : "";
-  $("sbPrintArea").innerHTML = billHeaderHtml(_c)+"<p><b>Bill #"+esc(b.no)+"</b> · "+esc(b.date)+"<br>Customer: "+esc(b.customerName||"Walk-in")+"</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>"+rows+"</table><p>Subtotal: "+esc(money(b.subtotal,b.currency))+(num(b.discount)>0?"<br>Discount: -"+esc(money(b.discount,b.currency)):"")+(num(b.tax)>0?"<br>"+esc(DB.settings.taxName)+": "+esc(money(b.tax,b.currency)):"")+"<br><b>Total: "+esc(money(b.total,b.currency))+"</b><br>Paid: "+esc(money(b.paid,b.currency))+" · Balance: "+esc(money(num(b.total)-num(b.paid),b.currency))+"</p>"+_qr+billFooterHtml(_c)+sbBrandFooterHtml();
+  $("sbPrintArea").innerHTML = billHeaderHtml(_c)+"<p><b>Bill #"+esc(b.no)+"</b> · "+esc(b.date)+"<br>Customer: "+esc(b.customerName||"Walk-in")+"</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>"+rows+"</table><p>Subtotal: "+esc(money(b.subtotal,b.currency))+(num(b.discount)>0?"<br>Discount: -"+esc(money(b.discount,b.currency)):"")+(num(b.tax)>0?"<br>"+esc(DB.settings.taxName)+": "+esc(money(b.tax,b.currency)):"")+"<br><b>Total: "+esc(money(b.total,b.currency))+"</b><br>Paid: "+esc(money(b.paid,b.currency))+" · Balance: "+esc(money(num(b.total)-num(b.paid),b.currency))+"</p>"+_qr+(billPhotos(b).length?"<p><b>"+esc(t("bpPhotos"))+"</b></p><div>"+billPhotos(b).map(function(ph){return "<img alt='' src='"+esc(ph.src)+"' style='max-width:320px;max-height:320px;border-radius:10px;margin:6px' />";}).join("")+"</div>":"")+billFooterHtml(_c)+sbBrandFooterHtml();
   hideBal = _hb;
   toast(t("sbPdfPrint"));
   setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
@@ -4532,6 +4659,17 @@ function billPDF(b){
   y += 4;
   y = pdfNoteBlock(doc, _bc.footerNote, y, true);
   y = pdfNoteBlock(doc, _bc.terms, y, false);
+  var _phs = billPhotos(b);
+  if(_phs.length){
+    if(y > 240){ doc.addPage(); y = 20; }
+    doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.text(t("bpPhotos"), 14, y); doc.setFont("helvetica","normal"); y += 6;
+    _phs.forEach(function(ph){
+      var w=85, h=Math.min(110, Math.max(20, w*(ph.h/Math.max(1,ph.w))));
+      if(y + h > 272){ doc.addPage(); y = 20; }
+      try{ doc.addImage(ph.src, ph.src.indexOf("data:image/png")===0?"PNG":"JPEG", 14, y, w, h); }catch(e){}
+      y += h + 8;
+    });
+  }
   if(y > 274){ doc.addPage(); y = 20; }
   doc.setFontSize(9); doc.text("Thank you! — " + _bc.name, 14, y);
   sbPdfFooter(doc);
@@ -4569,10 +4707,19 @@ function billWhatsApp(b){
   var txt = billWaHeader(_c) + "\nBill #" + b.no + " · " + b.date + "\n" +
     b.lines.map(function(l){ return "• " + l.name + " × " + l.qty + " = " + money(l.qty*l.rate, b.currency); }).join("\n") +
     "\n*Total: " + money(b.total, b.currency) + "*\nPaid: " + money(b.paid, b.currency) + " · Balance: " + money(num(b.total)-num(b.paid), b.currency) + payDetailsText() +
+    (billPhotos(b).length ? "\n" + t("bpWa") : "") +
     (billFooterText(_c) ? "\n\n" + billFooterText(_c) : "");
   var cust = DB.customers.filter(function(c){ return c.id===b.customerId; })[0];
   var ph = cust ? waPhone(cust.phone) : "";
-  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(sbBrandWa(txt)), "_blank", "noopener");
+  var _phs = billPhotos(b);
+  var _files = _phs.map(function(p,i){ return bpDataUrlFile(p,"bill-"+b.no+"-photo"+(i+1)+".jpg"); }).filter(Boolean);
+  if(_files.length && navigator.canShare && navigator.canShare({ files:_files })){
+    navigator.share({ files:_files, text: sbBrandWa(txt), title:"Bill #"+b.no }).catch(function(){
+      window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(sbBrandWa(txt)), "_blank", "noopener");
+    });
+  } else {
+    window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(sbBrandWa(txt)), "_blank", "noopener");
+  }
   hideBal = _hb;
 }
 function statementWhatsApp(p, type, bal){
@@ -4718,6 +4865,8 @@ function applyRestoredDB(d, done){
   colls.forEach(function(k){ merged[k] = d[k].filter(function(o){ return o && typeof o==="object"; }); });
   if(merged.settings.lastBackupAt == null) merged.settings.lastBackupAt = 0;
   sanitizeBillSettings(merged.settings); _billLogoSrc = ""; _billLogoImg = null;
+  merged.bills.forEach(function(b){ if(b.photos) b.photos = sanitizeBillPhotos(b.photos); });
+  merged.bin.forEach(function(r){ if(r && r.data && r.data.photos) r.data.photos = sanitizeBillPhotos(r.data.photos); });
   ENC_PENDING = null;
   DB = merged;
   save(); toast(t("importOk"));
@@ -6622,8 +6771,8 @@ function aiBillCommand(cmd){
       aiSay(aiT("aiDone")+" "+aiTpl("aiBillDone", { no: bill.no, name: esc(c.name), amt: money(finalTotal, partyCur(c)) })+
             "<br>"+lineTxt+(spokenNote ? "<br>"+spokenNote : "")+
             "<br>"+aiT("aiNewBal")+": <b>"+aiBalText(customerBalance(c), partyCur(c))+"</b>",
-        { actions: [aiT("aiPrintBtn"), aiT("aiBillWaBtn")],
-          actionHandlers: [function(){ billPDF(bill); }, function(){ billWhatsApp(bill); }],
+        { actions: [aiT("aiPrintBtn"), aiT("aiBillWaBtn"), t("bpAdd")],
+          actionHandlers: [function(){ billPDF(bill); }, function(){ billWhatsApp(bill); }, function(){ openBillPhotoAdd(bill); }],
           undo: { kind:"bill", billId: bill.id, movementIds: movementIds, customerId: c.id,
                   createdCustomerId: (createdCustomer || cmd._createdCust) ? c.id : null } });
       if(cmd.print) aiPrintBill(bill);
@@ -7757,6 +7906,7 @@ function sb2EditBill(b){
     "<div class='note' id='beTotals'></div>" +
     "<label class='fl'>" + t("paidAmt") + "</label><input class='f' id='bePaid' type='number' inputmode='decimal' value='" + num(b.paid) + "' />" +
     "<label class='fl'>" + t("method") + "</label><select class='f' id='beMethod'><option value='cash'" + (b.method!=="bank"?" selected":"") + ">" + t("cash") + "</option><option value='bank'" + (b.method==="bank"?" selected":"") + ">" + t("bank") + "</option></select>" +
+    billPhotoPickerHtml("bep") +
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='beCancel' type='button'>" + t("cancel") + "</button><button class='btn' id='beSave' type='button'>" + t("save") + "</button></div></div>"
   );
   function addLine(line){
@@ -7830,6 +7980,7 @@ function sb2EditBill(b){
       calc();
     });
   };
+  var _bePhotos = billPhotos(b); wireBillPhotos("bep", _bePhotos);
   $("beCur").addEventListener("change", syncRate);
   $("beDisc").addEventListener("input", calc);
   syncRate();
@@ -7867,7 +8018,7 @@ function sb2EditBill(b){
     b.date = $("beDate").value || b.date;
     b.lines = c.lines; b.subtotal = c.sub; b.discount = c.disc; b.tax = c.taxAmt;
     b.total = Math.round(c.total*100)/100; b.paid = paid;
-    b.currency = bcur; b.rate = brate; b.method = $("beMethod").value;
+    b.currency = bcur; b.rate = brate; b.method = $("beMethod").value; b.photos = sanitizeBillPhotos(_bePhotos);
     b.payType = paid>=b.total ? "cash" : (paid>0 ? "part" : "credit");
     b.updatedAt = Date.now();
     c.lines.forEach(function(l){
