@@ -176,6 +176,24 @@
   .hist{ font-size:14px; }
   .hist .listrow{ padding:10px 4px; }
   a.walink{ color:var(--green); font-weight:700; }
+  /* Bill form additions: discount/tax popup, attachments, payment options */
+  .bf-attachrow{ width:100%; display:flex; align-items:center; gap:10px; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:14px; font-weight:700; color:var(--muted); margin-bottom:8px; text-align:start; }
+  .bf-pay{ display:flex; flex-wrap:wrap; gap:8px 18px; margin:6px 0 12px; }
+  .bf-pay label{ display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer; min-height:44px; }
+  .bf-pay input{ width:22px; height:22px; accent-color:#0284c7; }
+  .bf-balrow{ display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); padding:12px 2px 2px; font-weight:700; color:var(--muted); }
+  .bf-balrow b{ font-size:20px; color:var(--ink); }
+  .bf-popwrap{ position:fixed; inset:0; background:rgba(2,20,40,.55); z-index:95; display:flex; align-items:center; justify-content:center; padding:18px; }
+  .bf-pop{ background:var(--card); color:var(--ink); border-radius:20px; padding:18px; width:100%; max-width:440px; max-height:92vh; overflow-y:auto; }
+  .bf-pop h3{ margin:0 0 14px; text-align:center; color:var(--sky); font-size:20px; position:relative; }
+  .bf-pop .bf-x{ position:absolute; inset-inline-start:0; top:-4px; background:none; border:0; color:var(--red); font-size:22px; font-weight:900; min-height:44px; }
+  .bf-presets{ display:flex; justify-content:space-around; gap:8px; margin:14px 0; }
+  .bf-preset{ width:64px; height:64px; border-radius:50%; border:2px solid var(--sky); background:var(--card); color:var(--ink); font-weight:800; }
+  .bf-preset.on{ background:var(--sky); color:#fff; }
+  .bf-pdfchip{ display:inline-flex; align-items:center; gap:7px; border:1.5px solid var(--line); border-radius:12px; padding:9px 11px; font-weight:700; font-size:13.5px; max-width:100%; }
+  .bf-pdfchip .nm2{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px; }
+  .bf-selbtn{ width:100%; border:0; border-radius:16px; padding:17px; font-weight:900; font-size:17px; background:var(--sky-soft); color:var(--sky); margin-bottom:12px; }
+  .bf-done{ width:100%; border:0; border-radius:999px; padding:15px; font-weight:900; font-size:16px; background:linear-gradient(135deg,var(--sky),var(--sky2)); color:#fff; }
   /* Lock screen */
   #lockScreen{ position:fixed; inset:0; z-index:200; background:linear-gradient(160deg,var(--sky),#075985); display:none; align-items:center; justify-content:center; padding:18px; }
   #lockScreen.open{ display:flex; }
@@ -2429,11 +2447,205 @@ function wireBillPhotoThumbs(root){
   });
 }
 function openBillPhotoAdd(b){
-  var photos=billPhotos(b);
-  openSheet("<h3>📷 "+t("bpAdd")+" — "+t("billNo")+" "+esc(b.no)+"</h3>"+billPhotoPickerHtml("bpa")+
+  var photos=billPhotos(b), pdfs=billPdfs(b);
+  openSheet("<h3>📎 "+t("bfAttach")+" — "+t("billNo")+" "+esc(b.no)+"</h3>"+billAttachPickerHtml("bpa")+
     "<div class='savezone'><button class='btn block' id='bpaDone' type='button'>OK</button></div>");
-  wireBillPhotos("bpa",photos,function(){ b.photos=photos.slice(); save(); });
-  $("bpaDone").onclick=function(){ b.photos=photos.slice(); save(); closeSheet(); render(); };
+  wireBillAttachments("bpa",photos,pdfs,function(){ b.photos=photos.slice(); b.attachments=pdfs.slice(); save(); });
+  $("bpaDone").onclick=function(){ b.photos=photos.slice(); b.attachments=pdfs.slice(); save(); closeSheet(); render(); };
+}
+
+
+/* ================= BILL FORM REDESIGN (reference layout) ================= */
+Object.assign(L.ru,{bfAttach:"Attachment Photos & PDF Files",bfSelectPhoto:"Select Photo",bfPdf:"PDF",bfUnpaid:"Unpaid",bfOnline:"Online",bfBank:"Bank",bfReceived:"Received",bfBalanceDue:"Balance due",bfDone:"Done",bfAmount:"Amount",bfDiscShort:"Disc.",bfAttachNote:"Tasveer/PDF bill ke saath save hoga — tasveer PDF aur print mein bhi aayegi.",bfPdfBad:"Ye PDF nahi khuli — sirf PDF file chunein",bfPdfBig:"PDF bohat bari hai — 1 MB se chhoti PDF chunein",bfPdfMax:"Bill par zyada se zyada 2 PDF lag sakti hain",bfRemoveAttach:"Attachment hatayein",bfCreateBill:"Create New Bill"});
+Object.assign(L.en,{bfAttach:"Attachment Photos & PDF Files",bfSelectPhoto:"Select Photo",bfPdf:"PDF",bfUnpaid:"Unpaid",bfOnline:"Online",bfBank:"Bank",bfReceived:"Received",bfBalanceDue:"Balance due",bfDone:"Done",bfAmount:"Amount",bfDiscShort:"Disc.",bfAttachNote:"Photos/PDFs are saved with the bill — photos also appear in the PDF and print.",bfPdfBad:"That PDF could not be opened — choose a PDF file",bfPdfBig:"PDF is too large — choose a PDF under 1 MB",bfPdfMax:"A bill can have at most 2 PDFs",bfRemoveAttach:"Remove attachment",bfCreateBill:"Create New Bill"});
+Object.assign(L.ur,{bfAttach:"منسلک تصاویر اور PDF فائلیں",bfSelectPhoto:"تصویر چنیں",bfPdf:"PDF",bfUnpaid:"ادھار",bfOnline:"آن لائن",bfBank:"بینک",bfReceived:"وصول",bfBalanceDue:"باقی رقم",bfDone:"ٹھیک ہے",bfAmount:"رقم",bfDiscShort:"رعایت",bfAttachNote:"تصویر/PDF بل کے ساتھ محفوظ ہوگی — تصویر PDF اور پرنٹ میں بھی آئے گی۔",bfPdfBad:"یہ PDF نہیں کھلی — صرف PDF فائل چنیں",bfPdfBig:"PDF بہت بڑی ہے — 1 MB سے چھوٹی PDF چنیں",bfPdfMax:"بل پر زیادہ سے زیادہ 2 PDF لگ سکتی ہیں",bfRemoveAttach:"منسلکہ ہٹائیں",bfCreateBill:"نیا بل بنائیں"});
+Object.assign(L.ar,{bfAttach:"صور وملفات PDF مرفقة",bfSelectPhoto:"اختر صورة",bfPdf:"PDF",bfUnpaid:"غير مدفوع",bfOnline:"عبر الإنترنت",bfBank:"بنك",bfReceived:"المستلم",bfBalanceDue:"الرصيد المستحق",bfDone:"تم",bfAmount:"المبلغ",bfDiscShort:"خصم",bfAttachNote:"تُحفظ الصور/PDF مع الفاتورة — وتظهر الصور في PDF والطباعة.",bfPdfBad:"تعذر فتح PDF — اختر ملف PDF",bfPdfBig:"PDF كبير جدًا — اختر PDF أقل من 1 MB",bfPdfMax:"يمكن أن تحتوي الفاتورة على ملفي PDF كحد أقصى",bfRemoveAttach:"إزالة المرفق",bfCreateBill:"إنشاء فاتورة جديدة"});
+function bfRound2(n){ return Math.round(num(n)*100)/100; }
+function bfCalcTotals(sub, discMode, discVal, taxMode, taxVal){
+  sub = Math.max(0, bfRound2(sub));
+  var discAmt = discMode==="pct" ? sub*num(discVal)/100 : num(discVal);
+  discAmt = bfRound2(Math.max(0, discAmt));
+  var taxAmt = taxMode==="pct" ? (sub-discAmt)*num(taxVal)/100 : num(taxVal);
+  taxAmt = bfRound2(Math.max(0, taxAmt));
+  return { sub:sub, disc:discAmt, taxAmt:taxAmt, total:bfRound2(sub-discAmt+taxAmt) };
+}
+function bfModeText(mode, val, cur){ return mode==="pct" ? (num(val)+"%") : money(val, cur); }
+function bfAmountPopup(title, mode, val, cur, cb){
+  var old=$("bfPop"); if(old) old.remove();
+  var m = mode==="pct" ? "pct" : "amt";
+  var wrap=document.createElement("div"); wrap.id="bfPop"; wrap.className="bf-popwrap";
+  wrap.innerHTML="<div class='bf-pop'><h3><button class='bf-x' id='bfPopX' type='button' aria-label='Close'>✕</button>"+esc(title)+"</h3>"+
+   "<div style='display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:4px 14px'><b>"+esc(cur)+"</b><input class='f' id='bfPopVal' type='number' inputmode='decimal' placeholder='Type here' value='"+(num(val)||"")+"' style='border:0;margin:0;text-align:end;font-weight:800' /></div>"+
+   "<div class='seg' style='margin-top:14px'><button type='button' id='bfPopAmt'>"+esc(t("bfAmount"))+"</button><button type='button' id='bfPopPct'>%</button></div>"+
+   "<div class='bf-presets'>"+[5,10,15,20].map(function(p){ return "<button type='button' class='bf-preset' data-bfpct='"+p+"'>"+p+"%</button>"; }).join("")+"</div>"+
+   "<button class='bf-done' id='bfPopDone' type='button'>"+esc(t("bfDone"))+"</button></div>";
+  document.body.appendChild(wrap);
+  function sync(){
+    wrap.querySelector("#bfPopAmt").className = m==="amt" ? "on" : "";
+    wrap.querySelector("#bfPopPct").className = m==="pct" ? "on" : "";
+    wrap.querySelectorAll("[data-bfpct]").forEach(function(b){ b.className = "bf-preset" + (m==="pct" && num(wrap.querySelector("#bfPopVal").value)===num(b.getAttribute("data-bfpct")) ? " on" : ""); });
+  }
+  wrap.querySelector("#bfPopAmt").onclick=function(){ m="amt"; sync(); };
+  wrap.querySelector("#bfPopPct").onclick=function(){ m="pct"; sync(); };
+  wrap.querySelectorAll("[data-bfpct]").forEach(function(b){ b.onclick=function(){ m="pct"; wrap.querySelector("#bfPopVal").value=b.getAttribute("data-bfpct"); sync(); }; });
+  wrap.querySelector("#bfPopVal").addEventListener("input", sync);
+  wrap.querySelector("#bfPopX").onclick=function(){ wrap.remove(); };
+  wrap.addEventListener("click",function(e){ if(e.target===wrap) wrap.remove(); });
+  wrap.querySelector("#bfPopDone").onclick=function(){
+    var v=num(wrap.querySelector("#bfPopVal").value);
+    if(v<0 || (m==="pct" && v>100)){ toast(t("invalidAmt"),true); return; }
+    wrap.remove(); cb(m, bfRound2(v));
+  };
+  sync();
+  setTimeout(function(){ try{ wrap.querySelector("#bfPopVal").focus(); }catch(e){} }, 50);
+}
+/* ---- PDF attachments (photos stay in bill.photos, PDFs in bill.attachments) ---- */
+var BF_PDF_MAX=2, BF_PDF_MAX_BYTES=1048576, BF_PDF_MAX_CHARS=1450000;
+function bfCleanFileName(name){
+  var n=String(name==null?"":name).replace(/[<>"'\\\/\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().slice(0,80);
+  return n || "attachment.pdf";
+}
+function sanitizeBillPdfs(arr){
+  if(!Array.isArray(arr)) return [];
+  var out=[];
+  for(var i=0;i<arr.length && out.length<BF_PDF_MAX;i++){
+    var it=arr[i]; if(!it || typeof it!=="object") continue;
+    var src=String(it.src==null?"":it.src).trim();
+    if(src.length>BF_PDF_MAX_CHARS || !/^data:application\/pdf;base64,[A-Za-z0-9+\/=]+$/.test(src)) continue;
+    out.push({kind:"pdf", name:bfCleanFileName(it.name), src:src, size:Math.max(0,Math.min(BF_PDF_MAX_BYTES,num(it.size)))});
+  }
+  return out;
+}
+function billPdfs(b){ return sanitizeBillPdfs(b&&b.attachments); }
+function readBillPdf(f, cb){
+  if(!f || !sbFileOk(f,1,/\.pdf$/i) || (f.type && f.type!=="application/pdf" && !/\.pdf$/i.test(f.name||""))){
+    toast(f && f.size>BF_PDF_MAX_BYTES ? t("bfPdfBig") : t("bfPdfBad"), true); cb(null); return;
+  }
+  var rd=new FileReader();
+  rd.onload=function(){
+    var src=String(rd.result||"");
+    if(src.indexOf("data:application/pdf;base64,")!==0){
+      /* some browsers label the type differently — rebuild a clean pdf data URL from the base64 body */
+      var body=src.split(",")[1]||"";
+      src="data:application/pdf;base64,"+body;
+    }
+    var att=sanitizeBillPdfs([{kind:"pdf",name:f.name,src:src,size:f.size}])[0];
+    if(!att){ toast(t("bfPdfBig"),true); cb(null); return; }
+    cb(att);
+  };
+  rd.onerror=function(){ toast(t("bfPdfBad"),true); cb(null); };
+  rd.readAsDataURL(f);
+}
+function bfDataUrlFile(src,name){
+  try{
+    var parts=String(src).split(","), mime=(parts[0].match(/:(.*?);/)||[])[1]||"application/octet-stream";
+    var bin=atob(parts[1]), arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    return new File([arr],name,{type:mime});
+  }catch(e){ return null; }
+}
+function openBillPdf(att){
+  if(!att) return false;
+  var file=bfDataUrlFile(att.src, bfCleanFileName(att.name));
+  if(!file) return false;
+  try{
+    var url=URL.createObjectURL(file);
+    var a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener"; a.download=bfCleanFileName(att.name);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 60000);
+    return true;
+  }catch(e){ return false; }
+}
+function billAttachPickerHtml(prefix){
+  return "<button class='bf-attachrow' id='"+prefix+"AttachBtn' type='button'><span style='font-size:20px'>📎</span><span>"+esc(t("bfAttach"))+"</span><span style='margin-inline-start:auto'>›</span></button>"+
+   "<input id='"+prefix+"Cam' type='file' accept='image/*' capture='environment' style='display:none' />"+
+   "<input id='"+prefix+"Gal' type='file' accept='image/png,image/jpeg,image/webp,image/gif' multiple style='display:none' />"+
+   "<input id='"+prefix+"Pdf' type='file' accept='application/pdf,.pdf' multiple style='display:none' />"+
+   "<div id='"+prefix+"Thumbs' style='display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 8px'></div>"+
+   "<div class='note'>"+esc(t("bfAttachNote"))+"</div>";
+}
+function wireBillAttachments(prefix, photos, pdfs, onChange){
+  var box=$(prefix+"Thumbs"); if(!box) return;
+  function draw(){
+    box.innerHTML=photos.map(function(ph,i){
+      return "<span style='position:relative;display:inline-block'><img data-bpview='"+i+"' alt='' src='"+esc(ph.src)+"' style='width:76px;height:76px;object-fit:cover;border-radius:12px;cursor:pointer' />"+
+      "<button type='button' data-bprm='"+i+"' aria-label='"+esc(t("bpRemove"))+"' style='position:absolute;top:-6px;inset-inline-end:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer'>×</button></span>";
+    }).join("")+pdfs.map(function(att,i){
+      return "<span class='bf-pdfchip'><span data-bfpdfview='"+i+"' style='cursor:pointer'>📄 <span class='nm2'>"+esc(att.name)+"</span></span>"+
+      "<button type='button' data-bfpdfrm='"+i+"' aria-label='"+esc(t("bfRemoveAttach"))+"' style='border:0;background:#fee2e2;color:#991b1b;border-radius:50%;width:26px;height:26px;font-weight:900;cursor:pointer'>×</button></span>";
+    }).join("");
+    box.querySelectorAll("[data-bprm]").forEach(function(b){ b.onclick=function(){ photos.splice(num(b.getAttribute("data-bprm")),1); draw(); if(onChange)onChange(); }; });
+    box.querySelectorAll("[data-bpview]").forEach(function(im){ im.onclick=function(){ openBillPhoto(photos[num(im.getAttribute("data-bpview"))]); }; });
+    box.querySelectorAll("[data-bfpdfrm]").forEach(function(b){ b.onclick=function(){ pdfs.splice(num(b.getAttribute("data-bfpdfrm")),1); draw(); if(onChange)onChange(); }; });
+    box.querySelectorAll("[data-bfpdfview]").forEach(function(el){ el.onclick=function(){ openBillPdf(pdfs[num(el.getAttribute("data-bfpdfview"))]); }; });
+  }
+  function handlePhotos(input){
+    var files=Array.prototype.slice.call(input.files||[]); input.value="";
+    if(!files.length) return;
+    if(photos.length>=BP_MAX){ toast(t("bpMax"),true); return; }
+    files=files.slice(0,BP_MAX-photos.length);
+    var i=0;
+    (function next(){
+      if(i>=files.length){ draw(); if(onChange)onChange(); bpDbSizeWarn(); return; }
+      compressBillPhoto(files[i++],function(ph){ if(ph && photos.length<BP_MAX) photos.push(ph); next(); });
+    })();
+  }
+  function handlePdfs(input){
+    var files=Array.prototype.slice.call(input.files||[]); input.value="";
+    if(!files.length) return;
+    if(pdfs.length>=BF_PDF_MAX){ toast(t("bfPdfMax"),true); return; }
+    files=files.slice(0,BF_PDF_MAX-pdfs.length);
+    var i=0;
+    (function next(){
+      if(i>=files.length){ draw(); if(onChange)onChange(); bpDbSizeWarn(); return; }
+      readBillPdf(files[i++],function(att){ if(att && pdfs.length<BF_PDF_MAX) pdfs.push(att); next(); });
+    })();
+  }
+  $(prefix+"AttachBtn").onclick=function(){
+    var old=$("bfSel"); if(old) old.remove();
+    var wrap=document.createElement("div"); wrap.id="bfSel"; wrap.className="bf-popwrap"; wrap.style.alignItems="flex-end";
+    wrap.innerHTML="<div class='bf-pop' style='border-radius:22px'><h3>"+esc(t("bfSelectPhoto"))+"</h3>"+
+     "<button class='bf-selbtn' id='bfSelGal' type='button'>🖼 "+esc(t("bpGallery"))+"</button>"+
+     "<button class='bf-selbtn' id='bfSelCam' type='button'>📸 "+esc(t("bpCamera"))+"</button>"+
+     "<button class='bf-selbtn' id='bfSelPdf' type='button'>📄 "+esc(t("bfPdf"))+"</button>"+
+     "<button class='btn ghost block' id='bfSelCancel' type='button'>"+esc(t("cancel"))+"</button></div>";
+    document.body.appendChild(wrap);
+    wrap.querySelector("#bfSelGal").onclick=function(){ wrap.remove(); $(prefix+"Gal").click(); };
+    wrap.querySelector("#bfSelCam").onclick=function(){ wrap.remove(); $(prefix+"Cam").click(); };
+    wrap.querySelector("#bfSelPdf").onclick=function(){ wrap.remove(); $(prefix+"Pdf").click(); };
+    wrap.querySelector("#bfSelCancel").onclick=function(){ wrap.remove(); };
+    wrap.addEventListener("click",function(e){ if(e.target===wrap) wrap.remove(); });
+  };
+  $(prefix+"Cam").addEventListener("change",function(){ handlePhotos(this); });
+  $(prefix+"Gal").addEventListener("change",function(){ handlePhotos(this); });
+  $(prefix+"Pdf").addEventListener("change",function(){ handlePdfs(this); });
+  draw();
+}
+function billAttachHtml(b){
+  var pdfs=billPdfs(b);
+  return billPhotosHtml(b)+(pdfs.length?"<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'>"+pdfs.map(function(att,i){
+    return "<span class='bf-pdfchip' data-billpdfatt='"+esc(b.id)+":"+i+"' style='cursor:pointer'>📄 <span class='nm2'>"+esc(att.name)+"</span></span>";
+  }).join("")+"</div>":"");
+}
+function wireBillAttachThumbs(root){
+  wireBillPhotoThumbs(root);
+  (root||document).querySelectorAll("[data-billpdfatt]").forEach(function(el){
+    el.onclick=function(){
+      var parts=el.getAttribute("data-billpdfatt").split(":");
+      var b=DB.bills.filter(function(x){return x.id===parts[0];})[0];
+      if(b) openBillPdf(billPdfs(b)[num(parts[1])]);
+    };
+  });
+}
+function bfPayRadiosHtml(name, sel){
+  var opts=[["unpaid",t("bfUnpaid")],["cash",t("cash")],["online",t("bfOnline")],["bank",t("bfBank")]];
+  return "<div class='bf-pay'>"+opts.map(function(o){
+    return "<label><input type='radio' name='"+name+"' value='"+o[0]+"'"+(sel===o[0]?" checked":"")+" /> "+esc(o[1])+"</label>";
+  }).join("")+"</div>";
+}
+function bfPaySel(name){
+  var el=document.querySelector("input[name='"+name+"']:checked");
+  return el ? el.value : "cash";
 }
 
 /* ================= BALANCES (single source of truth) ================= */
@@ -3067,11 +3279,11 @@ function renderBills(){
   $("billsList").innerHTML = (billTotal>200 ? "<div class='note'>"+billTotal+" — pehle 200 dikha rahe hain, search karein</div>" : "") + arr.map(function(b){
     var st = billStatus(b);
     return "<div class='card'><div class='listrow' style='padding-top:0'><div class='grow'><div class='nm'>"+t("billNo")+" "+esc(b.no)+" — "+esc(b.customerName||t("walkin"))+"</div><div class='sub'>"+esc(b.date)+" · "+b.lines.length+" "+t("items")+"</div></div><div class='bal'>"+money(b.total, b.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div>"+
-    billPhotosHtml(b)+"<div class='btnrow'><button class='btn ghost' data-bdel='"+esc(b.id)+"' type='button'>🗑</button><button class='btn ghost' data-bpdf='"+esc(b.id)+"' type='button'>📄 PDF</button><button class='btn wa' data-bwa='"+esc(b.id)+"' type='button'>"+t("waBtn")+"</button></div></div>";
+    billAttachHtml(b)+"<div class='btnrow'><button class='btn ghost' data-bdel='"+esc(b.id)+"' type='button'>🗑</button><button class='btn ghost' data-bpdf='"+esc(b.id)+"' type='button'>📄 PDF</button><button class='btn wa' data-bwa='"+esc(b.id)+"' type='button'>"+t("waBtn")+"</button></div></div>";
   }).join("");
   $("billsList").querySelectorAll("[data-bpdf]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bpdf"); })[0]; if(b) billPDF(b); }); });
   $("billsList").querySelectorAll("[data-bdel]").forEach(function(x){ x.addEventListener("click", function(){ confirmBox(t("confDelBin"), function(){ deleteToBin("bills", x.getAttribute("data-bdel")); render(); }); }); });
-  wireBillPhotoThumbs($("billsList"));
+  wireBillAttachThumbs($("billsList"));
   $("billsList").querySelectorAll("[data-bwa]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bwa"); })[0]; if(b) billWhatsApp(b); }); });
 }
 function itemOptions(selId, allowNew){
@@ -3088,13 +3300,18 @@ function openBillForm(){
     "<label class='fl'>"+t("date")+"</label><input class='f' id='blDate' type='date' value='"+todayStr()+"' />"+
     "<div id='blLines'></div>"+
     "<button class='btn ghost block' id='blAddLine' type='button'>"+t("addLine")+"</button>"+
-    "<label class='fl' style='margin-top:12px'>"+t("discount")+"</label><input class='f' id='blDisc' type='number' inputmode='decimal' value='0' />"+
+    "<div class='grid2' style='margin-top:12px'><div><label class='fl'>"+t("bfDiscShort")+"</label><input class='f' id='blDiscDisp' type='text' readonly value='0' style='cursor:pointer;font-weight:800' /></div>"+
+    "<div><label class='fl'>"+esc(DB.settings.taxName||t("taxLbl"))+"</label><input class='f' id='blTaxDisp' type='text' readonly value='0' style='cursor:pointer;font-weight:800' /></div></div>"+
     "<div class='note' id='blTotals'></div>"+
-    "<label class='fl'>"+t("payType")+"</label><select class='f' id='blPayType'><option value='cash'>"+t("ptCash")+"</option><option value='card'>"+t("ptCard")+"</option><option value='credit'>"+t("ptCredit")+"</option></select>"+
-    "<label class='fl'>"+t("paidAmt")+"</label><input class='f' id='blPaid' type='number' inputmode='decimal' value='0' />"+
-    billPhotoPickerHtml("blp")+
+    billAttachPickerHtml("blp")+
+    "<label class='fl'>"+t("payType")+"</label>"+bfPayRadiosHtml("blPay","cash")+
+    "<label class='fl'>"+t("bfReceived")+"</label><input class='f' id='blPaid' type='number' inputmode='decimal' value='0' />"+
+    "<div class='bf-balrow'><span>"+t("bfBalanceDue")+"</span><b id='blBalDue'>"+money(0)+"</b></div>"+
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='blCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='blSave' type='button'>"+t("save")+" Bill</button></div></div>"
   );
+  var blDiscMode="amt", blDiscVal=0;
+  var blTaxMode=num(DB.settings.taxRate)>0?"pct":"amt", blTaxVal=num(DB.settings.taxRate)>0?num(DB.settings.taxRate):0;
+  var blPaidTouched=false;
   function addLine(){
     lineId++;
     var div = document.createElement("div"); div.className="billline"; div.id="bll"+lineId;
@@ -3134,11 +3351,15 @@ function openBillForm(){
     });
     var lines = readLines();
     var sub = lines.reduce(function(s,l){ return s + l.qty*l.rate; },0);
-    var disc = num($("blDisc").value);
-    var taxAmt = (sub-disc) * num(DB.settings.taxRate)/100;
-    var total = sub - disc + taxAmt;
-    var bc = $("blCur").value; $("blTotals").innerHTML = "Subtotal: <b>"+money(sub,bc)+"</b> · "+t("discount")+": <b>"+money(disc,bc)+"</b> · "+esc(DB.settings.taxName)+" ("+num(DB.settings.taxRate)+"%): <b>"+money(taxAmt,bc)+"</b><br>"+t("total")+": <b style='font-size:18px'>"+money(total,bc)+"</b>";
-    return { lines:lines, sub:sub, disc:disc, taxAmt:taxAmt, total:total };
+    var bc = $("blCur").value;
+    var tt = bfCalcTotals(sub, blDiscMode, blDiscVal, blTaxMode, blTaxVal);
+    $("blDiscDisp").value = bfModeText(blDiscMode, blDiscVal, bc);
+    $("blTaxDisp").value = bfModeText(blTaxMode, blTaxVal, bc);
+    if(bfPaySel("blPay")==="unpaid") $("blPaid").value = 0;
+    else if(!blPaidTouched) $("blPaid").value = tt.total;
+    $("blBalDue").textContent = money(bfRound2(tt.total - Math.min(num($("blPaid").value), tt.total)), bc);
+    $("blTotals").innerHTML = "Subtotal: <b>"+money(tt.sub,bc)+"</b> · "+t("discount")+": <b>-"+money(tt.disc,bc)+"</b> · "+esc(DB.settings.taxName||t("taxLbl"))+": <b>+"+money(tt.taxAmt,bc)+"</b><br>"+t("total")+": <b style='font-size:18px'>"+money(tt.total,bc)+"</b>";
+    return { lines:lines, sub:tt.sub, disc:tt.disc, taxAmt:tt.taxAmt, total:tt.total };
   }
   function syncBlRate(){ var c=$("blCur").value; $("blRateWrap").style.display = c!==shopCur() ? "block":"none"; $("blRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur()); calc(); }
   $("blCur").addEventListener("change", syncBlRate);
@@ -3151,11 +3372,13 @@ function openBillForm(){
     syncBlRate();
   });
   syncBlRate();
-  $("blAddLine").onclick = function(){ addLine(); };
-  $("blDisc").addEventListener("input", calc);
-  $("blPayType").addEventListener("change", function(){ if(this.value==="credit") $("blPaid").value = 0; });
+  $("blAddLine").onclick = function(){ addLine(); calc(); };
+  $("blDiscDisp").onclick = function(){ bfAmountPopup(t("discount"), blDiscMode, blDiscVal, $("blCur").value, function(m,v){ blDiscMode=m; blDiscVal=v; calc(); }); };
+  $("blTaxDisp").onclick = function(){ bfAmountPopup(DB.settings.taxName||t("taxLbl"), blTaxMode, blTaxVal, $("blCur").value, function(m,v){ blTaxMode=m; blTaxVal=v; calc(); }); };
+  $("blPaid").addEventListener("input", function(){ blPaidTouched=true; calc(); });
+  document.querySelectorAll("input[name='blPay']").forEach(function(r){ r.addEventListener("change", function(){ if(this.value==="unpaid"){ blPaidTouched=true; $("blPaid").value=0; } else if(num($("blPaid").value)===0){ blPaidTouched=false; } calc(); }); });
   addLine(); calc();
-  var _blPhotos=[]; wireBillPhotos("blp",_blPhotos);
+  var _blPhotos=[], _blPdfs=[]; wireBillAttachments("blp",_blPhotos,_blPdfs);
   $("blCancel").onclick = closeSheet;
   $("blSave").onclick = function(){
     var unnamed = false;
@@ -3163,7 +3386,7 @@ function openBillForm(){
     if(unnamed){ toast(t("itemName")+" *", true); return; }
     var c = calc();
     if(!c.lines.length){ toast(t("addLine"), true); return; }
-    if(c.lines.some(function(l){ return !(l.qty>0) || l.rate<0 || l.cost<0; }) || c.disc<0 || c.disc>c.sub || c.total<0 || num($("blPaid").value)<0){ toast(t("invalidAmt"), true); return; }
+    if(c.lines.some(function(l){ return !(l.qty>0) || l.rate<0 || l.cost<0; }) || c.disc<0 || c.disc>c.sub+0.001 || c.taxAmt<0 || c.total<0 || num($("blPaid").value)<0){ toast(t("invalidAmt"), true); return; }
     for(var ni=0;ni<c.lines.length;ni++){
       var nl = c.lines[ni]; if(!nl.newName) continue;
       var ex = DB.items.filter(function(x){ return x.name.trim().toLowerCase()===nl.newName.toLowerCase(); })[0];
@@ -3190,17 +3413,17 @@ function openBillForm(){
       else if(limitReached("customers")){ toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers"))+" "+t("limitNote"), true); return; }
       else { var nc = { id: uid("p"), name: nn, phone: $("blNewPhone").value.trim(), opening: 0, created: todayStr(), currency: $("blNewCur").value, rate: $("blNewCur").value===shopCur()?1:num($("blRate").value) }; DB.customers.push(nc); custId = nc.id; }
     }
+    var paySel = bfPaySel("blPay");
     var paid = num($("blPaid").value);
-    if($("blPayType").value==="credit") paid = 0;
+    if(paySel==="unpaid") paid = 0;
     if(paid > c.total) paid = c.total;
-    if(paid>0 && !custId && $("blPayType").value==="credit"){ }
     var cust = DB.customers.filter(function(x){ return x.id===custId; })[0];
     if(!custId && paid < c.total){ toast(t("walkinCredit"), true); return; }
     var bcur = $("blCur").value;
     var brate = bcur===shopCur() ? 1 : (num($("blRate").value)>0 ? num($("blRate").value) : num(cust && cust.rate));
     if(bcur!==shopCur() && brate<=0){ toast(t("rateLbl").replace("{cur}",bcur).replace("{shop}",shopCur()), true); $("blRate").focus(); return; }
     if(cust && bcur!==shopCur() && bcur===partyCur(cust)) cust.rate = brate;
-    var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: $("blDate").value||todayStr(), customerId: custId||"", customerName: cust?cust.name:"", lines: c.lines, subtotal: c.sub, discount: c.disc, tax: c.taxAmt, total: Math.round(c.total*100)/100, paid: paid, currency: bcur, rate: brate, method: $("blPayType").value==="card" ? "bank" : "cash", payType: $("blPayType").value, photos: sanitizeBillPhotos(_blPhotos) };
+    var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: $("blDate").value||todayStr(), customerId: custId||"", customerName: cust?cust.name:"", lines: c.lines, subtotal: c.sub, discount: c.disc, discMode: blDiscMode, discVal: blDiscVal, tax: c.taxAmt, taxMode: blTaxMode, taxVal: blTaxVal, total: Math.round(c.total*100)/100, paid: paid, currency: bcur, rate: brate, method: (paySel==="online"||paySel==="bank") ? "bank" : "cash", payType: paySel==="unpaid" ? "credit" : paySel, photos: sanitizeBillPhotos(_blPhotos), attachments: sanitizeBillPdfs(_blPdfs) };
     DB.bills.push(bill);
     c.lines.forEach(function(l){
       DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: bill.date, delta: -l.qty, note: "🧾 Sale — Bill #"+bill.no, who: bill.customerName||t("walkin"), ref: "Bill #"+bill.no });
@@ -4564,7 +4787,7 @@ function sbPrintBill(b){
   var _qr = _c.showQr ? payAccountsList().filter(function(a){ return safeImgSrc(a.qr); }).map(function(a){
     return "<div style='display:inline-block;text-align:center;margin:8px 14px 0 0'><img alt='QR' src='"+esc(safeImgSrc(a.qr))+"' style='width:120px;height:120px' /><div style='font-size:12px'>"+esc([a.method,a.number].filter(Boolean).join(" — "))+"</div></div>";
   }).join("") : "";
-  $("sbPrintArea").innerHTML = billHeaderHtml(_c)+"<p><b>Bill #"+esc(b.no)+"</b> · "+esc(b.date)+"<br>Customer: "+esc(b.customerName||"Walk-in")+"</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>"+rows+"</table><p>Subtotal: "+esc(money(b.subtotal,b.currency))+(num(b.discount)>0?"<br>Discount: -"+esc(money(b.discount,b.currency)):"")+(num(b.tax)>0?"<br>"+esc(DB.settings.taxName)+": "+esc(money(b.tax,b.currency)):"")+"<br><b>Total: "+esc(money(b.total,b.currency))+"</b><br>Paid: "+esc(money(b.paid,b.currency))+" · Balance: "+esc(money(num(b.total)-num(b.paid),b.currency))+"</p>"+_qr+(billPhotos(b).length?"<p><b>"+esc(t("bpPhotos"))+"</b></p><div>"+billPhotos(b).map(function(ph){return "<img alt='' src='"+esc(ph.src)+"' style='max-width:320px;max-height:320px;border-radius:10px;margin:6px' />";}).join("")+"</div>":"")+billFooterHtml(_c)+sbBrandFooterHtml();
+  $("sbPrintArea").innerHTML = billHeaderHtml(_c)+"<p><b>Bill #"+esc(b.no)+"</b> · "+esc(b.date)+"<br>Customer: "+esc(b.customerName||"Walk-in")+"</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>"+rows+"</table><p>Subtotal: "+esc(money(b.subtotal,b.currency))+(num(b.discount)>0?"<br>Discount: -"+esc(money(b.discount,b.currency)):"")+(num(b.tax)>0?"<br>"+esc(DB.settings.taxName)+": "+esc(money(b.tax,b.currency)):"")+"<br><b>Total: "+esc(money(b.total,b.currency))+"</b><br>Paid: "+esc(money(b.paid,b.currency))+" · Balance: "+esc(money(num(b.total)-num(b.paid),b.currency))+"</p>"+_qr +(billPhotos(b).length?"<p><b>"+esc(t("bpPhotos"))+"</b></p><div>"+billPhotos(b).map(function(ph){return "<img alt='' src='"+esc(ph.src)+"' style='max-width:320px;max-height:320px;border-radius:10px;margin:6px' />";}).join("")+"</div>":"")+(billPdfs(b).length?"<p><b>"+esc(t("bfAttach"))+":</b> "+billPdfs(b).map(function(a){return "📄 "+esc(a.name);}).join(", ")+"</p>":"")+billFooterHtml(_c)+sbBrandFooterHtml();
   hideBal = _hb;
   toast(t("sbPdfPrint"));
   setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
@@ -4670,6 +4893,13 @@ function billPDF(b){
       y += h + 8;
     });
   }
+  var _pdfs = billPdfs(b);
+  if(_pdfs.length){
+    if(y > 258){ doc.addPage(); y = 20; }
+    doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.text(t("bfAttach"), 14, y); doc.setFont("helvetica","normal"); doc.setFontSize(10.5); y += 6;
+    _pdfs.forEach(function(a){ if(y > 272){ doc.addPage(); y = 20; } doc.text("- " + String(a.name).slice(0,60), 14, y); y += 6; });
+    y += 4;
+  }
   if(y > 274){ doc.addPage(); y = 20; }
   doc.setFontSize(9); doc.text("Thank you! — " + _bc.name, 14, y);
   sbPdfFooter(doc);
@@ -4708,11 +4938,13 @@ function billWhatsApp(b){
     b.lines.map(function(l){ return "• " + l.name + " × " + l.qty + " = " + money(l.qty*l.rate, b.currency); }).join("\n") +
     "\n*Total: " + money(b.total, b.currency) + "*\nPaid: " + money(b.paid, b.currency) + " · Balance: " + money(num(b.total)-num(b.paid), b.currency) + payDetailsText() +
     (billPhotos(b).length ? "\n" + t("bpWa") : "") +
+    (billPdfs(b).length ? "\n📎 " + t("bfAttach") + ": " + billPdfs(b).map(function(a){ return a.name; }).join(", ") : "") +
     (billFooterText(_c) ? "\n\n" + billFooterText(_c) : "");
   var cust = DB.customers.filter(function(c){ return c.id===b.customerId; })[0];
   var ph = cust ? waPhone(cust.phone) : "";
   var _phs = billPhotos(b);
-  var _files = _phs.map(function(p,i){ return bpDataUrlFile(p,"bill-"+b.no+"-photo"+(i+1)+".jpg"); }).filter(Boolean);
+  var _files = _phs.map(function(p,i){ return bpDataUrlFile(p,"bill-"+b.no+"-photo"+(i+1)+".jpg"); }).filter(Boolean)
+    .concat(billPdfs(b).map(function(a){ return bfDataUrlFile(a.src, bfCleanFileName(a.name)); }).filter(Boolean));
   if(_files.length && navigator.canShare && navigator.canShare({ files:_files })){
     navigator.share({ files:_files, text: sbBrandWa(txt), title:"Bill #"+b.no }).catch(function(){
       window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(sbBrandWa(txt)), "_blank", "noopener");
@@ -4865,8 +5097,8 @@ function applyRestoredDB(d, done){
   colls.forEach(function(k){ merged[k] = d[k].filter(function(o){ return o && typeof o==="object"; }); });
   if(merged.settings.lastBackupAt == null) merged.settings.lastBackupAt = 0;
   sanitizeBillSettings(merged.settings); _billLogoSrc = ""; _billLogoImg = null;
-  merged.bills.forEach(function(b){ if(b.photos) b.photos = sanitizeBillPhotos(b.photos); });
-  merged.bin.forEach(function(r){ if(r && r.data && r.data.photos) r.data.photos = sanitizeBillPhotos(r.data.photos); });
+  merged.bills.forEach(function(b){ if(b.photos) b.photos = sanitizeBillPhotos(b.photos); if(b.attachments) b.attachments = sanitizeBillPdfs(b.attachments); });
+  merged.bin.forEach(function(r){ if(r && r.data && r.data.photos) r.data.photos = sanitizeBillPhotos(r.data.photos); if(r && r.data && r.data.attachments) r.data.attachments = sanitizeBillPdfs(r.data.attachments); });
   ENC_PENDING = null;
   DB = merged;
   save(); toast(t("importOk"));
@@ -7902,13 +8134,18 @@ function sb2EditBill(b){
     "<div id='beLines'></div>" +
     "<button class='btn ghost block' id='beScan' type='button' style='margin-bottom:8px'>" + t("sb2Scan") + "</button>" +
     "<button class='btn ghost block' id='beAddLine' type='button'>" + t("addLine") + "</button>" +
-    "<label class='fl' style='margin-top:12px'>" + t("discount") + "</label><input class='f' id='beDisc' type='number' inputmode='decimal' value='" + num(b.discount) + "' />" +
+    "<div class='grid2' style='margin-top:12px'><div><label class='fl'>" + t("bfDiscShort") + "</label><input class='f' id='beDiscDisp' type='text' readonly value='0' style='cursor:pointer;font-weight:800' /></div>" +
+    "<div><label class='fl'>" + esc(DB.settings.taxName||t("taxLbl")) + "</label><input class='f' id='beTaxDisp' type='text' readonly value='0' style='cursor:pointer;font-weight:800' /></div></div>" +
     "<div class='note' id='beTotals'></div>" +
-    "<label class='fl'>" + t("paidAmt") + "</label><input class='f' id='bePaid' type='number' inputmode='decimal' value='" + num(b.paid) + "' />" +
-    "<label class='fl'>" + t("method") + "</label><select class='f' id='beMethod'><option value='cash'" + (b.method!=="bank"?" selected":"") + ">" + t("cash") + "</option><option value='bank'" + (b.method==="bank"?" selected":"") + ">" + t("bank") + "</option></select>" +
-    billPhotoPickerHtml("bep") +
+    billAttachPickerHtml("bep") +
+    "<label class='fl'>" + t("payType") + "</label>" + bfPayRadiosHtml("bePay", (num(b.paid)<=0 ? "unpaid" : (b.payType==="online"||b.payType==="card" ? "online" : (b.payType==="bank"||b.method==="bank" ? "bank" : "cash")))) +
+    "<label class='fl'>" + t("bfReceived") + "</label><input class='f' id='bePaid' type='number' inputmode='decimal' value='" + num(b.paid) + "' />" +
+    "<div class='bf-balrow'><span>" + t("bfBalanceDue") + "</span><b id='beBalDue'>" + money(0) + "</b></div>" +
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='beCancel' type='button'>" + t("cancel") + "</button><button class='btn' id='beSave' type='button'>" + t("save") + "</button></div></div>"
   );
+  var beDiscMode = b.discMode==="pct" ? "pct" : "amt", beDiscVal = b.discMode ? num(b.discVal) : num(b.discount);
+  var beTaxMode = b.taxMode==="pct" ? "pct" : "amt", beTaxVal = b.taxMode ? num(b.taxVal) : num(b.tax);
+  var bePaidTouched = true;
   function addLine(line){
     var div = document.createElement("div"); div.className = "billline";
     var free = line && line.itemId && !DB.items.some(function(x){ return x.id===line.itemId; });
@@ -7953,11 +8190,14 @@ function sb2EditBill(b){
     });
     var lines = readLines();
     var sub = lines.reduce(function(s,l){ return s + l.qty*l.rate; },0);
-    var disc = num($("beDisc").value);
-    var taxAmt = (sub-disc) * num(DB.settings.taxRate)/100;
-    var total = sub - disc + taxAmt;
-    $("beTotals").innerHTML = "Subtotal: <b>" + money(sub,bc) + "</b> · " + t("discount") + ": <b>" + money(disc,bc) + "</b> · " + esc(DB.settings.taxName) + " (" + num(DB.settings.taxRate) + "%): <b>" + money(taxAmt,bc) + "</b><br>" + t("total") + ": <b style='font-size:18px'>" + money(total,bc) + "</b>";
-    return { lines:lines, sub:sub, disc:disc, taxAmt:taxAmt, total:total };
+    var tt = bfCalcTotals(sub, beDiscMode, beDiscVal, beTaxMode, beTaxVal);
+    $("beDiscDisp").value = bfModeText(beDiscMode, beDiscVal, bc);
+    $("beTaxDisp").value = bfModeText(beTaxMode, beTaxVal, bc);
+    if(bfPaySel("bePay")==="unpaid") $("bePaid").value = 0;
+    else if(!bePaidTouched) $("bePaid").value = tt.total;
+    $("beBalDue").textContent = money(bfRound2(tt.total - Math.min(num($("bePaid").value), tt.total)), bc);
+    $("beTotals").innerHTML = "Subtotal: <b>" + money(tt.sub,bc) + "</b> · " + t("discount") + ": <b>-" + money(tt.disc,bc) + "</b> · " + esc(DB.settings.taxName||t("taxLbl")) + ": <b>+" + money(tt.taxAmt,bc) + "</b><br>" + t("total") + ": <b style='font-size:18px'>" + money(tt.total,bc) + "</b>";
+    return { lines:lines, sub:tt.sub, disc:tt.disc, taxAmt:tt.taxAmt, total:tt.total };
   }
   function syncRate(){
     var c = $("beCur").value;
@@ -7980,9 +8220,12 @@ function sb2EditBill(b){
       calc();
     });
   };
-  var _bePhotos = billPhotos(b); wireBillPhotos("bep", _bePhotos);
+  var _bePhotos = billPhotos(b), _bePdfs = billPdfs(b); wireBillAttachments("bep", _bePhotos, _bePdfs);
   $("beCur").addEventListener("change", syncRate);
-  $("beDisc").addEventListener("input", calc);
+  $("beDiscDisp").onclick = function(){ bfAmountPopup(t("discount"), beDiscMode, beDiscVal, $("beCur").value, function(m,v){ beDiscMode=m; beDiscVal=v; calc(); }); };
+  $("beTaxDisp").onclick = function(){ bfAmountPopup(DB.settings.taxName||t("taxLbl"), beTaxMode, beTaxVal, $("beCur").value, function(m,v){ beTaxMode=m; beTaxVal=v; calc(); }); };
+  $("bePaid").addEventListener("input", function(){ bePaidTouched=true; calc(); });
+  document.querySelectorAll("input[name='bePay']").forEach(function(r){ r.addEventListener("change", function(){ if(this.value==="unpaid"){ bePaidTouched=true; $("bePaid").value=0; } else if(num($("bePaid").value)===0){ bePaidTouched=false; } calc(); }); });
   syncRate();
   $("beCancel").onclick = closeSheet;
   var saving = false;
@@ -7990,7 +8233,7 @@ function sb2EditBill(b){
     if(saving) return; /* duplicate-submit guard */
     var c = calc();
     if(!c.lines.length){ toast(t("addLine"), true); return; }
-    if(c.lines.some(function(l){ return !(l.qty>0) || l.rate<0 || l.cost<0; }) || c.disc<0 || c.disc>c.sub || c.total<0 || num($("bePaid").value)<0){ toast(t("invalidAmt"), true); return; }
+    if(c.lines.some(function(l){ return !(l.qty>0) || l.rate<0 || l.cost<0; }) || c.disc<0 || c.disc>c.sub+0.001 || c.taxAmt<0 || c.total<0 || num($("bePaid").value)<0){ toast(t("invalidAmt"), true); return; }
     var rets = sb2BillReturns(b);
     var retAmt = rets.reduce(function(s,r){ return s+num(r.amount); },0);
     if(c.total + 0.001 < retAmt){ toast(t("sb2ReturnBlock"), true); return; }
@@ -8005,7 +8248,8 @@ function sb2EditBill(b){
       if(it && itemQty(it) + (oldQty[id2]||0) < needQty[id2]){ toast(t("blockNeg") + " (" + it.name + ")", true); return; }
     }
     var custId = $("beCust").value;
-    var paid = Math.min(num($("bePaid").value), Math.round(c.total*100)/100);
+    var paySel = bfPaySel("bePay");
+    var paid = paySel==="unpaid" ? 0 : Math.min(num($("bePaid").value), Math.round(c.total*100)/100);
     if(!custId && paid < c.total - 0.001){ toast(t("walkinCredit"), true); return; }
     var bcur = $("beCur").value;
     var cust = DB.customers.filter(function(x){ return x.id===custId; })[0];
@@ -8016,10 +8260,10 @@ function sb2EditBill(b){
     DB.movements = DB.movements.filter(function(m){ return m.ref !== "Bill #" + b.no; });
     b.customerId = custId||""; b.customerName = cust ? cust.name : "";
     b.date = $("beDate").value || b.date;
-    b.lines = c.lines; b.subtotal = c.sub; b.discount = c.disc; b.tax = c.taxAmt;
+    b.lines = c.lines; b.subtotal = c.sub; b.discount = c.disc; b.discMode = beDiscMode; b.discVal = beDiscVal; b.tax = c.taxAmt; b.taxMode = beTaxMode; b.taxVal = beTaxVal;
     b.total = Math.round(c.total*100)/100; b.paid = paid;
-    b.currency = bcur; b.rate = brate; b.method = $("beMethod").value; b.photos = sanitizeBillPhotos(_bePhotos);
-    b.payType = paid>=b.total ? "cash" : (paid>0 ? "part" : "credit");
+    b.currency = bcur; b.rate = brate; b.method = (paySel==="online"||paySel==="bank") ? "bank" : "cash"; b.photos = sanitizeBillPhotos(_bePhotos); b.attachments = sanitizeBillPdfs(_bePdfs);
+    b.payType = paySel==="unpaid" ? "credit" : paySel;
     b.updatedAt = Date.now();
     c.lines.forEach(function(l){
       if(!l.itemId || !DB.items.some(function(x){ return x.id===l.itemId; })) return;
