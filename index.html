@@ -9463,9 +9463,7 @@ function gemStop(reason){
 }
 
 /* ---------- UI injection into existing assistant sheet ---------- */
-var _gemOpenAssistant = openAssistant;
-openAssistant = function(){
-  _gemOpenAssistant();
+function gemInjectUI(){
   var log = document.getElementById("aiChatLog");
   if(!log || document.getElementById("gemStatus")) return;
   var g = gemSettings();
@@ -9495,7 +9493,17 @@ openAssistant = function(){
   var closeBtn = document.getElementById("aiCloseBtn");
   if(closeBtn){ var oldClose = closeBtn.onclick;
     closeBtn.onclick = function(){ gemStop("close"); if(oldClose) oldClose(); }; }
-};
+}
+var _gemOpenAssistant = openAssistant;
+openAssistant = function(){ _gemOpenAssistant(); gemInjectUI(); };
+/* The mic buttons were bound to the original openAssistant before this
+   wrapper existed, so inject directly too — otherwise the Gemini Live
+   button never appears when the assistant is opened by tapping mic. */
+gemInjectUI();
+["aiFab","qaAI"].forEach(function(id){
+  var b = document.getElementById(id);
+  if(b) b.addEventListener("click", function(){ setTimeout(gemInjectUI, 0); });
+});
 window.SB_GEMINI = { config:GEMINI_CFG, settings:gemSettings, setupMessage:gemSetupMessage,
   toolSchemas:gemToolSchemas, executeTool:gemExecuteTool, start:gemStart, stop:gemStop,
   status:function(){ return { state:gemState.status, configured:gemConfigured(),
