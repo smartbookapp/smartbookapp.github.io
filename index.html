@@ -9506,7 +9506,7 @@ function gemStop(reason){
 /* ---------- built-in Live self-test (no mic): token + WS + setup + text turn.
    Tries the app endpoint, then the constrained endpoint with a fresh token.
    Reports statuses/close codes/audio bytes/transcription — never tokens. */
-function gemSelfTestOne(endpointName, wsUrl, token){
+function gemSelfTestOne(endpointName, wsUrl, token, setupOverride){
   return new Promise(function(resolve){
     var out = { endpoint:endpointName, wsOpen:false, setupComplete:false,
       closeCode:null, closeReason:"", audioParts:0, audioBytes:0,
@@ -9514,11 +9514,11 @@ function gemSelfTestOne(endpointName, wsUrl, token){
     var ws, done = false;
     function finish(){ if(done) return; done = true;
       try{ if(ws) ws.close(); }catch(e){} resolve(out); }
-    var timer = setTimeout(function(){ out.error = out.error || "timeout 25s"; finish(); }, 25000);
+    var timer = setTimeout(function(){ out.error = out.error || "timeout 20s"; finish(); }, 20000);
     try{ ws = new WebSocket(wsUrl + "?access_token=" + encodeURIComponent(token)); }
     catch(e){ out.error = String(e && e.message || e); clearTimeout(timer); resolve(out); return; }
     ws.onopen = function(){ out.wsOpen = true;
-      ws.send(JSON.stringify(gemSetupMessage())); };
+      ws.send(JSON.stringify(setupOverride || gemSetupMessage())); };
     ws.onmessage = function(ev){
       var handle = function(txt){
         var msg; try{ msg = JSON.parse(txt); }catch(e){ return; }
@@ -9569,16 +9569,30 @@ function gemSelfTest(){
     return Promise.resolve({ ok:false, reason:"not-configured" }); }
   gemSetStatus("connecting", "Live self-test chal raha hai (mic ke baghair)…");
   var results = [];
-  return gemMintToken().then(function(token){
-    return gemSelfTestOne("BidiGenerateContent", GEMINI_CFG.wsBase, token);
-  }).then(function(r1){
-    results.push(r1);
-    if(r1.setupComplete && r1.audioParts > 0) return null;
-    return gemMintToken().then(function(token2){
-      return gemSelfTestOne("BidiGenerateContentConstrained",
-        GEMINI_CFG.wsBase.replace("BidiGenerateContent", "BidiGenerateContentConstrained"), token2);
-    }).then(function(r2){ results.push(r2); });
-  }).then(function(){
+  var g = gemSettings();
+  var minimal = { setup:{ model:"models/" + g.model,
+    generationConfig:{ responseModalities:["AUDIO"],
+      speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName:g.voice } } } },
+    sessionResumption:{} } };
+  var variants = [
+    { name:"full-setup v1beta", url:GEMINI_CFG.wsBase, setup:null },
+    { name:"minimal-setup v1beta", url:GEMINI_CFG.wsBase, setup:minimal },
+    { name:"minimal constrained v1beta",
+      url:GEMINI_CFG.wsBase.replace("BidiGenerateContent","BidiGenerateContentConstrained"), setup:minimal },
+    { name:"minimal constrained v1alpha",
+      url:GEMINI_CFG.wsBase.replace("v1beta","v1alpha").replace("BidiGenerateContent","BidiGenerateContentConstrained"),
+      setup:minimal }
+  ];
+  var chain = Promise.resolve();
+  variants.forEach(function(v){
+    chain = chain.then(function(){
+      if(results.some(function(r){ return r.setupComplete && r.audioParts > 0; })) return null;
+      return gemMintToken().then(function(token){
+        return gemSelfTestOne(v.name, v.url, token, v.setup);
+      }).then(function(r){ results.push(r); });
+    });
+  });
+  return chain.then(function(){
     var best = results.filter(function(r){ return r.setupComplete; })[0] || results[0];
     var ok = !!(best && best.setupComplete && best.audioParts > 0);
     aiSay("🧪 <b>Gemini Live self-test</b><br>" + results.map(function(r){
@@ -9598,7 +9612,6 @@ function gemSelfTest(){
     return { ok:false, reason:String(e && e.message || e), results:results };
   });
 }
-
 /* ---------- UI injection into existing assistant sheet ---------- */
 function gemInjectUI(){
   var log = document.getElementById("aiChatLog");
