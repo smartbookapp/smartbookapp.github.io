@@ -8879,6 +8879,558 @@ window.SB2 = { normCode:sb2NormCode, validCode:sb2ValidCode, findByBarcode:sb2Fi
   sheetDirty:sb2SheetDirty, renderCloud:sb2RenderCloud };
 
 
+
+/* ================= GEMINI LIVE + OFFLINE HYBRID (2026-12-12) =================
+   Real Gemini Live WebSocket client (ephemeral token from Supabase Edge
+   Function; API key NEVER in frontend), male voice (Orus default,
+   Charon/Alnilam selectable), Urdu+English, function calling into the
+   SAME real local functions the local assistant uses, confirmation gate
+   before every financial mutation, verify-after-save, idempotency.
+   HONEST STATE: no Supabase project / Gemini key / token function exists
+   yet, so Live cannot start until the owner completes setup (see
+   supabase/functions/gemini-live-token). Until then, and whenever
+   offline, the existing local voice assistant + text input run and the
+   UI says so plainly. Nothing is faked. */
+var GEMINI_CFG = {
+  model: "gemini-3.8-live",           /* configurable; gemini-4-live also offered */
+  models: ["gemini-3.8-live", "gemini-4-live"],
+  voice: "Orus",                       /* male; Charon / Alnilam selectable */
+  voices: ["Orus", "Charon", "Alnilam"],
+  languageCode: "ur",
+  wsBase: "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
+};
+function gemSettings(){
+  if(!DB.settings.gemini || typeof DB.settings.gemini!=="object") DB.settings.gemini = {};
+  var g = DB.settings.gemini;
+  if(GEMINI_CFG.models.indexOf(g.model)<0) g.model = GEMINI_CFG.model;
+  if(GEMINI_CFG.voices.indexOf(g.voice)<0) g.voice = GEMINI_CFG.voice;
+  return g;
+}
+function gemTokenEndpoint(){
+  return sb2CloudConfigured() ? SB2_CLOUD.supabaseUrl.replace(/\/$/,"") + "/functions/v1/gemini-live-token" : "";
+}
+function gemConfigured(){ return !!(gemTokenEndpoint() && sb2CloudToken()); }
+function gemOnline(){ return navigator.onLine !== false; }
+var gemState = { status:"idle", ws:null, stream:null, ctx:null, proc:null, src:null,
+  playCtx:null, playQueue:[], playing:[], nextPlayAt:0, resumeHandle:"", lastError:"" };
+function gemStatusText(){
+  if(!gemOnline()) return "📴 Offline mode — Gemini Live band hai, local voice + likh kar kaam chalega. Nayi entries PENDING SYNC mark hongi.";
+  if(!gemConfigured()) return "🎙️ Gemini Live setup baqi hai (Supabase + token function) — abhi local voice assistant chal raha hai.";
+  return "🟢 Gemini Live tayyar hai — male voice (" + gemSettings().voice + "), Urdu + English.";
+}
+function gemSetStatus(s, detail){
+  gemState.status = s;
+  var el = document.getElementById("gemStatus");
+  if(el) el.textContent = detail || gemStatusText();
+  var btn = document.getElementById("gemLiveBtn");
+  if(btn) btn.textContent = (s==="live"||s==="connecting") ? "⏹ Live band karein" : "🎙️ Gemini Live shuru karein";
+}
+
+/* ---------- offline pending-sync queue (persistent, idempotent) ---------- */
+var GEM_COLLS = ["entries","bills","purchases","expenses","movements","customers","suppliers","items"];
+function gemEnsure(){
+  if(!Array.isArray(DB.pendingSync)) DB.pendingSync = [];
+  if(!Array.isArray(DB.geminiIdem)) DB.geminiIdem = [];
+  gemSettings();
+}
+gemEnsure();
+function gemHash(s){ var h=0; for(var i=0;i<s.length;i++){ h=((h<<5)-h+s.charCodeAt(i))|0; } return String(h); }
+function gemSnapshot(){
+  var snap = {};
+  GEM_COLLS.forEach(function(c){ snap[c] = {}; (DB[c]||[]).forEach(function(r){ if(r && r.id) snap[c][r.id] = gemHash(JSON.stringify(r)); }); });
+  return snap;
+}
+var gemSnap = gemSnapshot();
+var _gemSave = save;
+save = function(){
+  gemEnsure();
+  if(!gemOnline()){
+    /* Anything created/changed while offline is PENDING SYNC — visible,
+       queued with a unique id + idempotency key, never silently lost. */
+    GEM_COLLS.forEach(function(c){
+      (DB[c]||[]).forEach(function(r){
+        if(!r || !r.id) return;
+        var h = gemHash(JSON.stringify(r));
+        if(gemSnap[c][r.id] !== h){
+          r.pendingSync = true;
+          var idem = c + ":" + r.id + ":" + h;
+          if(!DB.pendingSync.some(function(q){ return q.idem===idem; }))
+            DB.pendingSync.push({ id: uid("ps"), idem:idem, coll:c, recordId:r.id,
+              ts:Date.now(), status:"PENDING SYNC" });
+        }
+      });
+    });
+    if(DB.pendingSync.length > 1000) DB.pendingSync = DB.pendingSync.slice(-1000);
+  }
+  _gemSave();
+  gemSnap = gemSnapshot();
+};
+function gemPendingCount(){ gemEnsure(); return DB.pendingSync.length; }
+function gemSyncPending(){
+  gemEnsure();
+  if(!gemOnline()) return Promise.resolve({ ok:false, reason:"offline", pending:gemPendingCount() });
+  if(!sb2CloudConfigured() || !sb2CloudToken())
+    return Promise.resolve({ ok:false, reason:"cloud-not-configured", pending:gemPendingCount() });
+  if(!DB.pendingSync.length) return Promise.resolve({ ok:true, pending:0 });
+  var conflictsBefore = (DB.conflictLog||[]).length;
+  DB.pendingSync.forEach(function(q){ sb2Queue(q.coll, q.recordId, "upsert"); });
+  return sb2SyncNow().then(function(res){
+    if(res && res.ok){
+      DB.pendingSync.forEach(function(q){
+        var rec = (DB[q.coll]||[]).filter(function(x){ return x.id===q.recordId; })[0];
+        if(rec) delete rec.pendingSync;
+      });
+      DB.pendingSync = [];
+      save();
+      var newConflicts = (DB.conflictLog||[]).length - conflictsBefore;
+      return { ok:true, pending:0, conflicts:newConflicts };
+    }
+    return { ok:false, reason:(res && res.reason) || "sync-failed", pending:gemPendingCount() };
+  });
+}
+window.addEventListener("online", function(){
+  gemSetStatus(gemState.status);
+  gemSyncPending().then(function(r){
+    if(r.ok && r.conflicts) aiSay("⚠️ Sync ho gaya, lekin " + r.conflicts + " record mein conflict mila — purana hisaab chup chaap overwrite nahi kiya, conflict log mein dekh lein.", { speak:false });
+    else if(r.ok) gemSetStatus("idle");
+  });
+});
+window.addEventListener("offline", function(){
+  if(gemState.ws) gemStop("offline");
+  gemSetStatus("offline");
+});
+
+/* ---------- system instruction + tool schemas ---------- */
+function gemSystemInstruction(){
+  return "You are Smart Book's professional male business assistant for a shopkeeper. " +
+    "Speak naturally in the language the user uses: Urdu (clear Pakistani pronunciation) or English, " +
+    "and handle Urdu-English mixed sentences. Greet warmly (Assalamualaikum / Wa alaikum assalam), keep answers short and clear, medium speed, warm and confident, never robotic. " +
+    "You help with bills/invoices, udhaar (credit), payments received, supplier payments, stock/inventory, purchases, expenses, customer balances and reports. " +
+    "CRITICAL RULES: (1) Never invent customer names, prices, quantities, balances or results — every number must come from a tool result. " +
+    "(2) Before ANY financial change (bill, payment, credit, expense, purchase, stock), first call the tool WITHOUT confirmed to get the read-back, speak the read-back to the user, and only after the user clearly says yes/haan call again with confirmed=true and the confirmation_id. " +
+    "(3) Never claim success unless the tool result says saved/verified. If a tool returns needs_confirmation, duplicate_blocked, pending_sync or an error, say exactly that. " +
+    "(4) If a detail is missing, ask ONE short question. Remember earlier answers in this conversation. " +
+    "(5) Amounts are in " + shopCur() + " unless the user says another currency (AED/PKR). " +
+    "(6) If data is marked stale/offline, say it is the phone's last saved hisaab, not live.";
+}
+function gemToolSchemas(){
+  function S(props, req){ return { type:"OBJECT", properties:props, required:req||[] }; }
+  var name = { type:"STRING", description:"Customer/supplier/item name as spoken" };
+  var amount = { type:"NUMBER", description:"Amount, greater than 0" };
+  var conf = { confirmed:{ type:"BOOLEAN", description:"true only after user said yes to read-back" },
+               confirmation_id:{ type:"STRING" },
+               idempotency_key:{ type:"STRING", description:"Unique key per intended transaction" } };
+  function withConf(props){ var o={}; Object.keys(props).forEach(function(k){o[k]=props[k];});
+    Object.keys(conf).forEach(function(k){o[k]=conf[k];}); return o; }
+  return [
+    { name:"search_customer", description:"Find customers by name with balances", parameters:S({ name:name },["name"]) },
+    { name:"get_customer_balance", description:"Real outstanding balance of one customer", parameters:S({ name:name },["name"]) },
+    { name:"get_customer_transactions", description:"Recent transactions/ledger of a customer", parameters:S({ name:name },["name"]) },
+    { name:"search_invoice", description:"Find a bill by number or customer's latest bill", parameters:S({ bill_number:{type:"NUMBER"}, name:name }) },
+    { name:"create_invoice", description:"Create a bill. Financial: needs confirmation flow.", parameters:S(withConf({
+        customer:name, items:{ type:"ARRAY", items:S({ name:name, qty:{type:"NUMBER"}, rate:{type:"NUMBER"} },["name"]) },
+        amount:amount, pay_method:{ type:"STRING", enum:["credit","cash","bank"] } }),["customer"]) },
+    { name:"add_sale", description:"Record a day sale amount. Financial.", parameters:S(withConf({ amount:amount }),["amount"]) },
+    { name:"record_payment", description:"Record payment received from customer. Financial.", parameters:S(withConf({
+        customer:name, amount:amount, method:{ type:"STRING", enum:["cash","bank","online"] } }),["customer","amount"]) },
+    { name:"record_credit", description:"Record udhaar given to customer. Financial.", parameters:S(withConf({
+        customer:name, amount:amount }),["customer","amount"]) },
+    { name:"pay_supplier", description:"Record payment made to supplier. Financial.", parameters:S(withConf({
+        supplier:name, amount:amount, method:{ type:"STRING", enum:["cash","bank","online"] } }),["supplier","amount"]) },
+    { name:"add_expense", description:"Record an expense. Financial.", parameters:S(withConf({
+        category:{ type:"STRING" }, amount:amount }),["amount"]) },
+    { name:"add_purchase", description:"Record a stock purchase from supplier. Financial.", parameters:S(withConf({
+        supplier:name, item:name, qty:{type:"NUMBER"}, amount:amount }),["item","amount"]) },
+    { name:"update_stock", description:"Add or remove stock quantity. Financial.", parameters:S(withConf({
+        item:name, qty:{type:"NUMBER"}, direction:{ type:"STRING", enum:["add","remove"] } }),["item","qty"]) },
+    { name:"search_inventory", description:"Check stock quantity/price, or low-stock list", parameters:S({ name:name }) },
+    { name:"get_sales_report", description:"Sales total for today/month", parameters:S({ period:{ type:"STRING", enum:["today","month"] } }) },
+    { name:"get_profit_report", description:"Profit for today/month from real bills/expenses", parameters:S({ period:{ type:"STRING", enum:["today","month"] } }) },
+    { name:"get_expense_report", description:"Expenses total for today/month", parameters:S({ period:{ type:"STRING", enum:["today","month"] } }) },
+    { name:"navigate_to_screen", description:"Open an app screen", parameters:S({
+        screen:{ type:"STRING", enum:["dashboard","khata","bills","stock","more","collection","expenses","purchases","settings","plans"] } },["screen"]) }
+  ];
+}
+function gemSetupMessage(){
+  var g = gemSettings();
+  var setup = {
+    model: "models/" + g.model,
+    generationConfig: {
+      responseModalities: ["AUDIO"],
+      speechConfig: {
+        voiceConfig: { prebuiltVoiceConfig: { voiceName: g.voice } },
+        languageCode: GEMINI_CFG.languageCode
+      }
+    },
+    systemInstruction: { parts: [{ text: gemSystemInstruction() }] },
+    tools: [{ functionDeclarations: gemToolSchemas() }],
+    inputAudioTranscription: {},
+    outputAudioTranscription: {},
+    sessionResumption: gemState.resumeHandle ? { handle: gemState.resumeHandle } : {},
+    realtimeInputConfig: { automaticActivityDetection: {} }
+  };
+  return { setup: setup };
+}
+
+/* ---------- tool executor: real local functions, confirmation gate ---------- */
+var gemPendingConfirm = null;
+function gemFindCustomer(name){
+  if(!name) return null;
+  var exact = DB.customers.filter(function(c){ return String(c.name).toLowerCase()===String(name).toLowerCase(); })[0];
+  if(exact) return exact;
+  var m = (typeof aiMatchCustomers==="function") ? aiMatchCustomers(name) : [];
+  return m.length===1 ? m[0] : null;
+}
+function gemPeriodRange(period){
+  var today = todayStr();
+  return period==="month" ? today.slice(0,7) : today;
+}
+function gemReport(kind, period){
+  var key = gemPeriodRange(period);
+  function inP(d){ return String(d||"").indexOf(key)===0; }
+  var sales=0, expenses=0, cost=0;
+  DB.bills.forEach(function(b){ if(inP(b.date)){ sales += num(b.total);
+    (b.lines||[]).forEach(function(l){ cost += num(l.qty)*num(l.cost); }); } });
+  DB.expenses.forEach(function(e){ if(inP(e.date)) expenses += num(e.amount); });
+  if(kind==="sales") return { period:period||"today", sales:sales, currency:shopCur() };
+  if(kind==="expenses") return { period:period||"today", expenses:expenses, currency:shopCur() };
+  return { period:period||"today", sales:sales, cost:cost, expenses:expenses,
+           profit: Math.round((sales-cost-expenses)*100)/100, currency:shopCur() };
+}
+var GEM_FINANCIAL = { create_invoice:1, add_sale:1, record_payment:1, record_credit:1,
+  pay_supplier:1, add_expense:1, add_purchase:1, update_stock:1 };
+function gemCmdFor(tool, a){
+  switch(tool){
+    case "record_payment": return { intent:"payment", name:a.customer, amount:num(a.amount),
+      method: a.method==="cash" ? "cash" : "bank" };
+    case "record_credit": return { intent:"udhaar", name:a.customer, amount:num(a.amount) };
+    case "pay_supplier": return { intent:"supplierPayment", name:a.supplier, amount:num(a.amount),
+      method: a.method==="cash" ? "cash" : "bank" };
+    case "add_expense": return { intent:"expense", name:a.category||"", amount:num(a.amount),
+      text:(a.category||"kharcha") + " " + num(a.amount) };
+    case "add_sale": return { intent:"daySale", amount:num(a.amount) };
+    case "update_stock": return { intent: a.direction==="remove" ? "stockReduce" : "stockAdd",
+      name:a.item, qty:num(a.qty) };
+    case "add_purchase": return { intent:"purchase", name:a.supplier||"", itemName:a.item,
+      qty:num(a.qty)||1, amount:num(a.amount),
+      text:((a.supplier||"")+" "+a.item+" "+(num(a.qty)||1)+" "+num(a.amount)).trim() };
+    case "create_invoice": {
+      var itemsTxt = (a.items||[]).map(function(it){
+        return (num(it.qty)||1) + " " + it.name + (num(it.rate)>0 ? " rate " + num(it.rate) : "");
+      }).join(" ");
+      var txt = a.customer + " ka bill banao " + itemsTxt +
+        (!itemsTxt && num(a.amount)>0 ? num(a.amount) : "");
+      return { intent:"bill", name:a.customer, text:txt.toLowerCase(),
+        nums: num(a.amount)>0 ? [num(a.amount)] : [],
+        payMethod: a.pay_method || "credit" };
+    }
+  }
+  return null;
+}
+function gemReadback(tool, a){
+  var cur = shopCur();
+  switch(tool){
+    case "record_payment": return a.customer + " se " + num(a.amount) + " " + cur + " wasool karoon?";
+    case "record_credit": return a.customer + " ko " + num(a.amount) + " " + cur + " udhaar likhoon?";
+    case "pay_supplier": return a.supplier + " ko " + num(a.amount) + " " + cur + " payment karoon?";
+    case "add_expense": return (a.category||"Kharcha") + " " + num(a.amount) + " " + cur + " likhoon?";
+    case "add_sale": return "Aaj ki bikri " + num(a.amount) + " " + cur + " likhoon?";
+    case "update_stock": return a.item + " stock mein " + num(a.qty) + (a.direction==="remove" ? " kam karoon?" : " add karoon?");
+    case "add_purchase": return a.item + " ki khareed " + num(a.amount) + " " + cur + " likhoon?";
+    case "create_invoice": return a.customer + " ka bill banaoon" +
+      ((a.items||[]).length ? " (" + a.items.map(function(i){ return (num(i.qty)||1)+" "+i.name; }).join(", ") + ")" : "") +
+      (num(a.amount)>0 ? " kul " + num(a.amount) + " " + cur : "") + "?";
+  }
+  return "Ye kaam karoon?";
+}
+function gemExecuteTool(tool, args){
+  args = args || {};
+  gemEnsure();
+  var schemas = gemToolSchemas().map(function(s){ return s.name; });
+  if(schemas.indexOf(tool)<0) return { ok:false, error:"unknown_tool", tool:tool };
+  /* validation */
+  if(GEM_FINANCIAL[tool] && tool!=="update_stock" && tool!=="create_invoice" && !(num(args.amount)>0))
+    return { ok:false, error:"invalid_amount" };
+  if((tool==="record_payment"||tool==="record_credit"||tool==="create_invoice") && !String(args.customer||"").trim())
+    return { ok:false, error:"missing_customer" };
+  if(tool==="pay_supplier" && !String(args.supplier||"").trim())
+    return { ok:false, error:"missing_supplier" };
+  if(tool==="update_stock" && !(num(args.qty)>0)) return { ok:false, error:"invalid_qty" };
+  /* read tools */
+  if(tool==="search_customer"){
+    var found = DB.customers.filter(function(c){
+      return String(c.name).toLowerCase().indexOf(String(args.name||"").toLowerCase())>-1; });
+    return { ok:true, stale:!gemOnline(), customers: found.slice(0,5).map(function(c){
+      return { name:c.name, balance:customerBalance(c), currency:partyCur(c) }; }) };
+  }
+  if(tool==="get_customer_balance"){
+    var c1 = gemFindCustomer(args.name);
+    if(!c1) return { ok:false, error:"customer_not_found", name:args.name };
+    return { ok:true, name:c1.name, balance:customerBalance(c1), currency:partyCur(c1),
+             stale:!gemOnline(), pending_sync:gemPendingCount() };
+  }
+  if(tool==="get_customer_transactions"){
+    var c2 = gemFindCustomer(args.name);
+    if(!c2) return { ok:false, error:"customer_not_found", name:args.name };
+    return { ok:true, name:c2.name, balance:customerBalance(c2), currency:partyCur(c2),
+      transactions: DB.entries.filter(function(e){ return e.partyId===c2.id; }).slice(-10)
+        .map(function(e){ return { date:e.date, type:e.type, amount:num(e.amount), method:e.method||"" }; }),
+      bills: DB.bills.filter(function(b){ return b.customerId===c2.id; }).slice(-5)
+        .map(function(b){ return { no:b.no, date:b.date, total:num(b.total), paid:num(b.paid) }; }) };
+  }
+  if(tool==="search_invoice"){
+    var bill = null;
+    if(num(args.bill_number)>0) bill = DB.bills.filter(function(b){ return num(b.no)===num(args.bill_number); })[0];
+    else if(args.name){ var c3 = gemFindCustomer(args.name);
+      if(c3) bill = DB.bills.filter(function(b){ return b.customerId===c3.id; }).slice(-1)[0]; }
+    if(!bill) return { ok:false, error:"bill_not_found" };
+    return { ok:true, bill:{ no:bill.no, customer:bill.customerName, date:bill.date,
+      total:num(bill.total), paid:num(bill.paid), currency:bill.currency,
+      lines:(bill.lines||[]).map(function(l){ return { name:l.name, qty:num(l.qty), rate:num(l.rate) }; }) } };
+  }
+  if(tool==="search_inventory"){
+    if(args.name){
+      var it = DB.items.filter(function(x){
+        return String(x.name).toLowerCase().indexOf(String(args.name).toLowerCase())>-1; })[0];
+      if(!it) return { ok:false, error:"item_not_found", name:args.name };
+      return { ok:true, item:{ name:it.name, qty:itemQty(it), price:num(it.sellingPrice) }, stale:!gemOnline() };
+    }
+    return { ok:true, low_stock: DB.items.filter(function(x){ return itemQty(x) <= num(x.minLevel||5); })
+      .slice(0,10).map(function(x){ return { name:x.name, qty:itemQty(x),
+        suggested_order: Math.max(1,(num(x.minLevel||5)*2)-itemQty(x)) }; }) };
+  }
+  if(tool==="get_sales_report") return Object.assign({ ok:true }, gemReport("sales", args.period));
+  if(tool==="get_expense_report") return Object.assign({ ok:true }, gemReport("expenses", args.period));
+  if(tool==="get_profit_report") return Object.assign({ ok:true }, gemReport("profit", args.period));
+  if(tool==="navigate_to_screen"){
+    aiDispatch({ intent:"navigate", screen:args.screen });
+    return { ok:true, opened:args.screen };
+  }
+  /* financial tools: confirmation gate */
+  var idem = String(args.idempotency_key || "");
+  if(idem && DB.geminiIdem.indexOf(idem)>-1)
+    return { ok:false, error:"duplicate_blocked", idempotency_key:idem };
+  if(!args.confirmed){
+    gemPendingConfirm = { id: uid("cf"), tool:tool, args:JSON.parse(JSON.stringify(args)) };
+    return { ok:false, status:"needs_confirmation", confirmation_id:gemPendingConfirm.id,
+             readback: gemReadback(tool, args) };
+  }
+  if(!gemPendingConfirm || gemPendingConfirm.id !== args.confirmation_id || gemPendingConfirm.tool !== tool)
+    return { ok:false, error:"confirmation_mismatch" };
+  gemPendingConfirm = null;
+  var cmd = gemCmdFor(tool, args);
+  if(!cmd) return { ok:false, error:"no_route", tool:tool };
+  var before = aiDbCounts();
+  aiDispatch(cmd);
+  /* aiDispatch financial paths open read-back confirmation (aiAwait);
+     the user already confirmed to Gemini, so accept it programmatically.
+     Slot-filling awaits (missing detail) are NOT auto-accepted. */
+  if(aiAwait && aiAwait.kind==="confirm" && aiAwait.onYes) aiAwait.onYes();
+  var saved = aiDbCounts() !== before;
+  if(saved && typeof aiVerifyPersisted==="function" && !aiVerifyPersisted()) saved = false;
+  if(!saved) return { ok:false, error:"not_saved_or_needs_detail",
+    detail:"Entry save nahi hui ya mazeed detail chahiye — screen par assistant ka sawal dekhein." };
+  if(idem){ DB.geminiIdem.push(idem); DB.geminiIdem = DB.geminiIdem.slice(-200); }
+  save();
+  var out = { ok:true, saved:true, verified:true, tool:tool,
+              pending_sync: !gemOnline(), pending_count: gemPendingCount() };
+  var custName = args.customer || "";
+  if(custName){ var c4 = gemFindCustomer(custName);
+    if(c4){ out.customer = c4.name; out.new_balance = customerBalance(c4); out.currency = partyCur(c4); } }
+  aiAudit("GEMINI_" + tool.toUpperCase(), custName || args.supplier || args.item || "", num(args.amount));
+  save();
+  return out;
+}
+
+/* ---------- Live WebSocket client ---------- */
+function gemB64(buf){
+  var b = new Uint8Array(buf), s = "";
+  for(var i=0;i<b.length;i+=8192) s += String.fromCharCode.apply(null, b.subarray(i,i+8192));
+  return btoa(s);
+}
+function gemPcm16Base64(float32, inRate){
+  var ratio = inRate/16000, outLen = Math.floor(float32.length/ratio);
+  var buf = new ArrayBuffer(outLen*2), view = new DataView(buf);
+  for(var i=0;i<outLen;i++){
+    var s = Math.max(-1, Math.min(1, float32[Math.floor(i*ratio)]));
+    view.setInt16(i*2, s<0 ? s*0x8000 : s*0x7FFF, true);
+  }
+  return gemB64(buf);
+}
+function gemPlayPcm24(b64){
+  try{
+    if(!gemState.playCtx) gemState.playCtx = new (window.AudioContext||window.webkitAudioContext)();
+    var ctx = gemState.playCtx, raw = atob(b64), n = Math.floor(raw.length/2);
+    var buffer = ctx.createBuffer(1, n, 24000), ch = buffer.getChannelData(0);
+    for(var i=0;i<n;i++){
+      var v = raw.charCodeAt(i*2) | (raw.charCodeAt(i*2+1)<<8);
+      if(v >= 0x8000) v -= 0x10000;
+      ch[i] = v/0x8000;
+    }
+    var src = ctx.createBufferSource(); src.buffer = buffer; src.connect(ctx.destination);
+    var at = Math.max(ctx.currentTime, gemState.nextPlayAt || 0);
+    src.start(at); gemState.nextPlayAt = at + buffer.duration;
+    gemState.playing.push(src);
+    src.onended = function(){ gemState.playing = gemState.playing.filter(function(x){ return x!==src; }); };
+    gemSetStatus("speaking", "🔊 Assistant bol raha hai — beech mein bol kar rok sakte hain.");
+  }catch(e){}
+}
+function gemStopPlayback(){
+  gemState.playing.forEach(function(s){ try{ s.stop(); }catch(e){} });
+  gemState.playing = []; gemState.nextPlayAt = 0;
+}
+function gemHandleMessage(msg){
+  if(msg.setupComplete){ gemSetStatus("live", "🟢 Gemini Live chal raha hai — boliye, Urdu ya English."); return; }
+  if(msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.newHandle)
+    gemState.resumeHandle = msg.sessionResumptionUpdate.newHandle;
+  if(msg.goAway){ gemSetStatus("connecting", "Session khatam honay wala hai — dobara connect kar raha hoon…");
+    var h = gemState.resumeHandle; gemStop("goaway"); gemState.resumeHandle = h;
+    setTimeout(function(){ gemStart(); }, 600); return; }
+  var sc = msg.serverContent;
+  if(sc){
+    if(sc.interrupted){ gemStopPlayback(); gemSetStatus("live", "🎙️ Sun raha hoon…"); }
+    if(sc.inputTranscription && sc.inputTranscription.text)
+      aiUserBubble("🎙️ " + sc.inputTranscription.text);
+    if(sc.outputTranscription && sc.outputTranscription.text)
+      aiSay(esc(sc.outputTranscription.text), { speak:false });
+    var parts = (sc.modelTurn && sc.modelTurn.parts) || [];
+    parts.forEach(function(p){
+      if(p.inlineData && p.inlineData.data) gemPlayPcm24(p.inlineData.data);
+      if(p.text) aiSay(esc(p.text), { speak:false });
+    });
+    if(sc.turnComplete) gemSetStatus("live", "🎙️ Sun raha hoon…");
+  }
+  if(msg.toolCall && msg.toolCall.functionCalls){
+    gemSetStatus("thinking", "🤔 Hisaab check kar raha hoon…");
+    var responses = msg.toolCall.functionCalls.map(function(fc){
+      var result;
+      try{ result = gemExecuteTool(fc.name, fc.args||{}); }
+      catch(e){ result = { ok:false, error:String(e && e.message || e) }; }
+      return { id: fc.id, name: fc.name, response: result };
+    });
+    if(gemState.ws && gemState.ws.readyState===1)
+      gemState.ws.send(JSON.stringify({ toolResponse:{ functionResponses: responses } }));
+  }
+}
+function gemStart(){
+  if(gemState.ws){ gemStop("user"); return Promise.resolve({ ok:false, reason:"stopped" }); }
+  if(!gemOnline()){ gemSetStatus("offline"); aiSay("📴 Internet nahi hai — Gemini Live band hai, lekin local voice aur likh kar kaam chalega. Nayi entries PENDING SYNC mark hongi.", { speak:false });
+    return Promise.resolve({ ok:false, reason:"offline" }); }
+  if(!gemConfigured()){
+    gemSetStatus("setup-pending");
+    aiSay("🎙️ Gemini Live setup baqi hai — pehle Supabase project, Google sign-in aur token function deploy hoga, phir Live chalega. Abhi local voice assistant istemal karein (mic button). Nakli Live nahi lagaya.", { speak:false });
+    return Promise.resolve({ ok:false, reason:"setup-pending" });
+  }
+  gemSetStatus("connecting", "Gemini Live se connect ho raha hai…");
+  var g = gemSettings();
+  return fetch(gemTokenEndpoint(), {
+    method:"POST",
+    headers:{ "Content-Type":"application/json", "apikey":SB2_CLOUD.anonKey,
+              "Authorization":"Bearer " + sb2CloudToken() },
+    body: JSON.stringify({ model:g.model, voice:g.voice })
+  }).then(function(r){
+    if(!r.ok) throw new Error("token " + r.status);
+    return r.json();
+  }).then(function(tok){
+    var token = tok.token || tok.name;
+    if(!token) throw new Error("token missing");
+    return navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } })
+      .then(function(stream){
+        var ws = new WebSocket(GEMINI_CFG.wsBase + "?access_token=" + encodeURIComponent(token));
+        gemState.ws = ws; gemState.stream = stream;
+        ws.onopen = function(){
+          ws.send(JSON.stringify(gemSetupMessage()));
+          var AC = window.AudioContext || window.webkitAudioContext;
+          var ctx = new AC(); gemState.ctx = ctx;
+          var src = ctx.createMediaStreamSource(stream); gemState.src = src;
+          var proc = ctx.createScriptProcessor(4096, 1, 1); gemState.proc = proc;
+          proc.onaudioprocess = function(ev){
+            if(ws.readyState!==1) return;
+            var data = gemPcm16Base64(ev.inputBuffer.getChannelData(0), ctx.sampleRate);
+            ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:data, mimeType:"audio/pcm;rate=16000" } } }));
+          };
+          src.connect(proc); proc.connect(ctx.destination);
+          gemSetStatus("live", "🟢 Gemini Live chal raha hai — boliye, Urdu ya English.");
+        };
+        ws.onmessage = function(ev){
+          var handle = function(txt){ try{ gemHandleMessage(JSON.parse(txt)); }catch(e){} };
+          if(typeof ev.data === "string") handle(ev.data);
+          else if(ev.data && ev.data.text) ev.data.text().then(handle);
+        };
+        ws.onerror = function(){ gemState.lastError = "websocket"; };
+        ws.onclose = function(){
+          if(gemState.ws===ws){ gemState.ws = null; gemCleanupAudio();
+            gemSetStatus("idle", "Live band ho gaya. Dobara shuru karne ke liye Gemini Live button dabayein."); }
+        };
+        return { ok:true };
+      });
+  }).catch(function(e){
+    gemState.lastError = String(e && e.message || e);
+    gemCleanupAudio(); gemState.ws = null;
+    var mic = /NotAllowed|Permission|denied/i.test(gemState.lastError);
+    gemSetStatus("error", mic ? "🎙️ Mic ki ijazat nahi mili — browser settings mein microphone Allow karein, ya likh kar kaam karein."
+                              : "⚠️ Gemini Live connect nahi hua (" + gemState.lastError + ") — local voice istemal karein ya dobara koshish karein.");
+    return { ok:false, reason:gemState.lastError };
+  });
+}
+function gemCleanupAudio(){
+  try{ if(gemState.proc) gemState.proc.disconnect(); }catch(e){}
+  try{ if(gemState.src) gemState.src.disconnect(); }catch(e){}
+  try{ if(gemState.ctx) gemState.ctx.close(); }catch(e){}
+  try{ if(gemState.stream) gemState.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+  gemState.proc = gemState.src = gemState.ctx = gemState.stream = null;
+  gemStopPlayback();
+}
+function gemStop(reason){
+  if(gemState.ws){ try{ gemState.ws.close(); }catch(e){} gemState.ws = null; }
+  gemCleanupAudio();
+  gemSetStatus(reason==="offline" ? "offline" : "idle");
+  return { ok:true, stopped:reason||"user" };
+}
+
+/* ---------- UI injection into existing assistant sheet ---------- */
+var _gemOpenAssistant = openAssistant;
+openAssistant = function(){
+  _gemOpenAssistant();
+  var log = document.getElementById("aiChatLog");
+  if(!log || document.getElementById("gemStatus")) return;
+  var g = gemSettings();
+  var box = document.createElement("div");
+  box.innerHTML =
+    "<div class='aiStatus' id='gemStatus' style='font-size:12px'>" + esc(gemStatusText()) + "</div>" +
+    "<div class='aiStatus' id='gemPending' style='font-size:11px;opacity:.8'>" +
+      (gemPendingCount() ? "⏳ " + gemPendingCount() + " entry PENDING SYNC hai" : "") + "</div>" +
+    "<div class='aiCtlRow'>" +
+    "<button class='aiCtlBtn' id='gemLiveBtn' type='button'>🎙️ Gemini Live shuru karein</button>" +
+    "<select id='gemVoice' class='f' aria-label='Gemini male voice'>" +
+      GEMINI_CFG.voices.map(function(v){ return "<option value='"+v+"'"+(g.voice===v?" selected":"")+">"+v+" (male)</option>"; }).join("") +
+    "</select>" +
+    "<select id='gemModel' class='f' aria-label='Gemini model'>" +
+      GEMINI_CFG.models.map(function(m){ return "<option value='"+m+"'"+(g.model===m?" selected":"")+">"+m+"</option>"; }).join("") +
+    "</select></div>";
+  log.parentNode.insertBefore(box, log);
+  document.getElementById("gemLiveBtn").onclick = function(){
+    if(gemState.ws) gemStop("user"); else gemStart();
+  };
+  document.getElementById("gemVoice").onchange = function(){
+    gemSettings().voice = this.value; save(); gemSetStatus(gemState.status);
+  };
+  document.getElementById("gemModel").onchange = function(){
+    gemSettings().model = this.value; save(); gemSetStatus(gemState.status);
+  };
+  var closeBtn = document.getElementById("aiCloseBtn");
+  if(closeBtn){ var oldClose = closeBtn.onclick;
+    closeBtn.onclick = function(){ gemStop("close"); if(oldClose) oldClose(); }; }
+};
+window.SB_GEMINI = { config:GEMINI_CFG, settings:gemSettings, setupMessage:gemSetupMessage,
+  toolSchemas:gemToolSchemas, executeTool:gemExecuteTool, start:gemStart, stop:gemStop,
+  status:function(){ return { state:gemState.status, configured:gemConfigured(),
+    online:gemOnline(), pending:gemPendingCount(), model:gemSettings().model,
+    voice:gemSettings().voice, lastError:gemState.lastError }; },
+  pendingSync:function(){ return DB.pendingSync.slice(); }, syncPending:gemSyncPending,
+  handleMessage:gemHandleMessage, systemInstruction:gemSystemInstruction };
+
+
 /* ================= PLAY-QUALITY: error boundary, splash, shortcuts ================= */
 (function(){
   var shown = false;
