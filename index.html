@@ -9587,7 +9587,9 @@ function gemSelfTest(){
         sessionResumption:{} } } },
     { name:"unlocked-token full v1beta", url:GEMINI_CFG.wsBase, setup:null, unlock:true }
   ];
-  var chain = Promise.resolve();
+  var chain = gemSelfTestOne("echo-websocket-check", "wss://echo.websocket.org", "", null)
+    .then(function(r){ results.push(r); }).catch(function(){});
+  chain = chain.then(function(){ return null; });
   variants.forEach(function(v){
     chain = chain.then(function(){
       if(results.some(function(r){ return r.setupComplete && r.audioParts > 0; })) return null;
