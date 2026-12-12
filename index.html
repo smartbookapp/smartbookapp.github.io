@@ -5314,7 +5314,7 @@ function doImportEntries(){
    (aiStructured), slot-filling conversation (asks only missing fields),
    read-back confirmation before EVERY financial save, duplicate warning,
    reports from real DB figures only. Speech: browser SpeechRecognition
-   (ur-PK / en-US / ar-SA / hi-IN / ps-AF) + speechSynthesis — there is NO
+   (ur-PK / en-US only, owner order) + speechSynthesis — there is NO
    backend yet and API keys must never live in frontend code, so cloud
    STT/TTS cannot be wired now; aiTranscribe() is the single plug-in point
    for a future server STT endpoint. Hisaab never leaves the phone. */
@@ -5372,6 +5372,12 @@ function aiNorm(s){
   AI_GARBLE.forEach(function(g){ s = s.replace(g[0], g[1]); });
   /* "banana" = banao only in bill context (fruit item name otherwise) */
   if(/\bbill\b|ke liye|ka banana/.test(s)) s = s.replace(/\bbanana\b/g," banao ");
+  /* English filler: "make one bill for name of Zabula 40000" -> customer is
+     Zabula only, never "Name Zabula". Invoice = bill. */
+  s = s.replace(/\binvoices?\b/g," bill ");
+  s = s.replace(/\b(?:in|for|on|under)\s+(?:the\s+)?name\s+of\b/g," ")
+       .replace(/\bname\s+of\b/g," ")
+       .replace(/\bke\s+naam\s+(?:se|par|ka|ki)\b/g," ");
   return s.replace(/['’`]/g,"").replace(/\s+/g," ").trim();
 }
 var AI_NUMWORDS = { ek:1, aik:1, one:1, do:2, two:2, teen:3, three:3, char:4, four:4, paanch:5, panch:5, five:5,
@@ -5402,7 +5408,7 @@ function aiParseAmount(text){
   return { amount: 0, rest: text };
 }
 var AI_STOP = {};
-("ke ka ki ko mein me se par per khate khata wasool wasooli karo kar do diya diye di mila mile paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi banao number phone mobile kholo open bill stock kharcha kharch hue hua expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao barha daalo dalo daal dal liya liye li ne is us isne usne woh wo ye yeh uska uske iska iske le gaya gayi laya layi aaya aya de wapas haan nahi ji bring brought take taken borrow borrowed paid pay pays naam bannaam banaam benaam print whatsapp kilo kg gram piece pieces packet rate total write kam set price qeemat bhi wala wali aur and phir collect collected make create for me my i he she they we you sir now just credit debit owes owed much how new yesterday ek aik one kal mahine mahina dashboard report summary loss nuqsan purchases kharidari cash bank dena zyada sab value receivables payables bil bila banaa bana bnna banna mera meri dukaan poora pura ledger best selling bikne wali wala cheez cheezein har ada discount search dhoondo dhundo saal year nagad naqd carton").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
+("ke ka ki ko mein me se par per khate khata wasool wasooli karo kar do diya diye di mila mile paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi banao number phone mobile kholo open bill stock kharcha kharch hue hua expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao barha daalo dalo daal dal liya liye li ne is us isne usne woh wo ye yeh uska uske iska iske le gaya gayi laya layi aaya aya de wapas haan nahi ji bring brought take taken borrow borrowed paid pay pays naam bannaam banaam benaam print whatsapp kilo kg gram piece pieces packet rate total write kam set price qeemat bhi wala wali aur and phir collect collected make create for me my i he she they we you sir now just credit debit owes owed much how new yesterday ek aik one kal mahine mahina dashboard report summary loss nuqsan purchases kharidari cash bank dena zyada sab value receivables payables bil bila banaa bana bnna banna mera meri dukaan poora pura ledger best selling bikne wali wala cheez cheezein har ada discount search dhoondo dhundo saal year nagad naqd carton name named called invoice receive receiving generate prepare issue client mr mrs mister miss account amount only").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
 function aiCandidateName(rest){
   var toks = String(rest||"").replace(/[^a-z\u0600-\u06FF ]/g," ").split(" ").filter(function(w){ return w && !AI_STOP[w]; });
   return toks.join(" ").trim();
@@ -5805,7 +5811,7 @@ function aiParseCommand(raw){
     return { intent:"payment", name:name, amount:amt.amount };
   if(/ko .*?(diye|diya)|\bgave\b/.test(text))
     return { intent:"udhaar", name:name, amount:amt.amount };
-  if(/wasool|paisa mila|payment|mila|mile|received|jama|laya|layi|le aaya|de gaya|de gayi|wapas|ne .*?(diye|diya)|aaya|add karo|add kar|\bpaid\b|\bpay\b|\bbring\b|\bbrought\b|\bcollect(ed)?\b/.test(text))
+  if(/wasool|paisa mila|payment|mila|mile|received|receive|jama|laya|layi|le aaya|de gaya|de gayi|wapas|ne .*?(diye|diya)|aaya|add karo|add kar|\bpaid\b|\bpay\b|\bbring\b|\bbrought\b|\bcollect(ed)?\b/.test(text))
     return { intent:"payment", name:name, amount:amt.amount };
   if(/\bfrom\b/.test(text) && amt.amount>0)
     return { intent:"payment", name:name, amount:amt.amount };
@@ -5816,11 +5822,8 @@ function aiParseCommand(raw){
   return { intent:"unknown", name:name, amount:amt.amount };
 }
 function aiTtsLang(){
-  if(DB.settings.voiceLang==="hi-IN") return "hi-IN";
-  var ui = DB.settings.lang || "ru";
-  if(ui==="en") return "en-US";
-  if(ui==="ar") return "ar-SA";
-  return "ur-PK"; /* Roman Urdu + Urdu script both speak Urdu */
+  /* Voice replies only Urdu or English, matching the voice language. */
+  return DB.settings.voiceLang==="en-US" ? "en-US" : "ur-PK";
 }
 function aiVoices(){
   try{ return (window.speechSynthesis && window.speechSynthesis.getVoices()) || []; }
@@ -5975,7 +5978,11 @@ var AI_HI = {
   aiTryEnglish:"🎙️ English में कोशिश करें", aiTryAgain:"🔁 दोबारा कोशिश करें"
 };
 function aiT(k){
-  if(DB.settings.voiceLang==="hi-IN" && AI_HI[k]) return AI_HI[k];
+  /* Voice sheet replies: English when English voice is chosen, otherwise
+     Urdu (Roman Urdu / Urdu script per UI). App UI languages unchanged. */
+  if(DB.settings.voiceLang==="en-US") return (L.en && L.en[k]) || t(k);
+  var ui = DB.settings.lang || "ru";
+  if(ui==="en" || ui==="ar") return (L.ru && L.ru[k]) || t(k);
   return t(k);
 }
 /* Conversation states shown in the status line. */
@@ -6002,16 +6009,22 @@ function aiMethodWord(m){ return m==="bank" ? aiT("aiPayBank") : aiT("aiPayCash"
    ONLY after the DB write is verified (aiConfirm checks record counts /
    explicit save result + persistence). */
 var AI2_L = {
- ru:{ ai2SaveFail:"⚠️ Save nahi ho saka — kuch bhi darj nahi hua. Dobara koshish karein.", ai2Invalid:"⚠️ Ye command mehfooz tareeqe se samajh nahi aaya, is liye kuch save nahi kiya. Raqam aur naam saaf bol kar dobara bolein.", ai2NoCtx:"Pehle kisi customer ka naam bolein, phir ‘iska’ keh sakte hain.", ai2CtxAddQ:"{name} ke hisaab mein {amt} aur add karoon — kis tarah?", ai2CtxAddUdhaar:"Udhaar add karo", ai2CtxAddBill:"Pichle bill mein add (screen se edit)", ai2LowStock:"⚠️ Kam stock wale items", ai2LowNone:"Koi item kam stock par nahi hai ✅", ai2PayHist:"{name} ki payment history", ai2PayNone:"{name} ki abhi koi payment nahi aayi.", ai2CustDetail:"Customer ki tafseel", ai2PriceIs:"{name} ka rate {amt} hai, stock {qty}.", ai2BillShow:"Pichla bill #{no} — {name}, {amt}", ai2NoBill:"Abhi koi bill nahi bana.", ai2VoiceLog:"🎙️ Awaz se kiye gaye kaam", ai2VoiceLogNone:"Abhi awaz se koi financial kaam darj nahi hua.", ai2DeleteScreen:"Delete awaz se nahi hota — ghalti se hisaab mit sakta hai. Screen se karein: bill khol kar 🗑️ dabayein, wahan bhi pehle poochha jata hai.", ai2EditScreen:"Bill edit screen khol raha hoon — wahan check kar ke save karein.", ai2Cont:"🔁 Lagatar suno", ai2ContOn:"Lagatar sunna ON hai. Rukne ke liye ‘bas karo’ bolein ya mic dabayein.", ai2ContOff:"Lagatar sunna band kar diya.", ai2RbStockAdd:"{name} stock mein {qty} add karoon? Naya stock {total} hoga.", ai2RbStockReduce:"{name} stock se {qty} kam karoon? Naya stock {total} hoga.", ai2RbRate:"{name} ka rate {amt} set karoon?" },
- en:{ ai2SaveFail:"⚠️ Could not save — nothing was recorded. Please try again.", ai2Invalid:"⚠️ I could not understand that safely, so nothing was saved. Please repeat the name and amount clearly.", ai2NoCtx:"Please say a customer's name first, then you can say ‘his’.", ai2CtxAddQ:"Add {amt} more to {name}'s account — how?", ai2CtxAddUdhaar:"Add as credit (udhaar)", ai2CtxAddBill:"Add to last bill (edit on screen)", ai2LowStock:"⚠️ Low-stock items", ai2LowNone:"No item is low on stock ✅", ai2PayHist:"{name}'s payment history", ai2PayNone:"{name} has made no payments yet.", ai2CustDetail:"Customer details", ai2PriceIs:"{name} price is {amt}, stock {qty}.", ai2BillShow:"Last bill #{no} — {name}, {amt}", ai2NoBill:"No bill has been made yet.", ai2VoiceLog:"🎙️ Actions done by voice", ai2VoiceLogNone:"No financial action has been recorded by voice yet.", ai2DeleteScreen:"Delete is not done by voice — accounts could be erased by mistake. Do it on screen: open the bill and tap 🗑️, it asks first there too.", ai2EditScreen:"Opening the bill edit screen — check and save there.", ai2Cont:"🔁 Keep listening", ai2ContOn:"Continuous listening is ON. Say ‘stop’ or tap the mic to stop.", ai2ContOff:"Continuous listening stopped.", ai2RbStockAdd:"Add {qty} {name} to stock? New stock will be {total}.", ai2RbStockReduce:"Remove {qty} {name} from stock? New stock will be {total}.", ai2RbRate:"Set {name} rate to {amt}?" },
- ur:{ ai2SaveFail:"⚠️ محفوظ نہیں ہو سکا — کچھ بھی درج نہیں ہوا۔ دوبارہ کوشش کریں۔", ai2Invalid:"⚠️ یہ حکم محفوظ طریقے سے سمجھ نہیں آیا، اس لیے کچھ محفوظ نہیں کیا۔ رقم اور نام صاف بول کر دوبارہ بولیں۔", ai2NoCtx:"پہلے کسی گاہک کا نام بولیں، پھر ’اس کا‘ کہہ سکتے ہیں۔", ai2CtxAddQ:"{name} کے حساب میں {amt} اور شامل کروں — کس طرح؟", ai2CtxAddUdhaar:"ادھار شامل کرو", ai2CtxAddBill:"پچھلے بل میں شامل (اسکرین سے ترمیم)", ai2LowStock:"⚠️ کم اسٹاک والے آئٹم", ai2LowNone:"کوئی آئٹم کم اسٹاک پر نہیں ہے ✅", ai2PayHist:"{name} کی ادائیگیوں کی تاریخ", ai2PayNone:"{name} کی ابھی کوئی ادائیگی نہیں آئی۔", ai2CustDetail:"گاہک کی تفصیل", ai2PriceIs:"{name} کا ریٹ {amt} ہے، اسٹاک {qty}۔", ai2BillShow:"پچھلا بل #{no} — {name}، {amt}", ai2NoBill:"ابھی کوئی بل نہیں بنا۔", ai2VoiceLog:"🎙️ آواز سے کیے گئے کام", ai2VoiceLogNone:"ابھی آواز سے کوئی مالی کام درج نہیں ہوا۔", ai2DeleteScreen:"حذف آواز سے نہیں ہوتا — غلطی سے حساب مٹ سکتا ہے۔ اسکرین سے کریں: بل کھول کر 🗑️ دبائیں، وہاں بھی پہلے پوچھا جاتا ہے۔", ai2EditScreen:"بل ترمیم کی اسکرین کھول رہا ہوں — وہاں دیکھ کر محفوظ کریں۔", ai2Cont:"🔁 مسلسل سنو", ai2ContOn:"مسلسل سننا آن ہے۔ رکنے کے لیے ’بس کرو‘ بولیں یا مائیک دبائیں۔", ai2ContOff:"مسلسل سننا بند کر دیا۔", ai2RbStockAdd:"{name} اسٹاک میں {qty} شامل کروں؟ نیا اسٹاک {total} ہوگا۔", ai2RbStockReduce:"{name} اسٹاک سے {qty} کم کروں؟ نیا اسٹاک {total} ہوگا۔", ai2RbRate:"{name} کا ریٹ {amt} مقرر کروں؟" },
- ar:{ ai2SaveFail:"⚠️ تعذّر الحفظ — لم يُسجَّل شيء. حاول مرة أخرى.", ai2Invalid:"⚠️ لم أفهم ذلك بأمان، لذا لم يُحفظ شيء. كرر الاسم والمبلغ بوضوح.", ai2NoCtx:"قل اسم عميل أولًا، ثم يمكنك قول «له».", ai2CtxAddQ:"أضيف {amt} إلى حساب {name} — كيف؟", ai2CtxAddUdhaar:"إضافة كدين", ai2CtxAddBill:"إضافة إلى آخر فاتورة (تعديل على الشاشة)", ai2LowStock:"⚠️ منتجات منخفضة المخزون", ai2LowNone:"لا يوجد منتج منخفض المخزون ✅", ai2PayHist:"سجل مدفوعات {name}", ai2PayNone:"لم يدفع {name} شيئًا بعد.", ai2CustDetail:"تفاصيل العميل", ai2PriceIs:"سعر {name} هو {amt}، المخزون {qty}.", ai2BillShow:"آخر فاتورة #{no} — {name}، {amt}", ai2NoBill:"لا توجد فاتورة بعد.", ai2VoiceLog:"🎙️ إجراءات تمت بالصوت", ai2VoiceLogNone:"لم يُسجَّل أي إجراء مالي بالصوت بعد.", ai2DeleteScreen:"الحذف لا يتم بالصوت — قد تُمحى الحسابات بالخطأ. افعله على الشاشة: افتح الفاتورة واضغط 🗑️، وهناك يُسأل أولًا أيضًا.", ai2EditScreen:"أفتح شاشة تعديل الفاتورة — تحقق واحفظ هناك.", ai2Cont:"🔁 استمر في الاستماع", ai2ContOn:"الاستماع المستمر يعمل. قل «توقف» أو اضغط الميكروفون للإيقاف.", ai2ContOff:"توقف الاستماع المستمر.", ai2RbStockAdd:"أضيف {qty} {name} إلى المخزون؟ سيصبح المخزون {total}.", ai2RbStockReduce:"أنقص {qty} {name} من المخزون؟ سيصبح المخزون {total}.", ai2RbRate:"أعيّن سعر {name} إلى {amt}؟" }
+ ru:{ ai2SaveFail:"⚠️ Save nahi ho saka — kuch bhi darj nahi hua. Dobara koshish karein.", ai2Invalid:"⚠️ Ye command mehfooz tareeqe se samajh nahi aaya, is liye kuch save nahi kiya. Raqam aur naam saaf bol kar dobara bolein.", ai2NoCtx:"Pehle kisi customer ka naam bolein, phir ‘iska’ keh sakte hain.", ai2CtxAddQ:"{name} ke hisaab mein {amt} aur add karoon — kis tarah?", ai2CtxAddUdhaar:"Udhaar add karo", ai2CtxAddBill:"Pichle bill mein add (screen se edit)", ai2LowStock:"⚠️ Kam stock wale items", ai2LowNone:"Koi item kam stock par nahi hai ✅", ai2PayHist:"{name} ki payment history", ai2PayNone:"{name} ki abhi koi payment nahi aayi.", ai2CustDetail:"Customer ki tafseel", ai2PriceIs:"{name} ka rate {amt} hai, stock {qty}.", ai2BillShow:"Pichla bill #{no} — {name}, {amt}", ai2NoBill:"Abhi koi bill nahi bana.", ai2VoiceLog:"🎙️ Awaz se kiye gaye kaam", ai2VoiceLogNone:"Abhi awaz se koi financial kaam darj nahi hua.", ai2DeleteScreen:"Delete awaz se nahi hota — ghalti se hisaab mit sakta hai. Screen se karein: bill khol kar 🗑️ dabayein, wahan bhi pehle poochha jata hai.", ai2EditScreen:"Bill edit screen khol raha hoon — wahan check kar ke save karein.", ai2Cont:"🔁 Lagatar suno", ai2ContOn:"Lagatar sunna ON hai. Rukne ke liye ‘bas karo’ bolein ya mic dabayein.", ai2ContOff:"Lagatar sunna band kar diya.", ai2RbStockAdd:"{name} stock mein {qty} add karoon? Naya stock {total} hoga.", ai2RbStockReduce:"{name} stock se {qty} kam karoon? Naya stock {total} hoga.", ai2RbRate:"{name} ka rate {amt} set karoon?", ai2BigAmt:"⚠️ Bari raqam hai: {amt}. Ghalti se zyada zero to nahi lag gaya? Theek ho to hi ‘Haan, save karo’ dabayein." },
+ en:{ ai2SaveFail:"⚠️ Could not save — nothing was recorded. Please try again.", ai2Invalid:"⚠️ I could not understand that safely, so nothing was saved. Please repeat the name and amount clearly.", ai2NoCtx:"Please say a customer's name first, then you can say ‘his’.", ai2CtxAddQ:"Add {amt} more to {name}'s account — how?", ai2CtxAddUdhaar:"Add as credit (udhaar)", ai2CtxAddBill:"Add to last bill (edit on screen)", ai2LowStock:"⚠️ Low-stock items", ai2LowNone:"No item is low on stock ✅", ai2PayHist:"{name}'s payment history", ai2PayNone:"{name} has made no payments yet.", ai2CustDetail:"Customer details", ai2PriceIs:"{name} price is {amt}, stock {qty}.", ai2BillShow:"Last bill #{no} — {name}, {amt}", ai2NoBill:"No bill has been made yet.", ai2VoiceLog:"🎙️ Actions done by voice", ai2VoiceLogNone:"No financial action has been recorded by voice yet.", ai2DeleteScreen:"Delete is not done by voice — accounts could be erased by mistake. Do it on screen: open the bill and tap 🗑️, it asks first there too.", ai2EditScreen:"Opening the bill edit screen — check and save there.", ai2Cont:"🔁 Keep listening", ai2ContOn:"Continuous listening is ON. Say ‘stop’ or tap the mic to stop.", ai2ContOff:"Continuous listening stopped.", ai2RbStockAdd:"Add {qty} {name} to stock? New stock will be {total}.", ai2RbStockReduce:"Remove {qty} {name} from stock? New stock will be {total}.", ai2RbRate:"Set {name} rate to {amt}?", ai2BigAmt:"⚠️ Large amount: {amt}. Please check no extra zero was heard by mistake. Tap ‘Yes, save it’ only if correct." },
+ ur:{ ai2SaveFail:"⚠️ محفوظ نہیں ہو سکا — کچھ بھی درج نہیں ہوا۔ دوبارہ کوشش کریں۔", ai2Invalid:"⚠️ یہ حکم محفوظ طریقے سے سمجھ نہیں آیا، اس لیے کچھ محفوظ نہیں کیا۔ رقم اور نام صاف بول کر دوبارہ بولیں۔", ai2NoCtx:"پہلے کسی گاہک کا نام بولیں، پھر ’اس کا‘ کہہ سکتے ہیں۔", ai2CtxAddQ:"{name} کے حساب میں {amt} اور شامل کروں — کس طرح؟", ai2CtxAddUdhaar:"ادھار شامل کرو", ai2CtxAddBill:"پچھلے بل میں شامل (اسکرین سے ترمیم)", ai2LowStock:"⚠️ کم اسٹاک والے آئٹم", ai2LowNone:"کوئی آئٹم کم اسٹاک پر نہیں ہے ✅", ai2PayHist:"{name} کی ادائیگیوں کی تاریخ", ai2PayNone:"{name} کی ابھی کوئی ادائیگی نہیں آئی۔", ai2CustDetail:"گاہک کی تفصیل", ai2PriceIs:"{name} کا ریٹ {amt} ہے، اسٹاک {qty}۔", ai2BillShow:"پچھلا بل #{no} — {name}، {amt}", ai2NoBill:"ابھی کوئی بل نہیں بنا۔", ai2VoiceLog:"🎙️ آواز سے کیے گئے کام", ai2VoiceLogNone:"ابھی آواز سے کوئی مالی کام درج نہیں ہوا۔", ai2DeleteScreen:"حذف آواز سے نہیں ہوتا — غلطی سے حساب مٹ سکتا ہے۔ اسکرین سے کریں: بل کھول کر 🗑️ دبائیں، وہاں بھی پہلے پوچھا جاتا ہے۔", ai2EditScreen:"بل ترمیم کی اسکرین کھول رہا ہوں — وہاں دیکھ کر محفوظ کریں۔", ai2Cont:"🔁 مسلسل سنو", ai2ContOn:"مسلسل سننا آن ہے۔ رکنے کے لیے ’بس کرو‘ بولیں یا مائیک دبائیں۔", ai2ContOff:"مسلسل سننا بند کر دیا۔", ai2RbStockAdd:"{name} اسٹاک میں {qty} شامل کروں؟ نیا اسٹاک {total} ہوگا۔", ai2RbStockReduce:"{name} اسٹاک سے {qty} کم کروں؟ نیا اسٹاک {total} ہوگا۔", ai2RbRate:"{name} کا ریٹ {amt} مقرر کروں؟", ai2BigAmt:"⚠️ بڑی رقم ہے: {amt}۔ غلطی سے زیادہ صفر تو نہیں لگ گیا؟ ٹھیک ہو تو ہی ’ہاں، محفوظ کرو‘ دبائیں۔" },
+ ar:{ ai2SaveFail:"⚠️ تعذّر الحفظ — لم يُسجَّل شيء. حاول مرة أخرى.", ai2Invalid:"⚠️ لم أفهم ذلك بأمان، لذا لم يُحفظ شيء. كرر الاسم والمبلغ بوضوح.", ai2NoCtx:"قل اسم عميل أولًا، ثم يمكنك قول «له».", ai2CtxAddQ:"أضيف {amt} إلى حساب {name} — كيف؟", ai2CtxAddUdhaar:"إضافة كدين", ai2CtxAddBill:"إضافة إلى آخر فاتورة (تعديل على الشاشة)", ai2LowStock:"⚠️ منتجات منخفضة المخزون", ai2LowNone:"لا يوجد منتج منخفض المخزون ✅", ai2PayHist:"سجل مدفوعات {name}", ai2PayNone:"لم يدفع {name} شيئًا بعد.", ai2CustDetail:"تفاصيل العميل", ai2PriceIs:"سعر {name} هو {amt}، المخزون {qty}.", ai2BillShow:"آخر فاتورة #{no} — {name}، {amt}", ai2NoBill:"لا توجد فاتورة بعد.", ai2VoiceLog:"🎙️ إجراءات تمت بالصوت", ai2VoiceLogNone:"لم يُسجَّل أي إجراء مالي بالصوت بعد.", ai2DeleteScreen:"الحذف لا يتم بالصوت — قد تُمحى الحسابات بالخطأ. افعله على الشاشة: افتح الفاتورة واضغط 🗑️، وهناك يُسأل أولًا أيضًا.", ai2EditScreen:"أفتح شاشة تعديل الفاتورة — تحقق واحفظ هناك.", ai2Cont:"🔁 استمر في الاستماع", ai2ContOn:"الاستماع المستمر يعمل. قل «توقف» أو اضغط الميكروفون للإيقاف.", ai2ContOff:"توقف الاستماع المستمر.", ai2RbStockAdd:"أضيف {qty} {name} إلى المخزون؟ سيصبح المخزون {total}.", ai2RbStockReduce:"أنقص {qty} {name} من المخزون؟ سيصبح المخزون {total}.", ai2RbRate:"أعيّن سعر {name} إلى {amt}؟", ai2BigAmt:"⚠️ مبلغ كبير: {amt}. تأكد أنه لم يُسمَع صفر زائد بالخطأ. اضغط «نعم، احفظ» فقط إذا كان صحيحًا." }
 };
 function aiT2(k, vars){
-  var lang = DB.settings.lang || "ru";
+  var lang = DB.settings.voiceLang==="en-US" ? "en"
+    : ((DB.settings.lang||"ru")==="ur" ? "ur" : "ru");
   var s = (AI2_L[lang] && AI2_L[lang][k]) || AI2_L.ru[k] || k;
   if(vars) Object.keys(vars).forEach(function(x){ s = s.split("{"+x+"}").join(String(vars[x])); });
   return s;
+}
+/* Large-amount sanity: read-back always shows the formatted amount; at
+   100,000+ add an explicit extra-zero check. Amount is never changed. */
+function aiBigAmtHtml(amount, cur){
+  return num(amount) >= 100000 ? "<br>" + aiT2("ai2BigAmt", { amt: money(amount, cur) }) : "";
 }
 var aiContSession = false, aiContSilence = 0;
 function aiAudit(intent, summary, amount){
@@ -6515,6 +6528,19 @@ function aiBillCommand(cmd){
       }
       return;
     }
+    /* Mixed sentence: total spoken BEFORE the item — "Sami ka bill banao
+       5000 ka, cheeni 2 kilo" — spoken total wins, read-back confirms. */
+    if(found.length && !(lab.total>0)){
+      var preNums = (text.slice(0, found[0].pos).match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) || [])
+        .map(function(x){ return parseFloat(x.replace(/,/g,"")); });
+      var preTotal = preNums.length ? Math.max.apply(null, preNums) : 0;
+      if(preTotal>=100 && preTotal>grand && grand>0){
+        spokenNote = aiTpl("aiSpokenTotal", { spoken: money(preTotal, partyCur(c)), calc: money(grand, partyCur(c)) });
+        var pscale = preTotal/grand;
+        lines.forEach(function(l){ l.total = Math.round(l.total*pscale*100)/100; l.rate = Math.round((l.total/l.qty)*100)/100; });
+        grand = preTotal;
+      }
+    }
     if(lab.total>0 && found.length>1 && Math.abs(lab.total-grand)>0.01){
       spokenNote = aiTpl("aiSpokenTotal", { spoken: money(lab.total, partyCur(c)), calc: money(grand, partyCur(c)) });
       var scale = lab.total/grand;
@@ -6561,7 +6587,7 @@ function aiBillCommand(cmd){
     }).join("<br>");
     function confirmBill(deduct){
       aiConfirm(lineRb+"<br>"+aiTpl("aiBillTotalIs", { amt: money(finalTotal, partyCur(c)) })+"<br>"+
-          aiTpl("aiRbBill", { name: esc(c.name), amt: money(finalTotal, partyCur(c)), pay: payWord }),
+          aiTpl("aiRbBill", { name: esc(c.name), amt: money(finalTotal, partyCur(c)), pay: payWord })+aiBigAmtHtml(finalTotal, partyCur(c)),
         null, "bill|"+esc(c.id)+"|"+finalTotal+"|"+lines.map(function(l){ return l.name+"x"+l.qty; }).join(","),
         function(){ createBill(deduct); },
         function(){ if(createdCustomer || cmd._createdCust) aiRemoveCreatedParty("customer", c); aiSay(aiT("aiCancelled")); });
@@ -6595,7 +6621,7 @@ function aiPurchaseFlow(cmd){
   function withSup(s, createdSupplier){
     var total = Math.round(cmd.qty*cmd.rate*100)/100;
     aiConfirm(aiTpl("aiRbPurchase", { name: esc(s.name), item: esc(aiTitleCase(cmd.itemName)),
-        qty: cmd.qty, rate: money(cmd.rate), amt: money(total) }),
+        qty: cmd.qty, rate: money(cmd.rate), amt: money(total) })+aiBigAmtHtml(total),
       null, "purchase|"+s.id+"|"+cmd.itemName.toLowerCase()+"|"+cmd.qty+"|"+cmd.rate,
       function(){
         var it = aiMatchStrict(DB.items, cmd.itemName)[0] || aiMatchIn(DB.items, cmd.itemName)[0];
@@ -6943,7 +6969,7 @@ function aiDispatch(cmd){
   if(cmd.intent==="expense"){
     if(!(cmd.amount>0)){ aiAskAmount(cmd, "amount"); return; }
     var cat = aiExpenseCategory(cmd.name);
-    aiConfirm(aiTpl("aiRbExpense", { cat: esc(cat), amt: money(cmd.amount), method: aiMethodWord(cmd.method) }),
+    aiConfirm(aiTpl("aiRbExpense", { cat: esc(cat), amt: money(cmd.amount), method: aiMethodWord(cmd.method) })+aiBigAmtHtml(cmd.amount),
       null, "expense|"+cat+"|"+cmd.amount,
       function(){
         var ex = { id: uid("x"), ts: Date.now(), date: today, category: cat, amount: cmd.amount, method: cmd.method||"cash", note:"Bol Kar Hisaab" };
@@ -6957,7 +6983,7 @@ function aiDispatch(cmd){
   }
   if(cmd.intent==="daySale"){
     if(!(cmd.amount>0)){ aiAskAmount(cmd, "amount"); return; }
-    aiConfirm(aiTpl("aiRbDaySale", { amt: money(cmd.amount) }), null, "daysale|"+cmd.amount,
+    aiConfirm(aiTpl("aiRbDaySale", { amt: money(cmd.amount) })+aiBigAmtHtml(cmd.amount), null, "daysale|"+cmd.amount,
       function(){
         var se = { id: uid("e"), ts: Date.now(), date: today, type:"sale", partyType:"", partyId:"", amount: cmd.amount, method: cmd.method||"cash", note:"Bol Kar Hisaab" };
         DB.entries.push(se);
@@ -6972,7 +6998,7 @@ function aiDispatch(cmd){
     if(!(cmd.amount>0)){ aiAskAmount(cmd, "amount"); return; }
     aiWithSupplier(cmd, function(s, createdSupplier){
       var rbKey = cmd.intent==="supplierPayment" ? "aiRbSuppPay" : "aiRbSuppUdhar";
-      aiConfirm(aiTpl(rbKey, { name: esc(s.name), amt: money(cmd.amount, partyCur(s)) }),
+      aiConfirm(aiTpl(rbKey, { name: esc(s.name), amt: money(cmd.amount, partyCur(s)) })+aiBigAmtHtml(cmd.amount, partyCur(s)),
         null, cmd.intent+"|"+s.id+"|"+cmd.amount,
         function(){ aiSaveSupplierEntry(cmd.intent, s, cmd.amount, createdSupplier, cmd.method); },
         function(){ if(createdSupplier) aiRemoveCreatedParty("supplier", s); aiSay(aiT("aiCancelled")); });
@@ -6995,7 +7021,7 @@ function aiDispatch(cmd){
         aiLastSupplierId = sups[0].id;
         var sKind2 = cmd.intent==="payment" ? "supplierUdhaar" : "supplierPayment";
         aiConfirm(aiTpl(sKind2==="supplierPayment" ? "aiRbSuppPay" : "aiRbSuppUdhar",
-            { name: esc(sups[0].name), amt: money(cmd.amount, partyCur(sups[0])) }),
+            { name: esc(sups[0].name), amt: money(cmd.amount, partyCur(sups[0])) })+aiBigAmtHtml(cmd.amount, partyCur(sups[0])),
           null, sKind2+"|"+sups[0].id+"|"+cmd.amount,
           function(){ aiSaveSupplierEntry(sKind2, sups[0], cmd.amount, false, cmd.method); });
         return;
@@ -7003,7 +7029,7 @@ function aiDispatch(cmd){
     }
     aiWithCustomer(cmd, function(c, createdCustomer){
       aiConfirm(aiTpl(cmd.intent==="payment" ? "aiRbPayment" : "aiRbUdhaar",
-          { name: esc(c.name), amt: money(cmd.amount, partyCur(c)) }),
+          { name: esc(c.name), amt: money(cmd.amount, partyCur(c)) })+aiBigAmtHtml(cmd.amount, partyCur(c)),
         null, cmd.intent+"|"+esc(c.id)+"|"+cmd.amount,
         function(){ aiSaveCustomerEntry(cmd.intent, c, cmd.amount, createdCustomer, cmd.method); },
         function(){ if(createdCustomer) aiRemoveCreatedParty("customer", c); aiSay(aiT("aiCancelled")); });
@@ -7211,9 +7237,12 @@ function openAssistant(){
     if(curParty.type==="customer") aiLastCustomerId = curParty.id;
     if(curParty.type==="supplier") aiLastSupplierId = curParty.id;
   }
+  if(DB.settings.voiceLang!=="ur-PK" && DB.settings.voiceLang!=="en-US"){
+    DB.settings.voiceLang = "ur-PK"; save();
+  }
   var hasVoice = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   var voiceOpts = aiVoices().filter(function(v){
-      return /^(ur|en|ar|hi|ps)/.test(String(v.lang||""));
+      return /^(ur|en)/.test(String(v.lang||""));
     }).slice(0, 30).map(function(v){
       return "<option value='"+esc(v.voiceURI)+"'"+(DB.settings.voiceName===v.voiceURI?" selected":"")+">"+esc(v.name)+" ("+esc(v.lang)+")</option>";
     }).join("");
@@ -7228,9 +7257,7 @@ function openAssistant(){
     "<div class='aiCtlRow'><select id='aiVoiceLang' class='f'>"+
     "<option value='ur-PK'"+(aiSpeechLang()==="ur-PK"?" selected":"")+">🎙️ اردو / Urdu</option>"+
     "<option value='en-US'"+(aiSpeechLang()==="en-US"?" selected":"")+">🎙️ English</option>"+
-    "<option value='ar-SA'"+(aiSpeechLang()==="ar-SA"?" selected":"")+">🎙️ العربية / Arabic</option>"+
-    "<option value='hi-IN'"+(aiSpeechLang()==="hi-IN"?" selected":"")+">🎙️ हिन्दी / Hindi</option>"+
-    "<option value='ps-AF'"+(aiSpeechLang()==="ps-AF"?" selected":"")+">🎙️ پښتو / Pashto</option></select>"+
+"</select>"+
     (voiceOpts ? "<select id='aiVoicePick' class='f' aria-label='"+esc(aiT("aiVoicePick"))+"'><option value=''>"+esc(aiT("aiVoicePick"))+"</option>"+voiceOpts+"</select>" : "")+
     "<select id='aiSpeed' class='f' aria-label='"+esc(aiT("aiSpeed"))+"'>"+
     "<option value='0.8'"+(num(DB.settings.voiceRate)===0.8?" selected":"")+">0.8×</option>"+
@@ -7287,11 +7314,12 @@ function openAssistant(){
 function aiStopVoice(){ if(aiRec){ var r = aiRec; aiRec = null; r._aiCancelled = true; try{ r.stop(); }catch(e){} } }
 function aiSpeechLang(){
   /* Recognition language is INDEPENDENT of UI language: shopkeepers speak
-     Urdu even when the UI is English. Saved choice wins; default ur-PK,
-     Arabic UI defaults to ar-SA. */
+     Urdu even when the UI is English. Saved choice wins; default ur-PK.
+     Only ur-PK / en-US are offered (owner order). */
+  /* Owner order: voice languages ONLY Urdu + English. Any older saved
+     Arabic/Hindi/Pashto choice falls back to Urdu. */
   var saved = DB.settings.voiceLang;
-  if(saved==="ur-PK" || saved==="en-US" || saved==="ar-SA" || saved==="hi-IN" || saved==="ps-AF") return saved;
-  if((DB.settings.lang||"ru")==="ar") return "ar-SA";
+  if(saved==="en-US") return "en-US";
   return "ur-PK";
 }
 /* Pick the recognition alternative that best matches known names/keywords. */
