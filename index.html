@@ -8106,10 +8106,10 @@ function sb2CloudConfigured(){ return !!(SB2_CLOUD.supabaseUrl && SB2_CLOUD.anon
 /* ---------- i18n (same keys in all 4 languages) ---------- */
 (function(){
   var K = {
-    ru:{ sb2Barcode:"Barcode", sb2Scan:"📷 Barcode Scan karein", sb2ScanTitle:"Barcode Scan", sb2ScanManual:"Barcode likh kar dein", sb2ScanGo:"Dhoondein", sb2ScanPhoto:"📸 Photo se scan", sb2ScanNoCam:"Is phone/browser mein camera scan available nahi hai — barcode haath se likh dein. (iPhone Safari mein camera barcode aksar nahi chalta.)", sb2ScanNotFound:"Ye barcode kisi item par nahi mila: ", sb2BarcodeDup:"Ye barcode pehle se is item par hai: ", sb2BarcodeBad:"Barcode theek nahi hai (4–64 harf/number).", sb2QtyAsk:"Kitni quantity? ", sb2EditBill:"✏️ Edit", sb2History:"🕘 History", sb2EditTitle:"Bill Edit karein", sb2EditUnlock:"Ye bill PAID / final hai. Edit karne se hisaab badal jayega. Kya aap waqai edit kholna chahte hain?", sb2EditSaved:"Bill edit ho gaya ✓", sb2EditHistEmpty:"Is bill ki koi edit history nahi hai.", sb2EditedBy:"Edit kiya", sb2ReturnBlock:"Is bill par return ho chuka hai — total/quantity return se kam nahi ho sakti.", sb2Unsaved:"Form mein tabdeeli save nahi hui. Kya aap baghair save kiye wapas jana chahte hain?", sb2Discard:"Baghair save jayein", sb2Stay:"Yahin rahein", sb2BackAgain:"Band karne ke liye dobara Back dabayein", sb2BackupHist:"Backup History", sb2BackupHistEmpty:"Abhi koi backup record nahi hai.", sb2PwBackup:"🔐 Password wala backup", sb2PwAsk:"Backup ke liye password likhein (kam se kam 6 harf). Ye password bhool gaye to backup nahi khulega.", sb2PwAgain:"Password dobara likhein", sb2PwMismatch:"Password match nahi hua.", sb2PwRestore:"Ye backup password se band hai. Password likhein:", sb2PwWrong:"Password ghalat hai — backup nahi khula.", sb2Snapshot:"Auto Snapshot (phone ke andar)", sb2SnapshotNone:"Abhi koi auto snapshot nahi hai.", sb2SnapshotRestore:"Snapshot wapas layein", sb2RestoreConfirm:"Restore karne se pehle check karein:", sb2RestoreReplace:"Purana hata kar ye lagayein", sb2RestoreMerge:"Dono mila dein (purana mehfooz)", sb2RestoreCounts:"Customers {c} · Bills {b} · Items {i} · Entries {e}", sb2Cloud:"☁️ Cloud / Google", sb2CloudPending:"☁️ Cloud aur Google sign-in ON hai. Google se sign in karein, aap ka hisaab cloud mein mehfooz hoga — phone kho jaye tab bhi wapas milega. Data ki hifazat sab plans ke liye FREE hai. Backup file bhi saath rakhein.", sb2Google:"Google se sign in karein", sb2CloudQueue:"Sync queue", sb2CloudConflicts:"Conflict log", sb2SyncNow:"Abhi sync karein", sb2SyncNotReady:"Pehle Google sign-in karein, phir sync hoga.", sb2FreeLine:"Free line (stock item nahi)" },
-    en:{ sb2Barcode:"Barcode", sb2Scan:"📷 Scan barcode", sb2ScanTitle:"Scan Barcode", sb2ScanManual:"Type the barcode", sb2ScanGo:"Find", sb2ScanPhoto:"📸 Scan from photo", sb2ScanNoCam:"Camera scanning is not available in this phone/browser — type the barcode manually. (iPhone Safari often cannot scan barcodes.)", sb2ScanNotFound:"No item has this barcode: ", sb2BarcodeDup:"This barcode is already on item: ", sb2BarcodeBad:"Invalid barcode (4–64 letters/numbers).", sb2QtyAsk:"How many? ", sb2EditBill:"✏️ Edit", sb2History:"🕘 History", sb2EditTitle:"Edit Bill", sb2EditUnlock:"This bill is PAID / final. Editing will change the accounts. Do you really want to unlock it for editing?", sb2EditSaved:"Bill updated ✓", sb2EditHistEmpty:"This bill has no edit history.", sb2EditedBy:"Edited by", sb2ReturnBlock:"A return exists on this bill — total/quantity cannot go below the returned amount.", sb2Unsaved:"This form has unsaved changes. Leave without saving?", sb2Discard:"Leave without saving", sb2Stay:"Stay here", sb2BackAgain:"Press Back again to exit", sb2BackupHist:"Backup History", sb2BackupHistEmpty:"No backup record yet.", sb2PwBackup:"🔐 Password-protected backup", sb2PwAsk:"Set a backup password (at least 6 characters). If you forget it, the backup cannot be opened.", sb2PwAgain:"Type the password again", sb2PwMismatch:"Passwords do not match.", sb2PwRestore:"This backup is locked with a password. Enter it:", sb2PwWrong:"Wrong password — backup could not be opened.", sb2Snapshot:"Auto Snapshot (on this phone)", sb2SnapshotNone:"No auto snapshot yet.", sb2SnapshotRestore:"Restore snapshot", sb2RestoreConfirm:"Check before restoring:", sb2RestoreReplace:"Replace current data", sb2RestoreMerge:"Merge both (keep current)", sb2RestoreCounts:"Customers {c} · Bills {b} · Items {i} · Entries {e}", sb2Cloud:"☁️ Cloud / Google", sb2CloudPending:"☁️ Cloud and Google sign-in are ON. Sign in with Google and your accounts stay safe in the cloud — even if the phone is lost. Data safety is FREE on every plan. Keep the backup file too.", sb2Google:"Sign in with Google", sb2CloudQueue:"Sync queue", sb2CloudConflicts:"Conflict log", sb2SyncNow:"Sync now", sb2SyncNotReady:"Sign in with Google first, then sync will run.", sb2FreeLine:"Free line (not a stock item)" },
-    ur:{ sb2Barcode:"بارکوڈ", sb2Scan:"📷 بارکوڈ اسکین کریں", sb2ScanTitle:"بارکوڈ اسکین", sb2ScanManual:"بارکوڈ لکھ کر دیں", sb2ScanGo:"تلاش کریں", sb2ScanPhoto:"📸 تصویر سے اسکین", sb2ScanNoCam:"اس فون/براؤزر میں کیمرہ اسکین دستیاب نہیں — بارکوڈ ہاتھ سے لکھ دیں۔", sb2ScanNotFound:"یہ بارکوڈ کسی آئٹم پر نہیں ملا: ", sb2BarcodeDup:"یہ بارکوڈ پہلے سے اس آئٹم پر ہے: ", sb2BarcodeBad:"بارکوڈ درست نہیں (4–64 حرف/نمبر)۔", sb2QtyAsk:"کتنی مقدار؟ ", sb2EditBill:"✏️ ترمیم", sb2History:"🕘 تاریخ", sb2EditTitle:"بل میں ترمیم", sb2EditUnlock:"یہ بل ادا شدہ / حتمی ہے۔ ترمیم سے حساب بدل جائے گا۔ کیا واقعی کھولنا چاہتے ہیں؟", sb2EditSaved:"بل اپڈیٹ ہو گیا ✓", sb2EditHistEmpty:"اس بل کی کوئی ترمیمی تاریخ نہیں۔", sb2EditedBy:"ترمیم کی", sb2ReturnBlock:"اس بل پر واپسی ہو چکی ہے — کل/مقدار واپسی سے کم نہیں ہو سکتی۔", sb2Unsaved:"فارم میں تبدیلی محفوظ نہیں ہوئی۔ بغیر محفوظ کیے واپس جائیں؟", sb2Discard:"بغیر محفوظ جائیں", sb2Stay:"یہیں رہیں", sb2BackAgain:"بند کرنے کے لیے دوبارہ Back دبائیں", sb2BackupHist:"بیک اپ تاریخ", sb2BackupHistEmpty:"ابھی کوئی بیک اپ ریکارڈ نہیں۔", sb2PwBackup:"🔐 پاس ورڈ والا بیک اپ", sb2PwAsk:"بیک اپ کا پاس ورڈ لکھیں (کم از کم 6 حرف)۔ بھول گئے تو بیک اپ نہیں کھلے گا۔", sb2PwAgain:"پاس ورڈ دوبارہ لکھیں", sb2PwMismatch:"پاس ورڈ میل نہیں کھاتا۔", sb2PwRestore:"یہ بیک اپ پاس ورڈ سے بند ہے۔ پاس ورڈ لکھیں:", sb2PwWrong:"پاس ورڈ غلط ہے — بیک اپ نہیں کھلا۔", sb2Snapshot:"خودکار اسنیپ شاٹ (اسی فون میں)", sb2SnapshotNone:"ابھی کوئی اسنیپ شاٹ نہیں۔", sb2SnapshotRestore:"اسنیپ شاٹ واپس لائیں", sb2RestoreConfirm:"بحال کرنے سے پہلے دیکھ لیں:", sb2RestoreReplace:"موجودہ ہٹا کر یہ لگائیں", sb2RestoreMerge:"دونوں ملا دیں (موجودہ محفوظ)", sb2RestoreCounts:"کسٹمر {c} · بل {b} · آئٹم {i} · انٹری {e}", sb2Cloud:"☁️ کلاؤڈ / گوگل", sb2CloudPending:"☁️ کلاؤڈ اور گوگل سائن اِن آن ہے۔ گوگل سے سائن اِن کریں، آپ کا حساب کلاؤڈ میں محفوظ ہوگا — فون کھو جائے تب بھی واپس ملے گا۔ ڈیٹا کی حفاظت سب پلانز کے لیے مفت ہے۔ بیک اپ فائل بھی ساتھ رکھیں۔", sb2Google:"گوگل سے سائن اِن کریں", sb2CloudQueue:"سنک قطار", sb2CloudConflicts:"تصادم لاگ", sb2SyncNow:"ابھی سنک کریں", sb2SyncNotReady:"پہلے گوگل سائن اِن کریں، پھر سنک ہوگا۔", sb2FreeLine:"آزاد لائن (اسٹاک آئٹم نہیں)" },
-    ar:{ sb2Barcode:"الباركود", sb2Scan:"📷 مسح الباركود", sb2ScanTitle:"مسح الباركود", sb2ScanManual:"اكتب الباركود", sb2ScanGo:"بحث", sb2ScanPhoto:"📸 مسح من صورة", sb2ScanNoCam:"المسح بالكاميرا غير متاح في هذا الهاتف/المتصفح — اكتب الباركود يدويًا.", sb2ScanNotFound:"لا يوجد منتج بهذا الباركود: ", sb2BarcodeDup:"هذا الباركود موجود على المنتج: ", sb2BarcodeBad:"باركود غير صالح (4–64 حرفًا/رقمًا).", sb2QtyAsk:"ما الكمية؟ ", sb2EditBill:"✏️ تعديل", sb2History:"🕘 السجل", sb2EditTitle:"تعديل الفاتورة", sb2EditUnlock:"هذه الفاتورة مدفوعة / نهائية. التعديل سيغيّر الحسابات. هل تريد فتحها للتعديل حقًا؟", sb2EditSaved:"تم تحديث الفاتورة ✓", sb2EditHistEmpty:"لا يوجد سجل تعديل لهذه الفاتورة.", sb2EditedBy:"عدّلها", sb2ReturnBlock:"يوجد إرجاع على هذه الفاتورة — لا يمكن أن يقل الإجمالي/الكمية عن المُرجع.", sb2Unsaved:"هذا النموذج فيه تغييرات غير محفوظة. المغادرة دون حفظ؟", sb2Discard:"المغادرة دون حفظ", sb2Stay:"البقاء هنا", sb2BackAgain:"اضغط رجوع مرة أخرى للخروج", sb2BackupHist:"سجل النسخ الاحتياطي", sb2BackupHistEmpty:"لا يوجد سجل نسخ بعد.", sb2PwBackup:"🔐 نسخة محمية بكلمة مرور", sb2PwAsk:"ضع كلمة مرور للنسخة (6 أحرف على الأقل). إن نسيتها لن تُفتح النسخة.", sb2PwAgain:"اكتب كلمة المرور مرة أخرى", sb2PwMismatch:"كلمتا المرور غير متطابقتين.", sb2PwRestore:"هذه النسخة مقفلة بكلمة مرور. أدخلها:", sb2PwWrong:"كلمة مرور خاطئة — تعذّر فتح النسخة.", sb2Snapshot:"لقطة تلقائية (على هذا الهاتف)", sb2SnapshotNone:"لا توجد لقطة بعد.", sb2SnapshotRestore:"استعادة اللقطة", sb2RestoreConfirm:"تحقق قبل الاستعادة:", sb2RestoreReplace:"استبدال البيانات الحالية", sb2RestoreMerge:"دمج الاثنين (الحفاظ على الحالية)", sb2RestoreCounts:"عملاء {c} · فواتير {b} · منتجات {i} · قيود {e}", sb2Cloud:"☁️ السحابة / جوجل", sb2CloudPending:"☁️ السحابة وتسجيل الدخول بجوجل يعملان. سجّل الدخول بجوجل وستبقى حساباتك آمنة في السحابة — حتى لو ضاع الهاتف. حماية البيانات مجانية في كل الباقات. احتفظ بملف النسخة أيضًا.", sb2Google:"تسجيل الدخول بجوجل", sb2CloudQueue:"قائمة المزامنة", sb2CloudConflicts:"سجل التعارض", sb2SyncNow:"مزامنة الآن", sb2SyncNotReady:"سجّل الدخول بجوجل أولًا، ثم ستعمل المزامنة.", sb2FreeLine:"سطر حر (ليس منتج مخزون)" }
+    ru:{ sb2Barcode:"Barcode", sb2Scan:"📷 Barcode Scan karein", sb2ScanTitle:"Barcode Scan", sb2ScanManual:"Barcode likh kar dein", sb2ScanGo:"Dhoondein", sb2ScanPhoto:"📸 Photo se scan", sb2ScanNoCam:"Is phone/browser mein camera scan available nahi hai — barcode haath se likh dein. (iPhone Safari mein camera barcode aksar nahi chalta.)", sb2ScanNotFound:"Ye barcode kisi item par nahi mila: ", sb2BarcodeDup:"Ye barcode pehle se is item par hai: ", sb2BarcodeBad:"Barcode theek nahi hai (4–64 harf/number).", sb2QtyAsk:"Kitni quantity? ", sb2EditBill:"✏️ Edit", sb2History:"🕘 History", sb2EditTitle:"Bill Edit karein", sb2EditUnlock:"Ye bill PAID / final hai. Edit karne se hisaab badal jayega. Kya aap waqai edit kholna chahte hain?", sb2EditSaved:"Bill edit ho gaya ✓", sb2EditHistEmpty:"Is bill ki koi edit history nahi hai.", sb2EditedBy:"Edit kiya", sb2ReturnBlock:"Is bill par return ho chuka hai — total/quantity return se kam nahi ho sakti.", sb2Unsaved:"Form mein tabdeeli save nahi hui. Kya aap baghair save kiye wapas jana chahte hain?", sb2Discard:"Baghair save jayein", sb2Stay:"Yahin rahein", sb2BackAgain:"Band karne ke liye dobara Back dabayein", sb2BackupHist:"Backup History", sb2BackupHistEmpty:"Abhi koi backup record nahi hai.", sb2PwBackup:"🔐 Password wala backup", sb2PwAsk:"Backup ke liye password likhein (kam se kam 6 harf). Ye password bhool gaye to backup nahi khulega.", sb2PwAgain:"Password dobara likhein", sb2PwMismatch:"Password match nahi hua.", sb2PwRestore:"Ye backup password se band hai. Password likhein:", sb2PwWrong:"Password ghalat hai — backup nahi khula.", sb2Snapshot:"Auto Snapshot (phone ke andar)", sb2SnapshotNone:"Abhi koi auto snapshot nahi hai.", sb2SnapshotRestore:"Snapshot wapas layein", sb2RestoreConfirm:"Restore karne se pehle check karein:", sb2RestoreReplace:"Purana hata kar ye lagayein", sb2RestoreMerge:"Dono mila dein (purana mehfooz)", sb2RestoreCounts:"Customers {c} · Bills {b} · Items {i} · Entries {e}", sb2Cloud:"☁️ Cloud / Google", sb2CloudPending:"☁️ Cloud aur Google sign-in ON hai. Google se sign in karein, aap ka hisaab cloud mein mehfooz hoga — phone kho jaye tab bhi wapas milega. Data ki hifazat sab plans ke liye FREE hai. Backup file bhi saath rakhein.", sb2Google:"Google se sign in karein", sb2SignedIn:"✅ Sign in hai", sb2SignOut:"Sign out karein", sb2SignInOk:"✅ Google sign in ho gaya — hisaab cloud se sync ho raha hai", sb2CloudQueue:"Sync queue", sb2CloudConflicts:"Conflict log", sb2SyncNow:"Abhi sync karein", sb2SyncNotReady:"Pehle Google sign-in karein, phir sync hoga.", sb2FreeLine:"Free line (stock item nahi)" },
+    en:{ sb2Barcode:"Barcode", sb2Scan:"📷 Scan barcode", sb2ScanTitle:"Scan Barcode", sb2ScanManual:"Type the barcode", sb2ScanGo:"Find", sb2ScanPhoto:"📸 Scan from photo", sb2ScanNoCam:"Camera scanning is not available in this phone/browser — type the barcode manually. (iPhone Safari often cannot scan barcodes.)", sb2ScanNotFound:"No item has this barcode: ", sb2BarcodeDup:"This barcode is already on item: ", sb2BarcodeBad:"Invalid barcode (4–64 letters/numbers).", sb2QtyAsk:"How many? ", sb2EditBill:"✏️ Edit", sb2History:"🕘 History", sb2EditTitle:"Edit Bill", sb2EditUnlock:"This bill is PAID / final. Editing will change the accounts. Do you really want to unlock it for editing?", sb2EditSaved:"Bill updated ✓", sb2EditHistEmpty:"This bill has no edit history.", sb2EditedBy:"Edited by", sb2ReturnBlock:"A return exists on this bill — total/quantity cannot go below the returned amount.", sb2Unsaved:"This form has unsaved changes. Leave without saving?", sb2Discard:"Leave without saving", sb2Stay:"Stay here", sb2BackAgain:"Press Back again to exit", sb2BackupHist:"Backup History", sb2BackupHistEmpty:"No backup record yet.", sb2PwBackup:"🔐 Password-protected backup", sb2PwAsk:"Set a backup password (at least 6 characters). If you forget it, the backup cannot be opened.", sb2PwAgain:"Type the password again", sb2PwMismatch:"Passwords do not match.", sb2PwRestore:"This backup is locked with a password. Enter it:", sb2PwWrong:"Wrong password — backup could not be opened.", sb2Snapshot:"Auto Snapshot (on this phone)", sb2SnapshotNone:"No auto snapshot yet.", sb2SnapshotRestore:"Restore snapshot", sb2RestoreConfirm:"Check before restoring:", sb2RestoreReplace:"Replace current data", sb2RestoreMerge:"Merge both (keep current)", sb2RestoreCounts:"Customers {c} · Bills {b} · Items {i} · Entries {e}", sb2Cloud:"☁️ Cloud / Google", sb2CloudPending:"☁️ Cloud and Google sign-in are ON. Sign in with Google and your accounts stay safe in the cloud — even if the phone is lost. Data safety is FREE on every plan. Keep the backup file too.", sb2Google:"Sign in with Google", sb2SignedIn:"✅ Signed in", sb2SignOut:"Sign out", sb2SignInOk:"✅ Signed in with Google — syncing your accounts to the cloud", sb2CloudQueue:"Sync queue", sb2CloudConflicts:"Conflict log", sb2SyncNow:"Sync now", sb2SyncNotReady:"Sign in with Google first, then sync will run.", sb2FreeLine:"Free line (not a stock item)" },
+    ur:{ sb2Barcode:"بارکوڈ", sb2Scan:"📷 بارکوڈ اسکین کریں", sb2ScanTitle:"بارکوڈ اسکین", sb2ScanManual:"بارکوڈ لکھ کر دیں", sb2ScanGo:"تلاش کریں", sb2ScanPhoto:"📸 تصویر سے اسکین", sb2ScanNoCam:"اس فون/براؤزر میں کیمرہ اسکین دستیاب نہیں — بارکوڈ ہاتھ سے لکھ دیں۔", sb2ScanNotFound:"یہ بارکوڈ کسی آئٹم پر نہیں ملا: ", sb2BarcodeDup:"یہ بارکوڈ پہلے سے اس آئٹم پر ہے: ", sb2BarcodeBad:"بارکوڈ درست نہیں (4–64 حرف/نمبر)۔", sb2QtyAsk:"کتنی مقدار؟ ", sb2EditBill:"✏️ ترمیم", sb2History:"🕘 تاریخ", sb2EditTitle:"بل میں ترمیم", sb2EditUnlock:"یہ بل ادا شدہ / حتمی ہے۔ ترمیم سے حساب بدل جائے گا۔ کیا واقعی کھولنا چاہتے ہیں؟", sb2EditSaved:"بل اپڈیٹ ہو گیا ✓", sb2EditHistEmpty:"اس بل کی کوئی ترمیمی تاریخ نہیں۔", sb2EditedBy:"ترمیم کی", sb2ReturnBlock:"اس بل پر واپسی ہو چکی ہے — کل/مقدار واپسی سے کم نہیں ہو سکتی۔", sb2Unsaved:"فارم میں تبدیلی محفوظ نہیں ہوئی۔ بغیر محفوظ کیے واپس جائیں؟", sb2Discard:"بغیر محفوظ جائیں", sb2Stay:"یہیں رہیں", sb2BackAgain:"بند کرنے کے لیے دوبارہ Back دبائیں", sb2BackupHist:"بیک اپ تاریخ", sb2BackupHistEmpty:"ابھی کوئی بیک اپ ریکارڈ نہیں۔", sb2PwBackup:"🔐 پاس ورڈ والا بیک اپ", sb2PwAsk:"بیک اپ کا پاس ورڈ لکھیں (کم از کم 6 حرف)۔ بھول گئے تو بیک اپ نہیں کھلے گا۔", sb2PwAgain:"پاس ورڈ دوبارہ لکھیں", sb2PwMismatch:"پاس ورڈ میل نہیں کھاتا۔", sb2PwRestore:"یہ بیک اپ پاس ورڈ سے بند ہے۔ پاس ورڈ لکھیں:", sb2PwWrong:"پاس ورڈ غلط ہے — بیک اپ نہیں کھلا۔", sb2Snapshot:"خودکار اسنیپ شاٹ (اسی فون میں)", sb2SnapshotNone:"ابھی کوئی اسنیپ شاٹ نہیں۔", sb2SnapshotRestore:"اسنیپ شاٹ واپس لائیں", sb2RestoreConfirm:"بحال کرنے سے پہلے دیکھ لیں:", sb2RestoreReplace:"موجودہ ہٹا کر یہ لگائیں", sb2RestoreMerge:"دونوں ملا دیں (موجودہ محفوظ)", sb2RestoreCounts:"کسٹمر {c} · بل {b} · آئٹم {i} · انٹری {e}", sb2Cloud:"☁️ کلاؤڈ / گوگل", sb2CloudPending:"☁️ کلاؤڈ اور گوگل سائن اِن آن ہے۔ گوگل سے سائن اِن کریں، آپ کا حساب کلاؤڈ میں محفوظ ہوگا — فون کھو جائے تب بھی واپس ملے گا۔ ڈیٹا کی حفاظت سب پلانز کے لیے مفت ہے۔ بیک اپ فائل بھی ساتھ رکھیں۔", sb2Google:"گوگل سے سائن اِن کریں", sb2SignedIn:"✅ سائن اِن ہے", sb2SignOut:"سائن آؤٹ کریں", sb2SignInOk:"✅ گوگل سائن اِن ہو گیا — حساب کلاؤڈ سے سنک ہو رہا ہے", sb2CloudQueue:"سنک قطار", sb2CloudConflicts:"تصادم لاگ", sb2SyncNow:"ابھی سنک کریں", sb2SyncNotReady:"پہلے گوگل سائن اِن کریں، پھر سنک ہوگا۔", sb2FreeLine:"آزاد لائن (اسٹاک آئٹم نہیں)" },
+    ar:{ sb2Barcode:"الباركود", sb2Scan:"📷 مسح الباركود", sb2ScanTitle:"مسح الباركود", sb2ScanManual:"اكتب الباركود", sb2ScanGo:"بحث", sb2ScanPhoto:"📸 مسح من صورة", sb2ScanNoCam:"المسح بالكاميرا غير متاح في هذا الهاتف/المتصفح — اكتب الباركود يدويًا.", sb2ScanNotFound:"لا يوجد منتج بهذا الباركود: ", sb2BarcodeDup:"هذا الباركود موجود على المنتج: ", sb2BarcodeBad:"باركود غير صالح (4–64 حرفًا/رقمًا).", sb2QtyAsk:"ما الكمية؟ ", sb2EditBill:"✏️ تعديل", sb2History:"🕘 السجل", sb2EditTitle:"تعديل الفاتورة", sb2EditUnlock:"هذه الفاتورة مدفوعة / نهائية. التعديل سيغيّر الحسابات. هل تريد فتحها للتعديل حقًا؟", sb2EditSaved:"تم تحديث الفاتورة ✓", sb2EditHistEmpty:"لا يوجد سجل تعديل لهذه الفاتورة.", sb2EditedBy:"عدّلها", sb2ReturnBlock:"يوجد إرجاع على هذه الفاتورة — لا يمكن أن يقل الإجمالي/الكمية عن المُرجع.", sb2Unsaved:"هذا النموذج فيه تغييرات غير محفوظة. المغادرة دون حفظ؟", sb2Discard:"المغادرة دون حفظ", sb2Stay:"البقاء هنا", sb2BackAgain:"اضغط رجوع مرة أخرى للخروج", sb2BackupHist:"سجل النسخ الاحتياطي", sb2BackupHistEmpty:"لا يوجد سجل نسخ بعد.", sb2PwBackup:"🔐 نسخة محمية بكلمة مرور", sb2PwAsk:"ضع كلمة مرور للنسخة (6 أحرف على الأقل). إن نسيتها لن تُفتح النسخة.", sb2PwAgain:"اكتب كلمة المرور مرة أخرى", sb2PwMismatch:"كلمتا المرور غير متطابقتين.", sb2PwRestore:"هذه النسخة مقفلة بكلمة مرور. أدخلها:", sb2PwWrong:"كلمة مرور خاطئة — تعذّر فتح النسخة.", sb2Snapshot:"لقطة تلقائية (على هذا الهاتف)", sb2SnapshotNone:"لا توجد لقطة بعد.", sb2SnapshotRestore:"استعادة اللقطة", sb2RestoreConfirm:"تحقق قبل الاستعادة:", sb2RestoreReplace:"استبدال البيانات الحالية", sb2RestoreMerge:"دمج الاثنين (الحفاظ على الحالية)", sb2RestoreCounts:"عملاء {c} · فواتير {b} · منتجات {i} · قيود {e}", sb2Cloud:"☁️ السحابة / جوجل", sb2CloudPending:"☁️ السحابة وتسجيل الدخول بجوجل يعملان. سجّل الدخول بجوجل وستبقى حساباتك آمنة في السحابة — حتى لو ضاع الهاتف. حماية البيانات مجانية في كل الباقات. احتفظ بملف النسخة أيضًا.", sb2Google:"تسجيل الدخول بجوجل", sb2SignedIn:"✅ تم تسجيل الدخول", sb2SignOut:"تسجيل الخروج", sb2SignInOk:"✅ تم تسجيل الدخول بجوجل — تتم مزامنة حساباتك مع السحابة", sb2CloudQueue:"قائمة المزامنة", sb2CloudConflicts:"سجل التعارض", sb2SyncNow:"مزامنة الآن", sb2SyncNotReady:"سجّل الدخول بجوجل أولًا، ثم ستعمل المزامنة.", sb2FreeLine:"سطر حر (ليس منتج مخزون)" }
   };
   ["ru","en","ur","ar"].forEach(function(l){ if(L[l]) Object.assign(L[l], K[l]); });
 })();
@@ -8769,8 +8769,59 @@ function sb2ResolveConflict(local, remote){
   DB.conflictLog = DB.conflictLog.slice(0,50);
   return { winner:winner, conflict:true };
 }
+function sb2CloudSession(){
+  try{ return JSON.parse(localStorage.getItem("sb2_cloud_session") || "null"); }catch(e){ return null; }
+}
+function sb2SaveSession(sess){
+  try{
+    if(sess) localStorage.setItem("sb2_cloud_session", JSON.stringify(sess));
+    else localStorage.removeItem("sb2_cloud_session");
+    sessionStorage.removeItem("sb2_cloud_token");
+  }catch(e){}
+}
 function sb2CloudToken(){
+  var sess = sb2CloudSession();
+  if(sess && sess.access_token) return sess.access_token;
   try{ return sessionStorage.getItem("sb2_cloud_token") || ""; }catch(e){ return ""; }
+}
+function sb2EnsureFreshToken(){
+  var sess = sb2CloudSession();
+  if(!sess || !sess.access_token) return Promise.resolve(sb2CloudToken());
+  if(sess.expires_at && sess.expires_at * 1000 > Date.now() + 60000) return Promise.resolve(sess.access_token);
+  if(!sess.refresh_token) return Promise.resolve(sess.access_token);
+  return fetch(SB2_CLOUD.supabaseUrl + "/auth/v1/token?grant_type=refresh_token", {
+    method:"POST",
+    headers:{ "apikey":SB2_CLOUD.anonKey, "Content-Type":"application/json" },
+    body: JSON.stringify({ refresh_token: sess.refresh_token })
+  }).then(function(r){ if(!r.ok) throw new Error("refresh " + r.status); return r.json(); })
+  .then(function(d){
+    var next = { access_token:d.access_token, refresh_token:d.refresh_token || sess.refresh_token,
+      expires_at: Math.floor(Date.now()/1000) + (d.expires_in || 3600), email: sess.email || "" };
+    sb2SaveSession(next);
+    return next.access_token;
+  }).catch(function(){ return sess.access_token; });
+}
+function sb2FetchEmail(){
+  return sb2EnsureFreshToken().then(function(tok){
+    if(!tok) return "";
+    return fetch(SB2_CLOUD.supabaseUrl + "/auth/v1/user", {
+      headers:{ "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + tok }
+    }).then(function(r){ return r.ok ? r.json() : null; }).then(function(u){
+      var email = (u && u.email) || "";
+      var sess = sb2CloudSession();
+      if(email && sess && sess.email !== email){ sess.email = email; sb2SaveSession(sess); }
+      return email;
+    }).catch(function(){ return ""; });
+  });
+}
+function sb2GoogleSignOut(){
+  var tok = sb2CloudToken();
+  sb2SaveSession(null);
+  if(tok && sb2CloudConfigured()){
+    fetch(SB2_CLOUD.supabaseUrl + "/auth/v1/logout", { method:"POST",
+      headers:{ "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + tok } }).catch(function(){});
+  }
+  sb2RenderCloud();
 }
 function sb2GoogleSignIn(){
   if(!sb2CloudConfigured()){ toast(t("sb2SyncNotReady"), true); return; }
@@ -8782,7 +8833,10 @@ function sb2SyncNow(){
     toast(t("sb2SyncNotReady"), true);
     return Promise.resolve({ ok:false, reason:"not-configured" });
   }
-  var headers = { "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + sb2CloudToken(), "Content-Type":"application/json", "Prefer":"resolution=merge-duplicates" };
+  return sb2EnsureFreshToken().then(function(freshTok){ return sb2SyncWithToken(freshTok); });
+}
+function sb2SyncWithToken(freshTok){
+  var headers = { "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + freshTok, "Content-Type":"application/json", "Prefer":"resolution=merge-duplicates" };
   var rows = [];
   sb2Ensure();
   DB.syncQueue.forEach(function(q){
@@ -8821,18 +8875,25 @@ function sb2RenderCloud(){
   var el = $("cloudBody"); if(!el) return;
   sb2Ensure();
   var configured = sb2CloudConfigured();
+  var sess = sb2CloudSession();
+  var signedIn = !!(sess && sess.access_token);
   el.innerHTML =
     "<h2 class='sec' style='margin-top:0'>" + t("sb2Cloud") + "</h2>" +
-    "<div class='note'>" + (configured ? "☁️ Cloud configured ✓" : t("sb2CloudPending")) + "</div>" +
+    "<div class='note'>" + (configured ? t("sb2CloudPending") : t("sb2CloudPending")) + "</div>" +
     "<div class='card'>" +
-    "<button class='btn block' id='sb2GoogleBtn' type='button'" + (configured ? "" : " disabled style='opacity:.55'") + ">" + t("sb2Google") + "</button>" +
+    (signedIn
+      ? "<p class='sub' style='margin-top:0'>" + t("sb2SignedIn") + (sess.email ? " · " + esc(sess.email) : "") + "</p>" +
+        "<button class='btn ghost block' id='sb2SignOutBtn' type='button'>" + t("sb2SignOut") + "</button>"
+      : "<button class='btn block' id='sb2GoogleBtn' type='button'" + (configured ? "" : " disabled style='opacity:.55'") + ">" + t("sb2Google") + "</button>") +
     "<div class='listrow' style='margin-top:10px'><div class='grow'><div class='nm' style='font-size:14.5px'>" + t("sb2CloudQueue") + "</div></div><div class='bal'>" + DB.syncQueue.length + "</div></div>" +
     "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>" + t("sb2CloudConflicts") + "</div></div><div class='bal'>" + DB.conflictLog.length + "</div></div>" +
     (DB.settings.cloud.lastSyncAt ? "<p class='sub'>" + esc(new Date(DB.settings.cloud.lastSyncAt).toLocaleString()) + "</p>" : "") +
     "<button class='btn ghost block' id='sb2SyncBtn' type='button' style='margin-top:8px'>" + t("sb2SyncNow") + "</button></div>" +
     "<div class='card'><h3 style='margin-top:0'>" + t("sb2Snapshot") + "</h3><p class='sub'>" + t("dpBackupRule") + "</p>" +
     "<button class='btn ghost block' id='sb2CloudBackup' type='button'>" + t("backup") + "</button></div>";
-  $("sb2GoogleBtn").onclick = sb2GoogleSignIn;
+  if($("sb2GoogleBtn")) $("sb2GoogleBtn").onclick = sb2GoogleSignIn;
+  if($("sb2SignOutBtn")) $("sb2SignOutBtn").onclick = sb2GoogleSignOut;
+  if(signedIn && !sess.email) sb2FetchEmail().then(function(email){ if(email) sb2RenderCloud(); });
   $("sb2SyncBtn").onclick = function(){ sb2SyncNow().then(function(){ sb2RenderCloud(); }); };
   $("sb2CloudBackup").onclick = function(){ showSub("backup"); };
 }
@@ -8857,11 +8918,23 @@ function sb2RenderCloud(){
   }
   var _showSub = showSub;
   showSub = function(name){ _showSub(name); if(name==="cloud") sb2RenderCloud(); };
-  /* OAuth return: capture token only when cloud is configured */
-  if(sb2CloudConfigured() && location.hash && location.hash.indexOf("access_token=") > -1){
+  /* OAuth return: save the full session (access + refresh) so sign-in
+     survives closing the app; then sync right away. */
+  if(sb2CloudConfigured() && location.hash && location.hash.indexOf("access_token=") >= 0){
     try{
-      var tok = new URLSearchParams(location.hash.slice(1)).get("access_token");
-      if(tok){ sessionStorage.setItem("sb2_cloud_token", tok); history.replaceState({ sb2:"root" }, "", location.pathname); }
+      var hp = new URLSearchParams(location.hash.slice(1));
+      var tok = hp.get("access_token");
+      if(tok){
+        sb2SaveSession({ access_token: tok, refresh_token: hp.get("refresh_token") || "",
+          expires_at: parseInt(hp.get("expires_at") || "0", 10) ||
+            Math.floor(Date.now()/1000) + parseInt(hp.get("expires_in") || "3600", 10), email: "" });
+        history.replaceState({ sb2:"root" }, "", location.pathname);
+        setTimeout(function(){
+          toast(t("sb2SignInOk"));
+          sb2FetchEmail();
+          sb2SyncNow().then(function(){ if($("cloudBody")) sb2RenderCloud(); });
+        }, 600);
+      }
     }catch(e){}
   }
   /* daily auto local snapshot (unlocked only; encrypted when PIN is on) */
@@ -9322,11 +9395,13 @@ function gemStart(){
   }
   gemSetStatus("connecting", "Gemini Live se connect ho raha hai…");
   var g = gemSettings();
-  return fetch(gemTokenEndpoint(), {
-    method:"POST",
-    headers:{ "Content-Type":"application/json", "apikey":SB2_CLOUD.anonKey,
-              "Authorization":"Bearer " + sb2CloudToken() },
-    body: JSON.stringify({ model:g.model, voice:g.voice })
+  return sb2EnsureFreshToken().then(function(freshTok){
+    return fetch(gemTokenEndpoint(), {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "apikey":SB2_CLOUD.anonKey,
+                "Authorization":"Bearer " + freshTok },
+      body: JSON.stringify({ model:g.model, voice:g.voice })
+    });
   }).then(function(r){
     if(!r.ok) throw new Error("token " + r.status);
     return r.json();
