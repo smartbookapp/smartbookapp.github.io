@@ -17,7 +17,24 @@
 <meta property="og:type" content="website" />
 <meta name="theme-color" content="#0284c7" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/ https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/; worker-src 'self' blob: https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/ https://tessdata.projectnaptha.com https://*.supabase.co wss://*.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<script>
+/* Clickjacking guard: frame-ancestors is ignored in a <meta> CSP, so bust out
+   of frames in JS. Never bust the installed app: PWA standalone / iOS
+   home-screen / Android TWA (android-app:// referrer) are left alone. */
+(function(){
+  try{
+    if(window.top === window.self) return;
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+      || window.navigator.standalone === true
+      || String(document.referrer || "").indexOf("android-app://") === 0;
+    if(standalone) return;
+    window.top.location.href = window.self.location.href;
+  }catch(e){
+    try{ document.documentElement.style.display = "none"; }catch(e2){}
+  }
+})();
+</script>
 <title>Smart Book — Zabi App</title>
 <style>
   :root{
@@ -2000,10 +2017,41 @@ function load(){
 /* ================= SECURITY: PIN + AES-GCM encryption at rest =================
    - PIN is NEVER stored. Only a salted PBKDF2-SHA256 hash (verifier) is kept.
    - When a PIN is set, the whole DB is stored in localStorage as AES-GCM
-     ciphertext (key derived from the PIN via PBKDF2, 150k iterations).
+     ciphertext (key derived from the PIN via PBKDF2-SHA256, 310k iterations;
+     legacy data used 150k — kdfIter is versioned in SEC + every envelope and
+     old data is transparently re-keyed to 310k on first successful unlock).
+   - Honest limit: a 4-6 digit PIN has only 10^4-10^6 possibilities, so an
+     attacker who copies the ciphertext can brute-force it OFFLINE despite
+     PBKDF2 + lockout (lockout only slows on-device guessing). A longer PIN
+     is the real defence; there is no server to rate-limit against.
    - The encryption key exists only in memory while unlocked; locking wipes it
      and drops the in-memory data. No data ever leaves this device. */
 var SEC_KEY = "smartbook_sec_meta_v1", LOCK_KEY = "smartbook_lockout_v1";
+var KDF_ITER = 310000, KDF_ITER_LEGACY = 150000;
+function kdfIterOf(o){ var n = o && Number(o.kdfIter); return (isFinite(n) && n >= 10000 && n <= 2000000) ? Math.floor(n) : KDF_ITER_LEGACY; }
+function ctEq(a, b){ a = String(a || ""); b = String(b || ""); var d = a.length ^ b.length, m = Math.max(a.length, b.length); for(var i = 0; i < m; i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
+/* When PIN protection starts, plaintext leftovers from before must not survive:
+   a plain corrupt-backup or plain auto-snapshot would bypass the encryption. */
+function purgePlainLeftovers(){
+  try{ var c = localStorage.getItem(KEY + "_corrupt_backup"); if(c && c.indexOf("__sb_enc") < 0) localStorage.removeItem(KEY + "_corrupt_backup"); }catch(e){}
+  try{ var sn = localStorage.getItem("smartbook_snapshot_v1"); if(sn && !JSON.parse(sn).enc) localStorage.removeItem("smartbook_snapshot_v1"); }catch(e){}
+}
+/* Shared file-import guard: size cap + extension allowlist (accept="" alone is advisory). */
+function sbFileOk(f, maxMB, extRe){
+  if(!f || f.size > maxMB * 1048576) return false;
+  if(extRe && f.name && /\.[a-z0-9]+$/i.test(f.name) && !extRe.test(f.name)) return false;
+  return true;
+}
+/* Generic exponential-backoff lockout store (activation codes, backup password). */
+function sbLockWait(key){ try{ var o = JSON.parse(localStorage.getItem(key) || "{}"); return o.until > Date.now() ? Math.ceil((o.until - Date.now()) / 1000) : 0; }catch(e){ return 0; } }
+function sbLockFail(key, baseMs, capMs){
+  var o = {}; try{ o = JSON.parse(localStorage.getItem(key) || "{}"); }catch(e){}
+  o.fails = (o.fails || 0) + 1;
+  if(o.fails >= 5) o.until = Date.now() + Math.min(baseMs * Math.pow(2, o.fails - 5), capMs);
+  try{ localStorage.setItem(key, JSON.stringify(o)); }catch(e){}
+  return o;
+}
+function sbLockReset(key){ try{ localStorage.removeItem(key); }catch(e){} }
 var ENC_PENDING = null, unlockedKey = null, isLocked = false;
 var SEC = loadSec();
 function loadSec(){
@@ -2014,27 +2062,28 @@ function saveSec(){ try{ if(SEC.enabled) localStorage.setItem(SEC_KEY, JSON.stri
 function b64enc(buf){ var b = new Uint8Array(buf), s = ""; for(var i=0;i<b.length;i++) s += String.fromCharCode(b[i]); return btoa(s); }
 function b64dec(str){ var s = atob(str), b = new Uint8Array(s.length); for(var i=0;i<s.length;i++) b[i] = s.charCodeAt(i); return b.buffer; }
 function randB64(n){ var a = new Uint8Array(n); crypto.getRandomValues(a); return b64enc(a.buffer); }
-function pbkdf2(pin, saltB64, keyLen){
+function pbkdf2(pin, saltB64, keyLen, iter){
   var enc = new TextEncoder();
   return crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]).then(function(km){
-    return crypto.subtle.deriveBits({ name:"PBKDF2", salt:new Uint8Array(b64dec(saltB64)), iterations:150000, hash:"SHA-256" }, km, keyLen);
+    return crypto.subtle.deriveBits({ name:"PBKDF2", salt:new Uint8Array(b64dec(saltB64)), iterations:iter || KDF_ITER, hash:"SHA-256" }, km, keyLen);
   });
 }
-function pinVerifier(pin, saltH){ return pbkdf2(pin, saltH, 256).then(function(bits){ return b64enc(bits); }); }
-function pinEncKey(pin, saltE){
-  return pbkdf2(pin, saltE, 256).then(function(bits){
+function pinVerifier(pin, saltH, iter){ return pbkdf2(pin, saltH, 256, iter).then(function(bits){ return b64enc(bits); }); }
+function pinEncKey(pin, saltE, iter){
+  return pbkdf2(pin, saltE, 256, iter).then(function(bits){
     return crypto.subtle.importKey("raw", bits, { name:"AES-GCM" }, false, ["encrypt","decrypt"]);
   });
 }
 var saveChain = Promise.resolve();
 function save(){
+  if(ENC_PENDING && !unlockedKey) return; /* ciphertext on disk not yet unlocked (or SEC meta lost): never overwrite it with blank/plain data */
   if(SEC.enabled){
     if(!unlockedKey || isLocked) return; /* never overwrite ciphertext while locked */
     var snapshot = JSON.stringify(DB);
     saveChain = saveChain.then(function(){
       var iv = new Uint8Array(12); crypto.getRandomValues(iv);
       return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, unlockedKey, new TextEncoder().encode(snapshot)).then(function(ct){
-        try{ var _ej = JSON.stringify({ __sb_enc:1, v:1, iv:b64enc(iv.buffer), ct:b64enc(ct) }); localStorage.setItem(KEY, _ej); try{ localStorage.setItem(KEY + "_mirror", _ej); }catch(e2){} }catch(e){ saveFailWarn(); }
+        try{ var _ej = JSON.stringify({ __sb_enc:1, v:2, kdfIter:kdfIterOf(SEC), iv:b64enc(iv.buffer), ct:b64enc(ct) }); localStorage.setItem(KEY, _ej); try{ localStorage.setItem(KEY + "_mirror", _ej); }catch(e2){} }catch(e){ saveFailWarn(); }
       });
     }).catch(function(){ saveFailWarn(); });
   } else {
@@ -2044,6 +2093,8 @@ function save(){
 var _saveFailAt=0; function saveFailWarn(){ if(Date.now()-_saveFailAt>60000){ _saveFailAt=Date.now(); try{ toast(t("saveFail"), true); }catch(e){} } }
 function getLockout(){ try{ var r = localStorage.getItem(LOCK_KEY); if(r) return JSON.parse(r); }catch(e){} return { fails:0, until:0 }; }
 function setLockout(o){ try{ localStorage.setItem(LOCK_KEY, JSON.stringify(o)); }catch(e){} }
+function pinFailRegister(){ var lo = getLockout(); lo.fails = (lo.fails || 0) + 1; if(lo.fails >= 5) lo.until = Date.now() + Math.min(30000 * Math.pow(2, lo.fails - 5), 300000); setLockout(lo); return lo; }
+function pinLockWaitSec(){ var lo = getLockout(); return lo.until > Date.now() ? Math.ceil((lo.until - Date.now()) / 1000) : 0; }
 function showLock(){ isLocked = true; $("lockScreen").classList.add("open"); $("lockPin").value = ""; $("hdrLock").style.display = "none"; updateLockMsg(); }
 function hideLock(){ isLocked = false; $("lockScreen").classList.remove("open"); $("hdrLock").style.display = SEC.enabled ? "" : "none"; }
 function updateLockMsg(){
@@ -2061,37 +2112,73 @@ function lockApp(){
   showLock();
   setTimeout(function(){ try{ $("lockPin").focus(); }catch(e){} }, 100);
 }
+function maybeMigrateKdf(pin){
+  /* Legacy 150k -> 310k re-key after a successful unlock. Crash-safe order:
+     write the new envelope FIRST (it carries its own kdfIter, so the old SEC
+     verifier still unlocks it), only then swap SEC. Chained on saveChain so
+     queued saves cannot interleave with the re-key. */
+  if(!SEC.enabled || kdfIterOf(SEC) >= KDF_ITER) return;
+  saveChain = saveChain.then(function(){
+    if(!SEC.enabled || isLocked || kdfIterOf(SEC) >= KDF_ITER) return null;
+    var saltH = randB64(16), saltE = randB64(16), auto = SEC.autoLockMin;
+    return pinVerifier(pin, saltH, KDF_ITER).then(function(hash){
+      return pinEncKey(pin, saltE, KDF_ITER).then(function(key){
+        var iv = new Uint8Array(12); crypto.getRandomValues(iv);
+        return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, key, new TextEncoder().encode(JSON.stringify(DB))).then(function(ct){
+          var ej = JSON.stringify({ __sb_enc:1, v:2, kdfIter:KDF_ITER, iv:b64enc(iv.buffer), ct:b64enc(ct) });
+          localStorage.setItem(KEY, ej);
+          try{ localStorage.setItem(KEY + "_mirror", ej); }catch(e){}
+          if(!isLocked){ SEC = { enabled:true, saltH:saltH, hash:hash, saltE:saltE, autoLockMin:auto, kdfIter:KDF_ITER }; saveSec(); unlockedKey = key; purgePlainLeftovers(); }
+        });
+      });
+    });
+  }).catch(function(){ /* old params still valid; migration retries next unlock */ });
+}
 function tryUnlock(){
   var pin = $("lockPin").value.trim();
-  var lo = getLockout();
-  if(lo.until > Date.now()){ updateLockMsg(); return; }
+  if(pinLockWaitSec() > 0){ updateLockMsg(); return; }
   if(!/^\d{4,6}$/.test(pin)){ $("lockMsg").textContent = "PIN 4–6 digits ka hota hai / PIN is 4–6 digits"; return; }
   $("lockBtn").disabled = true; $("lockMsg").textContent = "…";
-  pinVerifier(pin, SEC.saltH).then(function(h){
-    if(h !== SEC.hash){
-      lo.fails = (lo.fails||0) + 1;
-      if(lo.fails >= 5){ var over = lo.fails - 5; lo.until = Date.now() + Math.min(30000 * Math.pow(2, over), 300000); }
-      setLockout(lo);
+  pinVerifier(pin, SEC.saltH, kdfIterOf(SEC)).then(function(h){
+    if(!ctEq(h, SEC.hash)){
+      var lo = pinFailRegister();
       $("lockBtn").disabled = false;
       $("lockMsg").textContent = t("pinWrong") + " (" + lo.fails + ")";
       if(lo.until > Date.now()) updateLockMsg();
       return null;
     }
-    return pinEncKey(pin, SEC.saltE).then(function(key){
-      var raw = localStorage.getItem(KEY), env = null;
-      try{ env = JSON.parse(raw); }catch(e){}
-      if(!env || !env.__sb_enc){ unlockedKey = key; setLockout({ fails:0, until:0 }); hideLock(); render(); if(!DB.settings.setupDone) openSetup(); return; }
-      return crypto.subtle.decrypt({ name:"AES-GCM", iv:new Uint8Array(b64dec(env.iv)) }, key, b64dec(env.ct)).then(function(pt){
-        var d = JSON.parse(new TextDecoder().decode(pt));
-        if(!d || !d.settings) throw new Error("bad");
-        DB = d; unlockedKey = key; setLockout({ fails:0, until:0 });
-        hideLock(); render();
-        if(!DB.settings.setupDone) openSetup();
+    /* PIN is right. Try the main envelope, then the mirror (main may be corrupt). */
+    var envs = [];
+    [KEY, KEY + "_mirror"].forEach(function(k){
+      try{ var e = JSON.parse(localStorage.getItem(k)); if(e && e.__sb_enc && e.ct && e.iv) envs.push(e); }catch(err){}
+    });
+    function finish(key, repaired){
+      ENC_PENDING = null; unlockedKey = key; setLockout({ fails:0, until:0 });
+      hideLock(); render();
+      if(repaired) save(); /* rewrite main+mirror from the recovered copy */
+      maybeMigrateKdf(pin);
+      if(!DB.settings.setupDone) openSetup();
+    }
+    if(!envs.length){
+      return pinEncKey(pin, SEC.saltE, kdfIterOf(SEC)).then(function(key){ finish(key, false); });
+    }
+    var idx = 0;
+    function attempt(){
+      var env = envs[idx];
+      return pinEncKey(pin, SEC.saltE, kdfIterOf(env)).then(function(key){
+        return crypto.subtle.decrypt({ name:"AES-GCM", iv:new Uint8Array(b64dec(env.iv)) }, key, b64dec(env.ct)).then(function(pt){
+          var d = JSON.parse(new TextDecoder().decode(pt));
+          if(!d || !d.settings) throw new Error("bad");
+          DB = d; finish(key, idx > 0);
+        });
       }).catch(function(){
+        idx++;
+        if(idx < envs.length) return attempt();
         $("lockBtn").disabled = false;
         $("lockMsg").textContent = "Data khul nahi saka — PIN theek hai magar file kharab hai / Data could not be decrypted";
       });
-    });
+    }
+    return attempt();
   }).catch(function(){ $("lockBtn").disabled = false; $("lockMsg").textContent = "Error — dobara koshish karein / Try again"; });
 }
 function uid(p){ return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -2127,7 +2214,14 @@ function money(n, cur){
   return cur + " " + (n<0 ? "-" : "") + amt;
 }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function num(v){ var n = parseFloat(v); return isNaN(n)?0:n; }
+function num(v){ var n = parseFloat(v); if(isNaN(n) || !isFinite(n)) return 0; return Math.max(-1e12, Math.min(1e12, n)); }
+/* Only inline raster images may be used as a QR <img> src (blocks javascript:,
+   data:text/html, data:image/svg+xml and remote tracker URLs from a crafted
+   backup). Returns "" for anything else. */
+function safeImgSrc(v){
+  var x = String(v==null?"":v).trim();
+  return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(x) ? x : "";
+}
 
 /* ================= BALANCES (single source of truth) ================= */
 function customerBalance(c){
@@ -2274,7 +2368,7 @@ function referralCode(){
   }
   return DB.settings.referralCode;
 }
-function referralLink(){ return "https://smartbookapp.github.io/?ref=" + referralCode(); }
+function referralLink(){ return "https://smartbookapp.github.io/?ref=" + encodeURIComponent(referralCode()); }
 function referralText(){
   if(isEn()) return "Hi! I started using a free app for my shop accounts — *Smart Book*. Credit ledger, bills, stock and daily accounts on your phone, no paper copy needed.\n\nStart with my link and you will get *the first month of Premium completely FREE*:\n" + referralLink() + "\n\nGive it a try, it is completely free.";
   return "Assalam-o-Alaikum! Maine dukaan ke hisaab ke liye ek free app istemal karna shuru ki hai — *Smart Book*. Udhaar khata, bill, stock aur roz ka hisaab phone par asaan ho jata hai, copy ki zaroorat nahi.\n\nMere link se shuru karein, aap ko *pehla mahina Premium bilkul FREE* milega:\n" + referralLink() + "\n\nTry kar ke dekhein, bilkul free hai.";
@@ -2282,7 +2376,7 @@ function referralText(){
 function captureReferral(){
   try{
     var ref = new URLSearchParams(location.search).get("ref");
-    if(ref && ref !== DB.settings.referralCode && !DB.settings.referredBy){ DB.settings.referredBy = ref.slice(0,30); save(); }
+    if(ref && /^[A-Za-z0-9-]{3,30}$/.test(ref) && ref !== DB.settings.referralCode && !DB.settings.referredBy){ DB.settings.referredBy = ref; save(); }
   }catch(e){}
 }
 function renderReferral(){
@@ -2496,7 +2590,7 @@ function openPartyForm(type, existing){
     "<label class='fl'>"+t("name")+" *</label><input class='f' id='pfName' value='"+esc(existing?existing.name:"")+"' />"+
     "<label class='fl'>"+t("phone")+"</label><input class='f' id='pfPhone' inputmode='tel' value='"+esc(existing?existing.phone:"")+"' />"+
     "<label class='fl'>"+t("partyCurrency")+"</label><select class='f' id='pfCur'>"+curOptions(existing?partyCur(existing):shopCur())+"</select>"+
-    "<div id='pfRateWrap'><label class='fl' id='pfRateLbl'></label><input class='f' id='pfRate' type='number' inputmode='decimal' value='"+(existing&&num(existing.rate)>0?existing.rate:"")+"' placeholder='e.g. 70' /></div>"+
+    "<div id='pfRateWrap'><label class='fl' id='pfRateLbl'></label><input class='f' id='pfRate' type='number' inputmode='decimal' value='"+(existing&&num(existing.rate)>0?num(existing.rate):"")+"' placeholder='e.g. 70' /></div>"+
     (existing ? "" : "<label class='fl'>"+t("opening")+"</label><input class='f' id='pfOpening' type='number' inputmode='decimal' value='0' /><div class='sub' style='margin:-4px 0 10px'>"+(isC?t("openingHelpC"):t("openingHelpS"))+"</div>")+
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='pfCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='pfSave' type='button'>"+t("save")+"</button></div>"+
     (existing ? "<button class='btn red block' id='pfDel' type='button' style='margin-top:10px'>"+t("del")+"</button>" : "")+"</div>"
@@ -2507,6 +2601,8 @@ function openPartyForm(type, existing){
   $("pfSave").onclick = function(){
     var name = $("pfName").value.trim();
     if(!name){ toast(t("name")+" *", true); return; }
+    var pfDigits = $("pfPhone").value.replace(/\D/g, "");
+    if(pfDigits && (pfDigits.length < 7 || pfDigits.length > 15)){ toast(t("phone") + " — 7–15 digits", true); $("pfPhone").focus(); return; }
     var pcur = $("pfCur").value, prate = pcur===shopCur() ? 1 : num($("pfRate").value);
     if(pcur!==shopCur() && prate<=0){ toast(t("rateLbl").replace("{cur}",pcur).replace("{shop}",shopCur()), true); $("pfRate").focus(); return; }
     if(!existing && isC && limitReached("customers")){ showUpgrade("customers"); return; }
@@ -2692,6 +2788,7 @@ function openItemForm(existing){
   $("itCancel").onclick = closeSheet;
   $("itSave").onclick = function(){
     var name = $("itName").value.trim(); if(!name){ toast(t("itemName")+" *", true); return; }
+    if(num($("itPur").value) < 0 || num($("itSell").value) < 0 || num($("itMin").value) < 0 || (!existing && num($("itQty").value) < 0)){ toast(t("invalidAmt"), true); return; }
     if(!existing && limitReached("items")){ showUpgrade("items"); return; }
     if(existing){
       existing.name=name; existing.sku=$("itSku").value.trim(); existing.purchasePrice=num($("itPur").value); existing.sellingPrice=num($("itSell").value); existing.minLevel=num($("itMin").value); existing.expiry=$("itExp").value;
@@ -2723,7 +2820,7 @@ function renderItem(){
   var run = num(it.openingQty);
   var mv = DB.movements.filter(function(m){ return m.itemId===it.id; }).slice().sort(function(a,b){ return (a.date||"").localeCompare(b.date||"") || ((a.ts||0)-(b.ts||0)); });
   var rows = "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>Opening</div></div><div class='bal'>"+run+"<small>"+t("runningQty")+": "+run+"</small></div></div>";
-  rows += mv.map(function(m){ run += num(m.delta); return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(m.note||"")+"</div><div class='sub'>"+esc(m.date)+(m.who?" · "+t("whoTook")+": "+esc(m.who):"")+(m.ref?" · "+esc(m.ref):"")+"</div></div><div class='bal' style='color:"+(m.delta<0?"var(--red)":"var(--green)")+"'>"+(m.delta>0?"+":"")+m.delta+"<small>"+t("runningQty")+": "+run+"</small></div></div>"; }).join("");
+  rows += mv.map(function(m){ run += num(m.delta); return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(m.note||"")+"</div><div class='sub'>"+esc(m.date)+(m.who?" · "+t("whoTook")+": "+esc(m.who):"")+(m.ref?" · "+esc(m.ref):"")+"</div></div><div class='bal' style='color:"+(m.delta<0?"var(--red)":"var(--green)")+"'>"+(num(m.delta)>0?"+":"")+num(m.delta)+"<small>"+t("runningQty")+": "+run+"</small></div></div>"; }).join("");
   $("itemBody").innerHTML =
     "<div class='card'><div class='nm' style='font-size:20px'>"+esc(it.name)+"</div><div class='sub'>"+(it.sku?esc(it.sku)+" · ":"")+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("sellPrice")+": "+money(it.sellingPrice)+"</div>"+
     "<div class='stat' style='margin-top:10px'><div class='lbl'>"+t("qty")+"</div><div class='val sky' style='font-size:26px'>"+itemQty(it)+"</div></div>"+
@@ -2825,7 +2922,7 @@ function openBillForm(){
     var disc = num($("blDisc").value);
     var taxAmt = (sub-disc) * num(DB.settings.taxRate)/100;
     var total = sub - disc + taxAmt;
-    var bc = $("blCur").value; $("blTotals").innerHTML = "Subtotal: <b>"+money(sub,bc)+"</b> · "+t("discount")+": <b>"+money(disc,bc)+"</b> · "+esc(DB.settings.taxName)+" ("+DB.settings.taxRate+"%): <b>"+money(taxAmt,bc)+"</b><br>"+t("total")+": <b style='font-size:18px'>"+money(total,bc)+"</b>";
+    var bc = $("blCur").value; $("blTotals").innerHTML = "Subtotal: <b>"+money(sub,bc)+"</b> · "+t("discount")+": <b>"+money(disc,bc)+"</b> · "+esc(DB.settings.taxName)+" ("+num(DB.settings.taxRate)+"%): <b>"+money(taxAmt,bc)+"</b><br>"+t("total")+": <b style='font-size:18px'>"+money(total,bc)+"</b>";
     return { lines:lines, sub:sub, disc:disc, taxAmt:taxAmt, total:total };
   }
   function syncBlRate(){ var c=$("blCur").value; $("blRateWrap").style.display = c!==shopCur() ? "block":"none"; $("blRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur()); calc(); }
@@ -2973,7 +3070,7 @@ function renderPurchases(){
   var arr = DB.purchases.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
   $("purchaseList").innerHTML = arr.length ? arr.map(function(p){
     var st = num(p.paid)>=num(p.total) ? "paid" : num(p.paid)>0 ? "part" : "unpaid";
-    return "<div class='card'><div class='listrow' style='padding:0'><div class='grow'><div class='nm'>Purchase #"+p.no+" — "+esc(p.supplierName||"")+"</div><div class='sub'>"+esc(p.date)+" · "+p.lines.length+" "+t("items")+"</div></div><div class='bal'>"+money(p.total,p.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div></div>";
+    return "<div class='card'><div class='listrow' style='padding:0'><div class='grow'><div class='nm'>Purchase #"+esc(p.no)+" — "+esc(p.supplierName||"")+"</div><div class='sub'>"+esc(p.date)+" · "+p.lines.length+" "+t("items")+"</div></div><div class='bal'>"+money(p.total,p.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div></div>";
   }).join("") : "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>";
 }
 
@@ -3022,8 +3119,8 @@ $("returnNew").addEventListener("click", function(){
   );
   function syncRef(){
     var kind = $("rtKind").value;
-    if(kind==="sale") $("rtRef").innerHTML = DB.bills.map(function(b){ return "<option value='"+esc(b.id)+"'>Bill #"+b.no+" — "+esc(b.customerName||t("walkin"))+" — "+money(b.total, b.currency)+"</option>"; }).join("");
-    else $("rtRef").innerHTML = DB.purchases.map(function(p){ return "<option value='"+esc(p.id)+"'>Purchase #"+p.no+" — "+esc(p.supplierName||"")+" — "+money(p.total,p.currency)+"</option>"; }).join("");
+    if(kind==="sale") $("rtRef").innerHTML = DB.bills.map(function(b){ return "<option value='"+esc(b.id)+"'>Bill #"+esc(b.no)+" — "+esc(b.customerName||t("walkin"))+" — "+money(b.total, b.currency)+"</option>"; }).join("");
+    else $("rtRef").innerHTML = DB.purchases.map(function(p){ return "<option value='"+esc(p.id)+"'>Purchase #"+esc(p.no)+" — "+esc(p.supplierName||"")+" — "+money(p.total,p.currency)+"</option>"; }).join("");
   }
   $("rtKind").addEventListener("change", syncRef); syncRef();
   $("rtCancel").onclick = closeSheet;
@@ -3056,7 +3153,7 @@ $("returnNew").addEventListener("click", function(){
 });
 function renderReturns(){
   var arr = DB.returns.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
-  $("returnList").innerHTML = arr.length ? "<div class='card'>" + arr.map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+(r.kind==="sale"?t("saleRet"):t("purRet"))+" #"+r.no+"</div><div class='sub'>"+esc(r.date)+" · "+esc(r.partyName||"")+"</div></div><div class='bal'>"+money(r.amount)+"</div></div>"; }).join("") + "</div>" : "<div class='card empty'><div class='big'>↩️</div>"+t("noneYet")+"</div>";
+  $("returnList").innerHTML = arr.length ? "<div class='card'>" + arr.map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+(r.kind==="sale"?t("saleRet"):t("purRet"))+" #"+esc(r.no)+"</div><div class='sub'>"+esc(r.date)+" · "+esc(r.partyName||"")+"</div></div><div class='bal'>"+money(r.amount)+"</div></div>"; }).join("") + "</div>" : "<div class='card empty'><div class='big'>↩️</div>"+t("noneYet")+"</div>";
 }
 
 /* ================= REPORTS ================= */
@@ -3094,7 +3191,13 @@ function renderReports(){
    Free 250 customer/500 item, Business 1000/1500, Premium unlimited.
    Limit sirf NAYA add karne par lagti hai — purana data/bill kabhi band nahi.
    Activation code interim hai (WhatsApp payment ke baad Zabi deta hai);
-   is me koi secret key nahi — asal hifazat cloud version me hogi. */
+   is me koi secret key nahi — asal hifazat cloud version me hogi.
+   HONEST RISK: the 2-digit mod-97 checksum below is a typo-catcher, NOT a
+   signature — anyone who reads this file can compute a valid code for their
+   own phone number (forgeable until codes are issued/verified server-side).
+   The attempt lockout only slows blind guessing; it cannot stop computation.
+   Referral codes grant nothing in-app (bonus is claimed manually on
+   WhatsApp), so forging one has no in-app effect. */
 /*PLAN-PURE-START*/
 var PLAN_LIMITS = { free:{customers:250, items:500}, business:{customers:1000, items:1500}, premium:{customers:Infinity, items:Infinity} };
 function addDaysStr(dateStr, days){
@@ -3151,7 +3254,9 @@ function addMonthsStr(dateStr, months){
 }
 function csvCell(v){
   var x = String(v==null?"":v);
-  if(/^[=+\-@\t\r]/.test(x)) x = "'" + x;
+  /* Spreadsheet formula injection: neutralise leading = + - @ (even after spaces),
+     but leave plain numbers (e.g. -500 balance) numeric. */
+  if(/^\s*[=+\-@\t\r|]/.test(x) && isNaN(Number(x))) x = "'" + x;
   return /[",\n\r]/.test(x) ? '"' + x.replace(/"/g,'""') + '"' : x;
 }
 function toCSV(rows){ return rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n") + "\r\n"; }
@@ -3178,10 +3283,14 @@ function showUpgrade(kind){
   $("upgGo").onclick = function(){ closeSheet(); go("more"); showSub("plans"); };
 }
 function planName(p){ return p==="premium" ? t("planPremium") : (p==="business" ? t("planBusiness") : t("planFree")); }
+var ACT_LOCK_KEY = "smartbook_act_lockout_v1";
 function applyActivationCode(){
   var inp = $("actCodeInp"); if(!inp) return;
+  var wait = sbLockWait(ACT_LOCK_KEY);
+  if(wait > 0){ toast("⏳ " + wait + "s intezaar karein / Too many wrong codes — wait " + wait + "s", true); return; }
   var res = parseActivationCode(inp.value, DB.settings.phone);
-  if(!res){ toast(t("actBad"), true); return; }
+  if(!res){ sbLockFail(ACT_LOCK_KEY, 60000, 900000); toast(t("actBad"), true); return; }
+  sbLockReset(ACT_LOCK_KEY);
   var used = DB.settings.usedCodes || [];
   if(used.indexOf(res.code) > -1){ toast(t("actUsed"), true); return; }
   var now = curPlan();
@@ -3322,7 +3431,7 @@ function renderPlans(){
     var priceTxt = fmtPrice(pp.cur, c.amt);
     var msg = isEn() ? "Hi! I want to activate the Smart Book " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + "). My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
       : "Assalam o Alaikum! Main Smart Book ka " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + ") activate karna chahta hoon. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
-    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };
   var tb = $("trialBtn"); if(tb) tb.onclick = startTrial;
   var ab = $("actBtn"); if(ab) ab.onclick = applyActivationCode;
@@ -3386,7 +3495,7 @@ function renderSettings(){
         "<input class='f paOther' placeholder='Easypaisa' value='"+esc(isOther?a.method:"")+"' style='"+(isOther?"":"display:none")+"' />"+
         "<label class='fl'>"+t("payNumber")+"</label><input class='f paNumber' placeholder='03xx xxxxxxx / IBAN' value='"+esc(a.number||"")+"' />"+
         "<label class='fl'>"+t("payQr")+"</label><input class='f paQrFile' type='file' accept='image/*' />"+
-        "<img class='paQrImg' alt='QR' style='max-width:140px;border-radius:12px;margin:4px 0 8px;"+(a.qr?"":"display:none")+"' "+(a.qr?"src='"+esc(a.qr)+"'":"")+" />"+
+        "<img class='paQrImg' alt='QR' style='max-width:140px;border-radius:12px;margin:4px 0 8px;"+(a.qr?"":"display:none")+"' "+(safeImgSrc(a.qr)?"src='"+esc(safeImgSrc(a.qr))+"'":"")+" />"+
         "<div class='btnrow'><button class='btn ghost paQrRemove' type='button' style='"+(a.qr?"":"display:none")+"'>"+t("payQrRemove")+"</button>"+
         (pendingAccounts.length>1 ? "<button class='btn ghost paRemove' type='button'>"+t("payRemoveAcc")+"</button>" : "")+"</div></div>";
     }).join("");
@@ -3397,7 +3506,7 @@ function renderSettings(){
       });
       card.querySelector(".paQrFile").addEventListener("change", function(){
         var f = this.files && this.files[0]; if(!f) return;
-        if(f.size > 5*1024*1024){ toast(t("payQrBig"), true); this.value=""; return; }
+        if(!sbFileOk(f, 5, /\.(png|jpe?g|webp|gif|bmp)$/i)){ toast(t("payQrBig"), true); this.value=""; return; }
         var rd = new FileReader();
         rd.onload = function(){
           var img = new Image();
@@ -3433,7 +3542,7 @@ function renderSettings(){
   $("stCountry").addEventListener("change", function(){ pendingAccounts = readPayDom(); renderPayAccounts(); });
   $("stSave").onclick = function(){
     s.shopName = $("stShop").value.trim(); s.country = $("stCountry").value; s.currency = $("stCur").value;
-    s.taxName = $("stTaxName").value.trim()||"Tax"; s.taxRate = num($("stTaxRate").value);
+    s.taxName = $("stTaxName").value.trim()||"Tax"; s.taxRate = Math.max(0, Math.min(100, num($("stTaxRate").value)));
     s.phone = $("stPhone").value.trim(); s.address = $("stAddr").value.trim();
     s.payAccounts = readPayDom().filter(function(a){ return a.method || a.number || a.qr; }).slice(0,3);
     var first = s.payAccounts[0] || { method:"", number:"", qr:"" };
@@ -3463,8 +3572,8 @@ function renderSecurity(){
         var saltH = randB64(16), saltE = randB64(16);
         pinVerifier(p1, saltH).then(function(hash){
           return pinEncKey(p1, saltE).then(function(key){
-            SEC = { enabled:true, saltH:saltH, hash:hash, saltE:saltE, autoLockMin:5 };
-            saveSec(); unlockedKey = key; save(); /* encrypts existing data in place — nothing is lost */
+            SEC = { enabled:true, saltH:saltH, hash:hash, saltE:saltE, autoLockMin:5, kdfIter:KDF_ITER };
+            saveSec(); unlockedKey = key; ENC_PENDING = null; save(); purgePlainLeftovers(); /* encrypts existing data in place — nothing is lost */
             $("hdrLock").style.display = "";
             toast(t("pinSetOk")); render();
           });
@@ -3484,8 +3593,12 @@ function renderSecurity(){
     $("secLockBtn").onclick = function(){ lockApp(); };
     function verifyOld(cb){
       var old = $("secOld").value.trim();
+      if(pinLockWaitSec() > 0){ toast("⏳ " + pinLockWaitSec() + "s intezaar karein / Too many wrong tries", true); return; }
       if(!/^\d{4,6}$/.test(old)){ toast(t("pinShort"), true); return; }
-      pinVerifier(old, SEC.saltH).then(function(h){ if(h !== SEC.hash){ toast(t("pinWrong"), true); return; } cb(old); }).catch(function(){ toast("Error", true); });
+      pinVerifier(old, SEC.saltH, kdfIterOf(SEC)).then(function(h){
+        if(!ctEq(h, SEC.hash)){ pinFailRegister(); toast(t("pinWrong"), true); return; }
+        setLockout({ fails:0, until:0 }); cb(old);
+      }).catch(function(){ toast("Error", true); });
     }
     $("secChangeBtn").onclick = function(){
       var p1 = $("secNew").value.trim(), p2 = $("secNew2").value.trim();
@@ -3495,8 +3608,8 @@ function renderSecurity(){
         var saltH = randB64(16), saltE = randB64(16);
         pinVerifier(p1, saltH).then(function(hash){
           return pinEncKey(p1, saltE).then(function(key){
-            SEC = { enabled:true, saltH:saltH, hash:hash, saltE:saltE, autoLockMin:SEC.autoLockMin };
-            saveSec(); unlockedKey = key; save(); /* re-encrypt with the new PIN */
+            SEC = { enabled:true, saltH:saltH, hash:hash, saltE:saltE, autoLockMin:SEC.autoLockMin, kdfIter:KDF_ITER };
+            saveSec(); unlockedKey = key; save(); purgePlainLeftovers(); /* re-encrypt with the new PIN */
             toast(t("pinChanged")); render();
           });
         }).catch(function(){ toast("Error", true); });
@@ -3505,8 +3618,8 @@ function renderSecurity(){
     $("secRemoveBtn").onclick = function(){
       verifyOld(function(){
         SEC = { enabled:false, autoLockMin:5 };
-        saveSec(); unlockedKey = null;
-        try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){} /* back to plain storage, data preserved */
+        saveSec(); unlockedKey = null; ENC_PENDING = null;
+        try{ var _pj = JSON.stringify(DB); localStorage.setItem(KEY, _pj); localStorage.setItem(KEY + "_mirror", _pj); }catch(e){} /* back to plain storage (mirror too, no stale ciphertext), data preserved */
         $("hdrLock").style.display = "none";
         toast(t("pinRemoved")); render();
       });
@@ -3892,8 +4005,8 @@ function sbEnsurePdf(){
 }
 function sbPrintBill(b){
   var _hb = hideBal; hideBal = false;
-  var rows = b.lines.map(function(l){ return "<tr><td>"+esc(l.name)+"</td><td>"+l.qty+"</td><td>"+esc(money(l.rate,b.currency))+"</td><td>"+esc(money(l.qty*l.rate,b.currency))+"</td></tr>"; }).join("");
-  $("sbPrintArea").innerHTML = "<h2>"+esc(DB.settings.shopName||"Smart Book")+"</h2><p>Bill #"+b.no+" · "+esc(b.date)+"<br>Customer: "+esc(b.customerName||"Walk-in")+"</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>"+rows+"</table><p>Subtotal: "+esc(money(b.subtotal,b.currency))+(num(b.discount)>0?"<br>Discount: -"+esc(money(b.discount,b.currency)):"")+"<br><b>Total: "+esc(money(b.total,b.currency))+"</b><br>Paid: "+esc(money(b.paid,b.currency))+" · Balance: "+esc(money(num(b.total)-num(b.paid),b.currency))+"</p><p>Thank you!</p>";
+  var rows = b.lines.map(function(l){ return "<tr><td>"+esc(l.name)+"</td><td>"+num(l.qty)+"</td><td>"+esc(money(l.rate,b.currency))+"</td><td>"+esc(money(l.qty*l.rate,b.currency))+"</td></tr>"; }).join("");
+  $("sbPrintArea").innerHTML = "<h2>"+esc(DB.settings.shopName||"Smart Book")+"</h2><p>Bill #"+esc(b.no)+" · "+esc(b.date)+"<br>Customer: "+esc(b.customerName||"Walk-in")+"</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>"+rows+"</table><p>Subtotal: "+esc(money(b.subtotal,b.currency))+(num(b.discount)>0?"<br>Discount: -"+esc(money(b.discount,b.currency)):"")+"<br><b>Total: "+esc(money(b.total,b.currency))+"</b><br>Paid: "+esc(money(b.paid,b.currency))+" · Balance: "+esc(money(num(b.total)-num(b.paid),b.currency))+"</p><p>Thank you!</p>";
   hideBal = _hb;
   toast(t("sbPdfPrint"));
   setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
@@ -3920,7 +4033,7 @@ function sharePDF(doc, filename){
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a"); a.href = url; a.download = filename; a.target = "_blank"; a.rel="noopener";
     document.body.appendChild(a); a.click();
-    setTimeout(function(){ window.open(url, "_blank"); }, 350);
+    setTimeout(function(){ window.open(url, "_blank", "noopener"); }, 350);
     setTimeout(function(){ document.body.removeChild(a); }, 1200);
   }
 }
@@ -3960,7 +4073,7 @@ function billPDF(b){
     _accs.forEach(function(a){
       var blockH = a.qr ? 40 : 14;
       if(y + blockH > 282){ doc.addPage(); y = 20; }
-      if(a.qr){
+      if(safeImgSrc(a.qr)){
         try{ doc.addImage(a.qr, a.qr.indexOf("data:image/jpeg")===0 ? "JPEG" : "PNG", 14, y, 34, 34); }catch(e){}
       }
       var _px = a.qr ? 54 : 14;
@@ -4046,7 +4159,7 @@ function buildBackupPayload(){
   if(SEC.enabled && unlockedKey){
     var iv = new Uint8Array(12); crypto.getRandomValues(iv);
     return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, unlockedKey, new TextEncoder().encode(plain)).then(function(ct){
-      return JSON.stringify({ __sb_enc_backup:1, v:1, saltH:SEC.saltH, hash:SEC.hash, saltE:SEC.saltE, iv:b64enc(iv.buffer), ct:b64enc(ct) }, null, 2);
+      return JSON.stringify({ __sb_enc_backup:1, v:2, kdfIter:kdfIterOf(SEC), saltH:SEC.saltH, hash:SEC.hash, saltE:SEC.saltE, iv:b64enc(iv.buffer), ct:b64enc(ct) }, null, 2);
     }).catch(function(){ throw new Error("backup-encrypt-failed"); });
   }
   return Promise.resolve(plain);
@@ -4141,11 +4254,16 @@ function renderBackupStatus(){
 /* ---- Backup restore (plain JSON + PIN-encrypted backup files) ---- */
 function applyRestoredDB(d, done){
   var colls = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements"];
-  if(!d || typeof d!=="object" || !d.settings || typeof d.settings!=="object" || colls.some(function(k){ return !Array.isArray(d[k]); })) { toast(t("importBad"), true); return; }
+  if(!d || typeof d!=="object" || !d.settings || typeof d.settings!=="object" || colls.some(function(k){ return !Array.isArray(d[k]) || d[k].length > 100000; })) { toast(t("importBad"), true); return; }
   var base = blankDB();
-  var merged = { settings: Object.assign({}, base.settings, d.settings), seq: Object.assign({}, base.seq, d.seq||{}), bin: Array.isArray(d.bin)?d.bin:[] };
+  function cleanObj(o){ var out = {}; Object.keys(o || {}).forEach(function(k){ if(k !== "__proto__" && k !== "constructor" && k !== "prototype") out[k] = o[k]; }); return out; }
+  var merged = { settings: Object.assign({}, base.settings, cleanObj(d.settings)), seq: Object.assign({}, base.seq, cleanObj(d.seq)), bin: Array.isArray(d.bin)?d.bin.slice(0,100000):[] };
+  if(["free","business","premium"].indexOf(merged.settings.plan) < 0) merged.settings.plan = "free";
+  if(merged.settings.planExpiry && !/^\d{4}-\d{2}-\d{2}$/.test(merged.settings.planExpiry)) merged.settings.planExpiry = "";
+  merged.settings.usedCodes = Array.isArray(merged.settings.usedCodes) ? merged.settings.usedCodes.filter(function(c){ return typeof c === "string"; }).slice(0, 500) : [];
   colls.forEach(function(k){ merged[k] = d[k].filter(function(o){ return o && typeof o==="object"; }); });
   if(merged.settings.lastBackupAt == null) merged.settings.lastBackupAt = 0;
+  ENC_PENDING = null;
   DB = merged;
   save(); toast(t("importOk"));
   if(done) done();
@@ -4160,25 +4278,29 @@ function openRestorePinSheet(env, done){
   $("rpCancel").onclick = closeSheet;
   $("rpGo").onclick = function(){
     var pin = $("rpPin").value.trim();
+    if(pinLockWaitSec() > 0){ toast("⏳ " + pinLockWaitSec() + "s intezaar karein / Too many wrong tries", true); return; }
     if(!/^\d{4,6}$/.test(pin)){ toast(t("pinShort"), true); return; }
-    pinVerifier(pin, env.saltH).then(function(h){
-      if(env.hash && h !== env.hash) throw new Error("wrong");
-      return pinEncKey(pin, env.saltE);
+    pinVerifier(pin, env.saltH, kdfIterOf(env)).then(function(h){
+      if(env.hash && !ctEq(h, env.hash)){ pinFailRegister(); throw new Error("wrong"); }
+      return pinEncKey(pin, env.saltE, kdfIterOf(env));
     }).then(function(key){
       return crypto.subtle.decrypt({ name:"AES-GCM", iv:new Uint8Array(b64dec(env.iv)) }, key, b64dec(env.ct)).then(function(pt){
         var d = JSON.parse(new TextDecoder().decode(pt));
         /* Keep the same PIN protection on this phone: same salts/verifier, data re-encrypted at rest. */
-        SEC = { enabled:true, saltH:env.saltH, hash:env.hash, saltE:env.saltE, autoLockMin:5 };
+        SEC = { enabled:true, saltH:env.saltH, hash:env.hash, saltE:env.saltE, autoLockMin:5, kdfIter:kdfIterOf(env) };
         saveSec(); unlockedKey = key; isLocked = false;
         $("lockScreen").classList.remove("open"); $("hdrLock").style.display = "";
+        setLockout({ fails:0, until:0 });
         closeSheet();
         applyRestoredDB(d, done);
+        maybeMigrateKdf(pin); /* legacy backup -> re-key to current KDF */
       });
     }).catch(function(){ toast(t("restoreWrong"), true); });
   };
 }
 function handleBackupFile(f, done){
   if(!f) return;
+  if(!sbFileOk(f, 20, /\.json$/i)){ toast(t("importBad"), true); return; }
   var rd = new FileReader();
   rd.onload = function(){
     try{
@@ -4322,7 +4444,7 @@ function parseImportBalance(v){
   if(!s2) return 0;
   var neg = /^\(.*\)$/.test(s2); if(neg) s2 = s2.replace(/[()]/g,"");
   var n = parseFloat(s2);
-  if(isNaN(n)) return null;
+  if(isNaN(n) || !isFinite(n) || Math.abs(n) > 1e12) return null;
   return Math.round((neg?-n:n)*100)/100;
 }
 function parseImportDate(v){
@@ -4405,7 +4527,8 @@ function impBuildRows(){
       }
       if(amt===null || amt<=0){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": raqam samajh nahi aayi"); continue; }
       var date = parseImportDate(cell(r,"date"));
-      if(!date){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": date samajh nahi aayi"); continue; }
+      var dparts = date ? date.split("-") : [], dchk = date ? new Date(+dparts[0], +dparts[1]-1, +dparts[2]) : null;
+      if(!date || +dparts[0] < 2000 || +dparts[0] > 2100 || dchk.getFullYear() !== +dparts[0] || dchk.getMonth() !== +dparts[1]-1 || dchk.getDate() !== +dparts[2]){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": date samajh nahi aayi"); continue; }
       rows.push({ name:name, phone:String(cell(r,"phone")||"").trim(), amount:amt, type:type, date:date, note:String(cell(r,"note")||"").trim() });
     }
   }
@@ -4500,7 +4623,7 @@ function renderImport(){
             return "<div class='listrow' style='align-items:flex-start'><div class='grow'>"+
               "<input class='f' data-phname='"+i+"' value='"+esc(r.name)+"' style='margin-bottom:6px' />"+
               "<input class='f' data-phphone='"+i+"' value='"+esc(r.phone||"")+"' placeholder='Phone' style='margin-bottom:0' /></div>"+
-              "<div style='width:118px'><input class='f' data-phbal='"+i+"' inputmode='decimal' value='"+r.balance+"' style='margin-bottom:6px;text-align:right' />"+
+              "<div style='width:118px'><input class='f' data-phbal='"+i+"' inputmode='decimal' value='"+num(r.balance)+"' style='margin-bottom:6px;text-align:right' />"+
               "<button class='btn ghost' data-phdel='"+i+"' type='button' style='width:100%;padding:6px'>🗑 "+t("impPhotoDel")+"</button></div></div>";
           }).join("")
         : d.fresh.slice(0,8).map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.name)+"</div><div class='sub'>"+esc(r.phone)+"</div></div><div class='bal'>"+money(r.balance)+"</div></div>"; }).join("")+
@@ -4548,6 +4671,7 @@ function renderImport(){
   $("impPhotoBtn").onclick = function(){ $("impPhotoFile").click(); };
   $("impPhotoFile").addEventListener("change", function(){
     var f = this.files && this.files[0]; this.value = "";
+    if(f && !sbFileOk(f, 15, /\.(png|jpe?g|webp|gif|bmp)$/i)){ toast(t("impPhotoFail"), true); return; }
     if(f) impLoadPhoto(f);
   });
   if(impFromPhoto && importRows){
@@ -4585,6 +4709,7 @@ function renderImport(){
   $("impFile").addEventListener("change", function(){
     var f = this.files && this.files[0]; this.value = "";
     if(!f) return;
+    if(!sbFileOk(f, 10, /\.(csv|txt|xlsx|xls)$/i)){ toast(t("importBad"), true); return; }
     if(/\.xlsx?$/i.test(f.name)) impLoadXlsx(f);
     else { var rd = new FileReader(); rd.onload = function(){ impLoadText(String(rd.result||"")); }; rd.readAsText(f); }
   });
@@ -4633,6 +4758,8 @@ function impLoadXlsx(file){
   toast(t("impXlsxLoading"));
   var sc = document.createElement("script");
   sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+  sc.integrity = "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw";
+  sc.crossOrigin = "anonymous";
   sc.onload = convert; sc.onerror = fail;
   document.head.appendChild(sc);
 }
@@ -4690,6 +4817,9 @@ function impLoadPhoto(file){
     impPhotoSetStatus(t("impPhotoReading")+" 0%");
     try{
       window.Tesseract.recognize(file, "eng", {
+        /* worker/core/lang are loaded by tesseract.js itself (importScripts/
+           fetch inside its blob worker) — no SRI hook exists for them; CSP
+           path-locks the hosts instead. Main script above IS SRI-pinned. */
         workerPath: "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/worker.min.js",
         corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0",
         langPath: "https://tessdata.projectnaptha.com/4.0.0",
@@ -4712,6 +4842,8 @@ function impLoadPhoto(file){
   impPhotoSetStatus(t("impPhotoReading"));
   var sc = document.createElement("script");
   sc.src = "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/tesseract.min.js";
+  sc.integrity = "sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa";
+  sc.crossOrigin = "anonymous";
   sc.onload = run; sc.onerror = fail;
   document.head.appendChild(sc);
 }
@@ -5761,14 +5893,14 @@ function aiLastBill(){
 }
 function aiPrintBill(b){
   if(!b){ aiSay(aiT("aiNoBillYet")); return; }
-  aiSay(aiTpl("aiBillPrintReady", { no: b.no }),
+  aiSay(aiTpl("aiBillPrintReady", { no: esc(b.no) }),
     { actions: [aiT("aiPrintBtn"), aiT("aiBillWaBtn")],
       actionHandlers: [function(){ billPDF(b); }, function(){ billWhatsApp(b); }] });
   try{ billPDF(b); }catch(e){ closeSheet(); go("bills"); }
 }
 function aiWhatsAppBill(b){
   if(!b){ aiSay(aiT("aiNoBillYet")); return; }
-  aiSay(aiTpl("aiBillWaReady", { no: b.no }),
+  aiSay(aiTpl("aiBillWaReady", { no: esc(b.no) }),
     { actions: [aiT("aiBillWaBtn"), aiT("aiPrintBtn")],
       actionHandlers: [function(){ billWhatsApp(b); }, function(){ billPDF(b); }] });
   try{ billWhatsApp(b); }catch(e){}
@@ -5886,7 +6018,7 @@ function aiBillCommand(cmd){
       aiLastCustomerId = c.id; aiLastBillId = bill.id;
       aiRefresh();
       var lineTxt = lines.map(function(l){
-        return "• "+esc(l.name)+" "+l.qty+" × "+money(l.rate, partyCur(c))+" = <b>"+money(l.total, partyCur(c))+"</b>";
+        return "• "+esc(l.name)+" "+num(l.qty)+" × "+money(l.rate, partyCur(c))+" = <b>"+money(l.total, partyCur(c))+"</b>";
       }).join("<br>");
       aiSay(aiT("aiDone")+" "+aiTpl("aiBillDone", { no: bill.no, name: esc(c.name), amt: money(finalTotal, partyCur(c)) })+
             "<br>"+lineTxt+(spokenNote ? "<br>"+spokenNote : "")+
@@ -5900,7 +6032,7 @@ function aiBillCommand(cmd){
     }
     var payWord = payMethod==="bank" ? aiT("aiPayBank") : (payMethod==="cash" ? aiT("aiPayCash") : aiT("aiPayCredit"));
     var lineRb = lines.map(function(l){
-      return "• "+esc(l.name)+" "+l.qty+" × "+money(l.rate, partyCur(c))+" = "+money(l.total, partyCur(c));
+      return "• "+esc(l.name)+" "+num(l.qty)+" × "+money(l.rate, partyCur(c))+" = "+money(l.total, partyCur(c));
     }).join("<br>");
     function confirmBill(deduct){
       aiConfirm(lineRb+"<br>"+aiTpl("aiBillTotalIs", { amt: money(finalTotal, partyCur(c)) })+"<br>"+
@@ -6746,6 +6878,7 @@ function sb2OpenScanner(onCode){
     pb.onclick = function(){ d.querySelector("#sb2ScanPhoto").click(); };
     d.querySelector("#sb2ScanPhoto").addEventListener("change", function(){
       var f = this.files && this.files[0]; if(!f) return;
+      if(!sbFileOk(f, 15, /\.(png|jpe?g|webp|gif|bmp)$/i)){ toast(t("sb2ScanNoCam"), true); return; }
       var det = new BarcodeDetector();
       var imgP = window.createImageBitmap ? createImageBitmap(f) : Promise.reject(new Error("no-bitmap"));
       imgP.then(function(bmp){ return det.detect(bmp); }).then(function(codes){
@@ -6940,7 +7073,7 @@ function sb2EditBill(b){
     var disc = num($("beDisc").value);
     var taxAmt = (sub-disc) * num(DB.settings.taxRate)/100;
     var total = sub - disc + taxAmt;
-    $("beTotals").innerHTML = "Subtotal: <b>" + money(sub,bc) + "</b> · " + t("discount") + ": <b>" + money(disc,bc) + "</b> · " + esc(DB.settings.taxName) + " (" + DB.settings.taxRate + "%): <b>" + money(taxAmt,bc) + "</b><br>" + t("total") + ": <b style='font-size:18px'>" + money(total,bc) + "</b>";
+    $("beTotals").innerHTML = "Subtotal: <b>" + money(sub,bc) + "</b> · " + t("discount") + ": <b>" + money(disc,bc) + "</b> · " + esc(DB.settings.taxName) + " (" + num(DB.settings.taxRate) + "%): <b>" + money(taxAmt,bc) + "</b><br>" + t("total") + ": <b style='font-size:18px'>" + money(total,bc) + "</b>";
     return { lines:lines, sub:sub, disc:disc, taxAmt:taxAmt, total:total };
   }
   function syncRate(){
@@ -7162,7 +7295,7 @@ function sb2Snapshot(reason){
   if(SEC.enabled && unlockedKey){
     var iv = new Uint8Array(12); crypto.getRandomValues(iv);
     return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, unlockedKey, new TextEncoder().encode(plain)).then(function(ct){
-      return store(JSON.stringify({ __sb_enc_backup:1, v:1, saltH:SEC.saltH, hash:SEC.hash, saltE:SEC.saltE, iv:b64enc(iv.buffer), ct:b64enc(ct) }), true);
+      return store(JSON.stringify({ __sb_enc_backup:1, v:2, kdfIter:kdfIterOf(SEC), saltH:SEC.saltH, hash:SEC.hash, saltE:SEC.saltE, iv:b64enc(iv.buffer), ct:b64enc(ct) }), true);
     }).catch(function(){ return false; });
   }
   return Promise.resolve(store(plain, false));
@@ -7172,15 +7305,16 @@ function sb2GetSnapshot(){
 }
 function sb2PwEncrypt(password, plain){
   var salt = randB64(16);
-  return pinEncKey(password, salt).then(function(key){
+  return pinEncKey(password, salt, KDF_ITER).then(function(key){
     var iv = new Uint8Array(12); crypto.getRandomValues(iv);
     return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, key, new TextEncoder().encode(plain)).then(function(ct){
-      return JSON.stringify({ __sb_enc_backup_pw:1, v:1, salt:salt, iv:b64enc(iv.buffer), ct:b64enc(ct), createdAt:Date.now() }, null, 2);
+      return JSON.stringify({ __sb_enc_backup_pw:1, v:2, kdfIter:KDF_ITER, salt:salt, iv:b64enc(iv.buffer), ct:b64enc(ct), createdAt:Date.now() }, null, 2);
     });
   });
 }
 function sb2PwDecrypt(password, env){
-  return pinEncKey(password, env.salt).then(function(key){
+  /* AES-GCM tag check: a wrong password is rejected, never silently accepted. */
+  return pinEncKey(password, env.salt, kdfIterOf(env)).then(function(key){
     return crypto.subtle.decrypt({ name:"AES-GCM", iv:new Uint8Array(b64dec(env.iv)) }, key, b64dec(env.ct));
   }).then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); });
 }
@@ -7243,6 +7377,7 @@ applyRestoredDB = function(d, done){
 var _sb2HandleBackupFile = handleBackupFile;
 handleBackupFile = function(f, done){
   if(!f) return;
+  if(!sbFileOk(f, 20, /\.json$/i)){ toast(t("importBad"), true); return; }
   var rd = new FileReader();
   rd.onload = function(){
     var d = null;
@@ -7253,9 +7388,12 @@ handleBackupFile = function(f, done){
         "<div class='btnrow'><button class='btn ghost' id='sb2PwCancel2' type='button'>" + t("cancel") + "</button><button class='btn' id='sb2PwGo2' type='button'>" + t("restoreGo") + "</button></div>");
       ov.querySelector("#sb2PwCancel2").onclick = sb2CloseOverlay;
       ov.querySelector("#sb2PwGo2").onclick = function(){
+        var pwWait = sbLockWait("smartbook_pwbk_lockout_v1");
+        if(pwWait > 0){ toast("⏳ " + pwWait + "s intezaar karein / Too many wrong passwords — wait " + pwWait + "s", true); return; }
         sb2PwDecrypt(ov.querySelector("#sb2PwIn").value, d).then(function(db){
+          sbLockReset("smartbook_pwbk_lockout_v1");
           sb2CloseOverlay(); applyRestoredDB(db, done);
-        }).catch(function(){ toast(t("sb2PwWrong"), true); });
+        }).catch(function(){ sbLockFail("smartbook_pwbk_lockout_v1", 30000, 300000); toast(t("sb2PwWrong"), true); });
       };
       return;
     }
@@ -7461,7 +7599,7 @@ window.sbInstallApp = function(){
 };
 
 /* ================= INIT ================= */
-try{ var _ref = new URLSearchParams(location.search).get("ref"); if(_ref && _ref !== DB.settings.referralCode && !DB.settings.referredBy){ DB.settings.referredBy = _ref.slice(0,30); save(); } }catch(e){}
+try{ var _ref = new URLSearchParams(location.search).get("ref"); if(_ref && /^[A-Za-z0-9-]{3,30}$/.test(_ref) && _ref !== DB.settings.referralCode && !DB.settings.referredBy){ DB.settings.referredBy = _ref; save(); } }catch(e){}
 requestPersist();
 if(SEC.enabled){
   /* Data on this device is encrypted — nothing renders until the PIN unlocks it. */

@@ -2,7 +2,7 @@
    App shell precached; pages network-first (fresh version when online,
    cache when offline); CDN libraries (jsPDF etc.) runtime-cached so PDF
    keeps working offline after first use. */
-var CACHE = "smartbook-v4";
+var CACHE = "smartbook-v5"; /* v5: drop any pre-SRI/opaque CDN copies */
 var CORE = ["./", "index.html", "manifest.json", "privacy-policy.html",
             "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", function(e){
@@ -26,19 +26,29 @@ self.addEventListener("fetch", function(e){
   if(e.request.method !== "GET") return;
   var url = new URL(e.request.url);
   var sameOrigin = url.origin === location.origin;
-  var cdnLib = url.hostname === "cdnjs.cloudflare.com" || url.hostname === "cdn.jsdelivr.net";
+  /* Only the exact pinned library paths the app loads — nothing else on
+     those CDNs is ever cached. */
+  var cdnLib = (url.hostname === "cdnjs.cloudflare.com" &&
+      /^\/ajax\/libs\/(jspdf\/2\.5\.1|xlsx\/0\.18\.5|tesseract\.js\/5\.0\.5)\//.test(url.pathname)) ||
+    (url.hostname === "cdn.jsdelivr.net" &&
+      url.pathname.indexOf("/npm/tesseract.js-core@v5.0.0/") === 0);
   if(!sameOrigin && !cdnLib) return; /* supabase/tessdata etc. go straight to network */
-  if(e.request.mode === "navigate"){
-    /* App shell: fresh when online, cached shell when offline (any route) */
+  if(e.request.mode === "navigate" && sameOrigin){
+    /* App shell: fresh when online, cached shell when offline. Only the
+       shell routes ("/" and index.html) may overwrite the cached shell —
+       e.g. privacy-policy.html must never replace it. */
+    var isShell = /\/(index\.html)?$/.test(url.pathname);
     e.respondWith(
       fetch(e.request).then(function(res){
-        if(res && res.ok){
+        if(res && res.ok && isShell){
           var copy = res.clone();
           caches.open(CACHE).then(function(c){ c.put("index.html", copy); });
         }
         return res;
       }).catch(function(){
-        return caches.match("index.html").then(function(m){ return m || caches.match("./"); });
+        return caches.match(e.request, { ignoreSearch:true }).then(function(m){
+          return m || caches.match("index.html").then(function(s2){ return s2 || caches.match("./"); });
+        });
       })
     );
     return;
@@ -49,7 +59,10 @@ self.addEventListener("fetch", function(e){
       caches.match(e.request).then(function(hit){
         if(hit) return hit;
         return fetch(e.request).then(function(res){
-          if(res && (res.ok || res.type === "opaque")){
+          /* Never cache opaque/error responses: SRI-pinned scripts are CORS
+             (anonymous), so a good copy is always res.ok. An opaque entry
+             could pin a broken/poisoned library forever (cache-first). */
+          if(res && res.ok){
             var copy = res.clone();
             caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
           }
