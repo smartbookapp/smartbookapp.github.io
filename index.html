@@ -8303,14 +8303,17 @@ renderStock = function(){
   var sum = $("stockSummary");
   if(sum && !$("sb2StockScan")){
     var b = document.createElement("button");
-    b.id = "sb2StockScan"; b.type = "button"; b.className = "btn ghost block"; b.style.marginBottom = "12px";
+    b.id = "sb2StockScan"; b.type = "button"; b.className = "btn block";
+    b.style.cssText = "margin:0 0 12px;padding:16px;font-size:17px;font-weight:700";
     b.textContent = t("sb2Scan");
     b.onclick = function(){ sb2OpenScanner(function(code){
       var it = sb2FindByBarcode(code);
       if(it){ curItem = it.id; go("item"); }
       else toast(t("sb2ScanNotFound") + code, true);
     }); };
-    sum.appendChild(b);
+    /* Sab se upar, search se bhi pehle — taake foran nazar aaye (Zabi Dec 13) */
+    var view = $("view-stock"), search = $("stockSearch");
+    if(view && search) view.insertBefore(b, search); else sum.appendChild(b);
   }
 };
 var _sb2RenderItem = renderItem;
@@ -8348,7 +8351,7 @@ openBillForm = function(){
   _sb2OpenBillForm();
   var add = $("blAddLine"); if(!add || $("blScan")) return;
   var b = document.createElement("button");
-  b.id = "blScan"; b.type = "button"; b.className = "btn ghost block"; b.style.marginBottom = "8px";
+  b.id = "blScan"; b.type = "button"; b.className = "btn block"; b.style.cssText = "margin-bottom:8px;padding:14px;font-size:16px;font-weight:700";
   b.textContent = t("sb2Scan");
   b.onclick = sb2ScanIntoBill;
   add.parentNode.insertBefore(b, add);
