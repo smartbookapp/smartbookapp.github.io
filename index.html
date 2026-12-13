@@ -8026,6 +8026,13 @@ function aiVoiceError(err){
   aiSay(esc(aiT(key)), { speak:false, actions:actions, actionHandlers:handlers });
 }
 function aiStartVoice(){
+  /* Gemini Live on hai to purana local mic bilkul na chale — warna
+     dono awazein takrati hain aur assistant doosri baatein karta hai. */
+  if(typeof gemState!=="undefined" && gemState.ws){
+    if(typeof gemSetStatus==="function")
+      gemSetStatus(gemState.status, "🎙️ Gemini Live chal raha hai — bas bolein, purana mic band hai.");
+    return;
+  }
   /* Second tap while listening = stop (also stops continuous session). */
   if(aiRec){ aiContSession = false; aiStopVoice(); aiSetState("IDLE"); return; }
   if(DB.settings.voiceContinuous) aiContSession = true;
@@ -8986,7 +8993,7 @@ function gemConfigured(){ return !!(gemTokenEndpoint() && sb2CloudToken()); }
 function gemOnline(){ return navigator.onLine !== false; }
 var gemState = { status:"idle", ws:null, stream:null, ctx:null, proc:null, src:null,
   playCtx:null, playQueue:[], playing:[], nextPlayAt:0, resumeHandle:"", lastError:"",
-  inText:"", outText:"", levelTimer:0, setupTimer:0, setupDone:false };
+  inText:"", outText:"", levelTimer:0, setupTimer:0, setupDone:false, lastVoiceAt:0, chunksSent:0, noAudioWarned:false, noAudioTimer:0 };
 function gemStatusText(){
   if(!gemOnline()) return "📴 Offline mode — Gemini Live band hai, local voice + likh kar kaam chalega. Nayi entries PENDING SYNC mark hongi.";
   if(!gemConfigured()) return "🎙️ Gemini Live ke liye pehle Google sign-in karein (Cloud / Google wala hissa) — phir Live chalega. Abhi local voice assistant chal raha hai.";
@@ -9006,7 +9013,22 @@ function gemSetStatus(s, detail){
   var rb = document.getElementById("gemReconnectBtn");
   if(rb) rb.style.display = (s==="error" || s==="offline") ? "" : "none";
   var dot = document.getElementById("gemMicDot");
-  if(dot) dot.textContent = (s==="live"||s==="speaking"||s==="thinking") ? "🔴 Mic ON" : "⚪ Mic OFF";
+  var liveOn = (s==="live"||s==="speaking"||s==="thinking"||s==="connecting");
+  if(dot) dot.textContent = liveOn
+    ? (s==="connecting" ? "🔴 Mic ON — connect ho raha hai, abhi na bolein…" : "🔴 Mic ON — ab bolein")
+    : "⚪ Mic OFF — pehle upar Start dabayein";
+  if(dot){ dot.style.fontSize = "15px"; dot.style.fontWeight = "900";
+    dot.style.color = liveOn ? "#f87171" : ""; }
+  /* While Gemini Live is on, the OLD local mic must not intercept:
+     hide it (and its controls) so there is only ONE mic on screen. */
+  ["aiMicBtn","aiContBtn","aiVoiceLang","aiVoicePick","aiSpeed","aiReplayBtn"].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.style.display = liveOn ? "none" : "";
+  });
+  var hint = document.getElementById("gemHint");
+  if(hint) hint.textContent = liveOn
+    ? "🎙️ Live chal raha hai — bas bolein. Neeche wala purana mic band kar diya hai taake confusion na ho."
+    : "1) Upar Start dabayein  2) 🔴 Mic ON dikhe to bolein. Neeche wala bara mic purana local assistant hai — Live ke liye wo NA dabayein.";
 }
 
 /* ---------- offline pending-sync queue (persistent, idempotent) ---------- */
@@ -9088,7 +9110,7 @@ function gemSystemInstruction(){
   return "You are Smart Book's professional male business assistant for a shopkeeper. " +
     "Speak naturally in the language the user uses: Urdu (clear Pakistani pronunciation), Pashto, or English, " +
     "and handle mixed Urdu/Pashto/English sentences. If the user speaks Pashto, reply in Pashto. " +
-    "Greet warmly (Assalamualaikum / Wa alaikum assalam), keep answers short and clear, medium speed, warm and confident, never robotic. " +
+    "Do NOT speak first and do NOT greet on your own — wait silently until the user speaks, then reply only to what the user actually said. If the user says Assalamualaikum, reply Wa alaikum assalam briefly and ask how you can help. Keep answers short and clear, medium speed, warm and confident, never robotic. " +
     "You help with bills/invoices, udhaar (credit), payments received, supplier payments, stock/inventory, purchases, expenses, customer balances and reports. " +
     "CRITICAL RULES: (1) Never invent customer names, prices, quantities, balances or results — every number must come from a tool result. " +
     "(2) Before ANY financial change (bill, payment, credit, expense, purchase, stock), first call the tool WITHOUT confirmed to get the read-back, speak the read-back to the user, and only after the user clearly says yes/haan call again with confirmed=true and the confirmation_id. " +
@@ -9362,8 +9384,30 @@ function gemStopPlayback(){
   gemState.playing.forEach(function(s){ try{ s.stop(); }catch(e){} });
   gemState.playing = []; gemState.nextPlayAt = 0;
 }
+function gemShowTranscript(){
+  var el = document.getElementById("gemTranscript");
+  if(!el) return;
+  var html = "";
+  if(gemState.inText.trim()) html += "🗣️ Aap ne kaha: " + esc(gemState.inText.trim());
+  if(gemState.outText.trim()) html += (html?"<br>":"") + "🤖 Assistant: " + esc(gemState.outText.trim());
+  el.innerHTML = html;
+  el.style.display = html ? "" : "none";
+}
+function gemArmNoAudioWatch(){
+  clearInterval(gemState.noAudioTimer);
+  gemState.lastVoiceAt = Date.now(); gemState.noAudioWarned = false; gemState.chunksSent = 0;
+  gemState.noAudioTimer = setInterval(function(){
+    if(!gemState.ws || !gemState.setupDone){ clearInterval(gemState.noAudioTimer); return; }
+    if(gemState.status==="speaking" || gemState.status==="thinking") return;
+    if(Date.now() - gemState.lastVoiceAt > 9000 && !gemState.noAudioWarned){
+      gemState.noAudioWarned = true;
+      gemSetStatus("live", "⚠️ Awaz nahi aa rahi — phone mic ke qareeb saaf bolein. Agar phir bhi na sune to Stop dabaa kar dobara Start karein aur mic permission Allow karein.");
+      aiSay("⚠️ <b>Mic se awaz nahi aa rahi.</b> Phone ko munh ke qareeb rakh kar saaf bolein — upar hari patti (mic level) hilni chahiye. Na hile to Stop → dobara Start karein.", { speak:false });
+    }
+  }, 2000);
+}
 function gemHandleMessage(msg){
-  if(msg.setupComplete){ gemState.setupDone = true; clearTimeout(gemState.setupTimer); gemSetStatus("live", "🟢 Gemini Live chal raha hai — boliye, Urdu, Pashto ya English."); return; }
+  if(msg.setupComplete){ gemState.setupDone = true; clearTimeout(gemState.setupTimer); gemState.inText=""; gemState.outText=""; gemShowTranscript(); gemArmNoAudioWatch(); gemSetStatus("live", "🟢 Gemini Live chal raha hai — ab bolein, Urdu, Pashto ya English. Jo aap bolein ge wo neeche likha bhi aayega."); return; }
   if(msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.newHandle)
     gemState.resumeHandle = msg.sessionResumptionUpdate.newHandle;
   if(msg.goAway){ gemSetStatus("connecting", "Session khatam honay wala hai — dobara connect kar raha hoon…");
@@ -9372,10 +9416,14 @@ function gemHandleMessage(msg){
   var sc = msg.serverContent;
   if(sc){
     if(sc.interrupted){ gemStopPlayback(); gemSetStatus("live", "🎙️ Sun raha hoon…"); }
-    if(sc.inputTranscription && sc.inputTranscription.text)
+    if(sc.inputTranscription && sc.inputTranscription.text){
       gemState.inText += sc.inputTranscription.text;
-    if(sc.outputTranscription && sc.outputTranscription.text)
+      gemShowTranscript();
+    }
+    if(sc.outputTranscription && sc.outputTranscription.text){
       gemState.outText += sc.outputTranscription.text;
+      gemShowTranscript();
+    }
     var parts = (sc.modelTurn && sc.modelTurn.parts) || [];
     parts.forEach(function(p){
       if(p.inlineData && p.inlineData.data) gemPlayPcm24(p.inlineData.data);
@@ -9385,6 +9433,7 @@ function gemHandleMessage(msg){
       if(gemState.inText.trim()) aiUserBubble("🎙️ " + gemState.inText.trim());
       if(gemState.outText.trim()) aiSay(esc(gemState.outText.trim()), { speak:false });
       gemState.inText = ""; gemState.outText = "";
+      gemState.lastVoiceAt = Date.now();
       gemSetStatus("live", "🎙️ Sun raha hoon — Urdu, Pashto ya English boliye…");
     }
   }
@@ -9451,7 +9500,14 @@ function gemStart(){
             for(var i=0;i<ch.length;i+=64){ var a = Math.abs(ch[i]); if(a>peak) peak=a; }
             var bar = document.getElementById("gemMicLevel");
             if(bar) bar.style.width = Math.min(100, Math.round(peak*160)) + "%";
+            if(peak > 0.02){ gemState.lastVoiceAt = Date.now(); gemState.noAudioWarned = false; }
             if(ws.readyState!==1 || !gemState.setupDone) return; /* docs: wait setupComplete */
+            /* Echo gate: while the assistant's own voice is playing on the
+               speaker, do not send mic audio — otherwise the model hears
+               itself and starts talking about other things. */
+            if(gemState.playing.length && gemState.playCtx &&
+               gemState.nextPlayAt > gemState.playCtx.currentTime + 0.05) return;
+            gemState.chunksSent++;
             var data = gemPcm16Base64(ch, ctx.sampleRate);
             ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:data, mimeType:"audio/pcm;rate=16000" } } }));
           };
@@ -9490,6 +9546,7 @@ function gemStart(){
   });
 }
 function gemCleanupAudio(){
+  clearInterval(gemState.noAudioTimer);
   try{ if(gemState.proc) gemState.proc.disconnect(); }catch(e){}
   try{ if(gemState.src) gemState.src.disconnect(); }catch(e){}
   try{ if(gemState.ctx) gemState.ctx.close(); }catch(e){}
@@ -9625,8 +9682,9 @@ function gemInjectUI(){
   var box = document.createElement("div");
   box.innerHTML =
     "<div class='aiStatus' id='gemStatus' style='font-size:12px'>" + esc(gemStatusText()) + "</div>" +
-    "<div class='aiStatus' style='font-size:11px;opacity:.85'>Gemini Live (male voice) — neeche wala mic purana local assistant hai</div>" +
-    "<div class='aiStatus' id='gemMicDot' style='font-size:11px'>⚪ Mic OFF</div>" +
+    "<div class='aiStatus' id='gemHint' style='font-size:12px;opacity:.95'>1) Upar Start dabayein  2) 🔴 Mic ON dikhe to bolein. Neeche wala bara mic purana local assistant hai — Live ke liye wo NA dabayein.</div>" +
+    "<div class='aiStatus' id='gemTranscript' style='font-size:13px;display:none;text-align:left;margin:4px 12px;padding:8px 10px;border:1px solid rgba(127,127,127,.35);border-radius:10px'></div>" +
+    "<div class='aiStatus' id='gemMicDot' style='font-size:15px;font-weight:900'>⚪ Mic OFF — pehle upar Start dabayein</div>" +
     "<div style='height:6px;background:rgba(127,127,127,.25);border-radius:3px;margin:2px 24px 6px;overflow:hidden'>" +
       "<div id='gemMicLevel' style='height:100%;width:0%;background:#22c55e;transition:width .1s'></div></div>" +
     "<div class='aiStatus' id='gemPending' style='font-size:11px;opacity:.8'>" +
