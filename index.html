@@ -305,6 +305,42 @@
   .seofoot tr:last-child td{border-bottom:0;font-weight:800;color:var(--ink)}
   .seofoot .amt{text-align:right;font-weight:700;white-space:nowrap}
   .seofoot a{color:var(--sky);font-weight:700}
+
+  /* ===== Professional dashboard (2026-12-13) ===== */
+  .topbar{ background:var(--sky); box-shadow:0 1px 6px rgba(3,105,161,.25); }
+  main{ max-width:1020px; }
+  .pro-hero{ background:var(--sky); color:#fff; border-radius:20px; padding:20px 18px; margin-bottom:12px; }
+  .pro-hero .lbl{ font-size:13px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; opacity:.88; }
+  .pro-hero .amt{ font-size:34px; font-weight:800; line-height:1.15; margin:4px 0 2px; word-break:break-word; }
+  .pro-hero .sub2{ font-size:12.5px; opacity:.85; font-weight:600; }
+  .pro-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  @media (min-width:700px){ .pro-grid{ grid-template-columns:repeat(4,1fr); } }
+  .pro-stat{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; min-width:0; }
+  .pro-stat .ic{ width:36px; height:36px; border-radius:11px; background:var(--sky-soft); color:var(--sky); display:flex; align-items:center; justify-content:center; margin-bottom:9px; }
+  .pro-stat .ic svg,.qa .ic svg,nav.bottom .ic svg{ width:20px; height:20px; }
+  .pro-stat .lbl{ font-size:12.5px; color:var(--muted); font-weight:700; }
+  .pro-stat .val{ font-size:19px; font-weight:800; margin-top:2px; word-break:break-word; }
+  .qa{ grid-template-columns:repeat(4,1fr); }
+  @media (min-width:700px){ .qa{ grid-template-columns:repeat(8,1fr); } }
+  .qa button{ border-radius:16px; padding:12px 4px; min-height:76px; }
+  .qa .ic{ width:38px; height:38px; border-radius:12px; background:var(--sky-soft); color:var(--sky); display:flex; align-items:center; justify-content:center; }
+  .qa button.primary .ic{ background:rgba(255,255,255,.2); color:#fff; }
+  .pro-sec-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 2px 10px; }
+  .pro-sec-head h2{ font-size:18px; margin:0; }
+  .pro-viewall{ background:none; border:0; color:var(--sky); font-weight:800; min-height:44px; padding:6px 4px; }
+  .txrow{ display:flex; align-items:center; gap:12px; padding:12px 2px; border-bottom:1px solid var(--line); }
+  .txrow:last-child{ border-bottom:0; }
+  .txrow .tic{ width:40px; height:40px; border-radius:12px; background:var(--sky-soft); color:var(--sky); display:flex; align-items:center; justify-content:center; flex:none; }
+  .txrow .tic svg{ width:19px; height:19px; }
+  .txrow .amt{ font-weight:800; text-align:right; white-space:nowrap; }
+  .txrow .amt small{ display:block; margin-top:3px; }
+  nav.bottom .ic{ display:flex; }
+  nav.bottom button.on{ color:var(--sky); }
+  .aiFab{ background:var(--sky); box-shadow:0 8px 22px rgba(3,105,161,.4); display:flex; align-items:center; justify-content:center; }
+  .aiFab svg{ width:27px; height:27px; }
+  .hidebal-row{ display:flex; justify-content:flex-end; margin:2px 0 4px; }
+  .hidebal-row button{ background:none; border:0; color:var(--muted); font-weight:700; font-size:13.5px; min-height:44px; }
+  @media (max-width:380px){ .pro-hero .amt{ font-size:28px; } .pro-stat .val{ font-size:17px; } }
 </style>
 </head>
 <body>
@@ -317,8 +353,8 @@
       <div class="shopsub" id="hdrSub">Shop Khata · Hisab Kitab</div>
     </div>
     <div style="display:flex;gap:6px">
-      <button class="iconbtn" id="eyeToggle" type="button" aria-label="Hide balances">👁</button>
-      <button class="iconbtn" id="hdrLock" type="button" aria-label="Lock now" style="display:none">🔒</button>
+      <button class="iconbtn" id="eyeToggle" type="button" aria-label="Hide balances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="iconbtn" id="hdrLock" type="button" aria-label="Lock now" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
       <button class="langbtn" id="langToggle" type="button">EN / اردو</button>
     </div>
   </div>
@@ -332,25 +368,23 @@
       <button data-range="week" type="button"></button>
       <button data-range="month" type="button"></button>
     </div>
-    <div class="grid2" id="dashStats"></div>
-    <button class="btn ghost block" id="dashHideBtn" type="button" style="margin-bottom:4px"></button>
-    <h2 class="sec" data-t="quick"></h2>
+    <div class="pro-hero" id="dashHero"></div>
+    <div class="pro-grid" id="dashStats"></div>
+    <div class="hidebal-row"><button id="dashHideBtn" type="button"></button></div>
+    <div class="pro-sec-head"><h2 data-t="quick"></h2></div>
     <div class="qa">
-      <button class="primary" id="qaAI" type="button"><span class="ic">🎙️</span><span data-t="aiAssistant"></span></button>
-      <button id="qaBill" type="button"><span class="ic">🧾</span><span data-t="newBill"></span></button>
-      <button id="qaUdhar" type="button"><span class="ic">📕</span><span data-t="udhaarDiya"></span></button>
-      <button id="qaPaisa" type="button"><span class="ic">💵</span><span data-t="paisaMila"></span></button>
-      <button id="qaPurchase" type="button"><span class="ic">📦</span><span data-t="purchase"></span></button>
-      <button id="qaExpense" type="button"><span class="ic">🧮</span><span data-t="expense"></span></button>
-      <button id="qaCustomer" type="button"><span class="ic">👤</span><span data-t="addCustomer"></span></button>
-      <button id="qaImport" type="button"><span class="ic">⬆️</span><span data-t="importCust"></span></button>
-      <button id="qaCalc" type="button"><span class="ic">🧮</span><span data-t="calculator"></span></button>
+      <button class="primary" id="qaAI" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></span><span data-t="qaVoice"></span></button>
+      <button id="qaBill" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span data-t="newBill"></span></button>
+      <button id="qaReceive" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg></span><span data-t="qaReceive"></span></button>
+      <button id="qaGive" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 21h16"/></svg></span><span data-t="qaGive"></span></button>
+      <button id="qaPurchase" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span><span data-t="purchase"></span></button>
+      <button id="qaExpense" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span><span data-t="expense"></span></button>
+      <button id="qaCustomer" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><span data-t="addCustomer"></span></button>
+      <button id="qaCalc" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg></span><span data-t="calculator"></span></button>
     </div>
-    <div id="dashAlerts"></div>
-    <h2 class="sec" data-t="recent"></h2>
+    <div id="dashAlerts" style="margin-top:14px"></div>
+    <div class="pro-sec-head"><h2 data-t="recent"></h2><button class="pro-viewall" id="dashViewAll" type="button" data-t="viewAll"></button></div>
     <div class="card" id="dashRecent"></div>
-    <div id="dashReferral"></div>
-    <div id="dashBackup"></div>
   </section>
 
   <!-- ============ KHATA (customers + suppliers) ============ -->
@@ -405,13 +439,21 @@
     <button class="btn block" id="billNew" type="button" style="margin-top:6px"></button>
   </section>
 
+  <!-- ============ REPORTS ============ -->
+  <section class="view" id="view-reports">
+    <div id="reportBody"></div>
+  </section>
+
   <!-- ============ MORE ============ -->
   <section class="view" id="view-more">
     <div id="moreMenu">
+      <button class="menuitem" id="moreKhata" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span data-t="navKhata"></span><span class="arr">›</span></button>
+      <button class="menuitem" id="moreDaybook" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span data-t="navDay"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="referral" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg></span><span data-t="referralMenu"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="purchases" type="button"><span class="ic">📦</span><span data-t="purchases"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="expenses" type="button"><span class="ic">🧮</span><span data-t="expenses"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="returns" type="button"><span class="ic">↩️</span><span data-t="returns"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="reports" type="button"><span class="ic">📊</span><span data-t="reports"></span><span class="arr">›</span></button>
+      <button class="menuitem" id="moreReports" type="button"><span class="ic">📊</span><span data-t="reports"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="collection" type="button"><span class="ic">💰</span><span data-t="collection"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="importcust" type="button"><span class="ic">⬆️</span><span data-t="importCust"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="profit" type="button"><span class="ic">📈</span><span data-t="profitDash"></span><span class="arr">›</span></button>
@@ -421,6 +463,11 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
+    </div>
+
+    <div class="subview" id="sub-referral" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="dashReferral" style="margin-top:12px"></div>
     </div>
 
     <div class="subview" id="sub-purchases" style="display:none">
@@ -441,10 +488,6 @@
       <button class="btn block" id="returnNew" type="button"></button>
     </div>
 
-    <div class="subview" id="sub-reports" style="display:none">
-      <button class="btn ghost subBack" type="button">←</button>
-      <div id="reportBody" style="margin-top:12px"></div>
-    </div>
 
     <div class="subview" id="sub-collection" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
@@ -557,12 +600,11 @@
 
 <nav class="bottom">
   <div class="in">
-    <button data-nav="dash" class="on" type="button"><span class="ic">🏠</span><span data-t="navHome"></span></button>
-    <button data-nav="khata" type="button"><span class="ic">📕</span><span data-t="navKhata"></span></button>
-    <button data-nav="daybook" type="button"><span class="ic">📅</span><span data-t="navDay"></span></button>
-    <button data-nav="stock" type="button"><span class="ic">📦</span><span data-t="navStock"></span></button>
-    <button data-nav="bills" type="button"><span class="ic">🧾</span><span data-t="navBills"></span></button>
-    <button data-nav="more" type="button"><span class="ic">☰</span><span data-t="navMore"></span></button>
+    <button data-nav="dash" class="on" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg></span><span data-t="navHome"></span></button>
+    <button data-nav="bills" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span data-t="navBills"></span></button>
+    <button data-nav="stock" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span><span data-t="navStock"></span></button>
+    <button data-nav="reports" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-9"/></svg></span><span data-t="navReports"></span></button>
+    <button data-nav="more" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span data-t="navMore"></span></button>
   </div>
 </nav>
 
@@ -579,7 +621,7 @@
   </div>
 </div>
 
-<button class="aiFab" id="aiFab" type="button" aria-label="Bol Kar Hisaab">🎙️</button>
+<button class="aiFab" id="aiFab" type="button" aria-label="Bol Kar Hisaab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></button>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast"></div>
@@ -2091,6 +2133,11 @@ var L = {
     "aiTryEnglish": "🎙️ جرّب بالإنجليزية", "aiTryAgain": "🔁 حاول مجددًا"
   }
 };
+/* Professional dashboard labels (all 4 UI languages) */
+Object.assign(L.ru,{navReports:"Reports",dashTotal:"Total Balance",dashTotalSub:"Cash + Bank + Lena hai − Dena hai",qaVoice:"Voice Billing",qaReceive:"Paisa Lena",qaGive:"Paisa Dena",viewAll:"Sab Dekhein",dSales:"Bikri (Sales)",dPurchases:"Purchases",dExpenses:"Kharchay",dProfit:"Net Profit",txSale:"Sale Bill",txPurchase:"Purchase",txExpense:"Kharcha",txReceived:"Paisa Mila",txGiven:"Paisa Diya",txCredit:"Udhaar",txReturn:"Wapsi (Return)",stPaid:"Paid",stPart:"Part Paid",stUnpaid:"Unpaid",stCredit:"Udhaar",referralMenu:"Referral / Rewards"});
+Object.assign(L.en,{navReports:"Reports",dashTotal:"Total Balance",dashTotalSub:"Cash + Bank + Receivables − Payables",qaVoice:"Voice Billing",qaReceive:"Receive Payment",qaGive:"Give Payment",viewAll:"View All",dSales:"Sales",dPurchases:"Purchases",dExpenses:"Expenses",dProfit:"Net Profit",txSale:"Sale Bill",txPurchase:"Purchase",txExpense:"Expense",txReceived:"Payment Received",txGiven:"Payment Given",txCredit:"Credit",txReturn:"Return",stPaid:"Paid",stPart:"Part Paid",stUnpaid:"Unpaid",stCredit:"Credit",referralMenu:"Referral / Rewards"});
+Object.assign(L.ur,{navReports:"رپورٹس",dashTotal:"کل بیلنس",dashTotalSub:"نقد + بینک + لینا ہے − دینا ہے",qaVoice:"آواز سے بل",qaReceive:"پیسے لینا",qaGive:"پیسے دینا",viewAll:"سب دیکھیں",dSales:"بکری",dPurchases:"خریداری",dExpenses:"اخراجات",dProfit:"خالص منافع",txSale:"سیل بل",txPurchase:"خریداری",txExpense:"خرچہ",txReceived:"پیسے ملے",txGiven:"پیسے دیے",txCredit:"ادھار",txReturn:"واپسی",stPaid:"ادا شدہ",stPart:"جزوی ادا",stUnpaid:"باقی",stCredit:"ادھار",referralMenu:"ریفرل / انعام"});
+Object.assign(L.ar,{navReports:"التقارير",dashTotal:"الرصيد الإجمالي",dashTotalSub:"نقد + بنك + مستحقات − ديون",qaVoice:"فوترة صوتية",qaReceive:"استلام دفعة",qaGive:"دفع مبلغ",viewAll:"عرض الكل",dSales:"المبيعات",dPurchases:"المشتريات",dExpenses:"المصاريف",dProfit:"صافي الربح",txSale:"فاتورة بيع",txPurchase:"شراء",txExpense:"مصروف",txReceived:"دفعة مستلمة",txGiven:"دفعة مدفوعة",txCredit:"دين",txReturn:"مرتجع",stPaid:"مدفوع",stPart:"مدفوع جزئيًا",stUnpaid:"غير مدفوع",stCredit:"دين",referralMenu:"الإحالة / المكافآت"});
 function t(k){ var lang = DB.settings.lang || "ru"; return (L[lang] && L[lang][k]) || L.ru[k] || k; }
 function isEn(){ return DB.settings.lang === "en"; }
 
@@ -2768,6 +2815,9 @@ document.querySelectorAll("#moreMenu .menuitem").forEach(function(b){
   b.addEventListener("click", function(){ showSub(b.getAttribute("data-go")); });
 });
 document.querySelectorAll(".subBack").forEach(function(b){ b.addEventListener("click", function(){ showSub(null); }); });
+if($("moreKhata")) $("moreKhata").addEventListener("click", function(){ go("khata"); });
+if($("moreDaybook")) $("moreDaybook").addEventListener("click", function(){ go("daybook"); });
+if($("moreReports")) $("moreReports").addEventListener("click", function(){ go("reports"); });
 document.querySelectorAll(".subBack,#partyBack,#itemBack").forEach(function(b){ if(!b.getAttribute("aria-label")) b.setAttribute("aria-label","Back"); });
 
 /* ================= RENDER ROOT ================= */
@@ -2779,6 +2829,7 @@ function render(){
   if(currentView==="daybook") renderDaybook();
   if(currentView==="stock") renderStock();
   if(currentView==="bills") renderBills();
+  if(currentView==="reports") renderReports();
   if(currentView==="more"){ renderMore(); }
 }
 
@@ -2920,63 +2971,75 @@ function lastActivityDays(c){
   var d = new Date(last+"T00:00:00"), now = new Date(); now.setHours(0,0,0,0);
   return Math.max(0, Math.floor((now-d)/86400000));
 }
+var PRO_ICONS={"sales": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v18h18\"/><path d=\"m7 14 4-4 3 3 5-6\"/></svg>", "cart": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"21\" r=\"1\"/><circle cx=\"20\" cy=\"21\" r=\"1\"/><path d=\"M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6\"/></svg>", "exp": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/></svg>", "profit": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2v20\"/><path d=\"M17 6.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 4 0 5.5 10 3 10 8 0 2.4-2.2 4-5 4-2.6 0-4.5-1-5.3-2.6\"/></svg>", "cash": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><path d=\"M2 10h20\"/></svg>", "bank": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7\"/><path d=\"m12 3 9 5H3Z\"/></svg>", "recv": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M4 21h16\"/></svg>", "paya": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 15V3\"/><path d=\"m7 8 5-5 5 5\"/><path d=\"M4 21h16\"/></svg>", "bill": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M8 7h8M8 11h8\"/></svg>", "ret": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 0 12h-3\"/></svg>"};
+function proRecentTx(){
+  var tx=[];
+  function when(date,ts){ var w=date||""; if(ts){ try{ w += " · " + new Date(ts).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }catch(e){} } return w; }
+  function stBadge(st){ return st==="paid" ? "<span class='badge b-paid'>"+t("stPaid")+"</span>" : st==="part" ? "<span class='badge b-part'>"+t("stPart")+"</span>" : st==="credit" ? "<span class='badge b-part'>"+t("stCredit")+"</span>" : "<span class='badge b-unpaid'>"+t("stUnpaid")+"</span>"; }
+  DB.bills.forEach(function(b){ tx.push({name:b.customerName||t("walkin"), type:t("txSale")+" #"+b.no, amount:money(b.total,b.currency), sign:1, when:when(b.date,b.ts), date:b.date||"", ts:b.ts||0, badge:stBadge(billStatus(b)), icon:PRO_ICONS.bill}); });
+  DB.purchases.forEach(function(x){ var st=num(x.paid)>=num(x.total)?"paid":(num(x.paid)>0?"part":"unpaid"); tx.push({name:x.supplierName||"—", type:t("txPurchase")+" #"+x.no, amount:money(x.total,x.currency), sign:-1, when:when(x.date,x.ts), date:x.date||"", ts:x.ts||0, badge:stBadge(st), icon:PRO_ICONS.cart}); });
+  DB.expenses.forEach(function(x){ tx.push({name:x.category||"—", type:t("txExpense")+(x.note?" — "+x.note:""), amount:money(x.amount), sign:-1, when:when(x.date,x.ts), date:x.date||"", ts:x.ts||0, badge:stBadge("paid"), icon:PRO_ICONS.exp}); });
+  DB.entries.forEach(function(e){
+    var nm=partyName(e.partyType,e.partyId);
+    if(e.type==="payment") tx.push({name:nm, type:e.partyType==="supplier"?t("txGiven"):t("txReceived"), amount:money(e.amount,e.currency), sign:e.partyType==="supplier"?-1:1, when:when(e.date,e.ts), date:e.date||"", ts:e.ts||0, badge:stBadge("paid"), icon:e.partyType==="supplier"?PRO_ICONS.paya:PRO_ICONS.recv});
+    else if(e.type==="udhaar") tx.push({name:nm, type:t("txCredit"), amount:money(e.amount,e.currency), sign:e.partyType==="supplier"?1:-1, when:when(e.date,e.ts), date:e.date||"", ts:e.ts||0, badge:stBadge("credit"), icon:PRO_ICONS.bill});
+    else if(e.type==="sale"||e.type==="income") tx.push({name:e.note||t("txSale"), type:t("txSale"), amount:money(e.amount), sign:1, when:when(e.date,e.ts), date:e.date||"", ts:e.ts||0, badge:stBadge("paid"), icon:PRO_ICONS.sales});
+  });
+  DB.returns.forEach(function(r){ tx.push({name:r.partyName||"—", type:t("txReturn"), amount:money(r.amount,r.currency), sign:r.kind==="sale"?-1:1, when:when(r.date,r.ts), date:r.date||"", ts:r.ts||0, badge:stBadge(num(r.refund)>0?"paid":"credit"), icon:PRO_ICONS.ret}); });
+  tx.sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || (b.ts-a.ts); });
+  return tx;
+}
 function renderDash(){
-  renderReferral();
   var P = periodTotals(dashRange), cb = cashBank();
   var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s + ((b>0 && (partyCur(c)===shopCur() || num(c.rate)>0))?b*partyRate(c):0); },0);
   var paya = DB.suppliers.reduce(function(s,x){ var b=supplierBalance(x); return s + ((b>0 && (partyCur(x)===shopCur() || num(x.rate)>0))?b*partyRate(x):0); },0);
+  var profit = P.sales - P.cogs - P.exp + (P.inc||0);
+  var totalBal = cb.cash + cb.bank + recv - paya;
+  $("dashHero").innerHTML = "<div class='lbl'>"+esc(t("dashTotal"))+"</div><div class='amt'>"+esc(money(totalBal))+"</div><div class='sub2'>"+esc(t("dashTotalSub"))+"</div>";
   var stats = [
-    [t("tSales"), money(P.sales), "sky"], [t("tPurchases"), money(P.pur), ""],
-    [t("tExpenses"), money(P.exp), "red"], [t("netProfit"), money(P.sales - P.cogs - P.exp + (P.inc||0)), (P.sales-P.cogs-P.exp+(P.inc||0))>=0?"green":"red"],
-    [t("tReceived"), money(P.rec), "green"], [t("tPaid"), money(P.paid), "amber"],
-    [t("receivables"), money(recv), "green"], [t("payables"), money(paya), "amber"],
-    [t("cashHand"), money(cb.cash), "sky"], [t("bankBal"), money(cb.bank), "sky"]
+    [t("dSales"), money(P.sales), "sky", PRO_ICONS.sales], [t("dPurchases"), money(P.pur), "", PRO_ICONS.cart],
+    [t("dExpenses"), money(P.exp), "red", PRO_ICONS.exp], [t("dProfit"), money(profit), profit>=0?"green":"red", PRO_ICONS.profit],
+    [t("cashHand"), money(cb.cash), "sky", PRO_ICONS.cash], [t("bankBal"), money(cb.bank), "sky", PRO_ICONS.bank],
+    [t("receivables"), money(recv), "green", PRO_ICONS.recv], [t("payables"), money(paya), "amber", PRO_ICONS.paya]
   ];
-  $("dashStats").innerHTML = stats.map(function(s){ return "<div class='stat'><div class='lbl'>"+esc(s[0])+"</div><div class='val "+s[2]+"'>"+esc(s[1])+"</div></div>"; }).join("");
+  $("dashStats").innerHTML = stats.map(function(x){ return "<div class='pro-stat'><div class='ic'>"+x[3]+"</div><div class='lbl'>"+esc(x[0])+"</div><div class='val "+x[2]+"'>"+esc(x[1])+"</div></div>"; }).join("");
   var low = DB.items.filter(function(it){ return num(it.minLevel)>0 && itemQty(it) <= num(it.minLevel); });
   var soon = new Date(); soon.setDate(soon.getDate()+30);
   var expSoon = DB.items.filter(function(it){ return it.expiry && new Date(it.expiry+"T00:00:00") <= soon; });
   var alerts = planWarnHtml("customers") + planWarnHtml("items");
-  /* Backup card lives at the very bottom of Home, below Recent Transactions + referral (Zabi's order) */
-  $("dashBackup").innerHTML = (typeof backupBannerVisible === "function" && backupBannerVisible())
-    ? "<div class='card' style='border:2px solid var(--amber)'><div class='nm'>"+t("dpBackupDueTitle")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpBackupDueTxt")+"<br/>"+t("dpLastBackup")+": <b>"+esc(fmtBackupDate())+"</b></div><div class='btnrow'><button class='btn' id='dashBkBtn' type='button'>"+t("dpDownload")+"</button><button class='btn ghost' id='dashBkShare' type='button'>"+t("dpShare")+"</button></div><button class='btn ghost block' id='dashBkLater' type='button' style='margin-top:8px'>"+t("dpLater")+t("snoozeSuffix")+"</button></div>"
-    : "";
   if(typeof installBannerVisible === "function" && installBannerVisible()){
     alerts += "<div class='card'><div class='nm'>"+t("dpInstallTitleTxt")+"</div><div class='sub' style='margin:4px 0 10px'>"+t("dpInstallWhy")+"</div><div class='btnrow'><button class='btn' id='dashInstBtn' type='button'>"+t("dpInstallBtn")+"</button><button class='btn ghost' id='dashInstLater' type='button'>"+t("dpLater")+"</button></div></div>";
   }
   if(low.length) alerts += "<div class='card'><div class='nm'>"+t("lowStock")+"</div>"+ low.map(function(it){ return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(it.name)+"</div></div><span class='badge b-low'>"+itemQty(it)+" "+t("qty")+"</span></div>"; }).join("") +"</div>";
-  if(expSoon.length) alerts += "<div class='card'><div class='nm'>📅 "+t("expirySoon")+"</div>"+ expSoon.map(function(it){ return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(it.name)+"</div><div class='sub'>"+esc(it.expiry)+"</div></div></div>"; }).join("") +"</div>";
+  if(expSoon.length) alerts += "<div class='card'><div class='nm'>"+t("expirySoon")+"</div>"+ expSoon.map(function(it){ return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(it.name)+"</div><div class='sub'>"+esc(it.expiry)+"</div></div></div>"; }).join("") +"</div>";
   var aging = DB.customers.map(function(c){ return { c:c, bal:customerBalance(c), days:lastActivityDays(c) }; })
     .filter(function(x){ return x.bal>0 && x.days>=7; })
     .sort(function(a,b){ return b.days-a.days; });
   if(aging.length){
-    alerts += "<div class='card' style='border:2px solid var(--amber)'><div class='nm'>"+t("agingTitle")+": <span style='color:var(--green)'>"+money(recv)+"</span></div>"+
+    alerts += "<div class='card' style='border:1.5px solid var(--amber)'><div class='nm'>"+t("agingTitle")+": <span style='color:var(--green)'>"+money(recv)+"</span></div>"+
       aging.slice(0,10).map(function(x){
         return "<div class='listrow' data-aging='"+esc(x.c.id)+"' role='button'><div class='grow'><div class='nm'>"+esc(x.c.name)+"</div><div class='sub'><span class='badge "+(x.days>=30?"b-unpaid":"b-part")+"'>"+x.days+" "+t("daysOld")+"</span></div></div><div class='bal' style='color:var(--green)'>"+money(x.bal, partyCur(x.c))+"<small>"+t("remindBtn")+"</small></div></div>";
       }).join("")+"</div>";
-  } else if(recv>0) alerts += "<div class='card'><div class='nm'>⏰ "+t("overdue")+": <span style='color:var(--green)'>"+money(recv)+"</span></div></div>";
+  } else if(recv>0) alerts += "<div class='card'><div class='nm'>"+t("overdue")+": <span style='color:var(--green)'>"+money(recv)+"</span></div></div>";
   $("dashAlerts").innerHTML = alerts;
   $("dashAlerts").querySelectorAll("[data-aging]").forEach(function(row){
     row.addEventListener("click", function(){ openParty(row.getAttribute("data-aging"), "customer"); });
   });
-  var _bk=$("dashBkBtn"); if(_bk) _bk.onclick = function(){ doExportBackup(); };
-  var _bks=$("dashBkShare"); if(_bks) _bks.onclick = function(){ doShareBackup(); };
-  var _bkl=$("dashBkLater"); if(_bkl) _bkl.onclick = function(){ dpSet(DP_BK_SNOOZE, Date.now()+7*86400000); renderDash(); };
   var _ib=$("dashInstBtn"); if(_ib) _ib.onclick = function(){ openInstallHelp(); };
   var _il=$("dashInstLater"); if(_il) _il.onclick = function(){ dpSet(DP_INST_DISMISS, Date.now()+14*86400000); renderDash(); };
-  var tx = allTransactions().slice(0,8);
+  var tx = proRecentTx().slice(0,8);
   $("dashRecent").innerHTML = tx.length ? tx.map(function(x){
-    return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(x.label)+"</div><div class='sub'>"+esc(x.date)+"</div></div><div class='bal' style='color:"+(x.amount<0?"var(--red)":"var(--green)")+"'>"+money(x.amount)+"</div></div>";
-  }).join("") : "<div class='empty'><div class='big'>📭</div>"+t("noneYet")+"</div>";
+    return "<div class='txrow'><div class='tic'>"+x.icon+"</div><div class='grow'><div class='nm'>"+esc(x.name)+"</div><div class='sub'>"+esc(x.type)+" · "+esc(x.when)+"</div></div><div class='amt' style='color:"+(x.sign<0?"var(--red)":"var(--green)")+"'>"+(x.sign<0?"− ":"")+esc(x.amount)+"<small>"+x.badge+"</small></div></div>";
+  }).join("") : "<div class='empty'>"+t("noneYet")+"</div>";
 }
 $("qaBill").addEventListener("click", function(){ go("bills"); openBillForm(); });
-$("qaUdhar").addEventListener("click", function(){ openMoneyForm("udhaar"); });
-$("qaPaisa").addEventListener("click", function(){ openMoneyForm("payment"); });
+$("qaReceive").addEventListener("click", function(){ openMoneyForm("payment", null, "customer"); });
+$("qaGive").addEventListener("click", function(){ openMoneyForm("payment", null, "supplier"); });
 $("qaPurchase").addEventListener("click", function(){ go("more"); showSub("purchases"); openPurchaseForm(); });
 $("qaExpense").addEventListener("click", function(){ go("more"); showSub("expenses"); openExpenseForm(); });
 $("qaCustomer").addEventListener("click", function(){ go("khata"); openPartyForm("customer", null); });
-$("qaImport").addEventListener("click", function(){ go("more"); showSub("importcust"); });
 $("qaCalc").addEventListener("click", function(){ go("more"); showSub("calc"); });
+$("dashViewAll").addEventListener("click", function(){ go("daybook"); });
 
 /* ================= KHATA ================= */
 document.querySelectorAll("#khataSeg button").forEach(function(b){
@@ -3091,10 +3154,12 @@ function renderParty(){
 }
 
 /* ---- Money form (udhaar / payment) used by quick actions, day book, party page ---- */
-function openMoneyForm(kind, preset){
+function openMoneyForm(kind, preset, partyFilter){
   var parties = DB.customers.concat(DB.suppliers.map(function(s){ var c={}; for(var k in s)c[k]=s[k]; c._sup=true; return c; }));
+  if(partyFilter==="customer") parties = parties.filter(function(p){ return !p._sup; });
+  if(partyFilter==="supplier") parties = parties.filter(function(p){ return p._sup; });
   openSheet(
-    "<h3>"+(kind==="udhaar"?t("udhaarDiya"):t("paisaMila"))+"</h3>"+
+    "<h3>"+(kind==="udhaar"?t("udhaarDiya"):(partyFilter==="supplier"?t("qaGive"):partyFilter==="customer"?t("qaReceive"):t("paisaMila")))+"</h3>"+
     "<label class='fl'>"+t("partyPick")+"</label><select class='f' id='mfParty'>"+
       parties.map(function(p){ var ty = p._sup?"supplier":"customer"; var sel = preset && preset.id===p.id && preset.type===ty ? " selected":""; return "<option value='"+ty+":"+esc(p.id)+"'"+sel+">"+esc(p.name)+(p._sup?" (Supplier)":"")+"</option>"; }).join("")+
     "</select>"+
@@ -4364,8 +4429,8 @@ function renderSecurity(){
 /* ================= MORE RENDER ================= */
 function renderMore(){
   var vis = document.querySelector(".subview:not([style*='none'])");
+  renderReferral();
   renderPurchases(); renderExpenses(); renderReturns();
-  if($("sub-reports").style.display!=="none") renderReports();
   if($("sub-plans").style.display!=="none") renderPlans();
   if($("sub-backup").style.display!=="none") renderBackupStatus();
   if($("sub-settings").style.display!=="none") renderSettings();
