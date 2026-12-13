@@ -21,7 +21,7 @@
 <meta property="og:type" content="website" />
 <meta name="theme-color" content="#0284c7" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/ https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/; worker-src 'self' blob: https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/ https://tessdata.projectnaptha.com https://*.supabase.co wss://*.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/ https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/; worker-src 'self' blob: https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/ https://tessdata.projectnaptha.com https://*.supabase.co wss://*.supabase.co wss://generativelanguage.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <script>
 /* Clickjacking guard: frame-ancestors is ignored in a <meta> CSP, so bust out
    of frames in JS. Never bust the installed app: PWA standalone / iOS
@@ -8964,17 +8964,18 @@ window.SB2 = { normCode:sb2NormCode, validCode:sb2ValidCode, findByBarcode:sb2Fi
    offline, the existing local voice assistant + text input run and the
    UI says so plainly. Nothing is faked. */
 var GEMINI_CFG = {
-  model: "gemini-3.8-live",           /* configurable; gemini-4-live also offered */
-  models: ["gemini-3.8-live", "gemini-4-live"],
+  model: "gemini-4-live",             /* docs default; 3.8 realtime-audio regression reported */
+  models: ["gemini-4-live", "gemini-3.8-live"],
   voice: "Orus",                       /* male; Charon / Alnilam selectable */
   voices: ["Orus", "Charon", "Alnilam"],
   languageCode: "ur",
-  wsBase: "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
+  wsBase: "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained" /* ephemeral token REQUIRES Constrained (official docs); plain endpoint fails 1008 */
 };
 function gemSettings(){
   if(!DB.settings.gemini || typeof DB.settings.gemini!=="object") DB.settings.gemini = {};
   var g = DB.settings.gemini;
   if(GEMINI_CFG.models.indexOf(g.model)<0) g.model = GEMINI_CFG.model;
+  if(g.model==="gemini-3.8-live" && !g.modelChosen){ g.model = GEMINI_CFG.model; }
   if(GEMINI_CFG.voices.indexOf(g.voice)<0) g.voice = GEMINI_CFG.voice;
   return g;
 }
@@ -8985,7 +8986,7 @@ function gemConfigured(){ return !!(gemTokenEndpoint() && sb2CloudToken()); }
 function gemOnline(){ return navigator.onLine !== false; }
 var gemState = { status:"idle", ws:null, stream:null, ctx:null, proc:null, src:null,
   playCtx:null, playQueue:[], playing:[], nextPlayAt:0, resumeHandle:"", lastError:"",
-  inText:"", outText:"", levelTimer:0, setupTimer:0 };
+  inText:"", outText:"", levelTimer:0, setupTimer:0, setupDone:false };
 function gemStatusText(){
   if(!gemOnline()) return "📴 Offline mode — Gemini Live band hai, local voice + likh kar kaam chalega. Nayi entries PENDING SYNC mark hongi.";
   if(!gemConfigured()) return "🎙️ Gemini Live ke liye pehle Google sign-in karein (Cloud / Google wala hissa) — phir Live chalega. Abhi local voice assistant chal raha hai.";
@@ -9362,7 +9363,7 @@ function gemStopPlayback(){
   gemState.playing = []; gemState.nextPlayAt = 0;
 }
 function gemHandleMessage(msg){
-  if(msg.setupComplete){ clearTimeout(gemState.setupTimer); gemSetStatus("live", "🟢 Gemini Live chal raha hai — boliye, Urdu, Pashto ya English."); return; }
+  if(msg.setupComplete){ gemState.setupDone = true; clearTimeout(gemState.setupTimer); gemSetStatus("live", "🟢 Gemini Live chal raha hai — boliye, Urdu, Pashto ya English."); return; }
   if(msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.newHandle)
     gemState.resumeHandle = msg.sessionResumptionUpdate.newHandle;
   if(msg.goAway){ gemSetStatus("connecting", "Session khatam honay wala hai — dobara connect kar raha hoon…");
@@ -9436,7 +9437,7 @@ function gemStart(){
     if(!token){ stream.getTracks().forEach(function(t){ t.stop(); }); throw new Error("token missing"); }
     return (function(stream){
         var ws = new WebSocket(GEMINI_CFG.wsBase + "?access_token=" + encodeURIComponent(token));
-        gemState.ws = ws; gemState.stream = stream;
+        gemState.setupDone = false; gemState.ws = ws; gemState.stream = stream;
         ws.onopen = function(){
           ws.send(JSON.stringify(gemSetupMessage()));
           var AC = window.AudioContext || window.webkitAudioContext;
@@ -9450,7 +9451,7 @@ function gemStart(){
             for(var i=0;i<ch.length;i+=64){ var a = Math.abs(ch[i]); if(a>peak) peak=a; }
             var bar = document.getElementById("gemMicLevel");
             if(bar) bar.style.width = Math.min(100, Math.round(peak*160)) + "%";
-            if(ws.readyState!==1) return;
+            if(ws.readyState!==1 || !gemState.setupDone) return; /* docs: wait setupComplete */
             var data = gemPcm16Base64(ch, ctx.sampleRate);
             ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:data, mimeType:"audio/pcm;rate=16000" } } }));
           };
@@ -9576,20 +9577,18 @@ function gemSelfTest(){
       speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName:g.voice } } } },
     sessionResumption:{} } };
   var variants = [
-    { name:"full-setup v1beta", url:GEMINI_CFG.wsBase, setup:null },
-    { name:"minimal-setup v1beta", url:GEMINI_CFG.wsBase, setup:minimal },
-    { name:"minimal constrained v1beta",
-      url:GEMINI_CFG.wsBase.replace("BidiGenerateContent","BidiGenerateContentConstrained"), setup:minimal },
-    { name:"gemini-4-live minimal v1beta", url:GEMINI_CFG.wsBase, model:"gemini-4-live",
+    { name:"full-setup constrained", url:GEMINI_CFG.wsBase, setup:null },
+    { name:"minimal-setup constrained", url:GEMINI_CFG.wsBase, setup:minimal },
+    { name:"minimal constrained repeat",
+      url:GEMINI_CFG.wsBase, setup:minimal },
+    { name:"gemini-4-live minimal constrained", url:GEMINI_CFG.wsBase, model:"gemini-4-live",
       setup:{ setup:{ model:"models/gemini-4-live",
         generationConfig:{ responseModalities:["AUDIO"],
           speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName:g.voice } } } },
         sessionResumption:{} } } },
-    { name:"unlocked-token full v1beta", url:GEMINI_CFG.wsBase, setup:null, unlock:true }
+    { name:"unlocked-token full constrained", url:GEMINI_CFG.wsBase, setup:null, unlock:true }
   ];
-  var chain = gemSelfTestOne("echo-websocket-check", "wss://echo.websocket.org", "", null)
-    .then(function(r){ results.push(r); }).catch(function(){});
-  chain = chain.then(function(){ return null; });
+  var chain = Promise.resolve(null); /* echo check removed: CSP blocks it, misleading */
   variants.forEach(function(v){
     chain = chain.then(function(){
       if(results.some(function(r){ return r.setupComplete && r.audioParts > 0; })) return null;
