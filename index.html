@@ -475,6 +475,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 27 — 13 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -9854,7 +9855,28 @@ if(SB_RECOVERED) setTimeout(function(){ try{ toast(t("sbRecovered"), true); }cat
 setTimeout(sbShortcutAction, 350);
 </script>
 <script>
-if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+/* SW update fix (13 Dec): always fetch fresh sw.js, check for a new
+   version on load and whenever the app comes back to the front, and
+   reload once (guarded) when the new worker takes control — so phones
+   never stay stuck on an old cached version. */
+if("serviceWorker" in navigator){
+  var sbSwReloaded = false;
+  var sbHadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(sbSwReloaded || !sbHadController) return; /* first install: no reload */
+    sbSwReloaded = true;
+    window.location.reload();
+  });
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function(reg){
+      function sbCheckUpdate(){ try{ reg.update(); }catch(e){} }
+      sbCheckUpdate();
+      document.addEventListener("visibilitychange", function(){
+        if(document.visibilityState === "visible") sbCheckUpdate();
+      });
+    }).catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
