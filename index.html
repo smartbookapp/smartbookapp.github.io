@@ -315,7 +315,13 @@
   .pro-hero .sub2{ font-size:12.5px; opacity:.85; font-weight:600; }
   .pro-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
   @media (min-width:700px){ .pro-grid{ grid-template-columns:repeat(4,1fr); } }
-  .pro-stat{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; min-width:0; }
+  .pro-stat{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; min-width:0; text-align:start; font:inherit; color:inherit; cursor:pointer; width:100%; }
+  .pro-stat:active,.pro-hero:active{ transform:scale(.985); }
+  .pro-hero{ cursor:pointer; width:100%; text-align:start; font:inherit; border:0; }
+  .big2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .big2 button{ min-height:64px; border-radius:18px; border:1.5px solid var(--sky); background:var(--sky-soft); color:var(--sky); font:inherit; font-size:17px; font-weight:800; cursor:pointer; padding:10px; }
+  .big2 button small{ display:block; font-size:12.5px; font-weight:700; color:var(--muted); margin-top:2px; }
+  nav.bottom button{ font-size:11px; }
   .pro-stat .ic{ width:36px; height:36px; border-radius:11px; background:var(--sky-soft); color:var(--sky); display:flex; align-items:center; justify-content:center; margin-bottom:9px; }
   .pro-stat .ic svg,.qa .ic svg,nav.bottom .ic svg{ width:20px; height:20px; }
   .pro-stat .lbl{ font-size:12.5px; color:var(--muted); font-weight:700; }
@@ -374,17 +380,23 @@
       <button id="qaCustomer" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><span data-t="addCustomer"></span></button>
       <button id="qaCalc" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg></span><span data-t="calculator"></span></button>
     </div>
+    <div class="big2">
+      <button id="qaKhata" type="button"><span data-t="navKhata"></span><small data-t="receivables"></small></button>
+      <button id="qaDaybook" type="button"><span data-t="navDay"></span><small data-t="recent"></small></button>
+    </div>
     <div class="seg" id="dashSeg" style="margin-top:18px">
       <button data-range="today" class="on" type="button"></button>
       <button data-range="week" type="button"></button>
       <button data-range="month" type="button"></button>
     </div>
-    <div class="pro-hero" id="dashHero"></div>
+    <button class="pro-hero" id="dashHero" type="button"></button>
     <div class="pro-grid" id="dashStats"></div>
     <div class="hidebal-row"><button id="dashHideBtn" type="button"></button></div>
     <div id="dashAlerts" style="margin-top:14px"></div>
     <div class="pro-sec-head"><h2 data-t="recent"></h2><button class="pro-viewall" id="dashViewAll" type="button" data-t="viewAll"></button></div>
     <div class="card" id="dashRecent"></div>
+    <div id="dashReferralHome" style="margin-top:14px"></div>
+    <div id="dashBackupHome" style="margin-top:14px"></div>
   </section>
 
   <!-- ============ KHATA (customers + suppliers) ============ -->
@@ -601,9 +613,10 @@
 <nav class="bottom">
   <div class="in">
     <button data-nav="dash" class="on" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg></span><span data-t="navHome"></span></button>
-    <button data-nav="bills" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span data-t="navBills"></span></button>
+    <button data-nav="khata" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span data-t="navKhata"></span></button>
+    <button data-nav="daybook" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span data-t="navDay"></span></button>
     <button data-nav="stock" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span><span data-t="navStock"></span></button>
-    <button data-nav="reports" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-9"/></svg></span><span data-t="navReports"></span></button>
+    <button data-nav="bills" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span data-t="navBills"></span></button>
     <button data-nav="more" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span data-t="navMore"></span></button>
   </div>
 </nav>
@@ -2812,7 +2825,7 @@ function showSub(name){
   render();
 }
 document.querySelectorAll("#moreMenu .menuitem").forEach(function(b){
-  b.addEventListener("click", function(){ showSub(b.getAttribute("data-go")); });
+  b.addEventListener("click", function(){ var g=b.getAttribute("data-go"); if(g) showSub(g); });
 });
 document.querySelectorAll(".subBack").forEach(function(b){ b.addEventListener("click", function(){ showSub(null); }); });
 if($("moreKhata")) $("moreKhata").addEventListener("click", function(){ go("khata"); });
@@ -2854,7 +2867,10 @@ function captureReferral(){
   }catch(e){}
 }
 function renderReferral(){
-  var el = $("dashReferral"); if(!el) return;
+  ["dashReferralHome","dashReferral"].forEach(function(id){ renderReferralInto($(id)); });
+}
+function renderReferralInto(el){
+  if(!el) return;
   captureReferral();
   var welcome = (DB.settings.referredBy && !DB.settings.refWelcomeDone) ? "<div class='card' style='border:2px solid var(--green)'><div class='nm' style='font-size:16px'>"+t("refWelcome")+"</div><div class='sub' style='margin:6px 0 10px'>Code: <b>"+esc(DB.settings.referredBy)+"</b></div><button class='btn wa block' id='refWelcomeBtn' type='button'>"+t("refWelcomeBtn")+"</button><button class='btn ghost block' id='refWelcomeDone' type='button' style='margin-top:8px'>✕</button></div>" : "";
   el.innerHTML = welcome + "<div class='card' style='border:2px solid var(--sky)'><div class='nm' style='font-size:17px'>"+t("refTitle")+"</div>"+
@@ -2862,19 +2878,19 @@ function renderReferral(){
     "<div class='sub' style='margin-bottom:10px'>"+t("refCode")+": <b>"+esc(referralCode())+"</b></div>"+
     "<div class='btnrow'><button class='btn wa' id='refWa' type='button'>"+t("refShare")+"</button><button class='btn ghost' id='refCp' type='button'>"+t("refCopy")+"</button></div>"+
     "<button class='btn block' id='refClaim' type='button' style='margin-top:8px'>"+t("refClaim")+"</button></div>";
-  if($("refWelcomeDone")) $("refWelcomeDone").onclick = function(){ DB.settings.refWelcomeDone = 1; save(); renderReferral(); };
-  if($("refWelcomeBtn")) $("refWelcomeBtn").onclick = function(){
+  var _rwd=el.querySelector("#refWelcomeDone"); if(_rwd) _rwd.onclick = function(){ DB.settings.refWelcomeDone = 1; save(); renderReferral(); };
+  var _rwb=el.querySelector("#refWelcomeBtn"); if(_rwb) _rwb.onclick = function(){
     var msg = isEn() ? "Hi! I joined Smart Book through a friend's link. My bonus code: " + DB.settings.referredBy + " — please activate my first month of Premium FREE. My shop: " + (DB.settings.shopName||"—")
       : "Assalam o Alaikum! Main dost ke link se Smart Book par aaya hoon. Mera bonus code: " + DB.settings.referredBy + " — pehla mahina Premium FREE activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—");
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };
-  $("refClaim").onclick = function(){
+  el.querySelector("#refClaim").onclick = function(){
     var msg = isEn() ? "Hi! 3 shopkeeper friends have started using the app through my Smart Book link. My code: " + referralCode() + " — please activate my 1 month Premium FREE bonus. My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
       : "Assalam o Alaikum! Mere Smart Book link se 3 dost dukaan dar app chalana shuru kar chuke hain. Mera code: " + referralCode() + " — mera 1 mahina Premium FREE bonus activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };
-  $("refWa").onclick = function(){ window.open("https://wa.me/?text=" + encodeURIComponent(referralText()), "_blank", "noopener"); };
-  $("refCp").onclick = function(){
+  el.querySelector("#refWa").onclick = function(){ window.open("https://wa.me/?text=" + encodeURIComponent(referralText()), "_blank", "noopener"); };
+  el.querySelector("#refCp").onclick = function(){
     var link = referralLink();
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(function(){ toast(t("refCopied")); }); }
     else { toast(link); }
@@ -2997,12 +3013,13 @@ function renderDash(){
   var totalBal = cb.cash + cb.bank + recv - paya;
   $("dashHero").innerHTML = "<div class='lbl'>"+esc(t("dashTotal"))+"</div><div class='amt'>"+esc(money(totalBal))+"</div><div class='sub2'>"+esc(t("dashTotalSub"))+"</div>";
   var stats = [
-    [t("dSales"), money(P.sales), "sky", PRO_ICONS.sales], [t("dPurchases"), money(P.pur), "", PRO_ICONS.cart],
-    [t("dExpenses"), money(P.exp), "red", PRO_ICONS.exp], [t("dProfit"), money(profit), profit>=0?"green":"red", PRO_ICONS.profit],
-    [t("cashHand"), money(cb.cash), "sky", PRO_ICONS.cash], [t("bankBal"), money(cb.bank), "sky", PRO_ICONS.bank],
-    [t("receivables"), money(recv), "green", PRO_ICONS.recv], [t("payables"), money(paya), "amber", PRO_ICONS.paya]
+    [t("dSales"), money(P.sales), "sky", PRO_ICONS.sales, "sales"], [t("dPurchases"), money(P.pur), "", PRO_ICONS.cart, "purchases"],
+    [t("dExpenses"), money(P.exp), "red", PRO_ICONS.exp, "expenses"], [t("dProfit"), money(profit), profit>=0?"green":"red", PRO_ICONS.profit, "profit"],
+    [t("cashHand"), money(cb.cash), "sky", PRO_ICONS.cash, "cash"], [t("bankBal"), money(cb.bank), "sky", PRO_ICONS.bank, "bank"],
+    [t("receivables"), money(recv), "green", PRO_ICONS.recv, "recv"], [t("payables"), money(paya), "amber", PRO_ICONS.paya, "paya"]
   ];
-  $("dashStats").innerHTML = stats.map(function(x){ return "<div class='pro-stat'><div class='ic'>"+x[3]+"</div><div class='lbl'>"+esc(x[0])+"</div><div class='val "+x[2]+"'>"+esc(x[1])+"</div></div>"; }).join("");
+  $("dashStats").innerHTML = stats.map(function(x){ return "<button type='button' class='pro-stat' data-stat='"+x[4]+"'><span class='ic'>"+x[3]+"</span><span class='lbl' style='display:block'>"+esc(x[0])+"</span><span class='val "+x[2]+"' style='display:block'>"+esc(x[1])+"</span></button>"; }).join("");
+  $("dashStats").querySelectorAll("[data-stat]").forEach(function(b){ b.addEventListener("click", function(){ openStat(b.getAttribute("data-stat")); }); });
   var low = DB.items.filter(function(it){ return num(it.minLevel)>0 && itemQty(it) <= num(it.minLevel); });
   var soon = new Date(); soon.setDate(soon.getDate()+30);
   var expSoon = DB.items.filter(function(it){ return it.expiry && new Date(it.expiry+"T00:00:00") <= soon; });
@@ -3028,6 +3045,16 @@ function renderDash(){
   var _ib=$("dashInstBtn"); if(_ib) _ib.onclick = function(){ openInstallHelp(); };
   var _il=$("dashInstLater"); if(_il) _il.onclick = function(){ dpSet(DP_INST_DISMISS, Date.now()+14*86400000); renderDash(); };
   var tx = proRecentTx().slice(0,8);
+  renderReferral();
+  var _bh = $("dashBackupHome");
+  if(_bh){
+    _bh.innerHTML = "<div class='card'><div class='nm'>💾 "+esc(t("backup"))+" — "+esc(t("dpLastBackup"))+": "+esc(fmtBackupDate())+"</div>"+
+      "<div class='sub' style='margin:4px 0 10px'>"+esc(backupIsDue() ? t("dpBackupDueTxt") : t("dpBackupOkTxt"))+"</div>"+
+      "<div class='btnrow'><button class='btn' id='dashBkDl' type='button'>"+esc(t("dpDownload"))+"</button><button class='btn ghost' id='dashBkShare' type='button'>"+esc(t("dpShare"))+"</button><button class='btn ghost' id='dashBkOpen' type='button'>"+esc(t("backup"))+" ›</button></div></div>";
+    $("dashBkDl").onclick = function(){ doExportBackup(); };
+    $("dashBkShare").onclick = function(){ doShareBackup(); };
+    $("dashBkOpen").onclick = function(){ go("more"); showSub("backup"); };
+  }
   $("dashRecent").innerHTML = tx.length ? tx.map(function(x){
     return "<div class='txrow'><div class='tic'>"+x.icon+"</div><div class='grow'><div class='nm'>"+esc(x.name)+"</div><div class='sub'>"+esc(x.type)+" · "+esc(x.when)+"</div></div><div class='amt' style='color:"+(x.sign<0?"var(--red)":"var(--green)")+"'>"+(x.sign<0?"− ":"")+esc(x.amount)+"<small>"+x.badge+"</small></div></div>";
   }).join("") : "<div class='empty'>"+t("noneYet")+"</div>";
@@ -3040,6 +3067,18 @@ $("qaExpense").addEventListener("click", function(){ go("more"); showSub("expens
 $("qaCustomer").addEventListener("click", function(){ go("khata"); openPartyForm("customer", null); });
 $("qaCalc").addEventListener("click", function(){ go("more"); showSub("calc"); });
 $("dashViewAll").addEventListener("click", function(){ go("daybook"); });
+function openKhataTab(tab){ khataTab = tab; document.querySelectorAll("#khataSeg button").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-tab")===tab); }); go("khata"); }
+function openStat(k){
+  if(k==="sales" || k==="cash" || k==="bank") go("daybook");
+  else if(k==="purchases"){ go("more"); showSub("purchases"); }
+  else if(k==="expenses"){ go("more"); showSub("expenses"); }
+  else if(k==="profit"){ go("more"); showSub("profit"); }
+  else if(k==="recv") openKhataTab("customers");
+  else if(k==="paya") openKhataTab("suppliers");
+}
+$("dashHero").addEventListener("click", function(){ go("reports"); });
+$("qaKhata").addEventListener("click", function(){ openKhataTab("customers"); });
+$("qaDaybook").addEventListener("click", function(){ go("daybook"); });
 
 /* ================= KHATA ================= */
 document.querySelectorAll("#khataSeg button").forEach(function(b){
