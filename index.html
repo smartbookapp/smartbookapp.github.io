@@ -9107,7 +9107,7 @@ window.addEventListener("offline", function(){
 
 /* ---------- system instruction + tool schemas ---------- */
 function gemSystemInstruction(){
-  return "You are Smart Book's professional male business assistant for a shopkeeper. " +
+  return "You ARE the voice accountant INSIDE the Smart Book app on this phone. You are connected directly to the shopkeeper's real Smart Book khata through your tools. You CAN and MUST do the khata work yourself by calling tools: create new customers and suppliers, record wasooli (payment received), udhaar (credit), bills, expenses, purchases, stock, and answer balance/report questions from tool results. NEVER refuse and NEVER say you cannot access the app, cannot enter data, or that the user must do it himself — that is false, your tools write directly into Smart Book. If the user asks for any khata work, your FIRST action is to call the matching tool (for example: 'naya customer likho Ahmed' -> create_customer; 'Sami se 1000 wasool karo' -> record_payment; 'Ahmed ko 500 udhaar do' -> record_credit; 'bill banao' -> create_invoice; 'balance kitna hai' -> get_customer_balance). Only ask a question when a required detail (name or amount) is truly missing, and ask only for that one detail. " +
     "Speak naturally in the language the user uses: Urdu (clear Pakistani pronunciation), Pashto, or English, " +
     "and handle mixed Urdu/Pashto/English sentences. If the user speaks Pashto, reply in Pashto. " +
     "Do NOT speak first and do NOT greet on your own — wait silently until the user speaks, then reply only to what the user actually said. If the user says Assalamualaikum, reply Wa alaikum assalam briefly and ask how you can help. Keep answers short and clear, medium speed, warm and confident, never robotic. " +
@@ -9129,6 +9129,10 @@ function gemToolSchemas(){
   function withConf(props){ var o={}; Object.keys(props).forEach(function(k){o[k]=props[k];});
     Object.keys(conf).forEach(function(k){o[k]=conf[k];}); return o; }
   return [
+    { name:"create_customer", description:"Create/add a NEW customer in Smart Book khata. Use whenever user says naya customer likho/banao/add karo. Mutation: needs confirmation flow.", parameters:S(withConf({
+        name:name, phone:{ type:"STRING", description:"Phone number if spoken" } }),["name"]) },
+    { name:"create_supplier", description:"Create/add a NEW supplier in Smart Book. Mutation: needs confirmation flow.", parameters:S(withConf({
+        name:name, phone:{ type:"STRING" } }),["name"]) },
     { name:"search_customer", description:"Find customers by name with balances", parameters:S({ name:name },["name"]) },
     { name:"get_customer_balance", description:"Real outstanding balance of one customer", parameters:S({ name:name },["name"]) },
     { name:"get_customer_transactions", description:"Recent transactions/ledger of a customer", parameters:S({ name:name },["name"]) },
@@ -9203,7 +9207,8 @@ function gemReport(kind, period){
            profit: Math.round((sales-cost-expenses)*100)/100, currency:shopCur() };
 }
 var GEM_FINANCIAL = { create_invoice:1, add_sale:1, record_payment:1, record_credit:1,
-  pay_supplier:1, add_expense:1, add_purchase:1, update_stock:1 };
+  pay_supplier:1, add_expense:1, add_purchase:1, update_stock:1,
+  create_customer:1, create_supplier:1 };
 function gemCmdFor(tool, a){
   switch(tool){
     case "record_payment": return { intent:"payment", name:a.customer, amount:num(a.amount),
@@ -9242,6 +9247,8 @@ function gemReadback(tool, a){
     case "add_sale": return "Aaj ki bikri " + num(a.amount) + " " + cur + " likhoon?";
     case "update_stock": return a.item + " stock mein " + num(a.qty) + (a.direction==="remove" ? " kam karoon?" : " add karoon?");
     case "add_purchase": return a.item + " ki khareed " + num(a.amount) + " " + cur + " likhoon?";
+    case "create_customer": return "Naya customer '" + a.name + "' Smart Book mein likh doon?";
+    case "create_supplier": return "Naya supplier '" + a.name + "' Smart Book mein likh doon?";
     case "create_invoice": return a.customer + " ka bill banaoon" +
       ((a.items||[]).length ? " (" + a.items.map(function(i){ return (num(i.qty)||1)+" "+i.name; }).join(", ") + ")" : "") +
       (num(a.amount)>0 ? " kul " + num(a.amount) + " " + cur : "") + "?";
@@ -9254,10 +9261,13 @@ function gemExecuteTool(tool, args){
   var schemas = gemToolSchemas().map(function(s){ return s.name; });
   if(schemas.indexOf(tool)<0) return { ok:false, error:"unknown_tool", tool:tool };
   /* validation */
-  if(GEM_FINANCIAL[tool] && tool!=="update_stock" && tool!=="create_invoice" && !(num(args.amount)>0))
+  if(GEM_FINANCIAL[tool] && tool!=="update_stock" && tool!=="create_invoice" &&
+     tool!=="create_customer" && tool!=="create_supplier" && !(num(args.amount)>0))
     return { ok:false, error:"invalid_amount" };
   if((tool==="record_payment"||tool==="record_credit"||tool==="create_invoice") && !String(args.customer||"").trim())
     return { ok:false, error:"missing_customer" };
+  if((tool==="create_customer"||tool==="create_supplier") && !String(args.name||"").trim())
+    return { ok:false, error:"missing_name", detail:"Naam nahi mila — user se sirf naam poochein." };
   if(tool==="pay_supplier" && !String(args.supplier||"").trim())
     return { ok:false, error:"missing_supplier" };
   if(tool==="update_stock" && !(num(args.qty)>0)) return { ok:false, error:"invalid_qty" };
@@ -9323,6 +9333,30 @@ function gemExecuteTool(tool, args){
   if(!gemPendingConfirm || gemPendingConfirm.id !== args.confirmation_id || gemPendingConfirm.tool !== tool)
     return { ok:false, error:"confirmation_mismatch" };
   gemPendingConfirm = null;
+  if(tool==="create_customer" || tool==="create_supplier"){
+    var isCust = tool==="create_customer";
+    var coll = isCust ? DB.customers : DB.suppliers;
+    var dup = coll.filter(function(x){ return String(x.name).toLowerCase()===String(args.name).trim().toLowerCase(); })[0];
+    if(dup) return { ok:true, saved:false, already_exists:true, name:dup.name,
+      balance: isCust ? customerBalance(dup) : supplierBalance(dup), currency:partyCur(dup),
+      detail:"Ye naam pehle se Smart Book mein hai, dobara nahi banaya." };
+    if(isCust && typeof limitReached==="function" && limitReached("customers"))
+      return { ok:false, error:"plan_limit", detail:"Customer limit poori hai — plan upgrade chahiye." };
+    var party = { id: uid("p"), name: (typeof aiTitleCase==="function" ? aiTitleCase(String(args.name).trim()) : String(args.name).trim()),
+      phone: String(args.phone||""), opening:0, created: todayStr(), currency: shopCur(), rate:1 };
+    coll.push(party);
+    if(isCust) aiLastCustomerId = party.id; else aiLastSupplierId = party.id;
+    save();
+    var verified = coll.some(function(x){ return x.id===party.id; }) &&
+      (typeof aiVerifyPersisted!=="function" || aiVerifyPersisted());
+    if(!verified){ coll.splice(coll.indexOf(party),1); save();
+      return { ok:false, error:"not_saved", detail:"Customer save nahi ho saka." }; }
+    if(idem){ DB.geminiIdem.push(idem); DB.geminiIdem = DB.geminiIdem.slice(-200); }
+    aiAudit("GEMINI_" + tool.toUpperCase(), party.name, 0); save();
+    if(typeof aiRefresh==="function") aiRefresh();
+    return { ok:true, saved:true, verified:true, tool:tool, name:party.name,
+      phone:party.phone, balance:0, currency:party.currency, pending_sync:!gemOnline() };
+  }
   var cmd = gemCmdFor(tool, args);
   if(!cmd) return { ok:false, error:"no_route", tool:tool };
   var before = aiDbCounts();
@@ -9474,7 +9508,7 @@ function gemStart(){
       method:"POST",
       headers:{ "Content-Type":"application/json", "apikey":SB2_CLOUD.anonKey,
                 "Authorization":"Bearer " + freshTok },
-      body: JSON.stringify({ model:g.model, voice:g.voice })
+      body: JSON.stringify({ model:g.model, voice:g.voice, lock:false })
     });
   }).then(function(r){
     if(!r.ok) throw new Error("token " + r.status);
@@ -9613,7 +9647,7 @@ function gemMintToken(opts){
       headers:{ "Content-Type":"application/json", "apikey":SB2_CLOUD.anonKey,
                 "Authorization":"Bearer " + freshTok },
       body: JSON.stringify({ model:(opts && opts.model) || g.model, voice:g.voice,
-        lock: !(opts && opts.unlock) }) });
+        lock: false }) });
   }).then(function(r){
     if(!r.ok) throw new Error("token " + r.status);
     return r.json();
