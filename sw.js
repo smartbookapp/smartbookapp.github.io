@@ -2,7 +2,7 @@
    App shell precached; pages network-first (fresh version when online,
    cache when offline); CDN libraries (jsPDF etc.) runtime-cached so PDF
    keeps working offline after first use. */
-var CACHE = "smartbook-v27"; /* v27: SW auto-update fix + version label in More */
+var CACHE = "smartbook-v29"; /* v29: Khata Party redesign (tabs/summary/search/filter/PDF/floating add) + v28 colours */
 var CORE = ["./", "index.html", "manifest.json", "privacy-policy.html", "stock-tracking.html",
             "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", function(e){
