@@ -2,7 +2,7 @@
    App shell precached; pages network-first (fresh version when online,
    cache when offline); CDN libraries (jsPDF etc.) runtime-cached so PDF
    keeps working offline after first use. */
-var CACHE = "smartbook-v31"; /* v31: Light/Dark/System theme (default Light) + delete party (long-press + detail menu, Recycle Bin) + v30 Party detail */
+var CACHE = "smartbook-v32"; /* v32: entry flow sheet (Images OCR / Voice / Manual calculator+items+audio) + v31 theme/delete */
 var CORE = ["./", "index.html", "manifest.json", "privacy-policy.html", "stock-tracking.html",
             "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", function(e){

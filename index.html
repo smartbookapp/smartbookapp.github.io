@@ -175,7 +175,7 @@
   .sheet .savezone{ position:sticky; bottom:0; background:var(--card); padding:12px 0 calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); border-top:1px solid var(--line); margin-top:8px; }
   .toast{
     position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);
-    background:#0f172a; color:#fff; padding:12px 18px; border-radius:999px; font-weight:700; z-index:90; display:none; max-width:92vw; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.3);
+    background:#0f172a; color:#fff; padding:12px 18px; border-radius:999px; font-weight:700; z-index:90; display:none; max-width:92vw; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.3); pointer-events:none;
   }
   .toast.show{ display:block; }
   .toast.err{ background:var(--red); }
@@ -471,6 +471,57 @@
   .pd-gave-btn{ background:linear-gradient(135deg,#dc2626,#b91c1c); box-shadow:0 10px 24px rgba(220,38,38,.35); }
   .pd-got-btn{ background:linear-gradient(135deg,#16a34a,#15803d); box-shadow:0 10px 24px rgba(21,128,61,.35); }
   @media (max-width:420px){ .pd-thead,.pd-row{ grid-template-columns:minmax(0,1fr) 86px 86px; } .pd-amt{ font-size:14.5px; padding:17px 10px; } .pd-tile{ font-size:12px; } }
+  /* ===== Entry flow sheet (2026-12-14, inspired layout, own colours) ===== */
+  .ef-grab{ width:52px; height:5px; border-radius:99px; background:var(--line); margin:0 auto 14px; }
+  .ef-title{ text-align:center; font-size:22px; font-weight:900; margin:0 0 2px; }
+  .ef-sub{ text-align:center; color:var(--muted); font-weight:600; margin-bottom:16px; }
+  .ef-opts{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .ef-opt{ background:none; border:0; color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:7px; padding:10px 2px; border-radius:16px; min-height:44px; }
+  .ef-opt:active{ background:var(--sky-soft); }
+  .ef-opt .ic{ width:72px; height:72px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; box-shadow:0 8px 18px rgba(2,20,40,.18); }
+  .ef-opt .ic svg{ width:34px; height:34px; }
+  .ef-opt .ic.img{ background:linear-gradient(135deg,#f59e0b,#d97706); }
+  .ef-opt .ic.voi{ background:linear-gradient(135deg,#0284c7,#0369a1); }
+  .ef-opt .ic.man{ background:linear-gradient(135deg,#16a34a,#15803d); }
+  .ef-opt b{ font-size:16px; }
+  .ef-opt small{ color:var(--muted); font-size:12px; font-weight:600; line-height:1.35; text-align:center; }
+  .ef-head{ border-radius:16px; color:#fff; padding:16px; margin:-4px 0 14px; font-weight:900; font-size:19px; overflow-wrap:anywhere; }
+  .ef-head.gave{ background:linear-gradient(135deg,#dc2626,#b91c1c); }
+  .ef-head.got{ background:linear-gradient(135deg,#16a34a,#15803d); }
+  .ef-amtbox{ border:1.5px solid var(--line); border-radius:14px; padding:10px 14px; margin-bottom:10px; background:var(--card); }
+  .ef-amtrow{ display:flex; align-items:center; gap:10px; }
+  .ef-cur{ font-weight:900; font-size:20px; }
+  .ef-amtrow input{ flex:1; border:0; background:transparent; color:inherit; font-size:26px; font-weight:900; min-width:0; outline:none; padding:4px 0; }
+  .ef-amtbox.gave .ef-cur,.ef-amtbox.gave input{ color:var(--red); }
+  .ef-amtbox.got .ef-cur,.ef-amtbox.got input{ color:var(--green); }
+  .ef-expr{ display:flex; justify-content:space-between; gap:10px; border-top:1px solid var(--line); padding-top:7px; margin-top:4px; color:var(--muted); font-weight:700; font-size:14px; overflow-wrap:anywhere; }
+  .ef-ops{ display:flex; gap:8px; margin-bottom:12px; }
+  .ef-ops button{ flex:1; border:1.5px solid var(--line); background:var(--card); color:var(--sky); border-radius:12px; font-weight:900; font-size:19px; min-height:46px; }
+  .ef-rowbtn{ display:flex; align-items:center; gap:10px; width:100%; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:14px; padding:14px; font-weight:800; margin-bottom:10px; text-align:start; min-height:54px; }
+  .ef-rowbtn .arr{ margin-inline-start:auto; color:var(--muted); font-size:20px; }
+  .ef-item{ display:grid; grid-template-columns:minmax(0,1fr) 64px 84px 40px; gap:8px; margin-bottom:8px; }
+  .ef-item input{ width:100%; border:1.5px solid var(--line); border-radius:12px; padding:10px; background:var(--card); color:var(--ink); min-width:0; }
+  .ef-item .rm{ border:0; background:#fee2e2; color:#991b1b; border-radius:12px; font-weight:900; }
+  :root[data-theme="dark"] .ef-item .rm{ background:#450a0a; color:#fca5a5; }
+  .ef-seg{ display:flex; border:1.5px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:10px; }
+  .ef-seg button{ flex:1; border:0; background:var(--card); color:var(--muted); font-weight:800; padding:12px 4px; min-height:48px; }
+  .ef-seg button.on{ background:var(--sky-soft); color:var(--sky); }
+  .ef-rec{ border:1.5px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
+  .ef-recrow{ display:flex; align-items:center; gap:12px; }
+  .ef-recbtn{ width:58px; height:58px; flex:none; border-radius:50%; border:0; background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; font-size:22px; display:flex; align-items:center; justify-content:center; }
+  .ef-recbtn.rec{ background:linear-gradient(135deg,#dc2626,#b91c1c); }
+  .ef-timer{ margin-inline-start:auto; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .ef-recactions{ display:flex; align-items:center; gap:12px; border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+  .ef-iconbtn{ width:52px; height:52px; flex:none; border-radius:50%; border:0; background:var(--sky-soft); color:var(--sky); font-size:21px; display:flex; align-items:center; justify-content:center; }
+  .ef-sendbtn{ margin-inline-start:auto; width:58px; height:58px; flex:none; border-radius:50%; border:0; background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; font-size:23px; display:flex; align-items:center; justify-content:center; }
+  .ef-sendbtn:disabled{ opacity:.4; }
+  .ef-heard{ background:var(--sky-soft); border-radius:12px; padding:12px 14px; margin-bottom:12px; font-weight:700; overflow-wrap:anywhere; }
+  .ef-audio{ width:100%; margin:4px 0 10px; }
+  .ef-save{ width:100%; border:0; border-radius:999px; color:#fff; font-weight:900; font-size:18px; padding:16px; min-height:58px; }
+  .ef-save.gave{ background:linear-gradient(135deg,#dc2626,#b91c1c); box-shadow:0 10px 24px rgba(220,38,38,.3); }
+  .ef-save.got{ background:linear-gradient(135deg,#16a34a,#15803d); box-shadow:0 10px 24px rgba(21,128,61,.3); }
+  .ef-back{ background:none; border:0; color:var(--sky); font-weight:800; padding:6px 0; min-height:44px; }
+  @media (max-width:420px){ .ef-opt .ic{ width:62px; height:62px; } .ef-item{ grid-template-columns:minmax(0,1fr) 54px 72px 36px; } }
   .hidebal-row{ display:flex; justify-content:flex-end; margin:2px 0 4px; }
   .hidebal-row button{ background:none; border:0; color:var(--muted); font-weight:700; font-size:13.5px; min-height:44px; }
   @media (max-width:380px){ .pro-hero .amt{ font-size:28px; } .pro-stat .val{ font-size:17px; } }
@@ -612,7 +663,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 31 — 14 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 32 — 14 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -2600,6 +2651,14 @@ Object.assign(L.ru,{themeLbl:"Day / Night Mode",themeLight:"☀️ Light",themeD
 Object.assign(L.en,{themeLbl:"Day / Night Mode",themeLight:"☀️ Light",themeDark:"🌙 Dark",themeSystem:"📱 System",themeHelp:"Light keeps a white background. Dark is for night. System follows your phone setting. This setting is saved on this phone only.",pdDeleteParty:"🗑️ Delete (Recycle Bin)",delPartyWarn:"Delete {name}? Balance: {bal}. Their {n} records (entries / bills) will also go to the Recycle Bin — you can restore them from there.",delTypeHint:"A balance is still due, so type DELETE below first, then press the delete button.",lpOpen:"Open ledger",lpHint:"To delete a customer, press and hold their name (long press), or open the ledger and use Delete in the ⋮ menu."});
 Object.assign(L.ur,{themeLbl:"دن / رات موڈ",themeLight:"☀️ لائٹ",themeDark:"🌙 ڈارک",themeSystem:"📱 فون جیسا",themeHelp:"لائٹ میں پس منظر سفید رہے گا۔ ڈارک رات کے لیے ہے۔ فون جیسا مطلب فون کی سیٹنگ چلے گی۔ یہ سیٹنگ صرف اس فون پر محفوظ ہوتی ہے۔",pdDeleteParty:"🗑️ حذف کریں (Recycle Bin)",delPartyWarn:"{name} حذف کریں؟ بیلنس: {bal}۔ اس کے {n} حساب (اندراج / بل) بھی Recycle Bin میں چلے جائیں گے — وہاں سے واپس (restore) ہو سکتا ہے۔",delTypeHint:"بیلنس باقی ہے، اس لیے پہلے نیچے DELETE لکھیں، پھر حذف والا بٹن دبائیں۔",lpOpen:"کھاتہ کھولیں",lpHint:"کسی گاہک کو حذف کرنا ہو تو نام پر انگلی دبا کر رکھیں (long press)، یا کھاتہ کھول کر ⋮ مینیو سے Delete کریں۔"});
 Object.assign(L.ar,{themeLbl:"الوضع النهاري / الليلي",themeLight:"☀️ فاتح",themeDark:"🌙 داكن",themeSystem:"📱 النظام",themeHelp:"الفاتح يبقي الخلفية بيضاء. الداكن لليل. النظام يتبع إعداد هاتفك. يُحفظ هذا الإعداد على هذا الهاتف فقط.",pdDeleteParty:"🗑️ حذف (سلة المحذوفات)",delPartyWarn:"حذف {name}؟ الرصيد: {bal}. ستذهب سجلاته ({n}) أيضًا إلى سلة المحذوفات — يمكنك استعادتها من هناك.",delTypeHint:"ما زال هناك رصيد، اكتب DELETE أولًا ثم اضغط زر الحذف.",lpOpen:"فتح الدفتر",lpHint:"لحذف عميل، اضغط مطولًا على اسمه، أو افتح الدفتر واستخدم الحذف من قائمة ⋮."});
+Object.assign(L.ru,{efAttachNote:"Tasveer/PDF entry ke saath save hoga."});
+Object.assign(L.en,{efAttachNote:"Photos/PDFs are saved with this entry."});
+Object.assign(L.ur,{efAttachNote:"تصویر/PDF اندراج کے ساتھ محفوظ ہوگا۔"});
+Object.assign(L.ar,{efAttachNote:"تُحفظ الصور/PDF مع هذا القيد."});
+Object.assign(L.ru,{efChoose:"Ek option chunein",efImages:"Images",efImagesSub:"Bill / tasveer se amount parhein",efVoice:"Voice",efVoiceSub:"Bol kar amount aur note likhein",efManual:"MANUAL",efManualSub:"Khud likh kar entry karein",efImgTitle:"Bill / tasveer se amount parhein",efCamera:"Camera",efCameraSub:"Bill ki tasveer lein",efGallery:"Image",efGallerySub:"Gallery se tasveer chunein",efVoiceTitle:"Voice Entry",efVoiceHints:"Voice note mein ye bolein:",efHintAmt:"Total Amount",efHintItem:"Cheez ka naam, quantity aur price (agar chahiye)",efHintDate:"Entry ki tareekh (sirf purani entry ho to)",efRecording:"Recording ho rahi hai…",efPaused:"Ruki hui hai",efTapMic:"Mic dabayein aur bolein",efHeard:"Suna gaya",efVoiceNoAmt:"Amount samajh nahi aaya — dobara bolein ya Manual mein likhein. Kuch save nahi hua.",efVoiceConfirm:"Ye entry theek hai? Save se pehle check kar lein — amount ya note badal sakte hain.",efOcrReading:"Tasveer parhi ja rahi hai…",efOcrNone:"Tasveer se amount nahi mila — saaf tasveer lein ya Manual mein likhein. Kuch save nahi hua.",efOcrFail:"Tasveer nahi parhi gayi (internet chahiye pehli dafa) — Manual mein likh lein.",efOcrConfirm:"Tasveer se ye mila — check kar ke theek kar lein, phir Save dabayein.",efAddItem:"Add Item",efItemName:"Cheez ka naam",efQty:"Qty",efPrice:"Price",efItemsTotal:"Items ka total",efUseTotal:"Ye total amount mein dal dein",efAttachAudio:"Attach Audio",efAudioNote:"Audio note entry ke saath save hoga. Lambi recording phone ki jagah leti hai — 1 minute tak rakhein.",efAudioTooBig:"Audio bohat bara hai — chhoti recording karein (1 minute se kam).",efAudioNo:"Is phone/browser mein audio recording nahi chalti — note likh lein.",efAudioDenied:"Mic ki ijazat nahi mili — browser settings mein mic allow karein.",efAudioRemove:"Audio hatayein",efBillNo:"Bill No. likhein",efCashParty:"Cash / Party",efPartyLbl:"Party",efCalcBad:"Amount ka hisaab theek nahi — masalan 500+250 ya 3x200 likhein.",efTo:"ko",efFrom:"se",efBackOpts:"← Options par wapas",efEntryItems:"Items",efEntryAudio:"Audio note",efEntryPhotos:"Tasveerein / PDF"});
+Object.assign(L.en,{efChoose:"Choose an option",efImages:"Images",efImagesSub:"Read amount from invoice / image",efVoice:"Voice",efVoiceSub:"Speak the amount and note",efManual:"MANUAL",efManualSub:"Fill in the fields yourself",efImgTitle:"Read amount from invoice / image",efCamera:"Camera",efCameraSub:"Capture invoice image",efGallery:"Image",efGallerySub:"Select image from gallery",efVoiceTitle:"Voice Entry",efVoiceHints:"Include in voice note:",efHintAmt:"Total Amount",efHintItem:"Product Name, Quantity, and Price (if needed)",efHintDate:"Date of Transaction (only if it's an old entry)",efRecording:"Recording…",efPaused:"Paused",efTapMic:"Tap the mic and speak",efHeard:"Heard",efVoiceNoAmt:"Could not understand the amount — speak again or type it in Manual. Nothing was saved.",efVoiceConfirm:"Is this entry correct? Check before saving — you can change the amount or note.",efOcrReading:"Reading the image…",efOcrNone:"No amount found in the image — take a clearer photo or type it in Manual. Nothing was saved.",efOcrFail:"The image could not be read (internet needed the first time) — please type it in Manual.",efOcrConfirm:"This was read from the image — check and fix it, then press Save.",efAddItem:"Add Item",efItemName:"Item name",efQty:"Qty",efPrice:"Price",efItemsTotal:"Items total",efUseTotal:"Use this total as amount",efAttachAudio:"Attach Audio",efAudioNote:"The audio note is saved with the entry. Long recordings take phone space — keep it under 1 minute.",efAudioTooBig:"Audio is too large — record a shorter note (under 1 minute).",efAudioNo:"Audio recording does not work in this phone/browser — please write a note.",efAudioDenied:"Microphone permission was not given — allow the mic in browser settings.",efAudioRemove:"Remove audio",efBillNo:"Add Bill No.",efCashParty:"Cash / Party",efPartyLbl:"Party",efCalcBad:"The amount calculation is not valid — e.g. 500+250 or 3x200.",efTo:"to",efFrom:"from",efBackOpts:"← Back to options",efEntryItems:"Items",efEntryAudio:"Audio note",efEntryPhotos:"Photos / PDF"});
+Object.assign(L.ur,{efChoose:"ایک آپشن چنیں",efImages:"تصویر",efImagesSub:"بل / تصویر سے رقم پڑھیں",efVoice:"آواز",efVoiceSub:"بول کر رقم اور نوٹ لکھیں",efManual:"خود لکھیں",efManualSub:"خود لکھ کر اندراج کریں",efImgTitle:"بل / تصویر سے رقم پڑھیں",efCamera:"کیمرہ",efCameraSub:"بل کی تصویر لیں",efGallery:"تصویر",efGallerySub:"گیلری سے تصویر چنیں",efVoiceTitle:"آواز سے اندراج",efVoiceHints:"آواز میں یہ بولیں:",efHintAmt:"کل رقم",efHintItem:"چیز کا نام، مقدار اور قیمت (اگر چاہیے)",efHintDate:"اندراج کی تاریخ (صرف پرانا اندراج ہو تو)",efRecording:"ریکارڈنگ ہو رہی ہے…",efPaused:"رکی ہوئی ہے",efTapMic:"مائیک دبائیں اور بولیں",efHeard:"سنا گیا",efVoiceNoAmt:"رقم سمجھ نہیں آئی — دوبارہ بولیں یا خود لکھیں۔ کچھ محفوظ نہیں ہوا۔",efVoiceConfirm:"یہ اندراج ٹھیک ہے؟ محفوظ کرنے سے پہلے دیکھ لیں — رقم یا نوٹ بدل سکتے ہیں۔",efOcrReading:"تصویر پڑھی جا رہی ہے…",efOcrNone:"تصویر سے رقم نہیں ملی — صاف تصویر لیں یا خود لکھیں۔ کچھ محفوظ نہیں ہوا۔",efOcrFail:"تصویر نہیں پڑھی گئی (پہلی دفعہ انٹرنیٹ چاہیے) — خود لکھ لیں۔",efOcrConfirm:"تصویر سے یہ ملا — دیکھ کر ٹھیک کر لیں، پھر Save دبائیں۔",efAddItem:"چیز شامل کریں",efItemName:"چیز کا نام",efQty:"مقدار",efPrice:"قیمت",efItemsTotal:"چیزوں کا کل",efUseTotal:"یہ کل رقم میں ڈال دیں",efAttachAudio:"آڈیو لگائیں",efAudioNote:"آڈیو نوٹ اندراج کے ساتھ محفوظ ہوگا۔ لمبی ریکارڈنگ فون کی جگہ لیتی ہے — 1 منٹ تک رکھیں۔",efAudioTooBig:"آڈیو بہت بڑا ہے — چھوٹی ریکارڈنگ کریں (1 منٹ سے کم)۔",efAudioNo:"اس فون/براؤزر میں آڈیو ریکارڈنگ نہیں چلتی — نوٹ لکھ لیں۔",efAudioDenied:"مائیک کی اجازت نہیں ملی — براؤزر سیٹنگ میں مائیک allow کریں۔",efAudioRemove:"آڈیو ہٹائیں",efBillNo:"بل نمبر لکھیں",efCashParty:"نقد / پارٹی",efPartyLbl:"پارٹی",efCalcBad:"رقم کا حساب ٹھیک نہیں — مثلاً 500+250 یا 3x200 لکھیں۔",efTo:"کو",efFrom:"سے",efBackOpts:"← آپشنز پر واپس",efEntryItems:"چیزیں",efEntryAudio:"آڈیو نوٹ",efEntryPhotos:"تصاویر / PDF"});
+Object.assign(L.ar,{efChoose:"اختر خيارًا",efImages:"صورة",efImagesSub:"اقرأ المبلغ من الفاتورة / الصورة",efVoice:"صوت",efVoiceSub:"تحدث بالمبلغ والملاحظة",efManual:"يدوي",efManualSub:"املأ الحقول بنفسك",efImgTitle:"اقرأ المبلغ من الفاتورة / الصورة",efCamera:"الكاميرا",efCameraSub:"التقط صورة الفاتورة",efGallery:"صورة",efGallerySub:"اختر صورة من المعرض",efVoiceTitle:"قيد صوتي",efVoiceHints:"اذكر في الملاحظة الصوتية:",efHintAmt:"المبلغ الإجمالي",efHintItem:"اسم المنتج والكمية والسعر (إذا لزم)",efHintDate:"تاريخ العملية (فقط إذا كان قيدًا قديمًا)",efRecording:"جارٍ التسجيل…",efPaused:"متوقف",efTapMic:"اضغط الميكروفون وتحدث",efHeard:"سُمع",efVoiceNoAmt:"لم يُفهم المبلغ — تحدث مجددًا أو اكتبه يدويًا. لم يُحفظ شيء.",efVoiceConfirm:"هل هذا القيد صحيح؟ تحقق قبل الحفظ — يمكنك تغيير المبلغ أو الملاحظة.",efOcrReading:"جارٍ قراءة الصورة…",efOcrNone:"لم يُعثر على مبلغ في الصورة — التقط صورة أوضح أو اكتبه يدويًا. لم يُحفظ شيء.",efOcrFail:"تعذرت قراءة الصورة (يلزم إنترنت أول مرة) — اكتبه يدويًا.",efOcrConfirm:"هذا ما قُرئ من الصورة — تحقق وصحّح ثم اضغط حفظ.",efAddItem:"إضافة صنف",efItemName:"اسم الصنف",efQty:"الكمية",efPrice:"السعر",efItemsTotal:"مجموع الأصناف",efUseTotal:"استخدم هذا المجموع كمبلغ",efAttachAudio:"إرفاق صوت",efAudioNote:"تُحفظ الملاحظة الصوتية مع القيد. التسجيلات الطويلة تأخذ مساحة الهاتف — اجعلها أقل من دقيقة.",efAudioTooBig:"الصوت كبير جدًا — سجّل ملاحظة أقصر (أقل من دقيقة).",efAudioNo:"تسجيل الصوت لا يعمل في هذا الهاتف/المتصفح — اكتب ملاحظة.",efAudioDenied:"لم تُمنح إذن الميكروفون — اسمح به في إعدادات المتصفح.",efAudioRemove:"إزالة الصوت",efBillNo:"أضف رقم الفاتورة",efCashParty:"نقد / طرف",efPartyLbl:"الطرف",efCalcBad:"حساب المبلغ غير صحيح — مثال 500+250 أو 3x200.",efTo:"إلى",efFrom:"من",efBackOpts:"← عودة إلى الخيارات",efEntryItems:"الأصناف",efEntryAudio:"ملاحظة صوتية",efEntryPhotos:"الصور / PDF"});
 
 var BP_MAX=3, BP_MAX_CHARS=420000;
 function sanitizeBillPhotos(arr){
@@ -3549,7 +3608,7 @@ function partyHistory(type, id){
   } else {
     DB.purchases.forEach(function(x){ if(x.supplierId===id){ rows.push({ date:x.date, label:"Purchase #"+x.no+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(x.paid):""), amount:num(x.total)-num(x.paid), ts:x.ts||0 }); } });
   }
-  DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){ rows.push({ date:e.date, label:(e.note?e.note:(e.type==="udhaar"?(type==="customer"?t("udhaarDiya"):t("tookUdhar")):(type==="customer"?t("paisaMila"):t("tPaid")))), amount: e.type==="udhaar"? num(e.amount) : -num(e.amount), ts:e.ts||0, entryId:e.id, entryType:e.type }); } });
+  DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){ rows.push({ date:e.date, label:(e.note?e.note:(e.type==="udhaar"?(type==="customer"?t("udhaarDiya"):t("tookUdhar")):(type==="customer"?t("paisaMila"):t("tPaid")))) + (typeof efEntryMarks==="function" ? efEntryMarks(e) : ""), amount: e.type==="udhaar"? num(e.amount) : -num(e.amount), ts:e.ts||0, entryId:e.id, entryType:e.type }); } });
   DB.returns.forEach(function(r){ if(r.partyId===id && ((type==="customer"&&r.kind==="sale")||(type==="supplier"&&r.kind==="purchase"))){ rows.push({ date:r.date, label:(r.kind==="sale"?t("saleRet"):t("purRet")), amount:-num(r.amount), ts:r.ts||0 }); } });
   rows.sort(function(a,b){ return (a.date||"").localeCompare(b.date||"") || (a.ts-b.ts); });
   return rows;
@@ -3614,6 +3673,10 @@ function pdEditEntry(entryId){
     "<label class='fl'>" + esc(t("method")) + "</label><select class='f' id='peMethod'><option value='cash'" + (e.method!=="bank"?" selected":"") + ">" + esc(t("cash")) + "</option><option value='bank'" + (e.method==="bank"?" selected":"") + ">" + esc(t("bank")) + "</option></select>" +
     "<label class='fl'>" + esc(t("date")) + "</label><input class='f' id='peDate' type='date' value='" + esc(e.date||todayStr()) + "' />" +
     "<label class='fl'>" + esc(t("note")) + "</label><input class='f' id='peNote' value='" + esc(e.note||"") + "' />" +
+    "<label class='fl'>" + esc(t("efBillNo")) + "</label><input class='f' id='peBillNo' value='" + esc(e.billNo||"") + "' />" +
+    ((e.items&&e.items.length) ? "<label class='fl'>" + esc(t("efEntryItems")) + "</label><div class='note'>" + e.items.map(function(it){ return esc(it.name||"") + " x" + num(it.qty) + " = " + esc(efFmt(num(it.qty)*num(it.price))); }).join("<br>") + "</div>" : "") +
+    (efSanitizeAudio(e.audio) ? "<label class='fl'>🎙 " + esc(t("efEntryAudio")) + "</label><audio class='ef-audio' controls src='" + esc(efSanitizeAudio(e.audio).src) + "'></audio><button class='btn ghost block' id='peAudRemove' type='button' style='margin-bottom:10px'>🗑 " + esc(t("efAudioRemove")) + "</button>" : "") +
+    ((sanitizeBillPhotos(e.photos).length||sanitizeBillPdfs(e.attachments).length) ? "<label class='fl'>📎 " + esc(t("efEntryPhotos")) + "</label><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'>" + sanitizeBillPhotos(e.photos).map(function(ph){ return "<img alt='' src='" + esc(ph.src) + "' style='width:76px;height:76px;object-fit:cover;border-radius:12px' />"; }).join("") + sanitizeBillPdfs(e.attachments).map(function(att){ return "<span class='bf-pdfchip'>📄 <span class='nm2'>" + esc(att.name) + "</span></span>"; }).join("") + "</div>" : "") +
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='peCancel' type='button'>" + esc(t("cancel")) + "</button><button class='btn' id='peSave' type='button'>" + esc(t("save")) + "</button></div>" +
     "<button class='btn red block' id='peDel' type='button' style='margin-top:10px'>" + esc(t("pdDelEntry")) + "</button></div>"
   );
@@ -3623,8 +3686,11 @@ function pdEditEntry(entryId){
     if(amt<=0){ toast(t("amount") + " *", true); return; }
     e.type = $("peType").value; e.amount = amt; e.method = $("peMethod").value;
     e.date = $("peDate").value || todayStr(); e.note = $("peNote").value.trim();
+    var _bn = $("peBillNo").value.trim(); if(_bn) e.billNo = _bn.slice(0,40); else delete e.billNo;
     save(); closeSheet(); toast(t("saved")); renderParty();
   };
+  var _par = $("peAudRemove");
+  if(_par) _par.onclick = function(){ delete e.audio; save(); toast(t("saved")); pdEditEntry(entryId); renderParty(); };
   $("peDel").onclick = function(){ confirmBox(t("confDelBin"), function(){ deleteToBin("entries", e.id); renderParty(); }); };
 }
 function renderParty(){
@@ -3730,40 +3796,585 @@ function renderParty(){
   });
 }
 
-/* ---- Money form (udhaar / payment) used by quick actions, day book, party page ---- */
+/* ---- Entry flow sheet (udhaar / payment) — choose Images / Voice / Manual,
+   then a clean manual form (calculator amount, items, audio note, date+time,
+   PDF/photos, bill no, Cash/Party). Used by YOU GAVE/YOU GOT and quick
+   actions. Inspired layout, Smart Book colours. Voice fills amount+note via
+   the existing recognition (aiTranscribe/aiParseAmount) and ALWAYS lands on
+   the editable form for read-back confirmation before save. Images use the
+   existing on-device Tesseract OCR; nothing is ever faked — if voice/OCR
+   cannot read it, the user is told plainly and nothing is saved. ---- */
+var EF_AUDIO_MAX_CHARS = 900000, EF_AUDIO_MAX_SEC = 60;
+function efFmt(n){
+  n = Math.round((Number(n)||0)*100)/100;
+  return n.toLocaleString("en-US",{maximumFractionDigits:2});
+}
+/* Safe calculator: 500+250, 3x200, (100+50)*2, 10% — no eval. */
+function efCalc(expr){
+  var s = String(expr==null?"":expr).replace(/[×xX]/g,"*").replace(/÷/g,"/")
+    .replace(/[−–—]/g,"-").replace(/(\d),(?=\d)/g,"$1").replace(/\s+/g,"");
+  if(!s) return { ok:false, value:0 };
+  if(!/^[0-9.+\-*\/()%]+$/.test(s)) return { ok:false, value:0 };
+  var i = 0;
+  function peek(){ return s.charAt(i); }
+  function parseExpr(){
+    var v = parseTerm();
+    while(peek()==="+" || peek()==="-"){ var op = s.charAt(i++); var r = parseTerm(); v = op==="+" ? v+r : v-r; }
+    return v;
+  }
+  function parseTerm(){
+    var v = parseFactor();
+    while(peek()==="*" || peek()==="/"){
+      var op = s.charAt(i++); var r = parseFactor();
+      if(op==="/"){ if(r===0) throw new Error("div0"); v = v/r; } else v = v*r;
+    }
+    return v;
+  }
+  function parseFactor(){
+    var v = parseUnary();
+    while(peek()==="%"){ i++; v = v/100; }
+    return v;
+  }
+  function parseUnary(){
+    if(peek()==="-"){ i++; return -parseUnary(); }
+    if(peek()==="+"){ i++; return parseUnary(); }
+    if(peek()==="("){
+      i++; var v = parseExpr();
+      if(peek()!==")") throw new Error("paren");
+      i++; return v;
+    }
+    var m = /^[0-9]*\.?[0-9]+/.exec(s.slice(i));
+    if(!m) throw new Error("num");
+    i += m[0].length;
+    return parseFloat(m[0]);
+  }
+  try{
+    var v = parseExpr();
+    if(i !== s.length || !isFinite(v)) return { ok:false, value:0 };
+    return { ok:true, value: Math.round(v*100)/100 };
+  }catch(e){ return { ok:false, value:0 }; }
+}
+/* Amount + bill no from OCR text. Prefers a Total/Amount-due line, else the
+   largest plausible number. Dates and long phone-like digit runs are ignored. */
+function efOcrAmount(text){
+  var raw = String(text||"");
+  var billNo = "";
+  var bm = raw.match(/(?:bill|invoice|inv|receipt)\s*(?:no\.?|number|#)?\s*[:#]?\s*([A-Za-z]{0,4}-?\d{1,10})/i);
+  if(bm && !/^(total|amount|date)$/i.test(bm[1])) billNo = bm[1];
+  var clean = raw.replace(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/g," ")
+                 .replace(/\b\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2}\b/g," ");
+  function numsIn(line){
+    var out = [], m, re = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
+    while((m = re.exec(line))){
+      var tok = m[0];
+      if(/^\d{8,}$/.test(tok)) continue; /* phone / long id, not an amount */
+      var v = parseFloat(tok.replace(/,/g,""));
+      if(v>0 && isFinite(v)) out.push(v);
+    }
+    return out;
+  }
+  var lines = clean.split(/\r?\n/);
+  var totalRe = /grand\s*total|total\s*(amount|due|payable)?|amount\s*due|balance\s*due|net\s*(amount|total)|payable/i;
+  for(var i=0;i<lines.length;i++){
+    if(totalRe.test(lines[i])){
+      var tn = numsIn(lines[i]);
+      if(tn.length) return { amount: tn[tn.length-1], billNo: billNo };
+      /* total label on one line, figure on the next */
+      if(i+1<lines.length){ var nn = numsIn(lines[i+1]); if(nn.length) return { amount: nn[nn.length-1], billNo: billNo }; }
+    }
+  }
+  var all = numsIn(clean);
+  if(!all.length) return { amount: 0, billNo: billNo };
+  return { amount: Math.max.apply(null, all), billNo: billNo };
+}
+function efSanitizeAudio(a){
+  if(!a || typeof a!=="object") return null;
+  var src = String(a.src==null?"":a.src).trim();
+  if(src.length>EF_AUDIO_MAX_CHARS) return null;
+  if(!/^data:audio\/(webm|mp4|mpeg|ogg|wav|x-m4a|aac)(;codecs=[A-Za-z0-9.,_-]+)?;base64,[A-Za-z0-9+\/=]+$/.test(src)) return null;
+  return { src: src, dur: Math.max(0, Math.min(EF_AUDIO_MAX_SEC, num(a.dur))) };
+}
+function efCleanItems(arr){
+  if(!Array.isArray(arr)) return [];
+  var out = [];
+  arr.forEach(function(it){
+    if(!it || out.length>=30) return;
+    var name = String(it.name||"").trim().slice(0,80);
+    var qty = num(it.qty), price = num(it.price);
+    if(!name && !(qty>0 && price>0)) return;
+    out.push({ name: name, qty: qty>0?qty:1, price: price>0?price:0 });
+  });
+  return out;
+}
+/* Small markers shown in the party history label for entry extras. */
+function efEntryMarks(e){
+  var m = "";
+  if(e.billNo) m += " · " + t("billNo") + " " + e.billNo;
+  if(e.items && e.items.length) m += " · " + e.items.map(function(it){ return (it.name||t("efEntryItems")) + (num(it.qty)>1 ? " x"+num(it.qty) : ""); }).join(", ");
+  if(sanitizeBillPhotos(e.photos).length || sanitizeBillPdfs(e.attachments).length) m += " 📎";
+  if(efSanitizeAudio(e.audio)) m += " 🎙";
+  return m;
+}
+var EF_ICONS = {
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  voi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
+  man:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>',
+  gal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>'
+};
 function openMoneyForm(kind, preset, partyFilter){
   var parties = DB.customers.concat(DB.suppliers.map(function(s){ var c={}; for(var k in s)c[k]=s[k]; c._sup=true; return c; }));
   if(partyFilter==="customer") parties = parties.filter(function(p){ return !p._sup; });
   if(partyFilter==="supplier") parties = parties.filter(function(p){ return p._sup; });
-  openSheet(
-    "<h3>"+(kind==="udhaar"?t("udhaarDiya"):(partyFilter==="supplier"?t("qaGive"):partyFilter==="customer"?t("qaReceive"):t("paisaMila")))+"</h3>"+
-    "<label class='fl'>"+t("partyPick")+"</label><select class='f' id='mfParty'>"+
-      parties.map(function(p){ var ty = p._sup?"supplier":"customer"; var sel = preset && preset.id===p.id && preset.type===ty ? " selected":""; return "<option value='"+ty+":"+esc(p.id)+"'"+sel+">"+esc(p.name)+(p._sup?" (Supplier)":"")+"</option>"; }).join("")+
-    "</select>"+
-    "<label class='fl' id='mfAmtLbl'>"+t("amount")+" *</label><input class='f' id='mfAmount' type='number' inputmode='decimal' />"+
-    "<div id='mfRateWrap'><label class='fl' id='mfRateLbl'></label><input class='f' id='mfRate' type='number' inputmode='decimal' placeholder='e.g. 70' /></div>"+
-    "<label class='fl'>"+t("method")+"</label><select class='f' id='mfMethod'><option value='cash'>"+t("cash")+"</option><option value='bank'>"+t("bank")+"</option></select>"+
-    "<label class='fl'>"+t("date")+"</label><input class='f' id='mfDate' type='date' value='"+todayStr()+"' />"+
-    "<label class='fl'>"+t("note")+"</label><input class='f' id='mfNote' />"+
-    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='mfCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='mfSave' type='button'>"+t("save")+"</button></div></div>"
-  );
-  if(!parties.length){ toast(t("noneYet")+t("addPartyFirst"), true); }
-  function mfParty(){ var v=$("mfParty").value.split(":"); var arr=v[0]==="supplier"?DB.suppliers:DB.customers; return arr.filter(function(x){ return x.id===v[1]; })[0]; }
-  function syncMf(){ var p=mfParty(); var c=partyCur(p); $("mfAmtLbl").textContent = t("amount")+" ("+c+") *"; $("mfRateWrap").style.display = c!==shopCur() ? "block":"none"; $("mfRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur()); if(p && num(p.rate)>0) $("mfRate").value = p.rate; }
-  $("mfParty").addEventListener("change", syncMf); syncMf();
-  $("mfCancel").onclick = closeSheet;
-  $("mfSave").onclick = function(){
-    var v = $("mfParty").value; if(!v){ toast(t("partyPick"), true); return; }
-    var parts = v.split(":"); var amt = num($("mfAmount").value);
-    if(amt<=0){ toast(t("amount")+" *", true); return; }
-    /* udhaar form: customer => udhaar given; supplier => udhaar taken. payment form mirrors. */
-    var entryType = kind;
-    var mp = mfParty(), mcur = partyCur(mp), mrate = mcur===shopCur() ? 1 : num($("mfRate").value);
-    if(mcur!==shopCur() && mrate<=0){ toast(t("rateLbl").replace("{cur}",mcur).replace("{shop}",shopCur()), true); $("mfRate").focus(); return; }
-    if(mp && mcur!==shopCur()) mp.rate = mrate;
-    DB.entries.push({ id: uid("e"), ts: Date.now(), date: $("mfDate").value||todayStr(), type: entryType, partyType: parts[0], partyId: parts[1], amount: amt, currency: mcur, rate: mrate, method: $("mfMethod").value, note: $("mfNote").value.trim() });
-    save(); closeSheet(); toast(t("saved")); render();
+  var now = new Date();
+  var st = {
+    partyVal: "", expr: "", note: "", date: todayStr(),
+    time: String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),
+    method: "cash", billNo: "", rate: "", items: [], itemsOpen: false,
+    photos: [], pdfs: [], audio: null, audioOpen: false, banner: ""
   };
+  if(preset){
+    var pv = preset.type+":"+preset.id;
+    if(parties.some(function(p){ return ((p._sup?"supplier":"customer")+":"+p.id)===pv; })) st.partyVal = pv;
+  }
+  if(!st.partyVal && parties.length) st.partyVal = (parties[0]._sup?"supplier":"customer")+":"+parties[0].id;
+  function partyOf(val){
+    var v = String(val||st.partyVal).split(":");
+    var arr = v[0]==="supplier" ? DB.suppliers : DB.customers;
+    return arr.filter(function(x){ return x.id===v[1]; })[0] || null;
+  }
+  function isGave(){
+    var v = String(st.partyVal).split(":");
+    /* YOU GAVE (red): customer udhaar / supplier payment. YOU GOT (green): the reverse. */
+    return kind==="udhaar" ? v[0]!=="supplier" : v[0]==="supplier";
+  }
+  function dirTitle(){
+    var p = partyOf(), gave = isGave();
+    var amt = efCalc(st.expr);
+    var amtTxt = amt.ok && amt.value>0 ? " "+partyCur(p)+" "+efFmt(amt.value) : "";
+    var nameTxt = p ? " "+(gave?t("efTo"):t("efFrom"))+" "+p.name : "";
+    return (gave?t("pdYouGave"):t("pdYouGot")) + amtTxt + nameTxt;
+  }
+  /* ---------- choose-option sheet ---------- */
+  function renderChoose(){
+    var gave = isGave();
+    openSheet(
+      "<div class='ef-grab'></div>"+
+      "<div class='ef-title'>"+esc(gave?t("pdYouGave"):t("pdYouGot"))+"</div>"+
+      "<div class='ef-sub'>"+esc(t("efChoose"))+"</div>"+
+      "<div class='ef-opts'>"+
+        "<button class='ef-opt' id='efOptImg' type='button'><span class='ic img'>"+EF_ICONS.img+"</span><b>"+esc(t("efImages"))+"</b><small>"+esc(t("efImagesSub"))+"</small></button>"+
+        "<button class='ef-opt' id='efOptVoice' type='button'><span class='ic voi'>"+EF_ICONS.voi+"</span><b>"+esc(t("efVoice"))+"</b><small>"+esc(t("efVoiceSub"))+"</small></button>"+
+        "<button class='ef-opt' id='efOptManual' type='button'><span class='ic man'>"+EF_ICONS.man+"</span><b>"+esc(t("efManual"))+"</b><small>"+esc(t("efManualSub"))+"</small></button>"+
+      "</div>"+
+      "<div class='savezone'><button class='btn ghost block' id='efChooseCancel' type='button'>"+esc(t("cancel"))+"</button></div>"
+    );
+    if(!parties.length) toast(t("noneYet")+t("addPartyFirst"), true);
+    $("efChooseCancel").onclick = closeSheet;
+    $("efOptManual").onclick = function(){ renderManual(); };
+    $("efOptVoice").onclick = function(){ renderVoice(); };
+    $("efOptImg").onclick = function(){ renderImagePick(); };
+  }
+  /* ---------- images / OCR ---------- */
+  function renderImagePick(){
+    openSheet(
+      "<div class='ef-grab'></div>"+
+      "<div class='ef-title' style='font-size:20px'>"+esc(t("efImgTitle"))+"</div>"+
+      "<div class='ef-sub'>"+esc(t("efChoose"))+"</div>"+
+      "<div class='ef-opts' style='grid-template-columns:1fr 1fr'>"+
+        "<button class='ef-opt' id='efImgCamBtn' type='button'><span class='ic img'>"+EF_ICONS.img+"</span><b>"+esc(t("efCamera"))+"</b><small>"+esc(t("efCameraSub"))+"</small></button>"+
+        "<button class='ef-opt' id='efImgGalBtn' type='button'><span class='ic voi'>"+EF_ICONS.gal+"</span><b>"+esc(t("efGallery"))+"</b><small>"+esc(t("efGallerySub"))+"</small></button>"+
+      "</div>"+
+      "<input id='efImgCam' type='file' accept='image/*' capture='environment' style='display:none' />"+
+      "<input id='efImgGal' type='file' accept='image/png,image/jpeg,image/webp,image/gif' style='display:none' />"+
+      "<div id='efOcrStatus' class='note' style='display:none;text-align:center'></div>"+
+      "<div class='savezone'><button class='btn ghost block' id='efImgBack' type='button'>"+esc(t("efBackOpts"))+"</button></div>"
+    );
+    $("efImgBack").onclick = renderChoose;
+    $("efImgCamBtn").onclick = function(){ $("efImgCam").click(); };
+    $("efImgGalBtn").onclick = function(){ $("efImgGal").click(); };
+    function handle(input){
+      var f = input.files && input.files[0]; input.value = "";
+      if(!f) return;
+      efOcrImage(f);
+    }
+    $("efImgCam").addEventListener("change", function(){ handle(this); });
+    $("efImgGal").addEventListener("change", function(){ handle(this); });
+  }
+  function efOcrImage(file){
+    var status = $("efOcrStatus");
+    function setStatus(msg){ if(status){ status.style.display = msg?"block":"none"; status.textContent = msg; } }
+    /* keep the invoice photo attached to the entry whatever OCR finds */
+    compressBillPhoto(file, function(ph){ if(ph && st.photos.length<BP_MAX) st.photos.push(ph); });
+    function fail(hard){
+      setStatus("");
+      st.banner = hard ? t("efOcrFail") : t("efOcrNone");
+      renderManual();
+      toast(st.banner, true);
+    }
+    function run(){
+      setStatus(t("efOcrReading")+" 0%");
+      try{
+        window.Tesseract.recognize(file, "eng", {
+          workerPath: "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/worker.min.js",
+          corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0",
+          langPath: "https://tessdata.projectnaptha.com/4.0.0",
+          logger: function(m){
+            if(m && m.status==="recognizing text") setStatus(t("efOcrReading")+" "+Math.round((m.progress||0)*100)+"%");
+          }
+        }).then(function(res){
+          var found = efOcrAmount(res && res.data ? res.data.text : "");
+          setStatus("");
+          if(found.amount>0){
+            st.expr = String(found.amount);
+            if(found.billNo && !st.billNo) st.billNo = found.billNo;
+            st.banner = t("efOcrConfirm");
+            renderManual();
+          } else fail(false);
+        }).catch(function(){ fail(true); });
+      }catch(e){ fail(true); }
+    }
+    if(window.Tesseract){ run(); return; }
+    setStatus(t("efOcrReading"));
+    var sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/tesseract.min.js";
+    sc.integrity = "sha384-sZlPHqJ8Pk1GMyFXfg9vOgDjyUZZe7wE2c0NoPg2z1vs2fmI4wOC0O1ONVyr73qa";
+    sc.crossOrigin = "anonymous";
+    sc.onload = run; sc.onerror = function(){ fail(true); };
+    document.head.appendChild(sc);
+  }
+  /* ---------- voice entry ---------- */
+  function renderVoice(){
+    var heard = "", listening = false, seconds = 0, timer = null, rec = null;
+    openSheet(
+      "<div class='ef-grab'></div>"+
+      "<h3 style='font-size:22px'>"+esc(t("efVoiceTitle"))+"</h3>"+
+      "<div class='ef-rec'><div class='ef-recrow'>"+
+        "<button class='ef-recbtn' id='efVoiceMic' type='button' aria-label='Mic'>🎙</button>"+
+        "<span id='efVoiceState' style='font-weight:800;color:var(--green)'>"+esc(t("efTapMic"))+"</span>"+
+        "<span class='ef-timer' id='efVoiceTimer'>00:00</span>"+
+      "</div>"+
+      "<div class='ef-recactions'>"+
+        "<button class='ef-iconbtn' id='efVoiceDel' type='button' aria-label='Delete'>🗑</button>"+
+        "<span id='efVoiceHeard' style='font-weight:700;overflow-wrap:anywhere;flex:1'></span>"+
+        "<button class='ef-sendbtn' id='efVoiceSend' type='button' aria-label='Send' disabled>➤</button>"+
+      "</div></div>"+
+      "<div class='note'>🎙 <b>"+esc(t("efVoiceHints"))+"</b><br>1. "+esc(t("efHintAmt"))+"<br>2. "+esc(t("efHintItem"))+"<br>3. "+esc(t("efHintDate"))+"</div>"+
+      "<div class='savezone'><button class='btn ghost block' id='efVoiceBack' type='button'>"+esc(t("efBackOpts"))+"</button></div>"
+    );
+    function fmtT(){ return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"); }
+    function sync(){
+      var mic = $("efVoiceMic"); if(!mic) return;
+      mic.textContent = listening ? "⏸" : "🎙";
+      mic.classList.toggle("rec", listening);
+      $("efVoiceState").textContent = listening ? t("efRecording") : (heard ? t("efPaused") : t("efTapMic"));
+      $("efVoiceTimer").textContent = fmtT();
+      $("efVoiceHeard").textContent = heard ? t("efHeard")+": "+heard : "";
+      $("efVoiceSend").disabled = !heard.trim();
+    }
+    function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+    function stopRec(){
+      listening = false; stopTimer();
+      if(rec){ try{ rec._aiCancelled = true; rec.stop(); }catch(e){} rec = null; }
+      sync();
+    }
+    $("efVoiceBack").onclick = function(){ stopRec(); renderChoose(); };
+    $("efVoiceDel").onclick = function(){ stopRec(); heard = ""; seconds = 0; sync(); };
+    $("efVoiceMic").onclick = function(){
+      if(listening){ stopRec(); return; }
+      if(!(window.SpeechRecognition || window.webkitSpeechRecognition)){
+        toast(t("efAudioNo"), true); return;
+      }
+      listening = true; sync();
+      timer = setInterval(function(){ seconds++; var el=$("efVoiceTimer"); if(el) el.textContent = fmtT(); }, 1000);
+      rec = aiTranscribe(
+        function(text){
+          listening = false; stopTimer(); rec = null;
+          if(text) heard = (heard ? heard+" " : "") + text;
+          sync();
+          if(!text && !heard) toast(t("efVoiceNoAmt"), true);
+        },
+        function(err){
+          listening = false; stopTimer(); rec = null; sync();
+          toast(err==="not-allowed" || err==="service-not-allowed" ? t("efAudioDenied") : t("efVoiceNoAmt"), true);
+        },
+        function(interim){
+          var el = $("efVoiceHeard");
+          if(el) el.textContent = t("efHeard")+": "+((heard?heard+" ":"")+interim);
+        }
+      );
+      if(!rec){ listening = false; stopTimer(); sync(); }
+    };
+    $("efVoiceSend").onclick = function(){
+      stopRec();
+      var norm = (typeof aiNorm==="function") ? aiNorm(heard) : heard.toLowerCase();
+      var parsed = (typeof aiParseAmount==="function") ? aiParseAmount(norm) : { amount:0, rest:norm };
+      if(!(parsed.amount>0)){
+        st.banner = t("efVoiceNoAmt") + (heard ? " ("+t("efHeard")+": "+heard+")" : "");
+        renderManual();
+        toast(t("efVoiceNoAmt"), true);
+        return;
+      }
+      st.expr = String(parsed.amount);
+      var cand = (typeof aiCandidateName==="function") ? aiCandidateName(parsed.rest) : "";
+      if(cand && !st.note) st.note = (typeof aiTitleCase==="function") ? aiTitleCase(cand) : cand;
+      if(/\bkal\b|yesterday/.test(norm)){
+        var d = new Date(); d.setDate(d.getDate()-1);
+        st.date = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      }
+      st.banner = t("efVoiceConfirm") + " ("+t("efHeard")+": "+heard+")";
+      renderManual();
+    };
+    sync();
+  }
+  /* ---------- manual form ---------- */
+  function captureManual(){
+    if(!$("efAmount")) return;
+    st.partyVal = $("efParty").value;
+    st.expr = $("efAmount").value;
+    st.note = $("efNote").value;
+    st.date = $("efDate").value || st.date;
+    st.time = $("efTime").value || st.time;
+    st.billNo = $("efBillNo").value;
+    var r = $("efRate"); if(r) st.rate = r.value;
+    st.items = [];
+    document.querySelectorAll(".ef-item").forEach(function(row){
+      st.items.push({
+        name: row.querySelector(".ef-it-name").value,
+        qty: num(row.querySelector(".ef-it-qty").value),
+        price: num(row.querySelector(".ef-it-price").value)
+      });
+    });
+  }
+  function renderManual(){
+    var gave = isGave();
+    var p = partyOf();
+    openSheet(
+      "<button class='ef-back' id='efBack' type='button'>"+esc(t("efBackOpts"))+"</button>"+
+      "<div class='ef-head "+(gave?"gave":"got")+"' id='efHead'>"+esc(dirTitle())+"</div>"+
+      (st.banner ? "<div class='ef-heard'>"+esc(st.banner)+"</div>" : "")+
+      "<label class='fl'>"+esc(t("partyPick"))+"</label><select class='f' id='efParty'>"+
+        parties.map(function(x){ var ty = x._sup?"supplier":"customer"; var sel = st.partyVal===ty+":"+x.id ? " selected":""; return "<option value='"+ty+":"+esc(x.id)+"'"+sel+">"+esc(x.name)+(x._sup?" (Supplier)":"")+"</option>"; }).join("")+
+      "</select>"+
+      "<div class='ef-amtbox "+(gave?"gave":"got")+"' id='efAmtBox'><div class='ef-amtrow'>"+
+        "<span class='ef-cur' id='efCur'>"+esc(partyCur(p))+"</span>"+
+        "<input id='efAmount' type='text' inputmode='decimal' autocomplete='off' placeholder='0' value='"+esc(st.expr)+"' />"+
+        "<button class='ef-iconbtn' id='efAmtClear' type='button' aria-label='Clear' style='width:42px;height:42px'>⌫</button>"+
+      "</div><div class='ef-expr'><span id='efExprTxt'>"+esc(st.expr||"0")+"</span><span id='efExprVal'></span></div></div>"+
+      "<div class='ef-ops'>"+
+        ["+","−","×","÷","(",")"].map(function(op){ return "<button type='button' data-efop='"+op+"'>"+op+"</button>"; }).join("")+
+      "</div>"+
+      "<div id='efRateWrap'><label class='fl' id='efRateLbl'></label><input class='f' id='efRate' type='number' inputmode='decimal' placeholder='e.g. 70' value='"+esc(st.rate)+"' /></div>"+
+      "<button class='ef-rowbtn' id='efItemsBtn' type='button'><span>"+esc(t("efAddItem"))+"</span><span class='arr'>›</span></button>"+
+      "<div id='efItemsWrap' style='display:"+(st.itemsOpen?"block":"none")+"'>"+
+        "<div id='efItems'></div>"+
+        "<button class='btn ghost block' id='efItemAdd' type='button' style='margin-bottom:8px'>＋ "+esc(t("efAddItem"))+"</button>"+
+        "<div class='ef-expr' style='border:0;padding:0 2px 8px'><span>"+esc(t("efItemsTotal"))+"</span><span id='efItemsTotal'></span></div>"+
+        "<button class='btn ghost block' id='efUseTotal' type='button' style='margin-bottom:12px'>"+esc(t("efUseTotal"))+"</button>"+
+      "</div>"+
+      "<button class='ef-rowbtn' id='efAudioBtn' type='button'><span>🎙 "+esc(t("efAttachAudio"))+"</span><span class='arr'>›</span></button>"+
+      "<div id='efAudioWrap' style='display:"+(st.audioOpen?"block":"none")+"'></div>"+
+      "<label class='fl'>"+esc(t("note"))+"</label><input class='f' id='efNote' value='"+esc(st.note)+"' />"+
+      "<div class='grid2'><div><label class='fl'>📅 "+esc(t("date"))+"</label><input class='f' id='efDate' type='date' value='"+esc(st.date)+"' /></div>"+
+      "<div><label class='fl'>🕐</label><input class='f' id='efTime' type='time' value='"+esc(st.time)+"' /></div></div>"+
+      billAttachPickerHtml("efp")+
+      "<div class='grid2'><div><label class='fl'>📎 "+esc(t("efBillNo"))+"</label><input class='f' id='efBillNo' value='"+esc(st.billNo)+"' placeholder='"+esc(t("efBillNo"))+"' /></div>"+
+      "<div><label class='fl'>"+esc(t("efCashParty"))+"</label><div class='ef-seg' id='efMethodSeg'>"+
+        "<button type='button' data-efmethod='cash' class='"+(st.method!=="bank"?"on":"")+"'>"+esc(t("cash"))+"</button>"+
+        "<button type='button' data-efmethod='bank' class='"+(st.method==="bank"?"on":"")+"'>"+esc(t("efPartyLbl"))+"</button>"+
+      "</div></div></div>"+
+      "<div class='savezone'><button class='ef-save "+(gave?"gave":"got")+"' id='efSave' type='button'>"+esc(t("save"))+"</button>"+
+      "<button class='btn ghost block' id='efCancel' type='button' style='margin-top:10px'>"+esc(t("cancel"))+"</button></div>"
+    );
+    if(!parties.length) toast(t("noneYet")+t("addPartyFirst"), true);
+    function syncHead(){
+      captureManual();
+      var g2 = isGave(), p2 = partyOf();
+      var head = $("efHead");
+      head.className = "ef-head "+(g2?"gave":"got");
+      head.textContent = dirTitle();
+      $("efAmtBox").className = "ef-amtbox "+(g2?"gave":"got");
+      $("efSave").className = "ef-save "+(g2?"gave":"got");
+      $("efCur").textContent = partyCur(p2);
+      var c = partyCur(p2);
+      $("efRateWrap").style.display = c!==shopCur() ? "block" : "none";
+      $("efRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur());
+      if(p2 && num(p2.rate)>0 && !$("efRate").value) $("efRate").value = p2.rate;
+      var calc = efCalc(st.expr);
+      $("efExprTxt").textContent = st.expr || "0";
+      $("efExprVal").textContent = calc.ok ? "= "+efFmt(calc.value) : (st.expr ? "⚠" : "");
+    }
+    function drawItems(){
+      var box = $("efItems");
+      box.innerHTML = st.items.map(function(it,i){
+        return "<div class='ef-item'>"+
+          "<input class='ef-it-name' placeholder='"+esc(t("efItemName"))+"' value='"+esc(it.name||"")+"' />"+
+          "<input class='ef-it-qty' type='number' inputmode='decimal' placeholder='"+esc(t("efQty"))+"' value='"+(num(it.qty)>0?num(it.qty):"")+"' />"+
+          "<input class='ef-it-price' type='number' inputmode='decimal' placeholder='"+esc(t("efPrice"))+"' value='"+(num(it.price)>0?num(it.price):"")+"' />"+
+          "<button class='rm' type='button' data-efitrm='"+i+"' aria-label='Remove'>×</button></div>";
+      }).join("");
+      box.querySelectorAll("[data-efitrm]").forEach(function(b){
+        b.onclick = function(){ captureManual(); st.items.splice(num(b.getAttribute("data-efitrm")),1); drawItems(); };
+      });
+      box.querySelectorAll("input").forEach(function(inp){ inp.addEventListener("input", syncItemsTotal); });
+      syncItemsTotal();
+    }
+    function itemsTotal(){
+      var tot = 0;
+      document.querySelectorAll(".ef-item").forEach(function(row){
+        tot += num(row.querySelector(".ef-it-qty").value) * num(row.querySelector(".ef-it-price").value);
+      });
+      return Math.round(tot*100)/100;
+    }
+    function syncItemsTotal(){
+      var el = $("efItemsTotal");
+      if(el) el.textContent = efFmt(itemsTotal());
+    }
+    $("efBack").onclick = function(){ captureManual(); renderChoose(); };
+    $("efCancel").onclick = closeSheet;
+    $("efParty").addEventListener("change", syncHead);
+    $("efAmount").addEventListener("input", syncHead);
+    $("efAmtClear").onclick = function(){ $("efAmount").value = ""; syncHead(); $("efAmount").focus(); };
+    document.querySelectorAll("[data-efop]").forEach(function(b){
+      b.onclick = function(){
+        var inp = $("efAmount");
+        inp.value = (inp.value||"") + b.getAttribute("data-efop");
+        syncHead(); inp.focus();
+      };
+    });
+    $("efItemsBtn").onclick = function(){
+      captureManual();
+      st.itemsOpen = !st.itemsOpen;
+      if(st.itemsOpen && !st.items.length) st.items.push({ name:"", qty:1, price:0 });
+      renderManual();
+    };
+    $("efItemAdd").onclick = function(){ captureManual(); st.items.push({ name:"", qty:1, price:0 }); drawItems(); };
+    $("efUseTotal").onclick = function(){
+      var tot = itemsTotal();
+      if(tot>0){ $("efAmount").value = String(tot); syncHead(); }
+    };
+    $("efAudioBtn").onclick = function(){
+      captureManual();
+      st.audioOpen = !st.audioOpen;
+      renderManual();
+    };
+    document.querySelectorAll("[data-efmethod]").forEach(function(b){
+      b.onclick = function(){
+        st.method = b.getAttribute("data-efmethod");
+        document.querySelectorAll("[data-efmethod]").forEach(function(x){ x.classList.toggle("on", x===b); });
+      };
+    });
+    wireBillAttachments("efp", st.photos, st.pdfs, null);
+    var _an = document.querySelector("#sheet .note"); if(_an) _an.textContent = t("efAttachNote");
+    drawItems();
+    if(st.audioOpen) efRenderAudio();
+    syncHead();
+    $("efSave").onclick = function(){
+      captureManual();
+      if(!st.partyVal){ toast(t("partyPick"), true); return; }
+      var calc = efCalc(st.expr);
+      if(!calc.ok || calc.value<=0){ toast(calc.ok ? t("amount")+" *" : t("efCalcBad"), true); $("efAmount").focus(); return; }
+      var parts = st.partyVal.split(":");
+      var mp = partyOf(), mcur = partyCur(mp);
+      var mrate = mcur===shopCur() ? 1 : num(st.rate);
+      if(mcur!==shopCur() && mrate<=0){
+        toast(t("rateLbl").replace("{cur}",mcur).replace("{shop}",shopCur()), true);
+        $("efRate").focus(); return;
+      }
+      if(mp && mcur!==shopCur()) mp.rate = mrate;
+      var ts = Date.now();
+      var dt = new Date((st.date||todayStr())+"T"+(st.time||"00:00")+":00");
+      if(!isNaN(dt.getTime())) ts = dt.getTime();
+      var entry = {
+        id: uid("e"), ts: ts, date: st.date||todayStr(), type: kind,
+        partyType: parts[0], partyId: parts[1], amount: calc.value,
+        currency: mcur, rate: mrate, method: st.method==="bank"?"bank":"cash",
+        note: String(st.note||"").trim()
+      };
+      var items = efCleanItems(st.items);
+      if(items.length) entry.items = items;
+      if(String(st.billNo||"").trim()) entry.billNo = String(st.billNo).trim().slice(0,40);
+      var photos = sanitizeBillPhotos(st.photos);
+      if(photos.length) entry.photos = photos;
+      var pdfs = sanitizeBillPdfs(st.pdfs);
+      if(pdfs.length) entry.attachments = pdfs;
+      var audio = efSanitizeAudio(st.audio);
+      if(audio) entry.audio = audio;
+      DB.entries.push(entry);
+      save(); closeSheet(); toast(t("saved")); render();
+      bpDbSizeWarn();
+    };
+  }
+  /* ---------- attach-audio recorder (inside manual form) ---------- */
+  function efRenderAudio(){
+    var wrap = $("efAudioWrap");
+    if(!wrap) return;
+    var recorder = null, chunks = [], stream = null, seconds = 0, timer = null, recording = false;
+    function fmtT(){ return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"); }
+    function draw(){
+      var has = !!efSanitizeAudio(st.audio);
+      wrap.innerHTML =
+        "<div class='ef-rec'><div class='ef-recrow'>"+
+          "<button class='ef-recbtn"+(recording?" rec":"")+"' id='efAudMic' type='button' aria-label='Record'>"+(recording?"⏸":"🎙")+"</button>"+
+          "<span style='font-weight:800;color:var(--green)'>"+esc(recording?t("efRecording"):t("efTapMic"))+"</span>"+
+          "<span class='ef-timer' id='efAudTimer'>"+fmtT()+"</span>"+
+        "</div>"+
+        (has && !recording
+          ? "<audio class='ef-audio' controls src='"+esc(st.audio.src)+"'></audio>"+
+            "<button class='btn ghost block' id='efAudRemove' type='button'>🗑 "+esc(t("efAudioRemove"))+"</button>"
+          : "")+
+        "<div class='sub' style='margin-top:8px'>"+esc(t("efAudioNote"))+"</div></div>";
+      $("efAudMic").onclick = toggle;
+      var rm = $("efAudRemove");
+      if(rm) rm.onclick = function(){ st.audio = null; seconds = 0; draw(); };
+    }
+    function stopStream(){ if(stream){ stream.getTracks().forEach(function(tr){ tr.stop(); }); stream = null; } }
+    function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+    function toggle(){
+      if(recording){
+        recording = false; stopTimer();
+        if(recorder && recorder.state!=="inactive") recorder.stop();
+        draw();
+        return;
+      }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder==="undefined"){
+        toast(t("efAudioNo"), true); return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio:true }).then(function(s){
+        stream = s; chunks = []; seconds = 0;
+        var mime = "";
+        ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].forEach(function(m){
+          if(!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime = m;
+        });
+        try{ recorder = mime ? new MediaRecorder(s,{ mimeType:mime }) : new MediaRecorder(s); }
+        catch(e){ stopStream(); toast(t("efAudioNo"), true); return; }
+        recorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+        recorder.onstop = function(){
+          stopStream();
+          var blob = new Blob(chunks, { type: recorder.mimeType || mime || "audio/webm" });
+          var rd = new FileReader();
+          rd.onload = function(){
+            var src = String(rd.result||"");
+            if(src.length>EF_AUDIO_MAX_CHARS){ toast(t("efAudioTooBig"), true); st.audio = null; }
+            else st.audio = { src: src, dur: seconds };
+            if(!efSanitizeAudio(st.audio)){ if(src.length<=EF_AUDIO_MAX_CHARS) toast(t("efAudioNo"), true); st.audio = null; }
+            draw();
+          };
+          rd.onerror = function(){ toast(t("efAudioNo"), true); draw(); };
+          rd.readAsDataURL(blob);
+        };
+        recorder.start();
+        recording = true;
+        timer = setInterval(function(){
+          seconds++;
+          var el = $("efAudTimer"); if(el) el.textContent = fmtT();
+          if(seconds>=EF_AUDIO_MAX_SEC) toggle();
+        }, 1000);
+        draw();
+      }).catch(function(){ toast(t("efAudioDenied"), true); });
+    }
+    draw();
+  }
+  renderChoose();
 }
 
 /* ================= DAY BOOK ================= */
