@@ -381,6 +381,54 @@
   .kh-fab svg{ width:21px; height:21px; }
   .kh-sortbtn{ display:flex; align-items:center; justify-content:space-between; width:100%; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; font-weight:700; color:var(--ink); margin-bottom:10px; text-align:start; }
   .kh-sortbtn.on{ border-color:var(--sky); color:var(--sky); background:var(--sky-soft); }
+
+  /* ===== Party detail page (2026-12-14, clean inspired layout, own colours) ===== */
+  #view-party{ padding-bottom:104px; }
+  /* view-in animation keeps a transform (fill both) which traps position:fixed
+     children (YOU GAVE/YOU GOT bar, Khata add fab) inside the section instead
+     of the viewport — disable it on the two views that have fixed bars. */
+  #view-party.active,#view-khata.active{ animation:none; }
+  body:has(#view-party.active) .aiFab{ bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 96px); }
+  .pd-head{ display:flex; align-items:flex-start; gap:6px; margin:2px 0 12px; }
+  .pd-back{ flex:none; width:44px; height:44px; border:0; background:transparent; color:var(--sky); font-size:24px; font-weight:800; border-radius:12px; }
+  .pd-namewrap{ flex:1; min-width:0; padding-top:2px; }
+  .pd-namerow{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  .pd-name{ font-size:23px; font-weight:800; margin:0; overflow-wrap:anywhere; line-height:1.2; }
+  .pd-badge{ background:var(--sky-soft); color:var(--sky); border-radius:999px; padding:3px 12px; font-size:13px; font-weight:800; white-space:nowrap; }
+  .pd-settings{ background:none; border:0; color:var(--muted); font-size:13.5px; font-weight:600; padding:3px 0; min-height:34px; text-align:start; }
+  .pd-menuwrap{ position:relative; flex:none; }
+  .pd-menubtn{ width:44px; height:44px; border:0; background:transparent; color:var(--ink); font-size:24px; font-weight:800; border-radius:12px; line-height:1; }
+  .pd-menu{ position:absolute; inset-inline-end:0; top:48px; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 16px 40px rgba(2,20,40,.22); min-width:238px; padding:6px; }
+  .pd-menu button{ display:flex; align-items:center; gap:10px; width:100%; background:none; border:0; color:var(--ink); font-weight:700; font-size:15px; padding:12px 12px; border-radius:11px; text-align:start; min-height:48px; }
+  .pd-menu button:active{ background:var(--sky-soft); }
+  .pd-balcard{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px 18px; margin-bottom:12px; box-shadow:0 8px 22px rgba(3,105,161,.08); }
+  .pd-bal-amt{ font-size:31px; font-weight:900; line-height:1.15; overflow-wrap:anywhere; }
+  .pd-bal-lbl{ color:var(--muted); font-weight:600; font-size:15px; margin-top:2px; }
+  .pd-duechip{ display:inline-flex; align-items:center; gap:6px; margin-top:10px; background:var(--sky-soft); color:var(--sky); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:800; }
+  .pd-tiles{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:12px; }
+  .pd-tile{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 3px; min-height:80px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; font-weight:700; font-size:13.5px; color:var(--ink); box-shadow:0 4px 14px rgba(3,105,161,.05); }
+  .pd-tile svg{ width:25px; height:25px; color:var(--sky); }
+  .pd-searchwrap{ margin-bottom:12px; min-height:54px; }
+  .pd-table{ background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; margin-bottom:12px; }
+  .pd-thead,.pd-row{ display:grid; grid-template-columns:minmax(0,1fr) 108px 108px; }
+  .pd-thead{ padding:11px 14px; color:var(--muted); font-size:13.5px; font-weight:700; border-bottom:1px solid var(--line); }
+  .pd-thead span:nth-child(2),.pd-thead span:nth-child(3){ text-align:end; }
+  .pd-row{ border-bottom:1px solid var(--line); }
+  .pd-row:last-child{ border-bottom:0; }
+  .pd-row[role="button"]{ cursor:pointer; }
+  .pd-main{ padding:12px 14px; min-width:0; }
+  .pd-when{ font-size:12.5px; color:var(--muted); font-weight:600; }
+  .pd-note{ font-weight:700; font-size:15.5px; overflow-wrap:anywhere; margin:2px 0 7px; }
+  .pd-balchip{ display:inline-block; background:var(--sky-soft); color:var(--muted); border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700; }
+  .pd-amt{ padding:17px 14px; text-align:end; font-weight:800; font-size:16px; white-space:nowrap; }
+  .pd-amt.gave{ color:var(--red); background:rgba(220,38,38,.05); }
+  .pd-amt.got{ color:var(--green); }
+  .pd-bottom{ position:fixed; left:0; right:0; bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); z-index:55; padding:12px 14px 12px; background:linear-gradient(180deg, transparent, var(--bg) 34%); }
+  .pd-bottom-in{ max-width:832px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .pd-bottom button{ border:0; border-radius:999px; color:#fff; font-weight:900; font-size:16px; letter-spacing:.5px; padding:16px 8px; min-height:58px; }
+  .pd-gave-btn{ background:linear-gradient(135deg,#dc2626,#b91c1c); box-shadow:0 10px 24px rgba(220,38,38,.35); }
+  .pd-got-btn{ background:linear-gradient(135deg,#16a34a,#15803d); box-shadow:0 10px 24px rgba(21,128,61,.35); }
+  @media (max-width:420px){ .pd-thead,.pd-row{ grid-template-columns:minmax(0,1fr) 86px 86px; } .pd-amt{ font-size:14.5px; padding:17px 10px; } .pd-tile{ font-size:12px; } }
   .hidebal-row{ display:flex; justify-content:flex-end; margin:2px 0 4px; }
   .hidebal-row button{ background:none; border:0; color:var(--muted); font-weight:700; font-size:13.5px; min-height:44px; }
   @media (max-width:380px){ .pro-hero .amt{ font-size:28px; } .pro-stat .val{ font-size:17px; } }
@@ -461,8 +509,7 @@
 
   <!-- ============ PARTY DETAIL ============ -->
   <section class="view" id="view-party">
-    <button class="btn ghost" id="partyBack" type="button">←</button>
-    <div id="partyBody" style="margin-top:12px"></div>
+    <div id="partyBody"></div>
   </section>
 
   <!-- ============ DAY BOOK ============ -->
@@ -522,7 +569,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 29 — 14 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 30 — 14 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -2445,6 +2492,11 @@ Object.assign(L.ru,{khParty:"Party",khBank:"Bank",khYouGive:"Aap ne dene hain",k
 Object.assign(L.en,{khParty:"Party",khBank:"Bank",khYouGive:"You will give",khYouGet:"You will get",khAddCustomer:"Add Customer",khAddSupplier:"Add Supplier",khSortTitle:"Sort list",khSortRecent:"Recent entry first",khSortName:"Name (A-Z)",khSortBalHigh:"Balance high first",khSortBalLow:"Balance low first",khBankEmpty:"No bank account yet — any account with Bank in its name will show here",khListPdf:"Ledger List"});
 Object.assign(L.ur,{khParty:"پارٹی",khBank:"بینک",khYouGive:"آپ نے دینے ہیں",khYouGet:"آپ کو ملنے ہیں",khAddCustomer:"گاہک شامل کریں",khAddSupplier:"سپلائر شامل کریں",khSortTitle:"فہرست کی ترتیب",khSortRecent:"حالیہ اندراج پہلے",khSortName:"نام (A-Z)",khSortBalHigh:"زیادہ بیلنس پہلے",khSortBalLow:"کم بیلنس پہلے",khBankEmpty:"بینک نام والا کوئی اکاؤنٹ نہیں — جس اکاؤنٹ کے نام میں Bank ہوگا وہ یہاں نظر آئے گا",khListPdf:"کھاتہ فہرست"});
 Object.assign(L.ar,{khParty:"الأطراف",khBank:"البنك",khYouGive:"ستدفع",khYouGet:"ستستلم",khAddCustomer:"إضافة عميل",khAddSupplier:"إضافة مورد",khSortTitle:"ترتيب القائمة",khSortRecent:"الأحدث أولًا",khSortName:"الاسم (A-Z)",khSortBalHigh:"الرصيد الأعلى أولًا",khSortBalLow:"الرصيد الأقل أولًا",khBankEmpty:"لا يوجد حساب بنكي بعد — أي حساب فيه كلمة Bank سيظهر هنا",khListPdf:"قائمة الدفتر"});
+Object.assign(L.ru,{pdSettings:"Settings dekhne ke liye yahan dabayein",pdReport:"Report",pdSetDate:"Date Lagayein",pdReminder:"Reminder",pdSms:"SMS",pdSearch:"Entries search karein\u2026",pdEntries:"Entries",pdYouGave:"Aap Ne Diya",pdYouGot:"Aap Ko Mila",pdBal:"Bal.",pdGaveBtn:"AAP NE DIYA",pdGotBtn:"AAP KO MILA",pdDue:"Reminder date",pdDueSet:"Date lag gayi \u2713",pdDueClear:"Date hatayein",pdDueNone:"Abhi koi date nahi lagi",pdDueHelp:"Ye date khata par yaad-dahani ke tor par nazar aayegi. WhatsApp reminder aap khud bhejte hain \u2014 app khud message nahi bhejti.",pdCustomer:"Customer",pdSupplier:"Supplier",pdEditParty:"Naam / phone badlein",pdWaStatement:"WhatsApp par hisaab bhejein",pdCall:"Call karein",pdNoPhone:"Phone number nahi hai \u2014 pehle settings mein number likhein",pdTapEdit:"Entry badalne ke liye us par dabayein",pdEditEntry:"Entry badlein",pdDelEntry:"Entry delete karein (Recycle Bin)"});
+Object.assign(L.en,{pdSettings:"Click here to view settings",pdReport:"Report",pdSetDate:"Set Date",pdReminder:"Reminder",pdSms:"SMS",pdSearch:"Search entries\u2026",pdEntries:"Entries",pdYouGave:"You Gave",pdYouGot:"You Got",pdBal:"Bal.",pdGaveBtn:"YOU GAVE",pdGotBtn:"YOU GOT",pdDue:"Reminder date",pdDueSet:"Date set \u2713",pdDueClear:"Remove date",pdDueNone:"No date set yet",pdDueHelp:"This date shows as a reminder on the ledger. You send the WhatsApp reminder yourself \u2014 the app never messages on its own.",pdCustomer:"Customer",pdSupplier:"Supplier",pdEditParty:"Edit name / phone",pdWaStatement:"Send statement on WhatsApp",pdCall:"Call",pdNoPhone:"No phone number \u2014 add it in settings first",pdTapEdit:"Tap an entry to edit it",pdEditEntry:"Edit entry",pdDelEntry:"Delete entry (Recycle Bin)"});
+Object.assign(L.ur,{pdSettings:"سیٹنگ دیکھنے کے لیے یہاں دبائیں",pdReport:"رپورٹ",pdSetDate:"تاریخ لگائیں",pdReminder:"یاد دہانی",pdSms:"SMS",pdSearch:"اندراج تلاش کریں\u2026",pdEntries:"اندراج",pdYouGave:"آپ نے دیا",pdYouGot:"آپ کو ملا",pdBal:"بیلنس",pdGaveBtn:"آپ نے دیا",pdGotBtn:"آپ کو ملا",pdDue:"یاد دہانی کی تاریخ",pdDueSet:"تاریخ لگ گئی \u2713",pdDueClear:"تاریخ ہٹائیں",pdDueNone:"ابھی کوئی تاریخ نہیں لگی",pdDueHelp:"یہ تاریخ کھاتے پر یاد دہانی کے طور پر نظر آئے گی۔ WhatsApp یاد دہانی آپ خود بھیجتے ہیں \u2014 ایپ خود پیغام نہیں بھیجتی۔",pdCustomer:"گاہک",pdSupplier:"سپلائر",pdEditParty:"نام / فون بدلیں",pdWaStatement:"WhatsApp پر حساب بھیجیں",pdCall:"کال کریں",pdNoPhone:"فون نمبر نہیں ہے \u2014 پہلے سیٹنگ میں نمبر لکھیں",pdTapEdit:"اندراج بدلنے کے لیے اس پر دبائیں",pdEditEntry:"اندراج بدلیں",pdDelEntry:"اندراج حذف کریں (Recycle Bin)"});
+Object.assign(L.ar,{pdSettings:"اضغط هنا لعرض الإعدادات",pdReport:"تقرير",pdSetDate:"تعيين تاريخ",pdReminder:"تذكير",pdSms:"SMS",pdSearch:"ابحث في القيود\u2026",pdEntries:"القيود",pdYouGave:"أعطيت",pdYouGot:"استلمت",pdBal:"الرصيد",pdGaveBtn:"أعطيت",pdGotBtn:"استلمت",pdDue:"تاريخ التذكير",pdDueSet:"تم تعيين التاريخ \u2713",pdDueClear:"إزالة التاريخ",pdDueNone:"لا يوجد تاريخ بعد",pdDueHelp:"يظهر هذا التاريخ كتذكير في الدفتر. أنت ترسل تذكير WhatsApp بنفسك \u2014 التطبيق لا يرسل رسائل من تلقاء نفسه.",pdCustomer:"عميل",pdSupplier:"مورّد",pdEditParty:"تعديل الاسم / الهاتف",pdWaStatement:"إرسال الحساب عبر WhatsApp",pdCall:"اتصال",pdNoPhone:"لا يوجد رقم هاتف \u2014 أضفه في الإعدادات أولًا",pdTapEdit:"اضغط على قيد لتعديله",pdEditEntry:"تعديل القيد",pdDelEntry:"حذف القيد (سلة المحذوفات)"});
+
 var BP_MAX=3, BP_MAX_CHARS=420000;
 function sanitizeBillPhotos(arr){
   if(!Array.isArray(arr)) return [];
@@ -2896,7 +2948,7 @@ document.querySelectorAll(".subBack").forEach(function(b){ b.addEventListener("c
 if($("moreKhata")) $("moreKhata").addEventListener("click", function(){ go("khata"); });
 if($("moreDaybook")) $("moreDaybook").addEventListener("click", function(){ go("daybook"); });
 if($("moreReports")) $("moreReports").addEventListener("click", function(){ go("reports"); });
-document.querySelectorAll(".subBack,#partyBack,#itemBack").forEach(function(b){ if(!b.getAttribute("aria-label")) b.setAttribute("aria-label","Back"); });
+document.querySelectorAll(".subBack,#itemBack").forEach(function(b){ if(!b.getAttribute("aria-label")) b.setAttribute("aria-label","Back"); });
 
 /* ================= RENDER ROOT ================= */
 var dashRange="today", dbRange="today", khataTab="customers", planTier="premium", planSelCycle="annual";
@@ -2904,6 +2956,7 @@ function render(){
   applyI18n();
   if(currentView==="dash") renderDash();
   if(currentView==="khata") renderKhata();
+  if(currentView==="party") renderParty();
   if(currentView==="daybook") renderDaybook();
   if(currentView==="stock") renderStock();
   if(currentView==="bills") renderBills();
@@ -3345,8 +3398,9 @@ function openPartyForm(type, existing){
       (isC?DB.customers:DB.suppliers).push(p);
     }
     save(); closeSheet(); toast(t("saved")); render();
-    /* Stay exactly where the user was — Suppliers/Customers screen (bug fix: never bounce home) */
-    if(currentView!=="khata"){ go("khata"); }
+    /* Stay exactly where the user was — detail page or Suppliers/Customers screen (never bounce home) */
+    if(existing && currentView==="party"){ renderParty(); }
+    else if(currentView!=="khata"){ go("khata"); }
   };
   if(existing){ $("pfDel").onclick = function(){ confirmBox(t("confDelBin"), function(){
     deleteToBin(isC ? "customers" : "suppliers", existing.id);
@@ -3357,10 +3411,10 @@ function openPartyForm(type, existing){
 /* ---- Party detail / statement ---- */
 var curParty = null;
 function openParty(id, type){
+  pdSearchQ = "";
   curParty = { id:id, type:type };
   go("party");
 }
-$("partyBack").addEventListener("click", function(){ go("khata"); });
 function partyHistory(type, id){
   var rows = [];
   var p = (type==="customer"?DB.customers:DB.suppliers).filter(function(x){ return x.id===id; })[0];
@@ -3370,10 +3424,83 @@ function partyHistory(type, id){
   } else {
     DB.purchases.forEach(function(x){ if(x.supplierId===id){ rows.push({ date:x.date, label:"Purchase #"+x.no+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(x.paid):""), amount:num(x.total)-num(x.paid), ts:x.ts||0 }); } });
   }
-  DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){ rows.push({ date:e.date, label:(e.type==="udhaar"?t("udhaarDiya"):t("paisaMila"))+(e.note?" — "+e.note:""), amount: e.type==="udhaar"? num(e.amount) : -num(e.amount), ts:e.ts||0 }); } });
+  DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){ rows.push({ date:e.date, label:(e.note?e.note:(e.type==="udhaar"?(type==="customer"?t("udhaarDiya"):t("tookUdhar")):(type==="customer"?t("paisaMila"):t("tPaid")))), amount: e.type==="udhaar"? num(e.amount) : -num(e.amount), ts:e.ts||0, entryId:e.id, entryType:e.type }); } });
   DB.returns.forEach(function(r){ if(r.partyId===id && ((type==="customer"&&r.kind==="sale")||(type==="supplier"&&r.kind==="purchase"))){ rows.push({ date:r.date, label:(r.kind==="sale"?t("saleRet"):t("purRet")), amount:-num(r.amount), ts:r.ts||0 }); } });
   rows.sort(function(a,b){ return (a.date||"").localeCompare(b.date||"") || (a.ts-b.ts); });
   return rows;
+}
+var pdSearchQ = "";
+var PD_ICONS = {
+  report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>',
+  date:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1-1.5 2.5 1c-.5 1.5-1.5 2-3 1.5-4-1-7-4-8-8C6.5 6.5 7 5.5 8.5 5l1 2.5L8 8.5Z" fill="currentColor" stroke="none"/></svg>',
+  sms:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 13h5"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'
+};
+function pdFmtWhen(date, ts){
+  if(!date) return "";
+  var d = new Date(date + "T00:00:00");
+  var out = isNaN(d.getTime()) ? date : d.toLocaleDateString("en-GB", { weekday:"short", day:"2-digit", month:"short", year:"2-digit" });
+  if(ts){ try{ out += " \u00b7 " + new Date(ts).toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }); }catch(e){} }
+  return out;
+}
+function pdAmt(n, cur){ /* column amount without currency word, like screenshot */
+  if(hideBal) return "\u2022\u2022\u2022\u2022\u2022\u2022";
+  return Math.abs(Math.round((Number(n)||0)*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
+}
+function pdSetDate(p){
+  openSheet(
+    "<h3>\uD83D\uDCC5 " + esc(t("pdSetDate")) + " \u2014 " + esc(p.name) + "</h3>" +
+    "<div class='note'>" + esc(t("pdDueHelp")) + "</div>" +
+    "<label class='fl'>" + esc(t("pdDue")) + "</label><input class='f' id='pdDueInput' type='date' value='" + esc(p.dueDate||"") + "' />" +
+    "<div class='sub' style='margin:-4px 0 10px'>" + esc(p.dueDate ? (t("pdDue") + ": " + pdFmtWhen(p.dueDate, 0)) : t("pdDueNone")) + "</div>" +
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='pdDueCancel' type='button'>" + esc(t("cancel")) + "</button><button class='btn' id='pdDueSave' type='button'>" + esc(t("save")) + "</button></div>" +
+    (p.dueDate ? "<button class='btn red block' id='pdDueClearBtn' type='button' style='margin-top:10px'>" + esc(t("pdDueClear")) + "</button>" : "") + "</div>"
+  );
+  $("pdDueCancel").onclick = closeSheet;
+  $("pdDueSave").onclick = function(){
+    var v = $("pdDueInput").value;
+    if(!v){ toast(t("pdDue") + " *", true); return; }
+    p.dueDate = v; save(); closeSheet(); toast(t("pdDueSet")); renderParty();
+  };
+  var _c = $("pdDueClearBtn");
+  if(_c) _c.onclick = function(){ delete p.dueDate; save(); closeSheet(); toast(t("saved")); renderParty(); };
+}
+function pdSms(p, bal, isC){
+  var ph = String(p.phone||"").replace(/[^0-9+]/g,"");
+  if(!ph){ toast(t("pdNoPhone"), true); return; }
+  var _hb = hideBal; hideBal = false;
+  var txt = (isEn()
+    ? "Hello " + p.name + ", your balance is " + money(Math.abs(bal), partyCur(p)) + (bal ? " (" + balLabel(isC, bal) + ")" : "") + "." + (DB.settings.shopName ? " \u2014 " + DB.settings.shopName : "")
+    : "Assalam-o-Alaikum " + p.name + ", aap ke khata ka balance " + money(Math.abs(bal), partyCur(p)) + " hai." + (DB.settings.shopName ? " \u2014 " + DB.settings.shopName : ""));
+  hideBal = _hb;
+  window.location.href = "sms:" + ph + "?&body=" + encodeURIComponent(txt);
+}
+function pdEditEntry(entryId){
+  var e = DB.entries.filter(function(x){ return x.id===entryId; })[0];
+  if(!e || !curParty) return;
+  var isC = curParty.type==="customer";
+  openSheet(
+    "<h3>" + esc(t("pdEditEntry")) + "</h3>" +
+    "<label class='fl'>" + esc(t("entryType")) + "</label><select class='f' id='peType'>" +
+      "<option value='udhaar'" + (e.type==="udhaar"?" selected":"") + ">" + esc(isC?t("udhaarDiya"):t("tookUdhar")) + "</option>" +
+      "<option value='payment'" + (e.type==="payment"?" selected":"") + ">" + esc(isC?t("paisaMila"):t("tPaid")) + "</option></select>" +
+    "<label class='fl'>" + esc(t("amount")) + " (" + esc(e.currency||partyCur(e)) + ") *</label><input class='f' id='peAmount' type='number' inputmode='decimal' value='" + esc(num(e.amount)) + "' />" +
+    "<label class='fl'>" + esc(t("method")) + "</label><select class='f' id='peMethod'><option value='cash'" + (e.method!=="bank"?" selected":"") + ">" + esc(t("cash")) + "</option><option value='bank'" + (e.method==="bank"?" selected":"") + ">" + esc(t("bank")) + "</option></select>" +
+    "<label class='fl'>" + esc(t("date")) + "</label><input class='f' id='peDate' type='date' value='" + esc(e.date||todayStr()) + "' />" +
+    "<label class='fl'>" + esc(t("note")) + "</label><input class='f' id='peNote' value='" + esc(e.note||"") + "' />" +
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='peCancel' type='button'>" + esc(t("cancel")) + "</button><button class='btn' id='peSave' type='button'>" + esc(t("save")) + "</button></div>" +
+    "<button class='btn red block' id='peDel' type='button' style='margin-top:10px'>" + esc(t("pdDelEntry")) + "</button></div>"
+  );
+  $("peCancel").onclick = closeSheet;
+  $("peSave").onclick = function(){
+    var amt = num($("peAmount").value);
+    if(amt<=0){ toast(t("amount") + " *", true); return; }
+    e.type = $("peType").value; e.amount = amt; e.method = $("peMethod").value;
+    e.date = $("peDate").value || todayStr(); e.note = $("peNote").value.trim();
+    save(); closeSheet(); toast(t("saved")); renderParty();
+  };
+  $("peDel").onclick = function(){ confirmBox(t("confDelBin"), function(){ deleteToBin("entries", e.id); renderParty(); }); };
 }
 function renderParty(){
   if(!curParty) return;
@@ -3382,21 +3509,98 @@ function renderParty(){
   if(!p){ go("khata"); return; }
   var bal = isC?customerBalance(p):supplierBalance(p);
   var rows = partyHistory(curParty.type, p.id);
+  var cur = partyCur(p);
+  /* running balance oldest->newest, display newest first (screenshot order) */
   var run = 0;
-  var histHtml = rows.map(function(r){ run += r.amount; return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.label)+"</div><div class='sub'>"+esc(r.date)+"</div></div><div class='bal' style='color:"+balColor(isC,r.amount)+"'>"+money(r.amount, partyCur(p))+"<small style='color:"+balColor(isC,run)+"'>"+t("runningQty")+": "+money(run, partyCur(p))+"</small></div></div>"; }).join("");
+  rows.forEach(function(r){ run += r.amount; r.runBal = Math.round(run*100)/100; });
+  var q = pdSearchQ.trim().toLowerCase();
+  var shown = rows.slice().reverse().filter(function(r){
+    if(!q) return true;
+    return (String(r.label||"") + " " + (r.date||"") + " " + pdFmtWhen(r.date, r.ts) + " " + Math.abs(r.amount)).toLowerCase().indexOf(q) > -1;
+  });
+  var histHtml = shown.map(function(r){
+    /* You Gave = red column: customer udhaar/bill/opening (+), supplier payment (-) ;
+       You Got = green column: customer payment/return (-), supplier udhaar/purchase (+) */
+    var gave = isC ? r.amount > 0 : r.amount < 0;
+    var amtCell = r.amount === 0 ? "" : pdAmt(r.amount, cur);
+    return "<div class='pd-row'" + (r.entryId ? " data-pdentry='" + esc(r.entryId) + "' role='button' tabindex='0'" : "") + ">" +
+      "<div class='pd-main'><div class='pd-when'>" + esc(pdFmtWhen(r.date, r.ts)) + "</div>" +
+      "<div class='pd-note'>" + esc(r.label) + "</div>" +
+      "<span class='pd-balchip'>" + esc(t("pdBal")) + " " + esc(money(Math.abs(r.runBal), cur)) + "</span></div>" +
+      "<div class='pd-amt gave'>" + (gave ? amtCell : "") + "</div>" +
+      "<div class='pd-amt got'>" + (!gave ? amtCell : "") + "</div></div>";
+  }).join("");
+  var balLbl = !bal ? t("clear") : ((isC ? bal>0 : bal<0) ? t("khYouGet") : t("khYouGive"));
   $("partyBody").innerHTML =
-    "<div class='card'><div class='listrow'><div class='avatar' style='width:56px;height:56px;font-size:22px'>"+esc(p.name.charAt(0).toUpperCase())+"</div><div class='grow'><div class='nm' style='font-size:19px'>"+esc(p.name)+"</div><div class='sub'>"+esc(p.phone||"")+"</div></div></div>"+
-    "<div class='stat' style='margin-top:10px'><div class='lbl'>"+t("balance")+" — "+balLabel(isC,bal)+"</div><div class='val' style='font-size:26px;color:"+balColor(isC,bal)+"'>"+money(Math.abs(bal), partyCur(p))+"</div></div>"+
-    "<div class='btnrow' style='margin-top:12px'><button class='btn "+(isC?"red":"green")+"' id='pdUdhar' type='button'>"+(isC?t("udhaarDiya"):t("tookUdhar"))+"</button><button class='btn green' id='pdPay' type='button'>"+(isC?t("paisaMila"):t("tPaid"))+"</button></div></div>"+
-    "<h2 class='sec'>"+t("history")+"</h2><div class='card hist'>"+(histHtml || "<div class='empty'>"+t("noneYet")+"</div>")+"</div>"+
-    (isC && bal>0 ? "<button class='btn wa block' id='pdRemind' type='button' style='margin-top:12px'>"+t("remindBtn")+" — "+money(bal, partyCur(p))+"</button>" : "")+
-    "<div class='btnrow' style='margin-top:8px'><button class='btn ghost' id='pdPdf' type='button'>📄 "+t("statement")+" PDF</button><button class='btn wa' id='pdWa' type='button'>"+t("waBtn")+"</button><button class='btn ghost' id='pdEdit' type='button'>"+t("edit")+"</button></div>";
-  $("pdUdhar").onclick = function(){ openMoneyForm("udhaar", curParty); };
-  $("pdPay").onclick = function(){ openMoneyForm("payment", curParty); };
-  $("pdEdit").onclick = function(){ openPartyForm(curParty.type, p); };
-  $("pdPdf").onclick = function(){ statementPDF(p, curParty.type, rows, bal); };
-  $("pdWa").onclick = function(){ statementWhatsApp(p, curParty.type, bal); };
-  var _rm = $("pdRemind"); if(_rm) _rm.onclick = function(){ reminderWhatsApp(p, bal); };
+    "<div class='pd-head'>" +
+      "<button class='pd-back' id='pdBack' type='button' aria-label='Back'>\u2190</button>" +
+      "<div class='pd-namewrap'><div class='pd-namerow'><h2 class='pd-name'>" + esc(p.name) + "</h2>" +
+      "<span class='pd-badge'>" + esc(isC ? t("pdCustomer") : t("pdSupplier")) + "</span></div>" +
+      "<button class='pd-settings' id='pdSettings' type='button'>" + esc(t("pdSettings")) + (p.phone ? " \u00b7 " + esc(p.phone) : "") + "</button></div>" +
+      "<div class='pd-menuwrap'><button class='pd-menubtn' id='pdMenuBtn' type='button' aria-label='Menu' aria-haspopup='true'>\u22ee</button>" +
+      "<div class='pd-menu' id='pdMenu' style='display:none'>" +
+        "<button id='pdEdit' type='button'>\u270F\uFE0F " + esc(t("pdEditParty")) + "</button>" +
+        "<button id='pdWa' type='button'>\uD83D\uDCAC " + esc(t("pdWaStatement")) + "</button>" +
+        "<button id='pdPdfMenu' type='button'>\uD83D\uDCC4 " + esc(t("statement")) + " PDF</button>" +
+        (p.phone ? "<button id='pdCall' type='button'>\uD83D\uDCDE " + esc(t("pdCall")) + " " + esc(p.phone) + "</button>" : "") +
+      "</div></div>" +
+    "</div>" +
+    "<div class='pd-balcard'><div class='pd-bal-amt' style='color:" + balColor(isC, bal) + "'>" + esc(money(Math.abs(bal), cur)) + "</div>" +
+    "<div class='pd-bal-lbl'>" + esc(balLbl) + "</div>" +
+    (p.dueDate ? "<span class='pd-duechip'>\uD83D\uDCC5 " + esc(t("pdDue")) + ": " + esc(pdFmtWhen(p.dueDate, 0)) + "</span>" : "") + "</div>" +
+    "<div class='pd-tiles'>" +
+      "<button class='pd-tile' id='pdReport' type='button'>" + PD_ICONS.report + "<span>" + esc(t("pdReport")) + "</span></button>" +
+      "<button class='pd-tile' id='pdDate' type='button'>" + PD_ICONS.date + "<span>" + esc(t("pdSetDate")) + "</span></button>" +
+      "<button class='pd-tile' id='pdRemind' type='button'>" + PD_ICONS.wa + "<span>" + esc(t("pdReminder")) + "</span></button>" +
+      "<button class='pd-tile' id='pdSms' type='button'>" + PD_ICONS.sms + "<span>" + esc(t("pdSms")) + "</span></button>" +
+    "</div>" +
+    "<label class='kh-searchwrap pd-searchwrap'>" + PD_ICONS.search + "<input id='pdSearch' type='search' placeholder='" + esc(t("pdSearch")) + "' value='" + esc(pdSearchQ) + "' /></label>" +
+    "<div class='pd-table'><div class='pd-thead'><span>" + esc(t("pdEntries")) + "</span><span>" + esc(t("pdYouGave")) + "</span><span>" + esc(t("pdYouGot")) + "</span></div>" +
+    (histHtml || "<div class='empty'>" + esc(t("noneYet")) + "</div>") + "</div>" +
+    "<div class='sub' style='text-align:center;margin-bottom:8px'>" + esc(t("pdTapEdit")) + "</div>" +
+    "<div class='pd-bottom'><div class='pd-bottom-in'>" +
+      "<button class='pd-gave-btn' id='pdUdhar' type='button'>" + esc(t("pdGaveBtn")) + " " + esc(cur) + "</button>" +
+      "<button class='pd-got-btn' id='pdPay' type='button'>" + esc(t("pdGotBtn")) + " " + esc(cur) + "</button>" +
+    "</div></div>";
+  $("pdBack").onclick = function(){ pdSearchQ = ""; go("khata"); };
+  $("pdSettings").onclick = function(){ openPartyForm(curParty.type, p); };
+  $("pdEdit").onclick = function(){ $("pdMenu").style.display = "none"; openPartyForm(curParty.type, p); };
+  $("pdMenuBtn").onclick = function(ev){
+    ev.stopPropagation();
+    var m = $("pdMenu"); m.style.display = m.style.display==="none" ? "block" : "none";
+  };
+  if(!window.__pdMenuCloseWired){
+    window.__pdMenuCloseWired = true;
+    document.addEventListener("click", function(ev){
+      var m = $("pdMenu");
+      if(m && !m.contains(ev.target) && ev.target.id !== "pdMenuBtn") m.style.display = "none";
+    });
+  }
+  /* YOU GAVE (red): customer = udhaar diya, supplier = paisa diya. YOU GOT (green): customer = paisa mila, supplier = udhaar liya. */
+  $("pdUdhar").onclick = function(){ openMoneyForm(isC ? "udhaar" : "payment", curParty); };
+  $("pdPay").onclick = function(){ openMoneyForm(isC ? "payment" : "udhaar", curParty); };
+  $("pdReport").onclick = function(){ statementPDF(p, curParty.type, rows, bal); };
+  $("pdPdfMenu").onclick = function(){ $("pdMenu").style.display = "none"; statementPDF(p, curParty.type, rows, bal); };
+  $("pdDate").onclick = function(){ pdSetDate(p); };
+  $("pdRemind").onclick = function(){
+    if(!p.phone){ toast(t("pdNoPhone"), true); return; }
+    reminderWhatsApp(p, bal);
+  };
+  $("pdSms").onclick = function(){ pdSms(p, bal, isC); };
+  $("pdWa").onclick = function(){ $("pdMenu").style.display = "none"; statementWhatsApp(p, curParty.type, bal); };
+  var _call = $("pdCall");
+  if(_call) _call.onclick = function(){ $("pdMenu").style.display = "none"; window.location.href = "tel:" + String(p.phone||"").replace(/[^0-9+]/g,""); };
+  var _search = $("pdSearch");
+  _search.addEventListener("input", function(){
+    pdSearchQ = _search.value;
+    var pos = _search.selectionStart;
+    renderParty();
+    var again = $("pdSearch");
+    if(again){ again.focus(); try{ again.setSelectionRange(pos, pos); }catch(e){} }
+  });
+  $("partyBody").querySelectorAll("[data-pdentry]").forEach(function(row){
+    row.addEventListener("click", function(){ pdEditEntry(row.getAttribute("data-pdentry")); });
+  });
 }
 
 /* ---- Money form (udhaar / payment) used by quick actions, day book, party page ---- */
