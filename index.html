@@ -515,6 +515,17 @@
   .ef-iconbtn{ width:52px; height:52px; flex:none; border-radius:50%; border:0; background:var(--sky-soft); color:var(--sky); font-size:21px; display:flex; align-items:center; justify-content:center; }
   .ef-sendbtn{ margin-inline-start:auto; width:58px; height:58px; flex:none; border-radius:50%; border:0; background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; font-size:23px; display:flex; align-items:center; justify-content:center; }
   .ef-sendbtn:disabled{ opacity:.4; }
+  .ef-voice-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .ef-voice-x{ width:44px; height:44px; flex:none; border-radius:50%; border:1.5px solid var(--line); background:var(--card); color:var(--muted); font-size:20px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  .ef-voice-wrap{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:18px 6px 8px; }
+  .ef-startbtn{ width:168px; height:168px; border-radius:50%; border:0; color:#fff; background:linear-gradient(135deg,#16a34a,#15803d); box-shadow:0 14px 34px rgba(22,163,74,.35); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-weight:900; }
+  .ef-startbtn .mic{ line-height:0; } .ef-startbtn .mic svg{ width:52px; height:52px; }
+  .ef-startbtn .lbl{ font-size:26px; letter-spacing:.5px; }
+  .ef-startbtn.listening{ background:linear-gradient(135deg,#dc2626,#b91c1c); box-shadow:0 14px 34px rgba(220,38,38,.35); animation:efPulse 1.2s ease-in-out infinite; }
+  @keyframes efPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.045); } }
+  .ef-voice-status{ margin-top:18px; font-weight:800; color:var(--muted); min-height:24px; overflow-wrap:anywhere; }
+  .ef-voice-status.err{ color:var(--red); }
+  .ef-voice-heard{ margin-top:8px; font-weight:800; font-size:19px; min-height:28px; overflow-wrap:anywhere; }
   .ef-heard{ background:var(--sky-soft); border-radius:12px; padding:12px 14px; margin-bottom:12px; font-weight:700; overflow-wrap:anywhere; }
   .ef-audio{ width:100%; margin:4px 0 10px; }
   .ef-save{ width:100%; border:0; border-radius:999px; color:#fff; font-weight:900; font-size:18px; padding:16px; min-height:58px; }
@@ -663,7 +674,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 32 — 14 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 33 — 14 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -2660,6 +2671,10 @@ Object.assign(L.en,{efChoose:"Choose an option",efImages:"Images",efImagesSub:"R
 Object.assign(L.ur,{efChoose:"ایک آپشن چنیں",efImages:"تصویر",efImagesSub:"بل / تصویر سے رقم پڑھیں",efVoice:"آواز",efVoiceSub:"بول کر رقم اور نوٹ لکھیں",efManual:"خود لکھیں",efManualSub:"خود لکھ کر اندراج کریں",efImgTitle:"بل / تصویر سے رقم پڑھیں",efCamera:"کیمرہ",efCameraSub:"بل کی تصویر لیں",efGallery:"تصویر",efGallerySub:"گیلری سے تصویر چنیں",efVoiceTitle:"آواز سے اندراج",efVoiceHints:"آواز میں یہ بولیں:",efHintAmt:"کل رقم",efHintItem:"چیز کا نام، مقدار اور قیمت (اگر چاہیے)",efHintDate:"اندراج کی تاریخ (صرف پرانا اندراج ہو تو)",efRecording:"ریکارڈنگ ہو رہی ہے…",efPaused:"رکی ہوئی ہے",efTapMic:"مائیک دبائیں اور بولیں",efHeard:"سنا گیا",efVoiceNoAmt:"رقم سمجھ نہیں آئی — دوبارہ بولیں یا خود لکھیں۔ کچھ محفوظ نہیں ہوا۔",efVoiceConfirm:"یہ اندراج ٹھیک ہے؟ محفوظ کرنے سے پہلے دیکھ لیں — رقم یا نوٹ بدل سکتے ہیں۔",efOcrReading:"تصویر پڑھی جا رہی ہے…",efOcrNone:"تصویر سے رقم نہیں ملی — صاف تصویر لیں یا خود لکھیں۔ کچھ محفوظ نہیں ہوا۔",efOcrFail:"تصویر نہیں پڑھی گئی (پہلی دفعہ انٹرنیٹ چاہیے) — خود لکھ لیں۔",efOcrConfirm:"تصویر سے یہ ملا — دیکھ کر ٹھیک کر لیں، پھر Save دبائیں۔",efAddItem:"چیز شامل کریں",efItemName:"چیز کا نام",efQty:"مقدار",efPrice:"قیمت",efItemsTotal:"چیزوں کا کل",efUseTotal:"یہ کل رقم میں ڈال دیں",efAttachAudio:"آڈیو لگائیں",efAudioNote:"آڈیو نوٹ اندراج کے ساتھ محفوظ ہوگا۔ لمبی ریکارڈنگ فون کی جگہ لیتی ہے — 1 منٹ تک رکھیں۔",efAudioTooBig:"آڈیو بہت بڑا ہے — چھوٹی ریکارڈنگ کریں (1 منٹ سے کم)۔",efAudioNo:"اس فون/براؤزر میں آڈیو ریکارڈنگ نہیں چلتی — نوٹ لکھ لیں۔",efAudioDenied:"مائیک کی اجازت نہیں ملی — براؤزر سیٹنگ میں مائیک allow کریں۔",efAudioRemove:"آڈیو ہٹائیں",efBillNo:"بل نمبر لکھیں",efCashParty:"نقد / پارٹی",efPartyLbl:"پارٹی",efCalcBad:"رقم کا حساب ٹھیک نہیں — مثلاً 500+250 یا 3x200 لکھیں۔",efTo:"کو",efFrom:"سے",efBackOpts:"← آپشنز پر واپس",efEntryItems:"چیزیں",efEntryAudio:"آڈیو نوٹ",efEntryPhotos:"تصاویر / PDF"});
 Object.assign(L.ar,{efChoose:"اختر خيارًا",efImages:"صورة",efImagesSub:"اقرأ المبلغ من الفاتورة / الصورة",efVoice:"صوت",efVoiceSub:"تحدث بالمبلغ والملاحظة",efManual:"يدوي",efManualSub:"املأ الحقول بنفسك",efImgTitle:"اقرأ المبلغ من الفاتورة / الصورة",efCamera:"الكاميرا",efCameraSub:"التقط صورة الفاتورة",efGallery:"صورة",efGallerySub:"اختر صورة من المعرض",efVoiceTitle:"قيد صوتي",efVoiceHints:"اذكر في الملاحظة الصوتية:",efHintAmt:"المبلغ الإجمالي",efHintItem:"اسم المنتج والكمية والسعر (إذا لزم)",efHintDate:"تاريخ العملية (فقط إذا كان قيدًا قديمًا)",efRecording:"جارٍ التسجيل…",efPaused:"متوقف",efTapMic:"اضغط الميكروفون وتحدث",efHeard:"سُمع",efVoiceNoAmt:"لم يُفهم المبلغ — تحدث مجددًا أو اكتبه يدويًا. لم يُحفظ شيء.",efVoiceConfirm:"هل هذا القيد صحيح؟ تحقق قبل الحفظ — يمكنك تغيير المبلغ أو الملاحظة.",efOcrReading:"جارٍ قراءة الصورة…",efOcrNone:"لم يُعثر على مبلغ في الصورة — التقط صورة أوضح أو اكتبه يدويًا. لم يُحفظ شيء.",efOcrFail:"تعذرت قراءة الصورة (يلزم إنترنت أول مرة) — اكتبه يدويًا.",efOcrConfirm:"هذا ما قُرئ من الصورة — تحقق وصحّح ثم اضغط حفظ.",efAddItem:"إضافة صنف",efItemName:"اسم الصنف",efQty:"الكمية",efPrice:"السعر",efItemsTotal:"مجموع الأصناف",efUseTotal:"استخدم هذا المجموع كمبلغ",efAttachAudio:"إرفاق صوت",efAudioNote:"تُحفظ الملاحظة الصوتية مع القيد. التسجيلات الطويلة تأخذ مساحة الهاتف — اجعلها أقل من دقيقة.",efAudioTooBig:"الصوت كبير جدًا — سجّل ملاحظة أقصر (أقل من دقيقة).",efAudioNo:"تسجيل الصوت لا يعمل في هذا الهاتف/المتصفح — اكتب ملاحظة.",efAudioDenied:"لم تُمنح إذن الميكروفون — اسمح به في إعدادات المتصفح.",efAudioRemove:"إزالة الصوت",efBillNo:"أضف رقم الفاتورة",efCashParty:"نقد / طرف",efPartyLbl:"الطرف",efCalcBad:"حساب المبلغ غير صحيح — مثال 500+250 أو 3x200.",efTo:"إلى",efFrom:"من",efBackOpts:"← عودة إلى الخيارات",efEntryItems:"الأصناف",efEntryAudio:"ملاحظة صوتية",efEntryPhotos:"الصور / PDF"});
 
+Object.assign(L.ru,{efStart:"Start",efStop:"Stop",efVoiceReady:"Start dabayein aur amount bolein — masalan: 500 rupay cheeni ke",efVoiceListening:"Sun raha hoon… bol kar Stop dabayein",efVoiceNoSpeech:"Awaz sunai nahi di — Start daba kar phone ke qareeb zor se bolein. Kuch save nahi hua.",efVoiceNetwork:"Internet ki wajah se voice nahi chali — internet check kar ke dobara Start dabayein, ya X daba kar Manual likhein.",efVoiceUnsupported:"Is phone/browser mein voice entry nahi chalti — X daba kar Manual mein likhein.",efVoiceLangRetry:"Urdu voice is phone par nahi chali — English mein sun raha hoon, amount bolein",efVoiceGeneric:"Voice nahi chali — dobara Start dabayein, ya X daba kar Manual likhein. Kuch save nahi hua."});
+Object.assign(L.en,{efStart:"Start",efStop:"Stop",efVoiceReady:"Press Start and say the amount — e.g. 500 rupees for sugar",efVoiceListening:"Listening… speak, then press Stop",efVoiceNoSpeech:"No voice was heard — press Start and speak clearly near the phone. Nothing was saved.",efVoiceNetwork:"Voice could not run because of the internet — check your connection and press Start again, or press X and type in Manual.",efVoiceUnsupported:"Voice entry does not work in this phone/browser — press X and type in Manual.",efVoiceLangRetry:"Urdu voice does not work on this phone — listening in English, say the amount",efVoiceGeneric:"Voice did not work — press Start again, or press X and type in Manual. Nothing was saved."});
+Object.assign(L.ur,{efStart:"Start",efStop:"Stop",efVoiceReady:"Start دبائیں اور رقم بولیں — مثلاً: 500 روپے چینی کے",efVoiceListening:"سن رہا ہوں… بول کر Stop دبائیں",efVoiceNoSpeech:"آواز سنائی نہیں دی — Start دبا کر فون کے قریب زور سے بولیں۔ کچھ محفوظ نہیں ہوا۔",efVoiceNetwork:"انٹرنیٹ کی وجہ سے آواز نہیں چلی — انٹرنیٹ دیکھ کر دوبارہ Start دبائیں، یا X دبا کر خود لکھیں۔",efVoiceUnsupported:"اس فون/براؤزر میں آواز سے اندراج نہیں چلتا — X دبا کر خود لکھیں۔",efVoiceLangRetry:"اردو آواز اس فون پر نہیں چلی — انگریزی میں سن رہا ہوں، رقم بولیں",efVoiceGeneric:"آواز نہیں چلی — دوبارہ Start دبائیں، یا X دبا کر خود لکھیں۔ کچھ محفوظ نہیں ہوا۔"});
+Object.assign(L.ar,{efStart:"Start",efStop:"Stop",efVoiceReady:"اضغط Start وقل المبلغ — مثال: 500 روبية للسكر",efVoiceListening:"أستمع… تحدث ثم اضغط Stop",efVoiceNoSpeech:"لم يُسمع صوت — اضغط Start وتحدث بوضوح قرب الهاتف. لم يُحفظ شيء.",efVoiceNetwork:"تعذر تشغيل الصوت بسبب الإنترنت — تحقق من الاتصال واضغط Start مجددًا، أو اضغط X واكتب يدويًا.",efVoiceUnsupported:"القيد الصوتي لا يعمل في هذا الهاتف/المتصفح — اضغط X واكتب يدويًا.",efVoiceLangRetry:"الصوت بالأردية لا يعمل على هذا الهاتف — أستمع بالإنجليزية، قل المبلغ",efVoiceGeneric:"لم يعمل الصوت — اضغط Start مجددًا، أو اضغط X واكتب يدويًا. لم يُحفظ شيء."});
 var BP_MAX=3, BP_MAX_CHARS=420000;
 function sanitizeBillPhotos(arr){
   if(!Array.isArray(arr)) return [];
@@ -4042,70 +4057,50 @@ function openMoneyForm(kind, preset, partyFilter){
     sc.onload = run; sc.onerror = function(){ fail(true); };
     document.head.appendChild(sc);
   }
-  /* ---------- voice entry ---------- */
+  /* ---------- voice entry: ONE middle Start button, nothing else ----------
+     Start -> listening (button becomes Stop, live transcript shows) ->
+     Stop (or a final result) fills amount+note on the manual form with a
+     confirm banner; Save is always manual. Root cause of the v32 failure:
+     stopping set _aiCancelled, so the final result was thrown away and the
+     interim transcript was never kept — timer ran, nothing ever landed.
+     Now interim text is kept and Stop uses it; silence ends with a clear
+     message, never a silent hang. */
   function renderVoice(){
-    var heard = "", listening = false, seconds = 0, timer = null, rec = null;
+    var listening = false, heard = "", interim = "", rec = null;
+    var watchdog = null, restarts = 0, langOverride = "", startedAt = 0, done = false;
     openSheet(
       "<div class='ef-grab'></div>"+
-      "<h3 style='font-size:22px'>"+esc(t("efVoiceTitle"))+"</h3>"+
-      "<div class='ef-rec'><div class='ef-recrow'>"+
-        "<button class='ef-recbtn' id='efVoiceMic' type='button' aria-label='Mic'>🎙</button>"+
-        "<span id='efVoiceState' style='font-weight:800;color:var(--green)'>"+esc(t("efTapMic"))+"</span>"+
-        "<span class='ef-timer' id='efVoiceTimer'>00:00</span>"+
-      "</div>"+
-      "<div class='ef-recactions'>"+
-        "<button class='ef-iconbtn' id='efVoiceDel' type='button' aria-label='Delete'>🗑</button>"+
-        "<span id='efVoiceHeard' style='font-weight:700;overflow-wrap:anywhere;flex:1'></span>"+
-        "<button class='ef-sendbtn' id='efVoiceSend' type='button' aria-label='Send' disabled>➤</button>"+
-      "</div></div>"+
-      "<div class='note'>🎙 <b>"+esc(t("efVoiceHints"))+"</b><br>1. "+esc(t("efHintAmt"))+"<br>2. "+esc(t("efHintItem"))+"<br>3. "+esc(t("efHintDate"))+"</div>"+
-      "<div class='savezone'><button class='btn ghost block' id='efVoiceBack' type='button'>"+esc(t("efBackOpts"))+"</button></div>"
+      "<div class='ef-voice-top'><h3 style='font-size:22px;margin:0'>"+esc(t("efVoiceTitle"))+"</h3>"+
+      "<button class='ef-voice-x' id='efVoiceX' type='button' aria-label='Cancel'>✕</button></div>"+
+      "<div class='ef-voice-wrap'>"+
+        "<button class='ef-startbtn' id='efVoiceStart' type='button'><span class='mic'>"+EF_ICONS.voi+"</span><span class='lbl' id='efVoiceLbl'>"+esc(t("efStart"))+"</span></button>"+
+        "<div class='ef-voice-status' id='efVoiceStatus'>"+esc(t("efVoiceReady"))+"</div>"+
+        "<div class='ef-voice-heard' id='efVoiceHeard'></div>"+
+      "</div>"
     );
-    function fmtT(){ return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"); }
+    function setStatus(msg, isErr){
+      var el = $("efVoiceStatus"); if(!el) return;
+      el.textContent = msg; el.classList.toggle("err", !!isErr);
+    }
     function sync(){
-      var mic = $("efVoiceMic"); if(!mic) return;
-      mic.textContent = listening ? "⏸" : "🎙";
-      mic.classList.toggle("rec", listening);
-      $("efVoiceState").textContent = listening ? t("efRecording") : (heard ? t("efPaused") : t("efTapMic"));
-      $("efVoiceTimer").textContent = fmtT();
-      $("efVoiceHeard").textContent = heard ? t("efHeard")+": "+heard : "";
-      $("efVoiceSend").disabled = !heard.trim();
+      var btn = $("efVoiceStart"); if(!btn) return;
+      btn.classList.toggle("listening", listening);
+      $("efVoiceLbl").textContent = listening ? t("efStop") : t("efStart");
+      var h = $("efVoiceHeard");
+      if(h) h.textContent = (heard || interim) ? t("efHeard")+": "+(heard || interim) : "";
     }
-    function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
-    function stopRec(){
-      listening = false; stopTimer();
+    function clearWatch(){ if(watchdog){ clearTimeout(watchdog); watchdog = null; } }
+    function killRec(){
       if(rec){ try{ rec._aiCancelled = true; rec.stop(); }catch(e){} rec = null; }
-      sync();
     }
-    $("efVoiceBack").onclick = function(){ stopRec(); renderChoose(); };
-    $("efVoiceDel").onclick = function(){ stopRec(); heard = ""; seconds = 0; sync(); };
-    $("efVoiceMic").onclick = function(){
-      if(listening){ stopRec(); return; }
-      if(!(window.SpeechRecognition || window.webkitSpeechRecognition)){
-        toast(t("efAudioNo"), true); return;
-      }
-      listening = true; sync();
-      timer = setInterval(function(){ seconds++; var el=$("efVoiceTimer"); if(el) el.textContent = fmtT(); }, 1000);
-      rec = aiTranscribe(
-        function(text){
-          listening = false; stopTimer(); rec = null;
-          if(text) heard = (heard ? heard+" " : "") + text;
-          sync();
-          if(!text && !heard) toast(t("efVoiceNoAmt"), true);
-        },
-        function(err){
-          listening = false; stopTimer(); rec = null; sync();
-          toast(err==="not-allowed" || err==="service-not-allowed" ? t("efAudioDenied") : t("efVoiceNoAmt"), true);
-        },
-        function(interim){
-          var el = $("efVoiceHeard");
-          if(el) el.textContent = t("efHeard")+": "+((heard?heard+" ":"")+interim);
-        }
-      );
-      if(!rec){ listening = false; stopTimer(); sync(); }
-    };
-    $("efVoiceSend").onclick = function(){
-      stopRec();
+    function fail(msg){
+      listening = false; clearWatch(); killRec(); sync(); setStatus(msg, true);
+    }
+    /* Transcript -> manual form (amount+note), confirm banner, manual Save. */
+    function finishWith(text){
+      if(done) return; done = true;
+      listening = false; clearWatch(); killRec();
+      heard = String(text||"").trim();
       var norm = (typeof aiNorm==="function") ? aiNorm(heard) : heard.toLowerCase();
       var parsed = (typeof aiParseAmount==="function") ? aiParseAmount(norm) : { amount:0, rest:norm };
       if(!(parsed.amount>0)){
@@ -4123,6 +4118,81 @@ function openMoneyForm(kind, preset, partyFilter){
       }
       st.banner = t("efVoiceConfirm") + " ("+t("efHeard")+": "+heard+")";
       renderManual();
+    }
+    function armWatchdog(){
+      clearWatch();
+      /* No result at all within 10s = silence / stuck recognizer.
+         If interim words arrived, use them; otherwise say so plainly. */
+      watchdog = setTimeout(function(){
+        if(!listening || done) return;
+        if(interim || heard){ finishWith(heard || interim); return; }
+        fail(t("efVoiceNoSpeech"));
+      }, 10000);
+    }
+    function startListening(){
+      if(!(window.SpeechRecognition || window.webkitSpeechRecognition)){
+        setStatus(t("efVoiceUnsupported"), true); return;
+      }
+      try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+      listening = true; heard = ""; interim = ""; restarts = 0; startedAt = Date.now();
+      sync(); setStatus(langOverride ? t("efVoiceLangRetry") : t("efVoiceListening"), false);
+      armWatchdog();
+      launch();
+    }
+    function launch(){
+      rec = aiTranscribe(
+        function(text){
+          if(done || !listening) return;
+          text = String(text||"").trim();
+          if(text){ finishWith(text); return; }
+          /* Ended with nothing (silence / recognizer gave up early):
+             restart a couple of times inside the watchdog window —
+             Samsung Chrome often ends the first session instantly. */
+          if(interim){ finishWith(interim); return; }
+          if(restarts < 2 && Date.now() - startedAt < 9000){
+            restarts++; launch(); return;
+          }
+          fail(t("efVoiceNoSpeech"));
+        },
+        function(err){
+          if(done || !listening) return;
+          if(err === "language-not-supported" && !langOverride){
+            /* ur-PK not available on this phone: retry once in English
+               automatically — numbers/names still parse. */
+            langOverride = "en-US"; killRec();
+            setStatus(t("efVoiceLangRetry"), false);
+            armWatchdog(); launch(); return;
+          }
+          if(err === "no-speech" && !interim && restarts < 2 && Date.now() - startedAt < 9000){
+            restarts++; launch(); return;
+          }
+          if(interim){ finishWith(interim); return; }
+          if(err === "not-allowed" || err === "service-not-allowed") fail(t("efAudioDenied"));
+          else if(err === "network") fail(t("efVoiceNetwork"));
+          else if(err === "unsupported") fail(t("efVoiceUnsupported"));
+          else if(err === "no-speech") fail(t("efVoiceNoSpeech"));
+          else fail(t("efVoiceGeneric"));
+        },
+        function(txt){
+          if(done || !listening) return;
+          interim = String(txt||"").trim();
+          sync();
+          if(interim) armWatchdog(); /* words are coming: give more time */
+        },
+        { lang: langOverride || undefined, continuous: true }
+      );
+      if(!rec && listening && !done){ fail(t("efVoiceUnsupported")); }
+    }
+    $("efVoiceX").onclick = function(){
+      done = true; listening = false; clearWatch(); killRec(); renderChoose();
+    };
+    $("efVoiceStart").onclick = function(){
+      if(done) return;
+      if(!listening){ startListening(); return; }
+      /* Stop: use whatever was heard (final or interim) — never throw it away. */
+      var text = (heard || interim || "").trim();
+      if(text){ finishWith(text); return; }
+      fail(t("efVoiceNoSpeech"));
     };
     sync();
   }
@@ -9268,16 +9338,16 @@ function aiBestAlternative(result){
 /* Single STT plug-in point. Today: browser SpeechRecognition. When a
    server exists, replace the body with a POST of recorded audio to the
    server STT endpoint (key stays server-side) and call onText(transcript). */
-function aiTranscribe(onText, onError, onInterim){
+function aiTranscribe(onText, onError, onInterim, opts){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ onError("unsupported"); return null; }
   var rec;
   try{ rec = new SR(); }catch(e){ onError("unsupported"); return null; }
-  rec.lang = aiSpeechLang();
+  rec.lang = (opts && opts.lang) || aiSpeechLang();
   rec.interimResults = true;
   rec.maxAlternatives = 5;
-  rec.continuous = false;
-  var done = false;
+  rec.continuous = !!(opts && opts.continuous);
+  var done = false, lastInterim = "", lastFinal = "";
   function finish(fn, arg){ if(done) return; done = true; fn(arg); }
   rec.onresult = function(ev){
     if(rec._aiCancelled) return;
@@ -9287,18 +9357,27 @@ function aiTranscribe(onText, onError, onInterim){
       if(res.isFinal) final += aiBestAlternative(res);
       else if(res[0]) interim += res[0].transcript;
     }
-    if(interim && onInterim) onInterim(interim.trim());
-    if(final.trim()) finish(onText, final.trim());
+    if(interim.trim()) lastInterim = interim.trim();
+    if(final.trim()) lastFinal = (lastFinal ? lastFinal+" " : "") + final.trim();
+    if(interim && onInterim) onInterim(((lastFinal ? lastFinal+" " : "") + interim).trim());
+    if(final.trim()) finish(onText, lastFinal.trim());
   };
   rec.onerror = function(ev){
     if(rec._aiCancelled){ done = true; return; }
+    /* An error after words were heard (common on Samsung when the
+       session is cut) must not throw the transcript away. */
+    var heardTxt = (lastFinal || lastInterim || "").trim();
+    if(heardTxt && ev && ev.error !== "not-allowed" && ev.error !== "service-not-allowed"){
+      finish(onText, heardTxt); return;
+    }
     finish(onError, (ev && ev.error) || "unknown");
   };
   rec.onend = function(){
     if(rec._aiCancelled){ done = true; return; }
-    /* Ended with no final result (silence / too short) — report it,
-       never end silently. */
-    finish(onText, "");
+    /* Ended with only interim words (Stop pressed / session cut before a
+       final result) — deliver what was heard instead of discarding it.
+       Ended with nothing (silence / too short) — report it, never silent. */
+    finish(onText, (lastFinal || lastInterim || "").trim());
   };
   try{ rec.start(); }
   catch(e){ finish(onError, "start-failed"); return null; }
