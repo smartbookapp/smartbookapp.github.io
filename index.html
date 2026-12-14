@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230284c7'/%3E%3Cpath d='M18 14h22a6 6 0 0 1 6 6v30H24a6 6 0 0 1-6-6z' fill='white'/%3E%3Cpath d='M18 14v30a6 6 0 0 0 6 6h22' fill='none' stroke='%230ea5e9' stroke-width='3'/%3E%3Ctext x='32' y='40' font-family='Arial' font-size='20' font-weight='bold' fill='%230284c7' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
 <link rel="manifest" href="manifest.json" />
@@ -43,15 +43,57 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Smart Book","url":"https://smartbookapp.github.io/","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android","inLanguage":["en","ur"],"description":"Simple bookkeeping app for small business owners: customer credit ledger (udhaar khata), bills with WhatsApp PDF sending, stock tracking, PIN lock and password-protected backup. Works offline on the phone.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
+<script>
+/* Theme (v31): default LIGHT. Phone dark mode must NOT force the app black —
+   only the user's own Light/Dark/System choice (More > Settings) decides.
+   Runs before CSS paints so there is no black flash. Per-device setting. */
+(function(){
+  try{
+    var m = localStorage.getItem("smartbook_theme") || "light";
+    if(["light","dark","system"].indexOf(m) < 0) m = "light";
+    var dark = m === "dark" || (m === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme-mode", m);
+  }catch(e){ document.documentElement.setAttribute("data-theme", "light"); }
+})();
+</script>
 <style>
   :root{
     --sky:#0369a1; --sky2:#0284c7; --sky-soft:#e0f2fe; --ink:#0f172a; --muted:#64748b;
     --bg:#f4f8fc; --card:#ffffff; --line:#e2e8f0; --green:#15803d; --red:#dc2626; --amber:#b45309;
     --nav-h:64px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{ --ink:#e2e8f0; --muted:#94a3b8; --bg:#0b1220; --card:#111c2e; --line:#1e293b; --sky-soft:#0c2a3f; }
+  :root{ color-scheme:light; }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --sky:#0ea5e9; --sky2:#0284c7; --sky-soft:#0c2a3f;
+    --ink:#e2e8f0; --muted:#a8b8cc; --bg:#0b1220; --card:#131f33; --line:#263750;
+    --green:#4ade80; --red:#f87171; --amber:#fbbf24;
   }
+  /* filled buttons keep a deep blue in dark so white bold text stays readable */
+  :root[data-theme="dark"] .topbar{ background:linear-gradient(135deg,#075985,#0369a1); }
+  :root[data-theme="dark"] .btn{ background:#0284c7; color:#fff; }
+  :root[data-theme="dark"] .btn.ghost{ background:var(--card); color:var(--sky); }
+  :root[data-theme="dark"] .btn.green{ background:#15803d; color:#fff; }
+  :root[data-theme="dark"] .btn.red{ background:#b91c1c; color:#fff; }
+  :root[data-theme="dark"] .btn.wa{ background:#25d366; color:#07351a; }
+  :root[data-theme="dark"] .seg button.on,
+  :root[data-theme="dark"] .qa button.primary,
+  :root[data-theme="dark"] .kh-fab,
+  :root[data-theme="dark"] .aiFab,
+  :root[data-theme="dark"] .bf-done,
+  :root[data-theme="dark"] .aiMic,
+  :root[data-theme="dark"] .bf-preset.on,
+  :root[data-theme="dark"] .cycle-card.sel .badge-c{ background:#0284c7; color:#fff; }
+  :root[data-theme="dark"] .aiActionBtn{ background:#15803d; color:#fff; }
+  :root[data-theme="dark"] .pro-hero{ background:#0369a1; color:#fff; }
+  :root[data-theme="dark"] .kh-coll{ background:var(--sky-soft); color:var(--sky); border:1.5px solid var(--sky); box-shadow:none; }
+  .themeSeg{ margin-bottom:6px; }
+  .themeSeg button{ font-size:14.5px; padding:6px 2px; }
+  .kh-row{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+  .kh-row.lp-active{ background:var(--sky-soft); border-radius:12px; }
+  .pd-menu button.danger{ color:var(--red); }
+  .menuitem.danger{ color:var(--red); border-color:var(--red); }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
   body{
@@ -444,6 +486,7 @@
       <div class="shopsub" id="hdrSub">Shop Khata · Hisab Kitab</div>
     </div>
     <div style="display:flex;gap:6px">
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Day / Night mode" style="font-size:17px;line-height:1"><span id="themeIcon">☀️</span></button>
       <button class="iconbtn" id="eyeToggle" type="button" aria-label="Hide balances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="iconbtn" id="hdrLock" type="button" aria-label="Lock now" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
       <button class="langbtn" id="langToggle" type="button">EN / اردو</button>
@@ -569,7 +612,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 30 — 14 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 31 — 14 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -2445,6 +2488,62 @@ function uid(p){ return p + "_" + Date.now().toString(36) + Math.random().toStri
 function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 var hideBal = false;
 try{ hideBal = localStorage.getItem("smartbook_hidebal")==="1"; }catch(e){}
+/* ================= THEME — Light / Dark / System (v31) =================
+   Per-device (localStorage), default Light. System follows the phone. */
+function sbThemeMode(){
+  try{ var m = localStorage.getItem("smartbook_theme") || "light";
+    return ["light","dark","system"].indexOf(m) >= 0 ? m : "light"; }catch(e){ return "light"; }
+}
+function sbThemeDark(mode){
+  return mode === "dark" || (mode === "system" && window.matchMedia &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function sbApplyTheme(mode, saveIt){
+  if(["light","dark","system"].indexOf(mode) < 0) mode = "light";
+  var dark = sbThemeDark(mode);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme-mode", mode);
+  if(saveIt){ try{ localStorage.setItem("smartbook_theme", mode); }catch(e){} }
+  try{
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if(tc) tc.setAttribute("content", dark ? "#0b1220" : "#0284c7");
+    var cs = document.querySelector('meta[name="color-scheme"]');
+    if(cs) cs.setAttribute("content", dark ? "dark" : "light");
+  }catch(e){}
+  sbSyncThemeUI();
+}
+function sbSyncThemeUI(){
+  var mode = sbThemeMode();
+  var ic = document.getElementById("themeIcon");
+  if(ic) ic.textContent = mode === "dark" ? "🌙" : mode === "system" ? "📱" : "☀️";
+  document.querySelectorAll("[data-theme-opt]").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-theme-opt") === mode);
+  });
+}
+function sbWireThemeSeg(){
+  document.querySelectorAll("[data-theme-opt]").forEach(function(b){
+    b.addEventListener("click", function(){ sbApplyTheme(b.getAttribute("data-theme-opt"), true); });
+  });
+  sbSyncThemeUI();
+}
+(function(){
+  var btn = document.getElementById("themeToggle");
+  if(btn) btn.addEventListener("click", function(){
+    var order = ["light","dark","system"];
+    var next = order[(order.indexOf(sbThemeMode()) + 1) % 3];
+    sbApplyTheme(next, true);
+    if(typeof toast === "function" && typeof t === "function")
+      toast(next === "dark" ? t("themeDark") : next === "system" ? t("themeSystem") : t("themeLight"));
+  });
+  try{
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onChange = function(){ if(sbThemeMode() === "system") sbApplyTheme("system", false); };
+    if(mq.addEventListener) mq.addEventListener("change", onChange);
+    else if(mq.addListener) mq.addListener(onChange);
+  }catch(e){}
+  sbApplyTheme(sbThemeMode(), false);
+})();
+
 var CURRENCIES = ["PKR","AFN","AED","USD","INR","GBP","EUR","SAR"];
 function shopCur(){ return DB.settings.currency || "PKR"; }
 function curOptions(sel){ return CURRENCIES.map(function(c){ return "<option"+(c===sel?" selected":"")+">"+c+"</option>"; }).join(""); }
@@ -2496,6 +2595,11 @@ Object.assign(L.ru,{pdSettings:"Settings dekhne ke liye yahan dabayein",pdReport
 Object.assign(L.en,{pdSettings:"Click here to view settings",pdReport:"Report",pdSetDate:"Set Date",pdReminder:"Reminder",pdSms:"SMS",pdSearch:"Search entries\u2026",pdEntries:"Entries",pdYouGave:"You Gave",pdYouGot:"You Got",pdBal:"Bal.",pdGaveBtn:"YOU GAVE",pdGotBtn:"YOU GOT",pdDue:"Reminder date",pdDueSet:"Date set \u2713",pdDueClear:"Remove date",pdDueNone:"No date set yet",pdDueHelp:"This date shows as a reminder on the ledger. You send the WhatsApp reminder yourself \u2014 the app never messages on its own.",pdCustomer:"Customer",pdSupplier:"Supplier",pdEditParty:"Edit name / phone",pdWaStatement:"Send statement on WhatsApp",pdCall:"Call",pdNoPhone:"No phone number \u2014 add it in settings first",pdTapEdit:"Tap an entry to edit it",pdEditEntry:"Edit entry",pdDelEntry:"Delete entry (Recycle Bin)"});
 Object.assign(L.ur,{pdSettings:"سیٹنگ دیکھنے کے لیے یہاں دبائیں",pdReport:"رپورٹ",pdSetDate:"تاریخ لگائیں",pdReminder:"یاد دہانی",pdSms:"SMS",pdSearch:"اندراج تلاش کریں\u2026",pdEntries:"اندراج",pdYouGave:"آپ نے دیا",pdYouGot:"آپ کو ملا",pdBal:"بیلنس",pdGaveBtn:"آپ نے دیا",pdGotBtn:"آپ کو ملا",pdDue:"یاد دہانی کی تاریخ",pdDueSet:"تاریخ لگ گئی \u2713",pdDueClear:"تاریخ ہٹائیں",pdDueNone:"ابھی کوئی تاریخ نہیں لگی",pdDueHelp:"یہ تاریخ کھاتے پر یاد دہانی کے طور پر نظر آئے گی۔ WhatsApp یاد دہانی آپ خود بھیجتے ہیں \u2014 ایپ خود پیغام نہیں بھیجتی۔",pdCustomer:"گاہک",pdSupplier:"سپلائر",pdEditParty:"نام / فون بدلیں",pdWaStatement:"WhatsApp پر حساب بھیجیں",pdCall:"کال کریں",pdNoPhone:"فون نمبر نہیں ہے \u2014 پہلے سیٹنگ میں نمبر لکھیں",pdTapEdit:"اندراج بدلنے کے لیے اس پر دبائیں",pdEditEntry:"اندراج بدلیں",pdDelEntry:"اندراج حذف کریں (Recycle Bin)"});
 Object.assign(L.ar,{pdSettings:"اضغط هنا لعرض الإعدادات",pdReport:"تقرير",pdSetDate:"تعيين تاريخ",pdReminder:"تذكير",pdSms:"SMS",pdSearch:"ابحث في القيود\u2026",pdEntries:"القيود",pdYouGave:"أعطيت",pdYouGot:"استلمت",pdBal:"الرصيد",pdGaveBtn:"أعطيت",pdGotBtn:"استلمت",pdDue:"تاريخ التذكير",pdDueSet:"تم تعيين التاريخ \u2713",pdDueClear:"إزالة التاريخ",pdDueNone:"لا يوجد تاريخ بعد",pdDueHelp:"يظهر هذا التاريخ كتذكير في الدفتر. أنت ترسل تذكير WhatsApp بنفسك \u2014 التطبيق لا يرسل رسائل من تلقاء نفسه.",pdCustomer:"عميل",pdSupplier:"مورّد",pdEditParty:"تعديل الاسم / الهاتف",pdWaStatement:"إرسال الحساب عبر WhatsApp",pdCall:"اتصال",pdNoPhone:"لا يوجد رقم هاتف \u2014 أضفه في الإعدادات أولًا",pdTapEdit:"اضغط على قيد لتعديله",pdEditEntry:"تعديل القيد",pdDelEntry:"حذف القيد (سلة المحذوفات)"});
+
+Object.assign(L.ru,{themeLbl:"Day / Night Mode",themeLight:"☀️ Light",themeDark:"🌙 Dark",themeSystem:"📱 Phone jaisa",themeHelp:"Light mein background safed rahega. Dark raat ke liye hai. Phone jaisa matlab phone ki setting follow hogi. Ye setting sirf is phone par save hoti hai.",pdDeleteParty:"🗑️ Delete karein (Recycle Bin)",delPartyWarn:"{name} delete karein? Balance: {bal}. Is ke {n} hisaab (entries / bills) bhi Recycle Bin mein chale jayenge — wahan se wapas (restore) ho sakta hai.",delTypeHint:"Balance baqi hai, is liye pehle neeche DELETE likhein, phir delete wala button dabayein.",lpOpen:"Khata kholein",lpHint:"Kisi customer ko delete karna ho to naam par ungli daba kar rakhein (long press), ya khata khol kar ⋮ menu se Delete karein."});
+Object.assign(L.en,{themeLbl:"Day / Night Mode",themeLight:"☀️ Light",themeDark:"🌙 Dark",themeSystem:"📱 System",themeHelp:"Light keeps a white background. Dark is for night. System follows your phone setting. This setting is saved on this phone only.",pdDeleteParty:"🗑️ Delete (Recycle Bin)",delPartyWarn:"Delete {name}? Balance: {bal}. Their {n} records (entries / bills) will also go to the Recycle Bin — you can restore them from there.",delTypeHint:"A balance is still due, so type DELETE below first, then press the delete button.",lpOpen:"Open ledger",lpHint:"To delete a customer, press and hold their name (long press), or open the ledger and use Delete in the ⋮ menu."});
+Object.assign(L.ur,{themeLbl:"دن / رات موڈ",themeLight:"☀️ لائٹ",themeDark:"🌙 ڈارک",themeSystem:"📱 فون جیسا",themeHelp:"لائٹ میں پس منظر سفید رہے گا۔ ڈارک رات کے لیے ہے۔ فون جیسا مطلب فون کی سیٹنگ چلے گی۔ یہ سیٹنگ صرف اس فون پر محفوظ ہوتی ہے۔",pdDeleteParty:"🗑️ حذف کریں (Recycle Bin)",delPartyWarn:"{name} حذف کریں؟ بیلنس: {bal}۔ اس کے {n} حساب (اندراج / بل) بھی Recycle Bin میں چلے جائیں گے — وہاں سے واپس (restore) ہو سکتا ہے۔",delTypeHint:"بیلنس باقی ہے، اس لیے پہلے نیچے DELETE لکھیں، پھر حذف والا بٹن دبائیں۔",lpOpen:"کھاتہ کھولیں",lpHint:"کسی گاہک کو حذف کرنا ہو تو نام پر انگلی دبا کر رکھیں (long press)، یا کھاتہ کھول کر ⋮ مینیو سے Delete کریں۔"});
+Object.assign(L.ar,{themeLbl:"الوضع النهاري / الليلي",themeLight:"☀️ فاتح",themeDark:"🌙 داكن",themeSystem:"📱 النظام",themeHelp:"الفاتح يبقي الخلفية بيضاء. الداكن لليل. النظام يتبع إعداد هاتفك. يُحفظ هذا الإعداد على هذا الهاتف فقط.",pdDeleteParty:"🗑️ حذف (سلة المحذوفات)",delPartyWarn:"حذف {name}؟ الرصيد: {bal}. ستذهب سجلاته ({n}) أيضًا إلى سلة المحذوفات — يمكنك استعادتها من هناك.",delTypeHint:"ما زال هناك رصيد، اكتب DELETE أولًا ثم اضغط زر الحذف.",lpOpen:"فتح الدفتر",lpHint:"لحذف عميل، اضغط مطولًا على اسمه، أو افتح الدفتر واستخدم الحذف من قائمة ⋮."});
 
 var BP_MAX=3, BP_MAX_CHARS=420000;
 function sanitizeBillPhotos(arr){
@@ -2888,7 +2992,8 @@ function confirmBox(msg, cb){
   $("cfYes").onclick=function(){ closeSheet(); cb(); };
 }
 function applyI18n(){
-  try{ var _tc = document.querySelector('meta[name="theme-color"]'); if(_tc) _tc.setAttribute("content", (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "#0b1220" : "#0284c7"); }catch(e){}
+  try{ var _dark = document.documentElement.getAttribute("data-theme")==="dark"; var _tc = document.querySelector('meta[name="theme-color"]'); if(_tc) _tc.setAttribute("content", _dark ? "#0b1220" : "#0284c7"); }catch(e){}
+  if(typeof sbSyncThemeUI === "function") sbSyncThemeUI();
   var _lang = DB.settings.lang || "ru";
   document.documentElement.lang = _lang==="ru" ? "ur" : _lang;
   document.documentElement.dir = (_lang==="ur" || _lang==="ar") ? "rtl" : "ltr";
@@ -3363,9 +3468,32 @@ function renderKhata(){
       + "<div class='kh-ava'>" + esc(khataInitials(p.name)) + "</div>"
       + "<div class='grow'><div class='nm'>" + esc(p.name) + "</div><div class='sub'>" + esc(sub) + "</div></div>"
       + "<div class='bal' style='color:" + balColor(r.isC, b) + "'>" + money(Math.abs(b), partyCur(p)) + "<small>" + esc(balLabel(r.isC, b)) + "</small></div></div>";
-  }).join("") + "</div>";
+  }).join("") + "</div><div class='sub' style='text-align:center;margin-bottom:12px'>" + esc(t("lpHint")) + "</div>";
   $("khataList").querySelectorAll("[data-party]").forEach(function(row){
-    row.addEventListener("click", function(){ openParty(row.getAttribute("data-party"), row.getAttribute("data-ptype")); });
+    var lpTimer = null, lpFired = false, startX = 0, startY = 0;
+    function lpClear(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } row.classList.remove("lp-active"); }
+    row.addEventListener("pointerdown", function(ev){
+      lpFired = false; startX = ev.clientX; startY = ev.clientY;
+      lpClear();
+      lpTimer = setTimeout(function(){
+        lpFired = true; lpTimer = null; row.classList.remove("lp-active");
+        sbBuzz(30);
+        openPartyMenu(row.getAttribute("data-party"), row.getAttribute("data-ptype"));
+      }, 550);
+      row.classList.add("lp-active");
+    });
+    row.addEventListener("pointermove", function(ev){
+      if(Math.abs(ev.clientX - startX) > 12 || Math.abs(ev.clientY - startY) > 12) lpClear();
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(evt){ row.addEventListener(evt, lpClear); });
+    row.addEventListener("contextmenu", function(ev){
+      ev.preventDefault(); lpClear();
+      if(!lpFired){ lpFired = true; openPartyMenu(row.getAttribute("data-party"), row.getAttribute("data-ptype")); }
+    });
+    row.addEventListener("click", function(ev){
+      if(lpFired){ lpFired = false; ev.preventDefault(); ev.stopPropagation(); return; }
+      openParty(row.getAttribute("data-party"), row.getAttribute("data-ptype"));
+    });
   });
 }
 function openPartyForm(type, existing){
@@ -3402,10 +3530,7 @@ function openPartyForm(type, existing){
     if(existing && currentView==="party"){ renderParty(); }
     else if(currentView!=="khata"){ go("khata"); }
   };
-  if(existing){ $("pfDel").onclick = function(){ confirmBox(t("confDelBin"), function(){
-    deleteToBin(isC ? "customers" : "suppliers", existing.id);
-    go("khata"); render();
-  }); }; }
+  if(existing){ $("pfDel").onclick = function(){ confirmDeleteParty(type, existing); }; }
 }
 
 /* ---- Party detail / statement ---- */
@@ -3543,6 +3668,7 @@ function renderParty(){
         "<button id='pdWa' type='button'>\uD83D\uDCAC " + esc(t("pdWaStatement")) + "</button>" +
         "<button id='pdPdfMenu' type='button'>\uD83D\uDCC4 " + esc(t("statement")) + " PDF</button>" +
         (p.phone ? "<button id='pdCall' type='button'>\uD83D\uDCDE " + esc(t("pdCall")) + " " + esc(p.phone) + "</button>" : "") +
+        "<button id='pdDelete' class='danger' type='button'>" + esc(t("pdDeleteParty")) + "</button>" +
       "</div></div>" +
     "</div>" +
     "<div class='pd-balcard'><div class='pd-bal-amt' style='color:" + balColor(isC, bal) + "'>" + esc(money(Math.abs(bal), cur)) + "</div>" +
@@ -3588,6 +3714,7 @@ function renderParty(){
   };
   $("pdSms").onclick = function(){ pdSms(p, bal, isC); };
   $("pdWa").onclick = function(){ $("pdMenu").style.display = "none"; statementWhatsApp(p, curParty.type, bal); };
+  $("pdDelete").onclick = function(){ $("pdMenu").style.display = "none"; confirmDeleteParty(curParty.type, p); };
   var _call = $("pdCall");
   if(_call) _call.onclick = function(){ $("pdMenu").style.display = "none"; window.location.href = "tel:" + String(p.phone||"").replace(/[^0-9+]/g,""); };
   var _search = $("pdSearch");
@@ -4689,6 +4816,9 @@ function renderSettings(){
   var s = DB.settings;
   $("settingsForm").innerHTML =
     "<h3 style='margin-top:0'>⚙️ "+t("settings")+"</h3>"+
+    "<label class='fl'>"+t("themeLbl")+"</label>"+
+    "<div class='seg themeSeg'><button data-theme-opt='light' type='button'>"+t("themeLight")+"</button><button data-theme-opt='dark' type='button'>"+t("themeDark")+"</button><button data-theme-opt='system' type='button'>"+t("themeSystem")+"</button></div>"+
+    "<div class='sub' style='margin:-4px 0 14px'>"+t("themeHelp")+"</div>"+
     "<label class='fl'>"+t("shopName")+"</label><input class='f' id='stShop' value='"+esc(s.shopName)+"' />"+
     "<label class='fl'>"+t("country")+"</label><select class='f' id='stCountry'>"+ Object.keys(COUNTRIES).map(function(c){ return "<option"+(c===s.country?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
     "<label class='fl'>"+t("currency")+"</label><select class='f' id='stCur'>"+ ["PKR","AFN","AED","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
@@ -4781,6 +4911,7 @@ function renderSettings(){
     });
   }
   renderPayAccounts();
+  sbWireThemeSeg();
   $("payAccAdd").onclick = function(){
     pendingAccounts = readPayDom();
     if(pendingAccounts.length>=3){ toast(t("payMax"), true); return; }
@@ -5127,9 +5258,110 @@ function restoreFromBin(binId){
   var rec = bin[idx], arr = DB[rec.coll];
   if(!Array.isArray(arr)){ toast(t("errRetry"), true); return; }
   var exists = arr.some(function(x){ return x.id===rec.data.id; });
-  if(!exists){ arr.push(rec.data); (rec.movements||[]).forEach(function(m){ DB.movements.push(m); }); }
+  if(!exists){
+    arr.push(rec.data);
+    (rec.movements||[]).forEach(function(m){ DB.movements.push(m); });
+    if(rec.related){
+      ["entries","bills","purchases","returns"].forEach(function(coll){
+        (rec.related[coll]||[]).forEach(function(o){
+          if(Array.isArray(DB[coll]) && !DB[coll].some(function(x){ return x.id === o.id; })) DB[coll].push(o);
+        });
+      });
+    }
+  }
   bin.splice(idx,1);
   save(); toast(t("restored")); render();
+}
+
+/* ================= DELETE PARTY (v31) =================
+   Party + all their records move to Recycle Bin together and restore
+   together. Balance non-zero => type DELETE first. Nothing is lost. */
+function partyRelated(type, id){
+  var isC = type === "customer";
+  return {
+    entries: DB.entries.filter(function(e){ return e.partyType === type && e.partyId === id; }),
+    bills: isC ? DB.bills.filter(function(b){ return b.customerId === id; }) : [],
+    purchases: !isC ? DB.purchases.filter(function(x){ return x.supplierId === id; }) : [],
+    returns: DB.returns.filter(function(r){ return r.partyId === id &&
+      ((isC && r.kind === "sale") || (!isC && r.kind === "purchase")); })
+  };
+}
+function confirmDeleteParty(type, p){
+  if(!p) return;
+  var isC = type === "customer";
+  var bal = isC ? customerBalance(p) : supplierBalance(p);
+  var rel = partyRelated(type, p.id);
+  var n = rel.entries.length + rel.bills.length + rel.purchases.length + rel.returns.length;
+  var warn = t("delPartyWarn")
+    .replace("{name}", p.name)
+    .replace("{bal}", money(Math.abs(bal), partyCur(p)) + (bal ? " (" + balLabel(isC, bal) + ")" : ""))
+    .replace("{n}", n);
+  openSheet(
+    "<h3>🗑️ " + esc(p.name) + "</h3>" +
+    "<div class='note' style='border:1.5px solid var(--red)'>" + esc(warn) + "</div>" +
+    (bal ? "<label class='fl'>" + esc(t("delTypeHint")) + "</label><input class='f' id='delTypeInput' autocomplete='off' autocapitalize='characters' placeholder='DELETE' />" : "") +
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='delPartyNo' type='button'>" + esc(t("cancel")) + "</button>" +
+    "<button class='btn red' id='delPartyYes' type='button'" + (bal ? " disabled style='opacity:.45'" : "") + ">" + esc(t("del")) + "</button></div></div>"
+  );
+  $("delPartyNo").onclick = closeSheet;
+  if(bal){
+    $("delTypeInput").addEventListener("input", function(){
+      var ok = this.value.trim().toUpperCase() === "DELETE";
+      $("delPartyYes").disabled = !ok;
+      $("delPartyYes").style.opacity = ok ? "1" : ".45";
+    });
+  }
+  $("delPartyYes").onclick = function(){ doDeleteParty(type, p.id); };
+}
+function doDeleteParty(type, id){
+  var isC = type === "customer";
+  var coll = isC ? "customers" : "suppliers";
+  var arr = DB[coll], idx = -1;
+  for(var i=0;i<arr.length;i++) if(arr[i].id === id){ idx = i; break; }
+  if(idx < 0){ closeSheet(); return; }
+  var p = arr[idx];
+  var rel = partyRelated(type, id);
+  var refs = rel.bills.map(function(b){ return "Bill #" + b.no; })
+    .concat(rel.purchases.map(function(x){ return "Purchase #" + x.no; }))
+    .concat(rel.returns.map(function(r){ return "Return #" + r.no; }));
+  var movs = DB.movements.filter(function(m){ return refs.indexOf(m.ref) >= 0; });
+  function drop(list, gone){
+    var ids = gone.map(function(x){ return x.id; });
+    return list.filter(function(x){ return ids.indexOf(x.id) < 0; });
+  }
+  DB.entries = drop(DB.entries, rel.entries);
+  DB.bills = drop(DB.bills, rel.bills);
+  DB.purchases = drop(DB.purchases, rel.purchases);
+  DB.returns = drop(DB.returns, rel.returns);
+  if(movs.length) DB.movements = DB.movements.filter(function(m){ return refs.indexOf(m.ref) < 0; });
+  arr.splice(idx, 1);
+  binArr().unshift({ binId: uid("bin"), coll: coll, label: binLabel(coll, p),
+    deletedAt: todayStr(), ts: Date.now(), data: p, movements: movs, related: rel });
+  save(); closeSheet(); toast(t("deletedBin"));
+  if(typeof curParty !== "undefined" && curParty && curParty.id === id) curParty = null;
+  go("khata"); render();
+}
+function openPartyMenu(id, type){
+  var isC = type === "customer";
+  var p = (isC ? DB.customers : DB.suppliers).filter(function(x){ return x.id === id; })[0];
+  if(!p) return;
+  var bal = isC ? customerBalance(p) : supplierBalance(p);
+  openSheet(
+    "<h3 style='margin-bottom:2px'>" + esc(p.name) + "</h3>" +
+    "<div class='sub' style='margin-bottom:12px;font-weight:800;color:" + balColor(isC, bal) + "'>" +
+      esc(money(Math.abs(bal), partyCur(p))) + (bal ? " · " + esc(balLabel(isC, bal)) : " · " + esc(t("clear"))) + "</div>" +
+    "<button class='menuitem' id='lpOpen' type='button'><span class='ic'>📒</span><span>" + esc(t("lpOpen")) + "</span><span class='arr'>›</span></button>" +
+    "<button class='menuitem' id='lpEdit' type='button'><span class='ic'>✏️</span><span>" + esc(t("pdEditParty")) + "</span><span class='arr'>›</span></button>" +
+    (p.phone ? "<button class='menuitem' id='lpWa' type='button'><span class='ic'>💬</span><span>" + esc(t("pdWaStatement")) + "</span><span class='arr'>›</span></button>" : "") +
+    "<button class='menuitem danger' id='lpDelete' type='button'><span class='ic'>🗑️</span><span>" + esc(t("pdDeleteParty")) + "</span><span class='arr'>›</span></button>" +
+    "<button class='btn ghost block' id='lpCancel' type='button' style='margin-top:4px'>" + esc(t("cancel")) + "</button>"
+  );
+  $("lpOpen").onclick = function(){ closeSheet(); openParty(id, type); };
+  $("lpEdit").onclick = function(){ closeSheet(); openPartyForm(type, p); };
+  var wa = $("lpWa");
+  if(wa) wa.onclick = function(){ closeSheet(); statementWhatsApp(p, type, bal); };
+  $("lpDelete").onclick = function(){ confirmDeleteParty(type, p); };
+  $("lpCancel").onclick = closeSheet;
 }
 function renderBin(){
   var el = $("binBody"); if(!el) return;
