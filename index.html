@@ -675,7 +675,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 37 — 15 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 38 — 15 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -4776,11 +4776,16 @@ function openPurchaseForm(draft){ draft = draft || {};
 
   function addLine(preset){ preset = preset || {};
     var div = document.createElement("div"); div.className="billline";
-    div.innerHTML = "<select class='f grow2 puItem'>"+itemOptions(preset.itemId||"")+"</select><input class='f grow1 puQty' type='number' inputmode='decimal' placeholder='Qty' value='"+esc(preset.qty!=null?preset.qty:1)+"' /><input class='f grow1 puRate' type='number' inputmode='decimal' placeholder='Cost' value='"+esc(preset.rate!=null?preset.rate:"")+"' /><button class='del' type='button'>×</button><div class='blTotal'></div>";
+    div.innerHTML = "<select class='f grow2 puItem'>"+itemOptions(preset.itemId||"", true)+"</select><input class='f grow1 puQty' type='number' inputmode='decimal' placeholder='Qty' value='"+esc(preset.qty!=null?preset.qty:1)+"' /><input class='f grow1 puRate' type='number' inputmode='decimal' placeholder='Cost' value='"+esc(preset.rate!=null?preset.rate:"")+"' /><button class='del' type='button'>×</button>"+
+      "<div class='puNewItem' style='display:none;width:100%'><input class='f puNewName' type='text' placeholder='"+t("itemName")+" *' style='margin-bottom:8px' /><input class='f puNewSell' type='number' inputmode='decimal' placeholder='"+t("sellPrice")+"' /></div>"+
+      "<div class='blTotal'></div>";
+    if(preset.newName){ div.querySelector(".puItem").value = "__new"; div.querySelector(".puNewItem").style.display = "block"; div.querySelector(".puNewName").value = preset.newName; if(preset.sell!=null) div.querySelector(".puNewSell").value = preset.sell; }
     div.querySelector(".del").onclick = function(){ div.remove(); calc(); };
     div.querySelector(".puItem").addEventListener("change", function(){
-      var it = DB.items.filter(function(x){ return x.id===this.value; }.bind(this))[0];
-      if(it) div.querySelector(".puRate").value = it.purchasePrice;
+      var isNew = this.value==="__new";
+      div.querySelector(".puNewItem").style.display = isNew ? "block" : "none";
+      if(isNew){ div.querySelector(".puNewName").focus(); }
+      else { var it = DB.items.filter(function(x){ return x.id===this.value; }.bind(this))[0]; if(it) div.querySelector(".puRate").value = it.purchasePrice; }
       calc();
     });
     div.querySelector(".puQty").addEventListener("input", calc);
@@ -4791,6 +4796,11 @@ function openPurchaseForm(draft){ draft = draft || {};
     var lines=[];
     $("puLines").querySelectorAll(".billline").forEach(function(div){
       var iid = div.querySelector(".puItem").value; if(!iid) return;
+      if(iid==="__new"){
+        var nn = div.querySelector(".puNewName").value.trim(); if(!nn) return;
+        lines.push({ itemId:"", newName:nn, sell:num(div.querySelector(".puNewSell").value), name:nn, qty:num(div.querySelector(".puQty").value), rate:num(div.querySelector(".puRate").value) });
+        return;
+      }
       var it = DB.items.filter(function(x){ return x.id===iid; })[0]; if(!it) return;
       lines.push({ itemId:iid, name:it.name, qty:num(div.querySelector(".puQty").value), rate:num(div.querySelector(".puRate").value) });
     });
@@ -4823,11 +4833,25 @@ function openPurchaseForm(draft){ draft = draft || {};
   });
   $("puCancel").onclick = closeSheet;
   $("puSave").onclick = function(){
+    var unnamed = false;
+    $("puLines").querySelectorAll(".billline").forEach(function(div){ if(div.querySelector(".puItem").value==="__new" && !div.querySelector(".puNewName").value.trim()) unnamed = true; });
+    if(unnamed){ toast(t("itemName")+" *", true); return; }
     var c = calc();
     if(!c.lines.length){ toast(t("addLine"), true); return; }
     var supId = $("puSup").value; if(!supId || supId==="__new"){ toast(t("supplierPick"), true); return; }
     var sup = DB.suppliers.filter(function(x){ return x.id===supId; })[0];
-    if(c.lines.some(function(l){ return !(l.qty>0) || l.rate<0; }) || c.total<0 || num($("puPaid").value)<0){ toast(t("invalidAmt"), true); return; }
+    if(c.lines.some(function(l){ return !(l.qty>0) || l.rate<0 || num(l.sell)<0; }) || c.total<0 || num($("puPaid").value)<0){ toast(t("invalidAmt"), true); return; }
+    for(var ni=0;ni<c.lines.length;ni++){
+      var nl = c.lines[ni]; if(!nl.newName) continue;
+      var ex = DB.items.filter(function(x){ return x.name.trim().toLowerCase()===nl.newName.toLowerCase(); })[0];
+      if(ex){ nl.itemId = ex.id; }
+      else {
+        if(limitReached("items")){ toast(t("limitItemMsg").replace("{n}",planLimit(curPlan(),"items"))+" "+t("limitNote"), true); return; }
+        var nit = { id: uid("i"), name: nl.newName, sku:"", openingQty: 0, purchasePrice: nl.rate, sellingPrice: num(nl.sell), minLevel: 5, expiry:"" };
+        DB.items.push(nit); nl.itemId = nit.id;
+      }
+      delete nl.newName; delete nl.sell;
+    }
     var pcur = $("puCur").value;
     var prate = pcur===shopCur() ? 1 : (num($("puRate").value)>0 ? num($("puRate").value) : num(sup && sup.rate));
     if(pcur!==shopCur() && prate<=0){ toast(t("rateLbl").replace("{cur}",pcur).replace("{shop}",shopCur()), true); return; }
