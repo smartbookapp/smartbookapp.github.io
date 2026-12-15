@@ -677,7 +677,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 41 — 15 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 42 — 15 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -3624,14 +3624,22 @@ function openParty(id, type){
 function partyHistory(type, id){
   var rows = [];
   var p = (type==="customer"?DB.customers:DB.suppliers).filter(function(x){ return x.id===id; })[0];
-  if(p && num(p.opening)!==0) rows.push({ date:p.created||"", label:t("opening"), amount:num(p.opening), ts:0 });
+  if(p && num(p.opening)!==0) rows.push({ date:p.created||"", label:t("opening"), amount:num(p.opening), ts:0, kind:"opening", part:"Opening Balance", vchType:"", vchNo:"" });
   if(type==="customer"){
-    DB.bills.forEach(function(b){ if(b.customerId===id){ rows.push({ date:b.date, label:t("billNo")+" "+esc(b.no)+(num(b.paid)>0?" · "+t("paidAmt")+": "+money(b.paid, partyCur(p)):""), amount:num(b.total)-num(b.paid), ts:b.ts||0, billId:b.id }); } });
+    DB.bills.forEach(function(b){ if(b.customerId===id){ rows.push({ date:b.date, label:t("billNo")+" "+esc(b.no)+(num(b.paid)>0?" · "+t("paidAmt")+": "+money(b.paid, partyCur(p)):""), amount:num(b.total)-num(b.paid), ts:b.ts||0, billId:b.id, kind:"bill", part:"To Sales A/c", note:(num(b.paid)>0?"Bill total "+money(b.total, partyCur(p))+", paid "+money(b.paid, partyCur(p)):""), vchType:"Sales", vchNo:String(b.no==null?"":b.no) }); } });
   } else {
-    DB.purchases.forEach(function(x){ if(x.supplierId===id){ rows.push({ date:x.date, label:"Purchase #"+x.no+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(x.paid):""), amount:num(x.total)-num(x.paid), ts:x.ts||0 }); } });
+    DB.purchases.forEach(function(x){ if(x.supplierId===id){ rows.push({ date:x.date, label:"Purchase #"+x.no+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(x.paid):""), amount:num(x.total)-num(x.paid), ts:x.ts||0, kind:"purchase", part:"By Purchase A/c", note:(num(x.paid)>0?"Purchase total "+money(x.total, partyCur(p))+", paid "+money(x.paid, partyCur(p)):""), vchType:"Purchase", vchNo:String(x.no==null?"":x.no) }); } });
   }
-  DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){ rows.push({ date:e.date, label:(e.note?e.note:(e.type==="udhaar"?(type==="customer"?t("udhaarDiya"):t("tookUdhar")):(type==="customer"?t("paisaMila"):t("tPaid")))) + (typeof efEntryMarks==="function" ? efEntryMarks(e) : ""), amount: e.type==="udhaar"? num(e.amount) : -num(e.amount), ts:e.ts||0, entryId:e.id, entryType:e.type }); } });
-  DB.returns.forEach(function(r){ if(r.partyId===id && ((type==="customer"&&r.kind==="sale")||(type==="supplier"&&r.kind==="purchase"))){ rows.push({ date:r.date, label:(r.kind==="sale"?t("saleRet"):t("purRet")), amount:-num(r.amount), ts:r.ts||0 }); } });
+  DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){
+    var _acc = (e.method==="bank" ? "Bank" : "Cash") + " A/c";
+    var _vt, _part;
+    if(type==="customer" && e.type==="udhaar"){ _vt = "Journal"; _part = "To Credit Given"; }
+    else if(type==="customer"){ _vt = "Receipt"; _part = "By " + _acc; }
+    else if(e.type==="udhaar"){ _vt = "Journal"; _part = "By Credit Taken"; }
+    else { _vt = "Payment"; _part = "To " + _acc; }
+    rows.push({ date:e.date, label:(e.note?e.note:(e.type==="udhaar"?(type==="customer"?t("udhaarDiya"):t("tookUdhar")):(type==="customer"?t("paisaMila"):t("tPaid")))) + (typeof efEntryMarks==="function" ? efEntryMarks(e) : ""), amount: e.type==="udhaar"? num(e.amount) : -num(e.amount), ts:e.ts||0, entryId:e.id, entryType:e.type, kind:"entry", part:_part, note:(e.note||""), vchType:_vt, vchNo:String(e.billNo||"") });
+  } });
+  DB.returns.forEach(function(r){ if(r.partyId===id && ((type==="customer"&&r.kind==="sale")||(type==="supplier"&&r.kind==="purchase"))){ rows.push({ date:r.date, label:(r.kind==="sale"?t("saleRet"):t("purRet")), amount:-num(r.amount), ts:r.ts||0, kind:"return", part:(r.kind==="sale"?"By Sales Return A/c":"To Purchase Return A/c"), vchType:(r.kind==="sale"?"Credit Note":"Debit Note"), vchNo:String(r.no==null?"":r.no) }); } });
   rows.sort(function(a,b){ return (a.date||"").localeCompare(b.date||"") || (a.ts-b.ts); });
   return rows;
 }
@@ -6247,7 +6255,7 @@ function sbBrandFooterHtml(){
     "<span style='display:inline-block;background:#0284c7;color:#fff;font-weight:900;border-radius:5px;padding:2px 8px;margin-inline-end:6px'>Z</span>" +
     "<b>Smart Book App</b> \u00B7 smartbookapp.github.io<br><span style='font-size:12px'>" + esc(t("brandWa")) + "</span></div>";
 }
-function sbPdfFooter(doc){
+function sbPdfFooter(doc, shopName){
   var n = 1;
   try{ n = doc.getNumberOfPages(); }catch(e){}
   for(var i = 1; i <= n; i++){
@@ -6259,7 +6267,11 @@ function sbPdfFooter(doc){
     doc.setTextColor(3,105,161); doc.setFontSize(9.5);
     doc.text("Smart Book App", 23.5, 288.6);
     doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(90,90,90);
-    doc.text(t("brandPdf"), 23.5, 292.4);
+    var _fl = t("brandPdf") + (shopName ? "  ·  " + String(shopName).slice(0, 48) : "");
+    doc.setFontSize(7.5);
+    doc.text(_fl.slice(0, 98), 23.5, 292.4);
+    doc.setFontSize(8); doc.setTextColor(120,120,120);
+    doc.text("Page " + i + " of " + n, 105, 288.6, { align:"center" });
     doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(3,105,161);
     doc.text("smartbookapp.github.io", 196, 290.6, { align:"right" });
   }
@@ -6297,11 +6309,115 @@ function sbPrintBill(b){
   toast(t("sbPdfPrint"));
   setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
 }
+
+/* ================= TALLY-STYLE LEDGER STATEMENT (v42) =================
+   Zabi Dec 15: statement like his shop Tally PDF — shop name/address/TRN
+   centred on top, party name + "Ledger Account", then
+   Date | Particulars | Vch Type | Vch No. | Debit | Credit | Balance.
+   Customer: udhaar/bill = Debit, payment/return = Credit, balance Dr.
+   Supplier: purchase/udhaar = Credit, payment/return = Debit, balance Cr. */
+function sbFmt2(n){
+  return Math.abs(Math.round((Number(n)||0)*100)/100)
+    .toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+function sbStmtDate(ds){
+  if(!ds) return "";
+  var d = new Date(String(ds).slice(0,10) + "T00:00:00");
+  if(isNaN(d.getTime())) return String(ds);
+  var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return String(d.getDate()).padStart(2,"0") + "-" + M[d.getMonth()] + "-" + String(d.getFullYear()).slice(2);
+}
+function sbStatementModel(p, type, rows, bal){
+  var isC = type === "customer";
+  var opening = 0, openingDate = "", rest = [];
+  (rows||[]).forEach(function(r){
+    if(r.kind === "opening"){ opening += num(r.amount); if(!openingDate) openingDate = r.date || ""; }
+    else rest.push(r);
+  });
+  var run = opening, totD = 0, totC = 0;
+  function side(v){ return v === 0 ? "" : ((isC ? v > 0 : v < 0) ? "Dr" : "Cr"); }
+  var lines = rest.map(function(r){
+    var amt = num(r.amount);
+    var debit = (isC ? amt > 0 : amt < 0) ? Math.abs(amt) : 0;
+    var credit = (isC ? amt < 0 : amt > 0) ? Math.abs(amt) : 0;
+    totD += debit; totC += credit; run += amt;
+    return { date:r.date||"", part:r.part || String(r.label||"").replace(/<[^>]*>/g,""),
+             note:r.note || "", vchType:r.vchType || "", vchNo:r.vchNo || "",
+             debit:debit, credit:credit, bal:run, side:side(run) };
+  });
+  var dates = rest.map(function(r){ return r.date; }).filter(Boolean).sort();
+  return { isC:isC, cur:partyCur(p), opening:opening, openingDate:openingDate || (dates[0]||todayStr()),
+           openingSide:side(opening), lines:lines, totD:totD, totC:totC,
+           closing:(bal==null ? run : num(bal)), closingSide:side(bal==null ? run : num(bal)),
+           from:([openingDate].concat(dates).filter(Boolean).sort()[0] || todayStr()),
+           to:dates[dates.length-1] || openingDate || todayStr() };
+}
+function sbStmtClosingLabel(m){
+  if(!m.closing) return t("balClear");
+  var get = m.isC ? m.closing > 0 : m.closing < 0;
+  return get ? t("balRecv") : t("balPay");
+}
+/* Canvas text image so Urdu/Arabic names & notes shape correctly in jsPDF. */
+function sbStmtTextImg(text, wMm, px, bold, color, align){
+  try{
+    var scale = 6, W = Math.max(60, Math.round(wMm * scale));
+    var cv = document.createElement("canvas");
+    var x = cv.getContext("2d");
+    x.font = (bold ? "700 " : "400 ") + px + "px Arial, sans-serif";
+    var words = String(text).split(/\s+/), lines = [], cur = "";
+    words.forEach(function(w){
+      var test = cur ? cur + " " + w : w;
+      if(x.measureText(test).width > W - 8 && cur){ lines.push(cur); cur = w; } else cur = test;
+    });
+    if(cur) lines.push(cur);
+    lines = lines.slice(0, 3);
+    var lh = Math.round(px * 1.25);
+    cv.width = W; cv.height = lines.length * lh + 6;
+    x = cv.getContext("2d");
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, cv.height);
+    x.fillStyle = color || "#141414"; x.textBaseline = "top";
+    x.font = (bold ? "700 " : "400 ") + px + "px Arial, sans-serif";
+    try{ x.direction = /[\u0600-\u06FF]/.test(text) ? "rtl" : "ltr"; }catch(e){}
+    var rtl = x.direction === "rtl";
+    x.textAlign = align === "center" ? "center" : (rtl ? "right" : "left");
+    var tx = align === "center" ? W/2 : (rtl ? W - 4 : 4);
+    lines.forEach(function(ln, i){ x.fillText(ln, tx, 3 + i * lh); });
+    return { img:cv.toDataURL("image/png"), hMm:(cv.height / scale) };
+  }catch(e){ return null; }
+}
+function sbStmtNeedsCanvas(text){ return /[\u0600-\u06FF]/.test(String(text||"")); }
+
 function sbPrintStatement(p, type, rows, bal){
   var _hb = hideBal; hideBal = false;
-  var run = 0;
-  var trs = rows.map(function(r){ run += r.amount; return "<tr><td>"+esc(r.date||"")+"</td><td>"+esc(r.label)+"</td><td>"+esc(money(r.amount,partyCur(p)))+"</td><td>"+esc(money(run,partyCur(p)))+"</td></tr>"; }).join("");
-  $("sbPrintArea").innerHTML = billHeaderHtml()+"<p><b>Statement — "+esc(p.name)+"</b><br>"+esc(todayStr())+"</p><table><tr><th>Date</th><th>Details</th><th>Amount</th><th>Balance</th></tr>"+trs+"</table><p><b>Balance: "+esc(money(Math.abs(bal),partyCur(p)))+"</b></p>"+billFooterHtml()+sbBrandFooterHtml();
+  var c = billCfg(), m = sbStatementModel(p, type, rows, bal);
+  var headLines = "";
+  if(c.tagline) headLines += "<div style='font-weight:700'>" + esc(c.tagline) + "</div>";
+  billContactLines(c).forEach(function(x){ headLines += "<div>" + esc(x.replace(/^📞\s*/, "Phone : ")) + "</div>"; });
+  var trs = "<tr><td>" + esc(sbStmtDate(m.openingDate)) + "</td><td><b>Opening Balance</b></td><td></td><td></td><td></td><td></td><td style='text-align:right'><b>" + esc(sbFmt2(m.opening)) + (m.openingSide ? " " + m.openingSide : "") + "</b></td></tr>";
+  trs += m.lines.map(function(l){
+    return "<tr><td>" + esc(sbStmtDate(l.date)) + "</td><td>" + esc(l.part) +
+      (l.note ? "<div style='font-size:11px;color:#555;font-style:italic'>" + esc(l.note) + "</div>" : "") +
+      "</td><td>" + esc(l.vchType) + "</td><td>" + esc(l.vchNo) + "</td>" +
+      "<td style='text-align:right'>" + (l.debit ? esc(sbFmt2(l.debit)) : "") + "</td>" +
+      "<td style='text-align:right'>" + (l.credit ? esc(sbFmt2(l.credit)) : "") + "</td>" +
+      "<td style='text-align:right'>" + esc(sbFmt2(l.bal)) + (l.side ? " " + l.side : "") + "</td></tr>";
+  }).join("");
+  trs += "<tr style='font-weight:700;border-top:2px solid #111'><td></td><td>Closing Balance</td><td></td><td></td>" +
+    "<td style='text-align:right'>" + esc(sbFmt2(m.totD)) + "</td><td style='text-align:right'>" + esc(sbFmt2(m.totC)) + "</td>" +
+    "<td style='text-align:right'>" + esc(sbFmt2(m.closing)) + (m.closingSide ? " " + m.closingSide : "") + "</td></tr>";
+  $("sbPrintArea").innerHTML =
+    "<div style='text-align:center;font-family:Arial,sans-serif'>" +
+    "<div style='font-size:20px;font-weight:900;letter-spacing:.4px'>" + esc(String(c.name).toUpperCase()) + "</div>" + headLines + "</div>" +
+    "<hr style='border:0;border-top:1.5px solid #111;margin:10px 0' />" +
+    "<div style='text-align:center;font-family:Arial,sans-serif'><div style='font-size:16px;font-weight:900'>" + esc(String(p.name||"").toUpperCase()) + "</div>" +
+    "<div>Ledger Account</div><div style='font-size:12px;color:#444'>" + esc(sbStmtDate(m.from)) + " to " + esc(sbStmtDate(m.to)) +
+    " &nbsp;·&nbsp; Currency : " + esc(m.cur) + (p.phone ? " &nbsp;·&nbsp; Phone : " + esc(p.phone) : "") + "</div></div>" +
+    "<table style='width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;margin-top:10px'>" +
+    "<tr style='border-top:1.5px solid #111;border-bottom:1.5px solid #111;text-align:left'>" +
+    "<th>Date</th><th>Particulars</th><th>Vch Type</th><th>Vch No.</th><th style='text-align:right'>Debit</th><th style='text-align:right'>Credit</th><th style='text-align:right'>Balance</th></tr>" +
+    trs + "</table>" +
+    "<p style='font-family:Arial,sans-serif'><b>Closing Balance : " + esc((m.cur === "USD" ? "$" : m.cur + " ") + sbFmt2(m.closing) + (m.closingSide ? " " + m.closingSide : "")) + " (" + esc(sbStmtClosingLabel(m)) + ")</b></p>" +
+    billFooterHtml(c) + sbBrandFooterHtml();
   hideBal = _hb;
   toast(t("sbPdfPrint"));
   setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
@@ -6415,24 +6531,126 @@ function statementPDF(p, type, rows, bal){
   if(!window.jspdf){ sbEnsurePdf().then(function(ok){ if(ok) statementPDF(p, type, rows, bal); else sbPrintStatement(p, type, rows, bal); }); return; }
   var _hb = hideBal; hideBal = false; /* explicit tap: PDF always shows real amounts */
   var doc = new window.jspdf.jsPDF();
-  var y = pdfHeader(doc, "Statement — " + p.name);
-  doc.setFontSize(10.5);
-  doc.text("Phone: " + (p.phone||"—"), 14, y); doc.text("Date: " + todayStr(), 150, y); y += 9;
-  doc.setFont("helvetica","bold"); doc.text("Date", 14, y); doc.text("Details", 42, y); doc.text("Amount", 150, y); doc.text("Balance", 176, y); doc.setFont("helvetica","normal"); y += 3;
-  doc.line(14, y, 196, y); y += 6;
-  var run = 0;
-  rows.forEach(function(r){
-    run += r.amount;
-    if(y > 268){ doc.addPage(); y = 20; }
-    doc.text(String(r.date||""), 14, y); doc.text(String(r.label).slice(0,48), 42, y); doc.text(money(r.amount, partyCur(p)), 150, y); doc.text(money(run, partyCur(p)), 176, y); y += 6;
+  var c = billCfg(), m = sbStatementModel(p, type, rows, bal);
+  var L = 14, R = 196, y = 16;
+  function centerText(txt, size, bold, color){
+    txt = String(txt == null ? "" : txt); if(!txt) return;
+    if(sbStmtNeedsCanvas(txt)){
+      var im = sbStmtTextImg(txt, 182, Math.round(size * 2.6), bold, color || "#141414", "center");
+      if(im){ doc.addImage(im.img, "PNG", L, y - size * 0.36, 182, im.hMm); y += im.hMm + 1.6; return; }
+    }
+    doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size);
+    var rgb = color === "#444444" ? [68,68,68] : [20,20,20];
+    doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+    var t2 = txt;
+    while(doc.getTextWidth(t2) > 182 && t2.length > 4) t2 = t2.slice(0, -2);
+    doc.text(t2, 105, y, { align:"center" });
+    y += size * 0.46 + 1.8;
+    doc.setTextColor(20,20,20);
+  }
+  /* ---- Tally header: shop, address, phone/email, TRN ---- */
+  centerText(String(c.name).toUpperCase(), 16, true);
+  if(c.tagline) centerText(c.tagline, 10, true);
+  billContactLines(c).forEach(function(x){ centerText(x.replace(/^📞\s*/, "Phone : "), 9.5, false, "#444444"); });
+  y += 1;
+  doc.setDrawColor(20,20,20); doc.setLineWidth(0.5); doc.line(L, y, R, y); y += 7;
+  centerText(String(p.name || "").toUpperCase(), 13, true);
+  centerText("Ledger Account", 10.5, false);
+  centerText(sbStmtDate(m.from) + " to " + sbStmtDate(m.to) + "   ·   Currency : " + m.cur +
+             (p.phone ? "   ·   Phone : " + p.phone : ""), 9, false, "#444444");
+  y += 2;
+  /* ---- table ---- */
+  var COL = { date:L, part:37, vtype:96, vno:118, debit:150, credit:170, bal:R };
+  var VLINES = [34.5, 93.5, 115.5, 129, 152, 172];
+  var pageTop = y;
+  function tableHead(){
+    doc.setDrawColor(20,20,20); doc.setLineWidth(0.5);
+    doc.line(L, y, R, y); y += 5.2;
+    doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(20,20,20);
+    doc.text("Date", COL.date, y);
+    doc.text("Particulars", COL.part, y);
+    doc.text("Vch Type", COL.vtype, y);
+    doc.text("Vch No.", COL.vno, y);
+    doc.text("Debit", COL.debit, y, { align:"right" });
+    doc.text("Credit", COL.credit, y, { align:"right" });
+    doc.text("Balance", COL.bal, y, { align:"right" });
+    y += 2.4; doc.line(L, y, R, y); y += 5.6;
+    pageTop = y - 8;
+  }
+  function pageFrame(bottom){
+    doc.setDrawColor(190,190,190); doc.setLineWidth(0.25);
+    VLINES.forEach(function(x){ doc.line(x, pageTop, x, Math.min(bottom || (y - 3.4), 278)); });
+    doc.setDrawColor(20,20,20);
+  }
+  function newPage(){
+    pageFrame(); doc.addPage(); y = 18;
+    centerText(String(p.name || "").toUpperCase() + " — Ledger Account", 11, true);
+    y += 1; tableHead();
+  }
+  function partCell(txt, note, bold){
+    /* returns row height; draws particulars (+ narration) at current y */
+    var h = 0, yy = y;
+    if(sbStmtNeedsCanvas(txt)){
+      var im = sbStmtTextImg(txt, 54, 26, bold, "#141414", "left");
+      if(im){ doc.addImage(im.img, "PNG", COL.part, yy - 3.4, 54, im.hMm); h = Math.max(h, im.hMm + 1); yy += im.hMm + 0.6; }
+    } else {
+      doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(9.5);
+      var wrapped = doc.splitTextToSize ? doc.splitTextToSize(String(txt), 54) : [String(txt)];
+      wrapped.slice(0, 3).forEach(function(ln){ doc.text(ln, COL.part, yy); yy += 4.4; h += 4.4; });
+    }
+    if(note){
+      if(sbStmtNeedsCanvas(note)){
+        var im2 = sbStmtTextImg(note, 54, 22, false, "#666666", "left");
+        if(im2){ doc.addImage(im2.img, "PNG", COL.part, yy - 3, 54, im2.hMm); h += im2.hMm + 0.6; }
+      } else {
+        doc.setFont("helvetica","italic"); doc.setFontSize(8); doc.setTextColor(102,102,102);
+        var w2 = doc.splitTextToSize ? doc.splitTextToSize(String(note), 54) : [String(note)];
+        w2.slice(0, 2).forEach(function(ln){ doc.text(ln, COL.part, yy); yy += 3.8; h += 3.8; });
+        doc.setTextColor(20,20,20);
+      }
+    }
+    return Math.max(h, 5.2);
+  }
+  tableHead();
+  /* opening balance first line */
+  doc.setFont("helvetica","bold"); doc.setFontSize(9.5);
+  doc.text(sbStmtDate(m.openingDate), COL.date, y);
+  var oh = partCell("Opening Balance", "", true);
+  doc.setFont("helvetica","bold"); doc.setFontSize(9.5);
+  doc.text(sbFmt2(m.opening) + (m.openingSide ? " " + m.openingSide : ""), COL.bal, y, { align:"right" });
+  y += Math.max(oh, 5.2) + 1.2;
+  m.lines.forEach(function(l){
+    if(y > 262) newPage();
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(20,20,20);
+    doc.text(sbStmtDate(l.date), COL.date, y);
+    var h = partCell(l.part, l.note, false);
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
+    if(l.vchType) doc.text(String(l.vchType).slice(0, 16), COL.vtype, y);
+    if(l.vchNo) doc.text(String(l.vchNo).slice(0, 10), COL.vno, y);
+    if(l.debit) doc.text(sbFmt2(l.debit), COL.debit, y, { align:"right" });
+    if(l.credit) doc.text(sbFmt2(l.credit), COL.credit, y, { align:"right" });
+    doc.text(sbFmt2(l.bal) + (l.side ? " " + l.side : ""), COL.bal, y, { align:"right" });
+    y += h + 1.4;
+    doc.setDrawColor(225,225,225); doc.setLineWidth(0.2); doc.line(L, y - 2.6, R, y - 2.6);
+    doc.setDrawColor(20,20,20);
   });
-  if(y > 264){ doc.addPage(); y = 20; }
-  y += 3; doc.line(14, y, 196, y); y += 8;
-  doc.setFont("helvetica","bold"); doc.setFontSize(12);
-  doc.text("Balance: " + money(Math.abs(bal), partyCur(p)) + (bal>0 ? (type==="customer" ? " ("+t("balRecv")+")" : " ("+t("balPay")+")") : (bal<0 ? (type==="customer" ? " ("+t("balPay")+")" : " ("+t("balRecv")+")") : " ("+t("balClear")+")")), 14, y);
-  pdfNoteBlock(doc, billCfg().footerNote, y + 9, true);
-  sbPdfFooter(doc);
-  sharePDF(doc, "statement-" + p.name.replace(/\s+/g,"-") + ".pdf");
+  if(y > 252) newPage();
+  y += 1;
+  doc.setLineWidth(0.5); doc.line(L, y, R, y); y += 6;
+  doc.setFont("helvetica","bold"); doc.setFontSize(10.5);
+  doc.text("Closing Balance", COL.part, y);
+  doc.text(sbFmt2(m.totD), COL.debit, y, { align:"right" });
+  doc.text(sbFmt2(m.totC), COL.credit, y, { align:"right" });
+  doc.text(sbFmt2(m.closing) + (m.closingSide ? " " + m.closingSide : ""), COL.bal, y, { align:"right" });
+  y += 3; doc.line(L, y, R, y);
+  pageFrame(y); y += 9;
+  doc.setFont("helvetica","bold"); doc.setFontSize(11.5);
+  doc.text("Closing Balance : " + (m.cur === "USD" ? "$" : m.cur + " ") + sbFmt2(m.closing) +
+           (m.closingSide ? " " + m.closingSide : "") + "  (" + sbStmtClosingLabel(m) + ")", L, y);
+  y += 8;
+  y = pdfNoteBlock(doc, c.footerNote, y, true);
+  sbPdfFooter(doc, c.name);
+  sharePDF(doc, "statement-" + String(p.name||"party").replace(/\s+/g,"-") + ".pdf");
   hideBal = _hb;
 }
 function billWhatsApp(b){
