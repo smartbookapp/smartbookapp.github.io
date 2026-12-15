@@ -314,7 +314,8 @@
   .aiCtlBtn{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:7px 13px; font-weight:800; font-size:13.5px; }
   .aiMsg.user{ cursor:pointer; }
   .aiSendBtn{ flex:none; width:52px; height:52px; border-radius:50%; font-size:20px; padding:0; }
-  .iconbtn{ background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:6px 12px; font-weight:700; min-height:40px; }
+  .iconbtn{ background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:6px 12px; font-weight:700; min-height:40px; display:inline-flex; align-items:center; justify-content:center; }
+  .iconbtn svg{ width:20px; height:20px; display:block; flex:none; }
   table.mini{display:block;overflow-x:auto;max-width:100%}
   :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
   [dir="rtl"] .menuitem .arr{margin-left:0;margin-right:auto;transform:scaleX(-1)}
@@ -674,7 +675,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 35 — 15 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 36 — 15 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -1035,7 +1036,7 @@ var L = {
   en: {
     navHome:"Home", navKhata:"Ledger", navDay:"Day Book", navStock:"Stock", navBills:"Bills", navMore:"More",
     today:"Today", week:"Week", month:"Month", all:"All",
-    quick:"Quick Actions", recent:"Haal ki Entries",
+    quick:"Quick Actions", recent:"Recent Entries",
     newBill:"New Bill", udhaarDiya:"Gave Credit", paisaMila:"Got Payment", purchase:"Purchase", expense:"Expense", addCustomer:"+ Customer",
     tSales:"Sales", tPurchases:"Purchases", tExpenses:"Expenses", tReceived:"Received", tPaid:"Paid",
     receivables:"You'll Get (Customers)", payables:"You'll Give (Suppliers)", cashHand:"Cash in Hand", bankBal:"Bank Balance",
@@ -2636,6 +2637,7 @@ function money(n, cur){
 }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function num(v){ var n = parseFloat(v); if(isNaN(n) || !isFinite(n)) return 0; return Math.max(-1e12, Math.min(1e12, n)); }
+function tsNum(v){ var n = parseFloat(v); return (isNaN(n) || !isFinite(n) || n < 0) ? 0 : n; } /* timestamps exceed num() money cap */
 /* Only inline raster images may be used as a QR <img> src (blocks javascript:,
    data:text/html, data:image/svg+xml and remote tracker URLs from a crafted
    backup). Returns "" for anything else. */
@@ -3389,7 +3391,7 @@ var khataSort = "recent";
 function khataIsBank(p){ return /bank/i.test(String((p && (p.type || p.kind || p.accountType)) || "")) || /\bbank\b|بینک|بنك/i.test(String((p && p.name) || "")); }
 function khataLast(p, isC){
   var best = { date: p.created || "", ts: 0 };
-  function see(date, ts){ date = date || ""; ts = num(ts); if(date > best.date || (date === best.date && ts > best.ts)) best = { date: date, ts: ts }; }
+  function see(date, ts){ date = date || ""; ts = tsNum(ts); if(date > best.date || (date === best.date && ts > best.ts)) best = { date: date, ts: ts }; }
   DB.entries.forEach(function(e){ if(e.partyId===p.id && e.partyType===(isC?"customer":"supplier")) see(e.date, e.ts); });
   if(isC) DB.bills.forEach(function(b){ if(b.customerId===p.id) see(b.date, b.ts); });
   else DB.purchases.forEach(function(x){ if(x.supplierId===p.id) see(x.date, x.ts); });
@@ -10155,7 +10157,7 @@ function sb2Queue(coll, id, op){
 }
 function sb2ResolveConflict(local, remote){
   /* Last-write-wins per record; every real conflict is logged, never silent. */
-  var lt = num(local && (local.updatedAt || local.ts)), rt = num(remote && (remote.updatedAt || remote.ts));
+  var lt = tsNum(local && (local.updatedAt || local.ts)), rt = tsNum(remote && (remote.updatedAt || remote.ts));
   if(JSON.stringify(local) === JSON.stringify(remote)) return { winner:local, conflict:false };
   var winner = rt > lt ? remote : local;
   sb2Ensure();
@@ -10461,7 +10463,7 @@ function sb2RenderCloud(){
   setTimeout(function(){
     if(isLocked || !DB.settings.setupDone || !hasAnyData()) return;
     var snap = sb2GetSnapshot();
-    if(!snap || Date.now() - num(snap.ts) > 86400000) sb2Snapshot("auto-daily");
+    if(!snap || Date.now() - tsNum(snap.ts) > 86400000) sb2Snapshot("auto-daily");
   }, 1500);
 })();
 window.SB2 = { normCode:sb2NormCode, validCode:sb2ValidCode, findByBarcode:sb2FindByBarcode, barcodeTaken:sb2BarcodeTaken,
