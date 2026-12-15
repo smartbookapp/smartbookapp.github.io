@@ -677,7 +677,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 39 — 15 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 40 — 15 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -895,7 +895,7 @@ var L = {
     warnCust:"⚠ Sirf {n} customer baqi hain ({used}/{limit}) — limit qareeb hai", warnItem:"⚠ Sirf {n} item baqi hain ({used}/{limit}) — limit qareeb hai",
     actTitle:"🔑 Activation code", actHelp:"WhatsApp par payment karne ke baad jo code mile, woh yahan daalein. Code aap ke dukaan phone number se banta hai — Settings me wahi number hona chahiye jo aap ne payment ke waqt bataya tha.", actPh:"Code likhein (maslan SB-P-01-1234-56)", actBtn:"Code laga kar plan chalu karein",
     actOk:"Mubarak! {plan} plan chalu ho gaya ✓ Expiry: {date}", actBad:"Ye code sahi nahi hai — code aur Settings wala dukaan phone number check karein", actUsed:"Ye code pehle istemaal ho chuka hai", actAlready:"Aap ke paas pehle se is se bara plan chalu hai",
-    manualAct:"Payment aur activation abhi WhatsApp par manual hai — koi online card payment nahi hai. Staff login aur cloud backup cloud version mein jald aa raha hai.",
+    planNoteStore:"Free plan mein 250 customer aur 500 item tak saara basic hisaab khula hai — abhi sab ke liye yahi plan hai. Business aur Premium plan jald aa rahe hain.", storeSoon:"Business aur Premium plan jald aa rahe hain — abhi Free plan sab ke liye khula hai.", manualActStore:"Paid plan jald aa raha hai. Tab tak Free plan mein poora hisaab chalta rahega, aur data backup har kisi ke liye FREE hai — hamesha.", manualAct:"Payment aur activation abhi WhatsApp par manual hai — koi online card payment nahi hai. Staff login aur cloud backup cloud version mein jald aa raha hai.",
     csvTitle:"📊 Excel / CSV Export", csvHelp:"Excel me khulne wali file download karein — customer khata, stock list, ya sales/bills.", csvCust:"Customer khata (CSV)", csvStock:"Stock list (CSV)", csvSales:"Sales / Bills (CSV)", csvDone:"CSV file download ho gayi ✓",
     setupTitle:"👋 Smart Book mein khush amdeed!", setupSub:"Pehle apni dukaan ki maloomat dein — 1 minute lagega.",
     shopName:"Dukaan / Business ka naam", country:"Country", currency:"Currency", taxName:"Tax ka naam", taxRate:"Tax rate %", shopPhone:"Dukaan ka phone", shopAddr:"Dukaan ka address", openCash:"Opening Cash in Hand", openBank:"Opening Bank Balance", startBtn:"Shuru karein →",
@@ -1084,7 +1084,7 @@ var L = {
     warnCust:"⚠ Only {n} customers left ({used}/{limit}) — limit is near", warnItem:"⚠ Only {n} items left ({used}/{limit}) — limit is near",
     actTitle:"🔑 Activation code", actHelp:"After paying on WhatsApp, enter the code you receive here. The code is made from your shop phone number — Settings must have the same number you gave when paying.", actPh:"Enter code (e.g. SB-P-01-1234-56)", actBtn:"Apply code & start plan",
     actOk:"Congratulations! {plan} plan is now active ✓ Expiry: {date}", actBad:"This code is not correct — check the code and the shop phone number in Settings", actUsed:"This code has already been used", actAlready:"You already have a bigger plan active",
-    manualAct:"Payment and activation are manual on WhatsApp for now — there is no online card payment. Staff login and cloud backup are coming soon in the cloud version.",
+    planNoteStore:"The Free plan includes all basic accounting for up to 250 customers and 500 items — this is the plan for everyone right now. Business and Premium plans are coming soon.", storeSoon:"Business and Premium plans are coming soon — the Free plan is open for everyone right now.", manualActStore:"Paid plans are coming soon. Until then the Free plan keeps your full accounting running, and data backup is FREE for everyone — always.", manualAct:"Payment and activation are manual on WhatsApp for now — there is no online card payment. Staff login and cloud backup are coming soon in the cloud version.",
     csvTitle:"📊 Excel / CSV Export", csvHelp:"Download a file that opens in Excel — customer ledger, stock list, or sales/bills.", csvCust:"Customer ledger (CSV)", csvStock:"Stock list (CSV)", csvSales:"Sales / Bills (CSV)", csvDone:"CSV file downloaded ✓",
     setupTitle:"👋 Welcome to Smart Book!", setupSub:"First, your shop details — takes 1 minute.",
     shopName:"Shop / Business name", country:"Country", currency:"Currency", taxName:"Tax name", taxRate:"Tax rate %", shopPhone:"Shop phone", shopAddr:"Shop address", openCash:"Opening cash in hand", openBank:"Opening bank balance", startBtn:"Start →",
@@ -3173,19 +3173,20 @@ function renderReferral(){
 function renderReferralInto(el){
   if(!el) return;
   captureReferral();
-  var welcome = (DB.settings.referredBy && !DB.settings.refWelcomeDone) ? "<div class='card' style='border:2px solid var(--green)'><div class='nm' style='font-size:16px'>"+t("refWelcome")+"</div><div class='sub' style='margin:6px 0 10px'>Code: <b>"+esc(DB.settings.referredBy)+"</b></div><button class='btn wa block' id='refWelcomeBtn' type='button'>"+t("refWelcomeBtn")+"</button><button class='btn ghost block' id='refWelcomeDone' type='button' style='margin-top:8px'>✕</button></div>" : "";
+  var _store = (typeof sbStoreMode==="function") && sbStoreMode();
+  var welcome = (!_store && DB.settings.referredBy && !DB.settings.refWelcomeDone) ? "<div class='card' style='border:2px solid var(--green)'><div class='nm' style='font-size:16px'>"+t("refWelcome")+"</div><div class='sub' style='margin:6px 0 10px'>Code: <b>"+esc(DB.settings.referredBy)+"</b></div><button class='btn wa block' id='refWelcomeBtn' type='button'>"+t("refWelcomeBtn")+"</button><button class='btn ghost block' id='refWelcomeDone' type='button' style='margin-top:8px'>✕</button></div>" : "";
   el.innerHTML = welcome + "<div class='card' style='border:2px solid var(--sky)'><div class='nm' style='font-size:17px'>"+t("refTitle")+"</div>"+
     "<div class='sub' style='margin:6px 0 10px;font-size:14px'>"+t("refBody")+"</div>"+
     "<div class='sub' style='margin-bottom:10px'>"+t("refCode")+": <b>"+esc(referralCode())+"</b></div>"+
     "<div class='btnrow'><button class='btn wa' id='refWa' type='button'>"+t("refShare")+"</button><button class='btn ghost' id='refCp' type='button'>"+t("refCopy")+"</button></div>"+
-    "<button class='btn block' id='refClaim' type='button' style='margin-top:8px'>"+t("refClaim")+"</button></div>";
+    (_store ? "" : "<button class='btn block' id='refClaim' type='button' style='margin-top:8px'>"+t("refClaim")+"</button>")+"</div>";
   var _rwd=el.querySelector("#refWelcomeDone"); if(_rwd) _rwd.onclick = function(){ DB.settings.refWelcomeDone = 1; save(); renderReferral(); };
   var _rwb=el.querySelector("#refWelcomeBtn"); if(_rwb) _rwb.onclick = function(){
     var msg = isEn() ? "Hi! I joined Smart Book through a friend's link. My bonus code: " + DB.settings.referredBy + " — please activate my first month of Premium FREE. My shop: " + (DB.settings.shopName||"—")
       : "Assalam o Alaikum! Main dost ke link se Smart Book par aaya hoon. Mera bonus code: " + DB.settings.referredBy + " — pehla mahina Premium FREE activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—");
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };
-  el.querySelector("#refClaim").onclick = function(){
+  var _rc = el.querySelector("#refClaim"); if(_rc) _rc.onclick = function(){
     var msg = isEn() ? "Hi! 3 shopkeeper friends have started using the app through my Smart Book link. My code: " + referralCode() + " — please activate my 1 month Premium FREE bonus. My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
       : "Assalam o Alaikum! Mere Smart Book link se 3 dost dukaan dar app chalana shuru kar chuke hain. Mera code: " + referralCode() + " — mera 1 mahina Premium FREE bonus activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
@@ -5134,6 +5135,32 @@ function exportSalesCsv(){
   downloadCsv(rows, "smartbook-sales-" + todayStr() + ".csv");
 }
 
+/* ================= STORE MODE (v40, Zabi 15 Dec: pehli store version FREE) =================
+   Google Play / Apple App Store build me bahar payment (WhatsApp) aur
+   activation-code unlock NAHI dikhta — Apple Guideline 3.1.1 / Google
+   billing policy. Website par purana flow waisa hi rehta hai.
+   Store pehchan: (a) Capacitor native shell (iOS), (b) Android TWA ka
+   referrer android-app://com.zabiullahapps.smartbook, (c) ?store=1
+   (aindah ke TWA start URL ke liye). Ek dafa pehchan ho jaye to flag
+   localStorage me reh jata hai, taake reload par bhi store mode rahe. */
+function sbStoreMode(){
+  try{
+    if(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return true;
+    if(window.SmartBookNative && SmartBookNative.isNative) return true;
+    var q = new URLSearchParams(location.search);
+    if(q.get("store")==="1" || q.get("store")==="android" || q.get("store")==="ios"){
+      try{ localStorage.setItem("sb_store_mode","1"); }catch(e){}
+      return true;
+    }
+    if(document.referrer && document.referrer.indexOf("android-app://com.zabiullahapps.smartbook")===0){
+      try{ localStorage.setItem("sb_store_mode","1"); }catch(e){}
+      return true;
+    }
+    if(localStorage.getItem("sb_store_mode")==="1") return true;
+  }catch(e){}
+  return false;
+}
+
 /* ================= PLANS ================= */
 document.querySelectorAll("#planSeg button").forEach(function(b){
   b.addEventListener("click", function(){ planTier=b.getAttribute("data-tier"); document.querySelectorAll("#planSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderPlans(); });
@@ -5160,6 +5187,9 @@ function startTrial(){
   renderPlans(); render();
 }
 function renderPlans(){
+  var storeMode = sbStoreMode();
+  var _pn = document.querySelector("#sub-plans .note[data-t='planNote']");
+  if(_pn) _pn.textContent = t(storeMode ? "planNoteStore" : "planNote");
   var pp = PLAN_PRICES[DB.settings.country] || PLAN_PRICES["UAE"];
   var now = curPlan();
   var tier = planTier==="business" ? "business" : "premium";
@@ -5174,7 +5204,7 @@ function renderPlans(){
     (now!=="free" && !trialOn && DB.settings.planExpiry ? "<div class='sub'>"+esc(t("planExpiryLbl"))+": <b>"+esc(DB.settings.planExpiry)+"</b></div>" : "")+
     (trialOn ? "<div class='sub'>"+esc(t("trialActive").replace("{d}", trialDaysLeft()).replace("{date}", addDaysStr(DB.settings.trialStart,6)))+"</div>" : "")+
     "<div class='sub'>"+esc(t("planUsage"))+": "+esc(usageLine("customers", t("custWord")))+" · "+esc(usageLine("items", t("itemWord")))+"</div>"+
-    "<p class='sub' style='margin-top:8px'>"+esc(t("manualAct"))+"</p></div>";
+    "<p class='sub' style='margin-top:8px'>"+esc(t(storeMode ? "manualActStore" : "manualAct"))+"</p></div>";
 
   var cycles = [
     { key:"annual",    label:t("annual"),    amt:base.y, old:base.m*12 },
@@ -5204,25 +5234,31 @@ function renderPlans(){
     ? "<button class='trial-link' id='trialBtn' type='button'>"+esc(t("trialCta"))+"</button><p class='sub' style='text-align:center'>"+esc(t("trialNote"))+"</p>"
     : (trialOn ? "" : "<p class='sub' style='text-align:center;margin-top:10px'>"+esc(t("trialDone"))+"</p>");
 
-  var hero =
-    "<div class='plan-hero'><div class='crown'>👑</div>"+
-    "<h2>Smart Book "+esc(planName(tier))+"</h2>"+
-    "<div class='choose'>"+esc(t("choosePlan"))+"</div>"+
-    "<div class='cycle-grid'>"+cards+"</div></div>"+
-    "<h3 style='text-align:center;margin:4px 0 10px'>"+esc(t("benefitsTitle"))+"</h3>"+
-    "<div class='ben-card'>"+bens+"</div>"+
-    "<button class='btn wa block' id='subscribeBtn' type='button' style='font-size:18px;padding:15px'>"+esc(t("subscribeNow"))+"</button>"+
-    trialHtml;
+  var hero = storeMode
+    ? "<div class='plan-hero'><div class='crown'>👑</div>"+
+      "<h2>Smart Book "+esc(planName(tier))+"</h2>"+
+      "<div class='choose'>"+esc(t("storeSoon"))+"</div></div>"+
+      "<h3 style='text-align:center;margin:4px 0 10px'>"+esc(t("benefitsTitle"))+"</h3>"+
+      "<div class='ben-card'>"+bens+"</div>"+
+      trialHtml
+    : "<div class='plan-hero'><div class='crown'>👑</div>"+
+      "<h2>Smart Book "+esc(planName(tier))+"</h2>"+
+      "<div class='choose'>"+esc(t("choosePlan"))+"</div>"+
+      "<div class='cycle-grid'>"+cards+"</div></div>"+
+      "<h3 style='text-align:center;margin:4px 0 10px'>"+esc(t("benefitsTitle"))+"</h3>"+
+      "<div class='ben-card'>"+bens+"</div>"+
+      "<button class='btn wa block' id='subscribeBtn' type='button' style='font-size:18px;padding:15px'>"+esc(t("subscribeNow"))+"</button>"+
+      trialHtml;
 
   var freeCard =
     "<div class='price-card' style='margin-top:16px'><div class='nm' style='font-size:18px'>"+esc(t("planFree"))+(now==="free"?" ✓":"")+"</div>"+
     "<div class='amt' style='font-size:20px'>"+esc(t("freePlan"))+"</div><ul>"+
     t("freeF").map(function(f){ return "<li>"+esc(f)+"</li>"; }).join("")+"</ul></div>";
 
-  $("planCards").innerHTML = head + hero + freeCard +
+  $("planCards").innerHTML = head + hero + freeCard + (storeMode ? "" :
     "<div class='card'><h3 style='margin-top:0'>"+esc(t("actTitle"))+"</h3><p class='sub'>"+esc(t("actHelp"))+"</p>"+
     "<input class='f' id='actCodeInp' autocomplete='off' autocapitalize='characters' placeholder='"+esc(t("actPh"))+"' />"+
-    "<button class='btn block' id='actBtn' type='button' style='margin-top:10px'>"+esc(t("actBtn"))+"</button></div>";
+    "<button class='btn block' id='actBtn' type='button' style='margin-top:10px'>"+esc(t("actBtn"))+"</button></div>");
 
   $("planCards").querySelectorAll("[data-cycle-card]").forEach(function(b){
     b.addEventListener("click", function(){ planSelCycle=b.getAttribute("data-cycle-card"); renderPlans(); });
