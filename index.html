@@ -650,7 +650,8 @@
   <!-- ============ BILLS ============ -->
   <section class="view" id="view-bills">
     <input class="f" id="billSearch" type="search" placeholder="🔎 Bill / customer" style="margin-bottom:12px" /><div id="billsList"></div>
-    <button class="btn block" id="billNew" type="button" style="margin-top:6px"></button>
+    <button class="btn block" id="billNewNormal" type="button" style="margin-top:6px"></button>
+    <button class="btn block" id="billNewEInvoice" type="button" style="margin-top:10px"></button>
   </section>
 
   <!-- ============ REPORTS ============ -->
@@ -677,7 +678,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 43 — 16 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 44 — 16 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -935,7 +936,7 @@ var L = {
     snoozeSuffix:" (7 din / days)", balRecv:"lena hai", balPay:"dena hai", balClear:"clear",
     stmtWaThanks:"\nMeherbani karke adaigi kar dein. Shukriya!", brandWa:"Ye hisaab Smart Book App se bheja gaya — muft hisaab app, aap bhi download karke use karein", brandPdf:"Ye hisaab Smart Book App se bheja gaya - muft download karein",
     billCust:"🧾 Bill Customize — Bill ki Shakal", billCustHint:"Apni company ka naam (Urdu mein bhi likh sakte hain), address, phone, logo aur rang chunein — bill, PDF, print aur WhatsApp par yahi shakal aayegi. Neeche preview live dikhta hai.",
-    billTagline:"Tagline / slogan (optional)", billPhone2:"Doosra phone (optional)", billEmail:"Email / website (optional)", billTrn:"TRN / Tax number (optional)", uaeTaxTitle:"🇦🇪 UAE E-Invoicing (government tax bill) — tayyari", uaeTaxHelp:"Ye fields sirf UAE dukaanon ke liye hain, baqi sab ke liye optional. Government ko bill bhejna abhi on nahi hai — company (ASP) judne ke baad hoga.", legalName:"Legal / licence wala naam", tradeLicence:"Trade licence number", licenceType:"Licence type", emirate:"Emirate", vatReg:"VAT registered hai", uaeEinvoiceOn:"UAE e-invoicing on karein", partyTrn:"Customer/Supplier TRN (UAE, 15 digits)", partyAddr:"Address (UAE e-invoice ke liye)", trnBad:"TRN 15 digits ka hona chahiye", vatCat:"VAT type", unitLbl:"Unit", dueDateLbl:"Due date (adaigi ki aakhri tareekh)", billTypeLbl:"Bill ki type", normalBill:"Normal Bill", eInvoiceBill:"E-Invoice (government tax bill)", eInvPending:"E-Invoice: ASP judne par bheja jayega — abhi nahi bheja", eInvNote:"Company/dukaan wale customer ke liye E-Invoice, aam customer ke liye Normal Bill. E-Invoice abhi government ko nahi jayega — manzoor-shuda company (ASP) judne ke baad bheja jayega.",
+    billTagline:"Tagline / slogan (optional)", billPhone2:"Doosra phone (optional)", billEmail:"Email / website (optional)", billTrn:"TRN / Tax number (optional)", uaeTaxTitle:"🇦🇪 UAE E-Invoicing (government tax bill) — tayyari", uaeTaxHelp:"Ye fields sirf UAE dukaanon ke liye hain, baqi sab ke liye optional. Government ko bill bhejna abhi on nahi hai — company (ASP) judne ke baad hoga.", legalName:"Legal / licence wala naam", tradeLicence:"Trade licence number", licenceType:"Licence type", emirate:"Emirate", vatReg:"VAT registered hai", uaeEinvoiceOn:"UAE e-invoicing on karein", partyTrn:"Customer/Supplier TRN (UAE, 15 digits)", partyAddr:"Address (UAE e-invoice ke liye)", trnBad:"TRN 15 digits ka hona chahiye", vatCat:"VAT type", unitLbl:"Unit", dueDateLbl:"Due date (adaigi ki aakhri tareekh)", billTypeLbl:"Bill ki type", normalBill:"Normal Bill", newNormalBill:"Naya Normal Bill", newEInvoiceBill:"Naya E-Invoice Bill", eInvoiceBill:"E-Invoice (government tax bill)", eInvPending:"E-Invoice: ASP judne par bheja jayega — abhi nahi bheja", eInvNote:"Company/dukaan wale customer ke liye E-Invoice, aam customer ke liye Normal Bill. E-Invoice abhi government ko nahi jayega — manzoor-shuda company (ASP) judne ke baad bheja jayega.",
     billLogo:"Company logo (tasveer)", billLogoRemove:"Logo hatayein", billLogoBig:"Logo ki tasveer bohat bari hai — chhoti tasveer chunein",
     billTheme:"Bill ka rang", themeSky:"Sky Blue", themeNavy:"Navy", themeGreen:"Green", themeMaroon:"Maroon", themeBlackGold:"Black / Gold",
     billHeaderStyle:"Header ki shakal", hdrCenter:"Beech mein (classic)", hdrLeft:"Logo left, naam saath",
@@ -1124,7 +1125,7 @@ var L = {
     snoozeSuffix:" (7 days)", balRecv:"You'll Get", balPay:"You'll Give", balClear:"settled",
     stmtWaThanks:"\nPlease make the payment when convenient. Thank you!", brandWa:"Sent with Smart Book App — free accounting app, download and use it too", brandPdf:"Sent with Smart Book App - download free",
     billCust:"🧾 Bill Customize — Bill Look", billCustHint:"Set your company name (Urdu script works too), address, phone, logo and colour — the bill, PDF, print and WhatsApp will all use this look. The preview below updates live.",
-    billTagline:"Tagline / slogan (optional)", billPhone2:"Second phone (optional)", billEmail:"Email / website (optional)", billTrn:"TRN / Tax number (optional)", uaeTaxTitle:"🇦🇪 UAE E-Invoicing (government tax bill) — preparation", uaeTaxHelp:"These fields are only for UAE shops, optional for everyone else. Sending bills to the government is not on yet — it will start after the accredited company (ASP) is connected.", legalName:"Legal / licence name", tradeLicence:"Trade licence number", licenceType:"Licence type", emirate:"Emirate", vatReg:"VAT registered", uaeEinvoiceOn:"Turn on UAE e-invoicing", partyTrn:"Customer/Supplier TRN (UAE, 15 digits)", partyAddr:"Address (for UAE e-invoice)", trnBad:"TRN must be 15 digits", vatCat:"VAT type", unitLbl:"Unit", dueDateLbl:"Due date (last payment date)", billTypeLbl:"Bill type", normalBill:"Normal Bill", eInvoiceBill:"E-Invoice (government tax bill)", eInvPending:"E-Invoice: will be sent once the ASP is connected — not sent yet", eInvNote:"E-Invoice for a company/shop customer, Normal Bill for a regular customer. The e-invoice is not sent to the government yet — it will be sent after the accredited company (ASP) is connected.",
+    billTagline:"Tagline / slogan (optional)", billPhone2:"Second phone (optional)", billEmail:"Email / website (optional)", billTrn:"TRN / Tax number (optional)", uaeTaxTitle:"🇦🇪 UAE E-Invoicing (government tax bill) — preparation", uaeTaxHelp:"These fields are only for UAE shops, optional for everyone else. Sending bills to the government is not on yet — it will start after the accredited company (ASP) is connected.", legalName:"Legal / licence name", tradeLicence:"Trade licence number", licenceType:"Licence type", emirate:"Emirate", vatReg:"VAT registered", uaeEinvoiceOn:"Turn on UAE e-invoicing", partyTrn:"Customer/Supplier TRN (UAE, 15 digits)", partyAddr:"Address (for UAE e-invoice)", trnBad:"TRN must be 15 digits", vatCat:"VAT type", unitLbl:"Unit", dueDateLbl:"Due date (last payment date)", billTypeLbl:"Bill type", normalBill:"Normal Bill", newNormalBill:"New Normal Bill", newEInvoiceBill:"New E-Invoice Bill", eInvoiceBill:"E-Invoice (government tax bill)", eInvPending:"E-Invoice: will be sent once the ASP is connected — not sent yet", eInvNote:"E-Invoice for a company/shop customer, Normal Bill for a regular customer. The e-invoice is not sent to the government yet — it will be sent after the accredited company (ASP) is connected.",
     billLogo:"Company logo (image)", billLogoRemove:"Remove logo", billLogoBig:"Logo image is too large — choose a smaller image",
     billTheme:"Bill colour", themeSky:"Sky Blue", themeNavy:"Navy", themeGreen:"Green", themeMaroon:"Maroon", themeBlackGold:"Black / Gold",
     billHeaderStyle:"Header style", hdrCenter:"Centered (classic)", hdrLeft:"Logo left, name beside",
@@ -1581,7 +1582,7 @@ var L = {
       "balClear": "صاف",
       "stmtWaThanks": "\nمہربانی کر کے ادائیگی کر دیں۔ شکریہ!", "brandWa": "یہ حساب Smart Book App سے بھیجا گیا — مفت حساب ایپ، آپ بھی ڈاؤن لوڈ کر کے استعمال کریں", "brandPdf": "Ye hisaab Smart Book App se bheja gaya - muft download karein",
       "billCust": "🧾 بل کسٹمائز — بل کی شکل", "billCustHint": "اپنی کمپنی کا نام (اردو میں بھی لکھ سکتے ہیں)، پتہ، فون، لوگو اور رنگ چنیں — بل، PDF، پرنٹ اور واٹس ایپ پر یہی شکل آئے گی۔ نیچے پیش نظارہ لائیو دکھتا ہے۔",
-      "billTagline": "ٹیگ لائن / نعرہ (اختیاری)", "billPhone2": "دوسرا فون (اختیاری)", "billEmail": "ای میل / ویب سائٹ (اختیاری)", "billTrn": "TRN / ٹیکس نمبر (اختیاری)", "uaeTaxTitle": "🇦🇪 UAE ای-انوائسنگ (حکومتی ٹیکس بل) — تیاری", "uaeTaxHelp": "یہ خانے صرف UAE دکانوں کے لیے ہیں، باقی سب کے لیے اختیاری۔ حکومت کو بل بھیجنا ابھی آن نہیں ہے — منظور شدہ کمپنی جڑنے کے بعد ہوگا۔", "legalName": "قانونی / لائسنس والا نام", "tradeLicence": "ٹریڈ لائسنس نمبر", "licenceType": "لائسنس کی قسم", "emirate": "امارت", "vatReg": "VAT رجسٹرڈ ہے", "uaeEinvoiceOn": "UAE ای-انوائسنگ آن کریں", "partyTrn": "گاہک/سپلائر TRN (UAE، 15 ہندسے)", "partyAddr": "پتہ (UAE ای-انوائس کے لیے)", "trnBad": "TRN 15 ہندسوں کا ہونا چاہیے", "vatCat": "VAT کی قسم", "unitLbl": "یونٹ", "dueDateLbl": "آخری تاریخ (ادائیگی کی آخری تاریخ)", "billTypeLbl": "بل کی قسم", "normalBill": "عام بل", "eInvoiceBill": "ای-انوائس (حکومتی ٹیکس بل)", "eInvPending": "ای-انوائس: منظور شدہ کمپنی جڑنے پر بھیجا جائے گا — ابھی نہیں بھیجا", "eInvNote": "کمپنی/دکان والے گاہک کے لیے ای-انوائس، عام گاہک کے لیے عام بل۔ ای-انوائس ابھی حکومت کو نہیں جائے گا — منظور شدہ کمپنی جڑنے کے بعد بھیجا جائے گا۔",
+      "billTagline": "ٹیگ لائن / نعرہ (اختیاری)", "billPhone2": "دوسرا فون (اختیاری)", "billEmail": "ای میل / ویب سائٹ (اختیاری)", "billTrn": "TRN / ٹیکس نمبر (اختیاری)", "uaeTaxTitle": "🇦🇪 UAE ای-انوائسنگ (حکومتی ٹیکس بل) — تیاری", "uaeTaxHelp": "یہ خانے صرف UAE دکانوں کے لیے ہیں، باقی سب کے لیے اختیاری۔ حکومت کو بل بھیجنا ابھی آن نہیں ہے — منظور شدہ کمپنی جڑنے کے بعد ہوگا۔", "legalName": "قانونی / لائسنس والا نام", "tradeLicence": "ٹریڈ لائسنس نمبر", "licenceType": "لائسنس کی قسم", "emirate": "امارت", "vatReg": "VAT رجسٹرڈ ہے", "uaeEinvoiceOn": "UAE ای-انوائسنگ آن کریں", "partyTrn": "گاہک/سپلائر TRN (UAE، 15 ہندسے)", "partyAddr": "پتہ (UAE ای-انوائس کے لیے)", "trnBad": "TRN 15 ہندسوں کا ہونا چاہیے", "vatCat": "VAT کی قسم", "unitLbl": "یونٹ", "dueDateLbl": "آخری تاریخ (ادائیگی کی آخری تاریخ)", "billTypeLbl": "بل کی قسم", "normalBill": "عام بل", "newNormalBill": "نیا عام بل", "newEInvoiceBill": "نیا ای-انوائس بل", "eInvoiceBill": "ای-انوائس (حکومتی ٹیکس بل)", "eInvPending": "ای-انوائس: منظور شدہ کمپنی جڑنے پر بھیجا جائے گا — ابھی نہیں بھیجا", "eInvNote": "کمپنی/دکان والے گاہک کے لیے ای-انوائس، عام گاہک کے لیے عام بل۔ ای-انوائس ابھی حکومت کو نہیں جائے گا — منظور شدہ کمپنی جڑنے کے بعد بھیجا جائے گا۔",
       "billLogo": "کمپنی لوگو (تصویر)", "billLogoRemove": "لوگو ہٹائیں", "billLogoBig": "لوگو کی تصویر بہت بڑی ہے — چھوٹی تصویر چنیں",
       "billTheme": "بل کا رنگ", "themeSky": "آسمانی نیلا", "themeNavy": "نیوی", "themeGreen": "سبز", "themeMaroon": "میرون", "themeBlackGold": "کالا / سنہرا",
       "billHeaderStyle": "ہیڈر کی شکل", "hdrCenter": "درمیان میں (کلاسک)", "hdrLeft": "لوگو بائیں، نام ساتھ",
@@ -2143,7 +2144,7 @@ var L = {
       "balClear": "مسدّد",
       "stmtWaThanks": "\nيرجى السداد عندما يكون ذلك مناسبًا. شكرًا لك!", "brandWa": "أُرسل هذا الحساب عبر Smart Book App — تطبيق حسابات مجاني، حمّله واستخدمه أنت أيضًا", "brandPdf": "Sent with Smart Book App - download free",
       "billCust": "🧾 تخصيص الفاتورة — شكل الفاتورة", "billCustHint": "ضع اسم شركتك (الكتابة بالأردية تعمل أيضًا) والعنوان والهاتف والشعار واللون — ستظهر الفاتورة وPDF والطباعة وواتساب بهذا الشكل. المعاينة بالأسفل مباشرة.",
-      "billTagline": "الشعار النصي (اختياري)", "billPhone2": "هاتف ثانٍ (اختياري)", "billEmail": "البريد / الموقع (اختياري)", "billTrn": "TRN / الرقم الضريبي (اختياري)", "uaeTaxTitle": "🇦🇪 الفوترة الإلكترونية الإماراتية — تجهيز", "uaeTaxHelp": "هذه الحقول لمحلات الإمارات فقط، اختيارية للجميع. إرسال الفواتير للحكومة غير مفعّل بعد — سيبدأ بعد ربط الشركة المعتمدة.", "legalName": "الاسم القانوني / اسم الرخصة", "tradeLicence": "رقم الرخصة التجارية", "licenceType": "نوع الرخصة", "emirate": "الإمارة", "vatReg": "مسجل في ضريبة القيمة المضافة", "uaeEinvoiceOn": "تفعيل الفوترة الإلكترونية الإماراتية", "partyTrn": "الرقم الضريبي للعميل/المورد (15 رقماً)", "partyAddr": "العنوان (للفاتورة الإلكترونية)", "trnBad": "يجب أن يكون الرقم الضريبي 15 رقماً", "vatCat": "نوع الضريبة", "unitLbl": "الوحدة", "dueDateLbl": "تاريخ الاستحقاق", "billTypeLbl": "نوع الفاتورة", "normalBill": "فاتورة عادية", "eInvoiceBill": "فاتورة إلكترونية (ضريبية حكومية)", "eInvPending": "الفاتورة الإلكترونية: ستُرسل بعد ربط الشركة المعتمدة — لم تُرسل بعد", "eInvNote": "الفاتورة الإلكترونية لعميل شركة/محل، والفاتورة العادية للعميل العادي. لن تُرسل الفاتورة الإلكترونية للحكومة بعد — ستُرسل بعد ربط الشركة المعتمدة.",
+      "billTagline": "الشعار النصي (اختياري)", "billPhone2": "هاتف ثانٍ (اختياري)", "billEmail": "البريد / الموقع (اختياري)", "billTrn": "TRN / الرقم الضريبي (اختياري)", "uaeTaxTitle": "🇦🇪 الفوترة الإلكترونية الإماراتية — تجهيز", "uaeTaxHelp": "هذه الحقول لمحلات الإمارات فقط، اختيارية للجميع. إرسال الفواتير للحكومة غير مفعّل بعد — سيبدأ بعد ربط الشركة المعتمدة.", "legalName": "الاسم القانوني / اسم الرخصة", "tradeLicence": "رقم الرخصة التجارية", "licenceType": "نوع الرخصة", "emirate": "الإمارة", "vatReg": "مسجل في ضريبة القيمة المضافة", "uaeEinvoiceOn": "تفعيل الفوترة الإلكترونية الإماراتية", "partyTrn": "الرقم الضريبي للعميل/المورد (15 رقماً)", "partyAddr": "العنوان (للفاتورة الإلكترونية)", "trnBad": "يجب أن يكون الرقم الضريبي 15 رقماً", "vatCat": "نوع الضريبة", "unitLbl": "الوحدة", "dueDateLbl": "تاريخ الاستحقاق", "billTypeLbl": "نوع الفاتورة", "normalBill": "فاتورة عادية", "newNormalBill": "فاتورة عادية جديدة", "newEInvoiceBill": "فاتورة إلكترونية جديدة", "eInvoiceBill": "فاتورة إلكترونية (ضريبية حكومية)", "eInvPending": "الفاتورة الإلكترونية: ستُرسل بعد ربط الشركة المعتمدة — لم تُرسل بعد", "eInvNote": "الفاتورة الإلكترونية لعميل شركة/محل، والفاتورة العادية للعميل العادي. لن تُرسل الفاتورة الإلكترونية للحكومة بعد — ستُرسل بعد ربط الشركة المعتمدة.",
       "billLogo": "شعار الشركة (صورة)", "billLogoRemove": "إزالة الشعار", "billLogoBig": "صورة الشعار كبيرة جدًا — اختر صورة أصغر",
       "billTheme": "لون الفاتورة", "themeSky": "أزرق سماوي", "themeNavy": "كحلي", "themeGreen": "أخضر", "themeMaroon": "عنابي", "themeBlackGold": "أسود / ذهبي",
       "billHeaderStyle": "شكل الترويسة", "hdrCenter": "في الوسط (كلاسيكي)", "hdrLeft": "الشعار يسارًا والاسم بجانبه",
@@ -3106,7 +3107,8 @@ function applyI18n(){
   $("khataSearch").setAttribute("aria-label", t("searchParty"));
   $("stockSearch").placeholder = t("searchStock");
   $("dbAdd").textContent = t("dayAdd");
-  $("billNew").textContent = "＋ " + t("newBill");
+  $("billNewNormal").textContent = "＋ " + t("newNormalBill");
+  $("billNewEInvoice").textContent = "＋ " + t("newEInvoiceBill");
   $("stockAdd").textContent = "＋ " + t("itemName");
   $("purchaseNew").textContent = "＋ " + t("purchase");
   $("expenseNew").textContent = "＋ " + t("expense");
@@ -4628,7 +4630,8 @@ function renderItem(){
 }
 
 /* ================= BILLS ================= */
-$("billNew").addEventListener("click", function(){ openBillForm(); });
+$("billNewNormal").addEventListener("click", function(){ openBillForm("normal"); });
+$("billNewEInvoice").addEventListener("click", function(){ openBillForm("einvoice"); });
 function billStatus(b){ if(num(b.paid)>=num(b.total)) return "paid"; if(num(b.paid)>0) return "part"; return "unpaid"; }
 if($("billSearch") && !$("billSearch")._wired){ $("billSearch")._wired=1; $("billSearch").addEventListener("input", function(){ renderBills(); }); }
 function renderBills(){
@@ -4649,7 +4652,7 @@ function renderBills(){
 function itemOptions(selId, allowNew){
   return "<option value=''>"+t("itemSearchPh")+"</option>" + (allowNew?"<option value='__new'>"+t("newItem")+"</option>":"") + DB.items.map(function(it){ return "<option value='"+esc(it.id)+"'"+(it.id===selId?" selected":"")+">"+esc(it.name)+" ("+itemQty(it)+")</option>"; }).join("");
 }
-function openBillForm(){
+function openBillForm(presetType){
   var lineId = 0;
   openSheet(
     "<h3>🧾 "+t("newBill")+"</h3>"+
@@ -4659,7 +4662,7 @@ function openBillForm(){
     "<div id='blRateWrap'><label class='fl' id='blRateLbl'></label><input class='f' id='blRate' type='number' inputmode='decimal' placeholder='e.g. 70' /></div>"+
     "<label class='fl'>"+t("date")+"</label><input class='f' id='blDate' type='date' value='"+todayStr()+"' />"+
     "<label class='fl'>"+t("dueDateLbl")+"</label><input class='f' id='blDue' type='date' value='' />"+
-    "<label class='fl'>"+t("billTypeLbl")+"</label>"+bfBillTypeHtml("blType","normal")+
+    "<label class='fl'>"+t("billTypeLbl")+"</label>"+bfBillTypeHtml("blType", presetType==="einvoice"?"einvoice":"normal")+
     "<div id='blLines'></div>"+
     "<button class='btn ghost block' id='blAddLine' type='button'>"+t("addLine")+"</button>"+
     "<div class='grid2' style='margin-top:12px'><div><label class='fl'>"+t("bfDiscShort")+"</label><input class='f' id='blDiscDisp' type='text' readonly value='0' style='cursor:pointer;font-weight:800' /></div>"+
@@ -10071,8 +10074,8 @@ function sb2ScanIntoBill(){
   });
 }
 var _sb2OpenBillForm = openBillForm;
-openBillForm = function(){
-  _sb2OpenBillForm();
+openBillForm = function(presetType){
+  _sb2OpenBillForm(presetType);
   var add = $("blAddLine"); if(!add || $("blScan")) return;
   var b = document.createElement("button");
   b.id = "blScan"; b.type = "button"; b.className = "btn block"; b.style.cssText = "margin-bottom:8px;padding:14px;font-size:16px;font-weight:700";
