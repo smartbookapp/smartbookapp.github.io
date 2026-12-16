@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0284c7" />
-<meta name="description" content="Smart Book by Zabi App — Privacy Policy. Your shop records stay on your phone, with free cloud backup if you sign in with Google." />
+<meta name="description" content="Smart Book by Zabi App — Privacy Policy. Records on your phone, free cloud sync if you sign in with Google, voice AI explained honestly." />
 <link rel="icon" href="icons/icon-192.png" />
 <title>Privacy Policy — Smart Book · Zabi App</title>
 <style>
@@ -21,7 +21,7 @@
 <body>
 <header>
   <h1>Smart Book · Zabi App</h1>
-  <p>Privacy Policy · Last updated 15 December 2026</p>
+  <p>Privacy Policy · Last updated 17 December 2026</p>
 </header>
 <main>
   <div class="card">
@@ -29,9 +29,10 @@
     <p>Smart Book is a shop accounting app by <strong>Zabi App</strong>. Your shop records — customers, udhaar, stock, bills, suppliers, expenses and reports — are stored <strong>on your phone</strong>. You can use Smart Book without signing in; then your data stays only on your phone.</p>
   </div>
   <div class="card">
-    <h2>Free cloud backup (Google sign-in)</h2>
-    <p>If you sign in with Google, a backup copy of your records is saved in our cloud database (Supabase) <strong>under your own account</strong>, protected by per-user access rules, so your hisaab can be restored if your phone is lost or changed. <strong>Cloud backup is free on every plan</strong> — data safety is never a paid lock, subscription or not.</p>
-    <p><strong>We do not sell your data. Other users cannot see your records.</strong> Signing out stops syncing; your records remain on your phone.</p>
+    <h2>Free cloud sync (Google sign-in)</h2>
+    <p>If you sign in with Google, a copy of your records (customers, suppliers, items, bills, purchases, expenses, entries, returns, stock movements, recycle bin and shop settings) is synced to our cloud database (<strong>Supabase</strong>) <strong>under your own account</strong>, protected by per-user access rules (row-level security): other users cannot read your records, and <strong>we do not sell your data</strong>. Sync is <strong>free on every plan</strong> — data safety is never a paid lock. Signing out stops syncing; records remain on your phone. Please also keep a backup file — no cloud service can promise 100% safety.</p>
+    <p><strong>Honest limit:</strong> cloud records are stored in the database in readable form (not end-to-end encrypted), so the database provider's systems can technically read them, like most cloud apps. Your PIN lock encrypts records <strong>on your phone only</strong>; it does not encrypt the cloud copy. If that matters to you, do not sign in — Smart Book works fully offline without an account.</p>
+    <p>We keep your cloud records until you delete them (see below). We do not use them for advertising or tracking.</p>
   </div>
   <div class="card">
     <h2>No tracking</h2>
@@ -39,7 +40,7 @@
   </div>
   <div class="card">
     <h2>PIN lock &amp; encryption</h2>
-    <p>If you set a PIN in Settings, your records are encrypted on your device and can only be opened with that PIN. If you forget the PIN, the data cannot be recovered by anyone, including us — please keep a backup file safe.</p>
+    <p>If you set a PIN in Settings, your records are encrypted on your device and can only be opened with that PIN. If you forget the PIN, the data cannot be recovered by anyone, including us — please keep a backup file safe. The PIN protects this phone; it does not encrypt the cloud copy (see above).</p>
   </div>
   <div class="card">
     <h2>Backups are yours</h2>
@@ -49,10 +50,17 @@
     <h2>Deleting your data</h2>
     <p>Deleting the app data / clearing your browser storage for this site permanently deletes your records from that phone. If you signed in with Google, a cloud backup copy remains under your account so you can restore it.</p>
     <p><strong>Delete your cloud account/data inside the app:</strong> open <strong>More → ☁️ Cloud / Google → “Delete my cloud account / data”</strong>. The app warns you first and offers a backup download, asks whether to keep or erase the records on your phone, and asks you to type DELETE to confirm. It then permanently deletes your cloud records and cloud backups (only your own account's data), checks that nothing remains, and signs you out. This cannot be undone. Your Google account itself belongs to Google and is not deleted. Export a backup first if you want to keep your records — and note that if you keep records on your phone and sign in again with the same Google account, they will sync to the cloud again.</p>
+    <p><strong>What deletion covers:</strong> the in-app delete removes your cloud records and cloud backups and signs you out. Your Google account itself is not deleted (it belongs to Google), and a minimal sign-in account record may remain with our auth provider until it is removed — contact us (below) if you want that removed too.</p>
   </div>
   <div class="card">
-    <h2>Microphone &amp; camera</h2>
-    <p>The microphone is used only when you tap the voice button, to turn your spoken hisaab into an entry using your phone/browser's speech recognition. The camera is used only when you scan a barcode, photograph a bill, or photograph an old khata page for transfer; imported photos are read on the phone itself. Photos, PDFs or audio notes you attach to an entry become part of that entry's record, so they are included in your backup — on the phone, and in the cloud copy if you are signed in.</p>
+    <h2>Microphone, voice AI &amp; camera</h2>
+    <p><strong>Voice (AI) page:</strong> when you tap Start on the voice page and speak, your voice audio is streamed over an encrypted connection to <strong>Google (Gemini Live)</strong> so it can understand your spoken hisaab and reply. Google processes this audio under Google's own privacy terms. Only use the voice page if you are comfortable with that; typing entries never sends audio anywhere. Short summaries of voice commands may be kept in a voice log <strong>on your phone only</strong> (not synced).</p>
+    <p><strong>Dictation fields:</strong> where the app offers simple speech-to-text, your phone/browser's own speech recognition is used, which may also process audio through your device maker/browser provider.</p>
+    <p>The camera is used only when you scan a barcode, photograph a bill, or photograph an old khata page; barcode/photo reading happens on the phone. Photos, PDFs or audio notes you attach to an entry become part of that record, so they are included in your backup — on the phone, and in the cloud copy if you are signed in.</p>
+  </div>
+  <div class="card">
+    <h2>Future e-invoicing (UAE)</h2>
+    <p>UAE e-invoice fields in the app are preparation only: <strong>nothing is sent to the government or any e-invoicing company yet</strong>. If/when that service starts, this policy will be updated first to name the accredited provider (ASP) and exactly what bill data is shared with it and the tax authority, and sending will only happen for bills you mark as e-invoices.</p>
   </div>
   <div class="card">
     <h2>Offline use</h2>
@@ -60,7 +68,7 @@
   </div>
   <div class="card">
     <h2>Contact</h2>
-    <p>Questions about Smart Book or this policy: contact Zabi App through the WhatsApp number / email shared with you by the app owner. <em>(Public contact details to be added by the owner.)</em></p>
+    <p>Questions about Smart Book or this policy: email <a href="mailto:trust28493@gmail.com">trust28493@gmail.com</a> or WhatsApp <a href="https://wa.me/971544928493">+971 54 492 8493</a>.</p>
   </div>
   <p><a href="index.html">← Back to Smart Book</a></p>
 </main>

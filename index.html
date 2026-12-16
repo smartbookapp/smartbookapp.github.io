@@ -705,7 +705,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 45 — 16 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 46 — 17 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -804,7 +804,7 @@
   </section>
 
   <footer style="text-align:center;padding:18px 10px 6px;color:var(--muted);font-size:13px">
-    <div style="font-weight:700;color:var(--ink)">🔒 100% Your Accounting — Your Smart Book is Safe<br/><span style="font-weight:600;color:var(--muted);font-size:12.5px">Data cloud backup mein mehfooz — phone gum ho jaye to bhi hisaab wapas.</span></div>
+    <div style="font-weight:700;color:var(--ink)">🔒 Your hisaab, your phone<br/><span style="font-weight:600;color:var(--muted);font-size:12.5px">Google sign-in se free cloud sync bhi hota hai — backup file bhi zaroor rakhein.</span></div>
     <div style="margin-top:4px"><span style="font-weight:800;color:var(--sky)">Smart Book</span> · <a href="privacy-policy.html" style="color:var(--sky);text-decoration:none;font-weight:700">Privacy Policy</a></div>
   </footer>
 </main>
@@ -868,7 +868,7 @@
 <button class="aiFab" id="aiFab" type="button" aria-label="Bol Kar Hisaab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></button>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -887,10 +887,10 @@ var L = {
     planNote:"Free plan mein 250 customer aur 500 item tak saara basic hisaab khula hai. Us se zyada ke liye Business ya Premium lein. Staff login aur cloud backup cloud version mein jald aa raha hai — abhi available nahi. Payment WhatsApp par hoti hai, payment ke baad activation code milta hai jo neeche daalna hai.",
     monthly:"Monthly", annual:"Annual (saal)", quarterly:"Quarterly (3 mahine)", perMonth:"/month", perYear:"/year", perQuarter:"/3 mahine",
     choosePlan:"🎯 PLAN CHUNEIN", benefitsTitle:"Is plan ke faide", subscribeNow:"Subscribe Now — WhatsApp par",
-    benUnlimited:"Unlimited customer aur stock item", benBizLimits:"1000 customer · 1500 stock item", benTeam:"Staff / team (cloud version mein jald aa raha hai)", benRemind:"Payment reminder aur wasooli (WhatsApp)", benReports:"Reports aur Excel export", benPin:"PIN lock — hisaab sirf aap ke phone me", benBackupFree:"Data backup har kisi ke liye FREE — hamesha",
+    benUnlimited:"Unlimited customer aur stock item", benBizLimits:"1000 customer · 1500 stock item", benTeam:"Staff login abhi nahi hai — ek account, ek dukaan, sirf owner", benRemind:"Payment reminder aur wasooli (WhatsApp)", benReports:"Reports aur Excel export", benPin:"PIN lock — hisaab sirf aap ke phone me", benBackupFree:"Data backup har kisi ke liye FREE — hamesha",
     saveWord:"bachat", bestValue:"Sab se best",
     trialCta:"ya 7 din ka Premium FREE trial shuru karein", trialActive:"🎁 Aap ka 7 din ka Premium trial chal raha hai — {d} din baqi (aakhri tareekh {date})", trialDone:"Aap ka 7 din ka free trial istemaal ho chuka hai", trialOk:"Mubarak! 7 din ka Premium trial chalu ho gaya ✓", trialNote:"Trial ke baad plan wapas Free ho jayega — aap ka hisaab/data kabhi band nahi hoga.",
-    dataNote:"🔒 Aap ka data AAP KE PHONE mein save hota hai. Google se sign in karein to free cloud backup bhi banta hai — phone gum ho jaye to hisaab wapas. Phone badalne se pehle Backup file bhi bana lein.",
+    dataNote:"🔒 Aap ka data AAP KE PHONE mein save hota hai. Google se sign in karein to free cloud sync bhi hota hai. Phone badalne se pehle Backup file zaroor bana lein — sirf cloud par bharosa na karein.",
     backupTitle:"Backup (JSON file)", backupHelp:"Export se poori file download hogi. Naye phone mein Import se wahi data wapas aa jayega.",
     exportBtn:"⬇ Export Backup", importBtn:"⬆ Import Backup",
     homeHintTitle:"Home Screen par lagayein", homeHint:"Browser menu (⋮ ya Share) se “Add to Home Screen” chunein — Smart Book app ki tarah khulega.",
@@ -913,8 +913,8 @@ var L = {
     retType:"Return ki type", saleRet:"Sale Return (customer wapsi)", purRet:"Purchase Return (supplier wapsi)", billPick:"Bill / Purchase chunein", retSaved:"Return save ho gaya ✓",
     plTitle:"Profit & Loss (munafa)", salesRev:"Sales (bills se)", cogs:"COGS (bechi hui cheezon ki lagat)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Kharchay category ke hisab se", stockReport:"Stock Valuation",
     planBusiness:"Business", planPremium:"Premium", activate:"WhatsApp par Activate karein",
-    bizF:["1000 customer","1500 stock item","1 staff (cloud version mein jald aa raha hai)","Sab khata, bill, stock, munafa, reminder, QR","Cloud backup (jald aa raha hai)","WhatsApp support"],
-    premF:["Unlimited customer","Unlimited stock item","Unlimited team (cloud version mein jald aa raha hai)","Sab Business features","Cloud backup (jald aa raha hai)","Priority WhatsApp support"],
+    bizF:["1000 customer","1500 stock item","1 owner (staff login abhi nahi)","Sab khata, bill, stock, munafa, reminder, QR","Free cloud sync + backup file","Support (jald)"],
+    premF:["Unlimited customer","Unlimited stock item","1 owner (staff login abhi nahi)","Sab Business features","Free cloud sync + backup file","Priority support (jald)"],
     freeF:["250 customer","500 stock item","1 owner (sirf aap)","Khata, bill, stock, munafa, reminder, payment QR, PIN lock","Backup file hamesha free"],
     freePlan:"Free — hamesha free, koi card nahi",
     planFree:"Free", curPlan:"Aap ka maujooda plan", planExpiryLbl:"Expiry (aakhri tareekh)", planUsage:"Istemaal", custWord:"Customer", itemWord:"Item", unlimited:"Unlimited",
@@ -1076,7 +1076,7 @@ var L = {
     planNote:"The Free plan includes all basic accounting for up to 250 customers and 500 items. For more, take Business or Premium. Staff login and cloud backup are coming soon in the cloud version — not available yet. Payment is on WhatsApp; after payment you get an activation code to enter below.",
     monthly:"Monthly", annual:"Annual", quarterly:"Quarterly", perMonth:"/month", perYear:"/year", perQuarter:"/quarter",
     choosePlan:"🎯 CHOOSE PLAN", benefitsTitle:"Benefits", subscribeNow:"Subscribe Now — on WhatsApp",
-    benUnlimited:"Unlimited customers & stock items", benBizLimits:"1000 customers · 1500 stock items", benTeam:"Staff / team (coming soon in the cloud version)", benRemind:"Payment reminders & collection (WhatsApp)", benReports:"Reports & Excel export", benPin:"PIN lock — accounts stay on your phone", benBackupFree:"Data backup FREE for everyone — always",
+    benUnlimited:"Unlimited customers & stock items", benBizLimits:"1000 customers · 1500 stock items", benTeam:"No staff login yet — one account, one shop, owner only", benRemind:"Payment reminders & collection (WhatsApp)", benReports:"Reports & Excel export", benPin:"PIN lock — accounts stay on your phone", benBackupFree:"Data backup FREE for everyone — always",
     saveWord:"save", bestValue:"Best value",
     trialCta:"or start a 7-day free Premium trial", trialActive:"🎁 Your 7-day Premium trial is running — {d} days left (ends {date})", trialDone:"Your 7-day free trial has already been used", trialOk:"Congratulations! Your 7-day Premium trial is now active ✓", trialNote:"After the trial the plan returns to Free — your accounts/data are never locked.",
     dataNote:"🔒 Your data is saved on YOUR phone. Sign in with Google for a free cloud backup too — phone lost, hisaab comes back. Always export a backup before changing phones.",
@@ -1102,8 +1102,8 @@ var L = {
     retType:"Return type", saleRet:"Sale return (from customer)", purRet:"Purchase return (to supplier)", billPick:"Choose bill / purchase", retSaved:"Return saved ✓",
     plTitle:"Profit & Loss", salesRev:"Sales (from bills)", cogs:"COGS (cost of goods sold)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Expenses by category", stockReport:"Stock Valuation",
     planBusiness:"Business", planPremium:"Premium", activate:"Activate on WhatsApp",
-    bizF:["1000 customers","1500 stock items","1 staff (coming soon in the cloud version)","All ledger, bills, stock, profit, reminders, QR","Cloud backup (coming soon)","WhatsApp support"],
-    premF:["Unlimited customers","Unlimited stock items","Unlimited team (coming soon in the cloud version)","Everything in Business","Cloud backup (coming soon)","Priority WhatsApp support"],
+    bizF:["1000 customers","1500 stock items","1 staff (coming soon in the cloud version)","All ledger, bills, stock, profit, reminders, QR","Cloud backup (coming soon)","Support (jald)"],
+    premF:["Unlimited customers","Unlimited stock items","Unlimited team (coming soon in the cloud version)","Everything in Business","Cloud backup (coming soon)","Priority support (jald)"],
     freeF:["250 customers","500 stock items","1 owner (only you)","Ledger, bills, stock, profit, reminders, payment QR, PIN lock","Backup file always free"],
     freePlan:"Free — free forever, no card needed",
     planFree:"Free", curPlan:"Your current plan", planExpiryLbl:"Expiry date", planUsage:"Usage", custWord:"Customers", itemWord:"Items", unlimited:"Unlimited",
@@ -2648,7 +2648,11 @@ function emirateOptions(sel){ return "<option value=''></option>" + EMIRATES.map
 function validTrn(v){ v = String(v||"").replace(/\s/g,""); return !v || /^\d{15}$/.test(v); }
 function vatCatOptions(sel){ return [["S","S — Standard 5%"],["Z","Z — Zero 0%"],["E","E — Exempt"],["O","O — Out of scope"]].map(function(o){ return "<option value='"+o[0]+"'"+(o[0]===(sel||"S")?" selected":"")+">"+o[1]+"</option>"; }).join(""); }
 function unitOptions(sel){ return ["piece","kg","box","litre","metre","dozen","service"].map(function(u){ return "<option value='"+u+"'"+(u===(sel||"piece")?" selected":"")+">"+u+"</option>"; }).join(""); }
-function toParty(amount, cur, rate, party){ var pc = partyCur(party); if(!cur || cur===pc) return num(amount); var pr = partyRate(party); return toShop(amount, cur, rate) / (pr>0?pr:1); }
+function toParty(amount, cur, rate, party, partyRateAt){ var pc = partyCur(party); if(!cur || cur===pc) return num(amount); var pr = num(partyRateAt)>0 ? num(partyRateAt) : partyRate(party); return toShop(amount, cur, rate) / (pr>0?pr:1); }
+/* Rate safety (H11): a foreign-currency amount with no rate must never be
+   silently counted 1:1 in shop totals. toShopSafe returns null then. */
+function rateMissing(cur, rate){ return !!(cur && cur!==shopCur() && !(num(rate)>0)); }
+function toShopSafe(amount, cur, rate){ return rateMissing(cur, rate) ? null : toShop(amount, cur, rate); }
 function retDoc(r){ var arr = r.kind==="sale" ? DB.bills : DB.purchases; return arr.filter(function(x){ return x.id===r.refId; })[0] || null; }
 function retShopAmt(r, amt){ var d = retDoc(r); return toShop(amt, r.currency || (d && d.currency), r.rate || (d && d.rate)); }
 function retCogs(r){
@@ -2659,6 +2663,12 @@ function retCogs(r){
   var qty = num(r.qty) || (mv ? Math.abs(num(mv.delta)) : 0);
   var line = (d.lines||[]).filter(function(l){ return l.itemId===(r.itemId || (mv && mv.itemId)); })[0] || d.lines[0];
   if(qty>0 && line) return qty*num(line.cost || line.rate);
+  /* No item/qty on the return: reverse COGS in the same proportion as the
+     returned amount bears to the document total (M11), never leave it. */
+  if(num(d.total)>0 && num(r.amount)>0){
+    var docCogs = (d.lines||[]).reduce(function(sm,l){ return sm + num(l.qty)*num(l.cost); },0);
+    if(docCogs>0) return docCogs * Math.min(1, num(r.amount)/num(d.total));
+  }
   return 0;
 }
 function waPhone(phone){ var d = String(phone||"").replace(/[^0-9]/g,""); if(!d) return ""; if(d.indexOf("00")===0) d = d.slice(2); if(d.charAt(0)==="0"){ var cc = {"Pakistan":"92","Afghanistan":"93","UAE":"971","India":"91","UK":"44","USA":"1"}[DB.settings.country] || "92"; d = cc + d.slice(1); } return d; }
@@ -3024,8 +3034,26 @@ function bfPaySel(name){
   var el=document.querySelector("input[name='"+name+"']:checked");
   return el ? el.value : "cash";
 }
+function sbEinvoiceOn(){ return DB.settings.country==="UAE" && !!DB.settings.uaeEinvoice; }
+function sbEinvoiceMissing(cust){
+  var st = DB.settings, miss = [];
+  if(!String(st.legalName||"").trim()) miss.push("Legal name");
+  if(!String(st.tradeLicence||"").trim()) miss.push("Trade licence");
+  if(!/^\d{15}$/.test(String(st.billTrn||"").replace(/\s/g,""))) miss.push("Seller TRN (15)");
+  if(typeof EMIRATES!=="undefined" && EMIRATES.indexOf(st.emirate)<0) miss.push("Emirate");
+  if(!String(st.address||"").trim()) miss.push("Shop address");
+  if(!cust) miss.push("Customer");
+  else {
+    if(!/^\d{15}$/.test(String(cust.trn||"").replace(/\s/g,""))) miss.push("Buyer TRN (15)");
+    if(!String(cust.address||"").trim()) miss.push("Buyer address");
+    if(typeof EMIRATES!=="undefined" && EMIRATES.indexOf(cust.emirate)<0) miss.push("Buyer emirate");
+  }
+  return miss;
+}
 function bfBillTypeHtml(name, sel){
-  var opts=[["normal",t("normalBill")],["einvoice",t("eInvoiceBill")]];
+  if(!sbEinvoiceOn()) sel = "normal";
+  var opts = sbEinvoiceOn() ? [["normal",t("normalBill")],["einvoice",t("eInvoiceBill")]]
+                            : [["normal",t("normalBill")]];
   return "<div class='bf-pay'>"+opts.map(function(o){
     return "<label><input type='radio' name='"+name+"' value='"+o[0]+"'"+((sel||"normal")===o[0]?" checked":"")+" /> "+esc(o[1])+"</label>";
   }).join("")+"</div><div class='note' id='"+name+"Note' style='display:"+((sel||"normal")==="einvoice"?"block":"none")+"'>"+esc(t("eInvNote"))+"</div>";
@@ -3041,16 +3069,16 @@ function bfWireBillType(name){
 /* ================= BALANCES (single source of truth) ================= */
 function customerBalance(c){
   var bal = num(c.opening);
-  DB.bills.forEach(function(b){ if(b.customerId===c.id) bal += toParty(num(b.total) - num(b.paid), b.currency, b.rate, c); });
+  DB.bills.forEach(function(b){ if(b.customerId===c.id) bal += toParty(num(b.total) - num(b.paid), b.currency, b.rate, c, b.partyRateAt); });
   DB.entries.forEach(function(e){ if(e.partyType==="customer" && e.partyId===c.id){ if(e.type==="udhaar") bal += num(e.amount); if(e.type==="payment") bal -= num(e.amount); } });
-  DB.returns.forEach(function(r){ if(r.kind==="sale" && r.partyId===c.id) bal -= toParty(r.amount, r.currency || ((retDoc(r)||{}).currency), r.rate || ((retDoc(r)||{}).rate), c); });
+  DB.returns.forEach(function(r){ if(r.kind==="sale" && r.partyId===c.id) bal -= toParty(Math.max(0,num(r.amount)-num(r.refund)), r.currency || ((retDoc(r)||{}).currency), r.rate || ((retDoc(r)||{}).rate), c); });
   return Math.round(bal*100)/100;
 }
 function supplierBalance(s){
   var bal = num(s.opening);
-  DB.purchases.forEach(function(p){ if(p.supplierId===s.id) bal += toParty(num(p.total) - num(p.paid), p.currency, p.rate, s); });
+  DB.purchases.forEach(function(p){ if(p.supplierId===s.id) bal += toParty(num(p.total) - num(p.paid), p.currency, p.rate, s, p.partyRateAt); });
   DB.entries.forEach(function(e){ if(e.partyType==="supplier" && e.partyId===s.id){ if(e.type==="udhaar") bal += num(e.amount); if(e.type==="payment") bal -= num(e.amount); } });
-  DB.returns.forEach(function(r){ if(r.kind==="purchase" && r.partyId===s.id) bal -= toParty(r.amount, r.currency || ((retDoc(r)||{}).currency), r.rate || ((retDoc(r)||{}).rate), s); });
+  DB.returns.forEach(function(r){ if(r.kind==="purchase" && r.partyId===s.id) bal -= toParty(Math.max(0,num(r.amount)-num(r.refund)), r.currency || ((retDoc(r)||{}).currency), r.rate || ((retDoc(r)||{}).rate), s); });
   return Math.round(bal*100)/100;
 }
 /* Zabi rule (14 Dec, DigiKhata style): You'll Get (lena hai) = RED,
@@ -3087,8 +3115,9 @@ function itemQty(it){
 }
 function inRange(dateStr, range){
   var d = new Date(dateStr+"T00:00:00"), now = new Date(); now.setHours(0,0,0,0);
-  if(isNaN(d.getTime()) || d > now) return false; /* future/ghalat date abhi count nahi */
+  if(isNaN(d.getTime()) || d > now) return false; /* future/ghalat date abhi count nahi — har report mein ek hi rule */
   if(range==="all") return true;
+  if(/^\d{4}-\d{2}$/.test(String(range||""))) return String(dateStr||"").slice(0,7)===range;
   var diff = Math.floor((now - d)/86400000);
   if(range==="today") return diff===0;
   if(range==="yesterday") return diff===1;
@@ -3105,7 +3134,7 @@ function sbBuzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){}
 function toast(msg, err){
   if(!err) sbBuzz(12);
   var el=$("toast"); el.textContent=msg; el.className="toast show"+(err?" err":"");
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.className="toast"; },2600);
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.className="toast"; }, err?6000:2600); /* M16: error zyada dair */
 }
 function openSheet(html){ $("sheet").innerHTML=html; $("sheet").classList.add("open"); $("scrim").classList.add("open"); window.scrollTo(0,0); }
 function closeSheet(){ $("sheet").classList.remove("open"); $("sheet").classList.remove("aiSheet"); $("scrim").classList.remove("open"); if(typeof aiStopVoice==="function") aiStopVoice(); }
@@ -3136,6 +3165,7 @@ function applyI18n(){
   $("dbAdd").textContent = t("dayAdd");
   $("billNewNormal").textContent = "＋ " + t("newNormalBill");
   $("billNewEInvoice").textContent = "＋ " + t("newEInvoiceBill");
+  $("billNewEInvoice").style.display = sbEinvoiceOn() ? "" : "none";
   $("stockAdd").textContent = "＋ " + t("itemName");
   $("purchaseNew").textContent = "＋ " + t("purchase");
   $("expenseNew").textContent = "＋ " + t("expense");
@@ -3217,10 +3247,29 @@ function captureReferral(){
 function renderReferral(){
   ["dashReferralHome","dashReferral"].forEach(function(id){ renderReferralInto($(id)); });
 }
+/* H12 BLOCKED: Zabi ko ek asal support WhatsApp (intl digits) + email dena hai.
+   Khali = button message copy karta hai; contact kabhi invent nahi hota. */
+var SB_SUPPORT = { wa: "971544928493", email: "trust28493@gmail.com" };
+function sbSupportOpen(msg){
+  if(SB_SUPPORT.wa){
+    window.open("https://wa.me/" + SB_SUPPORT.wa.replace(/\D/g,"") +
+                "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    return true;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(msg).then(function(){
+      toast(DB.settings.lang==="en"
+        ? "Message copied — support contact is coming soon; please keep this message."
+        : "Message copy ho gaya — support number jald aa raha hai, ye message sambhal lein.");
+    });
+  else toast(msg);
+  return false;
+}
 function renderReferralInto(el){
   if(!el) return;
   captureReferral();
   var _store = (typeof sbStoreMode==="function") && sbStoreMode();
+  if(_store){ el.innerHTML = ""; return; } /* M7: store mein referral/Premium wada nahi */
   var welcome = (!_store && DB.settings.referredBy && !DB.settings.refWelcomeDone) ? "<div class='card' style='border:2px solid var(--green)'><div class='nm' style='font-size:16px'>"+t("refWelcome")+"</div><div class='sub' style='margin:6px 0 10px'>Code: <b>"+esc(DB.settings.referredBy)+"</b></div><button class='btn wa block' id='refWelcomeBtn' type='button'>"+t("refWelcomeBtn")+"</button><button class='btn ghost block' id='refWelcomeDone' type='button' style='margin-top:8px'>✕</button></div>" : "";
   el.innerHTML = welcome + "<div class='card' style='border:2px solid var(--sky)'><div class='nm' style='font-size:17px'>"+t("refTitle")+"</div>"+
     "<div class='sub' style='margin:6px 0 10px;font-size:14px'>"+t("refBody")+"</div>"+
@@ -3231,12 +3280,12 @@ function renderReferralInto(el){
   var _rwb=el.querySelector("#refWelcomeBtn"); if(_rwb) _rwb.onclick = function(){
     var msg = isEn() ? "Hi! I joined Smart Book through a friend's link. My bonus code: " + DB.settings.referredBy + " — please activate my first month of Premium FREE. My shop: " + (DB.settings.shopName||"—")
       : "Assalam o Alaikum! Main dost ke link se Smart Book par aaya hoon. Mera bonus code: " + DB.settings.referredBy + " — pehla mahina Premium FREE activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—");
-    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    sbSupportOpen(msg);
   };
   var _rc = el.querySelector("#refClaim"); if(_rc) _rc.onclick = function(){
     var msg = isEn() ? "Hi! 3 shopkeeper friends have started using the app through my Smart Book link. My code: " + referralCode() + " — please activate my 1 month Premium FREE bonus. My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
       : "Assalam o Alaikum! Mere Smart Book link se 3 dost dukaan dar app chalana shuru kar chuke hain. Mera code: " + referralCode() + " — mera 1 mahina Premium FREE bonus activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
-    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    sbSupportOpen(msg);
   };
   el.querySelector("#refWa").onclick = function(){ window.open("https://wa.me/?text=" + encodeURIComponent(referralText()), "_blank", "noopener"); };
   el.querySelector("#refCp").onclick = function(){
@@ -3250,23 +3299,44 @@ function renderReferralInto(el){
 document.querySelectorAll("#dashSeg button").forEach(function(b){
   b.addEventListener("click", function(){ dashRange=b.getAttribute("data-range"); document.querySelectorAll("#dashSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderDash(); });
 });
+function retTaxAmt(r){
+  var d = retDoc(r);
+  if(!d || !(num(d.total)>0) || !(num(d.tax)>0)) return 0;
+  return num(r.amount) * num(d.tax) / num(d.total);
+}
 function periodTotals(range){
-  var sales=0, cogs=0, pur=0, exp=0, rec=0, paid=0, inc=0;
-  DB.bills.forEach(function(b){ if(inRange(b.date, range)){ sales += toShop(b.total, b.currency, b.rate); rec += toShop(b.paid, b.currency, b.rate); (b.lines||[]).forEach(function(ln){ cogs += num(ln.qty)*num(ln.cost); }); } });
-  DB.returns.forEach(function(r){ if(inRange(r.date, range)){
-    if(r.kind==="sale"){ sales -= retShopAmt(r, r.amount); cogs -= retCogs(r); if(num(r.refund)>0) paid += retShopAmt(r, r.refund); }
-    else { pur -= retShopAmt(r, r.amount); if(num(r.refund)>0) rec += retShopAmt(r, r.refund); }
+  var sales=0, salesGross=0, billSales=0, counterSales=0, saleRet=0, tax=0, cogs=0, pur=0, exp=0, rec=0, paid=0, inc=0, salaries=0, rateMissingCount=0;
+  function shop(amt, cur, rate){ var v = toShopSafe(amt, cur, rate); if(v===null){ rateMissingCount++; return 0; } return v; }
+  DB.bills.forEach(function(b){ if(inRange(b.date, range)){
+    var gross = shop(b.total, b.currency, b.rate), tx = shop(b.tax, b.currency, b.rate);
+    salesGross += gross; tax += tx; billSales += gross - tx; sales += gross - tx;
+    rec += shop(b.paid, b.currency, b.rate);
+    (b.lines||[]).forEach(function(ln){ cogs += num(ln.qty)*num(ln.cost); });
   } });
-  DB.purchases.forEach(function(p){ if(inRange(p.date, range)){ pur += toShop(p.total, p.currency, p.rate); paid += toShop(p.paid, p.currency, p.rate); } });
-  DB.expenses.forEach(function(x){ if(inRange(x.date, range)){ exp += num(x.amount); paid += num(x.amount); } });
+  DB.returns.forEach(function(r){ if(inRange(r.date, range)){
+    var rd = retDoc(r), rcur = r.currency || (rd && rd.currency), rrate = r.rate || (rd && rd.rate);
+    if(r.kind==="sale"){
+      var net = shop(num(r.amount) - retTaxAmt(r), rcur, rrate);
+      saleRet += net; sales -= net; salesGross -= shop(r.amount, rcur, rrate); tax -= shop(retTaxAmt(r), rcur, rrate);
+      cogs -= retCogs(r); if(num(r.refund)>0) paid += shop(r.refund, rcur, rrate);
+    } else { pur -= shop(r.amount, rcur, rrate); if(num(r.refund)>0) rec += shop(r.refund, rcur, rrate); }
+  } });
+  DB.purchases.forEach(function(p){ if(inRange(p.date, range)){ pur += shop(p.total, p.currency, p.rate); paid += shop(p.paid, p.currency, p.rate); } });
+  DB.expenses.forEach(function(x){ if(inRange(x.date, range)){ exp += num(x.amount); paid += num(x.amount);
+    if(["Salaries","Tankhwah","تنخواہیں","الرواتب"].indexOf(x.category)>-1) salaries += num(x.amount); } });
   DB.entries.forEach(function(e){ if(inRange(e.date, range)){
-    if(e.type==="payment" && e.partyType==="customer") rec += toShop(e.amount, e.currency, e.rate);
-    if(e.type==="payment" && e.partyType==="supplier") paid += toShop(e.amount, e.currency, e.rate);
-    if(e.type==="sale"){ sales += num(e.amount); rec += num(e.amount); }
+    if(e.type==="payment" && e.partyType==="customer") rec += shop(e.amount, e.currency, e.rate);
+    if(e.type==="payment" && e.partyType==="supplier") paid += shop(e.amount, e.currency, e.rate);
+    if(e.type==="sale"){ sales += num(e.amount); counterSales += num(e.amount); rec += num(e.amount); }
     if(e.type==="income"){ rec += num(e.amount); inc += num(e.amount); }
   } });
-  return { sales:sales, cogs:cogs, pur:pur, exp:exp, rec:rec, paid:paid, inc:inc };
+  return { sales:sales, salesGross:salesGross, billSales:billSales, counterSales:counterSales,
+           saleRet:saleRet, tax:tax, cogs:cogs, pur:pur, exp:exp, salaries:salaries,
+           rec:rec, paid:paid, inc:inc, rateMissingCount:rateMissingCount,
+           profit: sales - cogs - exp + inc };
 }
+/* ONE profit definition everywhere (H4): dashboard, Reports, voice, Gemini. */
+function sbSharedProfit(range){ var P = periodTotals(range); return { sales:P.sales, cogs:P.cogs, expenses:P.exp, otherIncome:P.inc, tax:P.tax, profit:P.profit }; }
 function allTransactions(){
   var tx=[];
   DB.bills.forEach(function(b){ tx.push({ date:b.date, label:"🧾 Bill #"+esc(b.no)+" — "+(b.customerName||t("walkin"))+" ("+money(b.total,b.currency)+")", amount:toShop(b.paid, b.currency, b.rate), kind:"sale", ts:b.ts||0, coll:"bills", refId:b.id }); });
@@ -3356,9 +3426,8 @@ function proRecentTx(){
 }
 function renderDash(){
   var P = periodTotals(dashRange), cb = cashBank();
-  var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s + ((b>0 && (partyCur(c)===shopCur() || num(c.rate)>0))?b*partyRate(c):0); },0);
-  var paya = DB.suppliers.reduce(function(s,x){ var b=supplierBalance(x); return s + ((b>0 && (partyCur(x)===shopCur() || num(x.rate)>0))?b*partyRate(x):0); },0);
-  var profit = P.sales - P.cogs - P.exp + (P.inc||0);
+  var _rp = sbRecvPaya(), recv = _rp.recv, paya = _rp.paya;
+  var profit = P.profit;
   var totalBal = cb.cash + cb.bank + recv - paya;
   $("dashHero").innerHTML = "<div class='lbl'>"+esc(t("dashTotal"))+"</div><div class='amt'>"+esc(money(totalBal))+"</div><div class='sub2'>"+esc(t("dashTotalSub"))+"</div>";
   var stats = [
@@ -3460,10 +3529,42 @@ function khataInitials(name){
   if(!parts.length) return "?";
   return (parts[0].charAt(0) + (parts[1] ? parts[1].charAt(0) : "")).toUpperCase();
 }
+function sbAllBalances(){
+  /* Single pass over records (H14): O(records + parties), not
+     O(parties x records). Same maths as customerBalance/supplierBalance. */
+  var bal = {}, last = {};
+  function party(id){ return bal[id] || (bal[id] = 0); }
+  function see(id, date, ts){
+    if(!id) return; date = date || ""; ts = tsNum(ts);
+    var cur = last[id];
+    if(!cur || date > cur.date || (date === cur.date && ts > cur.ts)) last[id] = { date:date, ts:ts };
+  }
+  var custById = {}, supById = {};
+  DB.customers.forEach(function(c){ custById[c.id]=c; bal[c.id]=num(c.opening); see(c.id, c.created||"", 0); });
+  DB.suppliers.forEach(function(x){ supById[x.id]=x; bal[x.id]=num(x.opening); see(x.id, x.created||"", 0); });
+  DB.bills.forEach(function(b){ var c = custById[b.customerId]; if(c){ bal[c.id] += toParty(num(b.total)-num(b.paid), b.currency, b.rate, c, b.partyRateAt); see(c.id, b.date, b.ts); } });
+  DB.purchases.forEach(function(x){ var sp = supById[x.supplierId]; if(sp){ bal[sp.id] += toParty(num(x.total)-num(x.paid), x.currency, x.rate, sp, x.partyRateAt); see(sp.id, x.date, x.ts); } });
+  DB.entries.forEach(function(e){
+    if(!bal.hasOwnProperty(e.partyId)) return;
+    if(e.type==="udhaar") bal[e.partyId] += num(e.amount);
+    if(e.type==="payment") bal[e.partyId] -= num(e.amount);
+    see(e.partyId, e.date, e.ts);
+  });
+  DB.returns.forEach(function(r){
+    var p = r.kind==="sale" ? custById[r.partyId] : supById[r.partyId];
+    if(!p) return;
+    var d = retDoc(r);
+    bal[p.id] -= toParty(Math.max(0,num(r.amount)-num(r.refund)), r.currency || (d && d.currency), r.rate || (d && d.rate), p, r.partyRateAt || (d && d.partyRateAt));
+    see(p.id, r.date, r.ts);
+  });
+  return { bal:bal, last:last };
+}
 function khataAllRows(){
-  var rows = [];
-  DB.customers.forEach(function(p){ rows.push({ p:p, type:"customer", isC:true, bal:customerBalance(p), last:khataLast(p, true) }); });
-  DB.suppliers.forEach(function(p){ rows.push({ p:p, type:"supplier", isC:false, bal:supplierBalance(p), last:khataLast(p, false) }); });
+  var agg = sbAllBalances(), rows = [];
+  DB.customers.forEach(function(p){ rows.push({ p:p, type:"customer", isC:true,
+    bal: Math.round((agg.bal[p.id]||0)*100)/100, last: agg.last[p.id] || { date:p.created||"", ts:0 } }); });
+  DB.suppliers.forEach(function(p){ rows.push({ p:p, type:"supplier", isC:false,
+    bal: Math.round((agg.bal[p.id]||0)*100)/100, last: agg.last[p.id] || { date:p.created||"", ts:0 } }); });
   return rows;
 }
 function khataRows(){
@@ -3574,7 +3675,6 @@ function renderKhata(){
   if(_sh) _sh.addEventListener("click", toggleHideBal);
   var totalCount = khataTab==="customers" ? DB.customers.length
     : khataTab==="suppliers" ? DB.suppliers.length
-    : khataTab==="bank" ? khataAllRows().filter(function(r){ return khataIsBank(r.p); }).length
     : DB.customers.length + DB.suppliers.length;
   var countLbl = khataTab==="bank" ? t("khBank") : t(khataTab);
   $("khataSearch").placeholder = totalCount + " " + countLbl;
@@ -3584,7 +3684,8 @@ function renderKhata(){
     $("khataList").innerHTML = "<div class='card empty'><div class='big'>" + (khataTab==="suppliers" ? "🚚" : khataTab==="bank" ? "🏦" : "👥") + "</div>" + esc(emptyMsg) + "</div>";
     return;
   }
-  $("khataList").innerHTML = "<div class='kh-list'>" + rows.map(function(r){
+  var _khCap = 200, _khShown = rows.slice(0, _khCap);
+  $("khataList").innerHTML = "<div class='kh-list'>" + _khShown.map(function(r){
     var p = r.p, b = r.bal;
     var sub = khataFmtWhen(r.last);
     if(p.phone) sub += (sub ? " \u00b7 " : "") + p.phone;
@@ -3594,7 +3695,9 @@ function renderKhata(){
       + "<div class='kh-ava'>" + esc(khataInitials(p.name)) + "</div>"
       + "<div class='grow'><div class='nm'>" + esc(p.name) + "</div><div class='sub'>" + esc(sub) + "</div></div>"
       + "<div class='bal' style='color:" + balColor(r.isC, b) + "'>" + money(Math.abs(b), partyCur(p)) + "<small>" + esc(balLabel(r.isC, b)) + "</small></div></div>";
-  }).join("") + "</div><div class='sub' style='text-align:center;margin-bottom:12px'>" + esc(t("lpHint")) + "</div>";
+  }).join("") + "</div>"
+    + (rows.length > _khCap ? "<div class='sub' style='text-align:center;margin-bottom:8px'>" + _khCap + " / " + rows.length + " — search karein / search to see more</div>" : "")
+    + "<div class='sub' style='text-align:center;margin-bottom:12px'>" + esc(t("lpHint")) + "</div>";
   $("khataList").querySelectorAll("[data-party]").forEach(function(row){
     var lpTimer = null, lpFired = false, startX = 0, startY = 0;
     function lpClear(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } row.classList.remove("lp-active"); }
@@ -3677,9 +3780,9 @@ function partyHistory(type, id){
   var p = (type==="customer"?DB.customers:DB.suppliers).filter(function(x){ return x.id===id; })[0];
   if(p && num(p.opening)!==0) rows.push({ date:p.created||"", label:t("opening"), amount:num(p.opening), ts:0, kind:"opening", part:"Opening Balance", vchType:"", vchNo:"" });
   if(type==="customer"){
-    DB.bills.forEach(function(b){ if(b.customerId===id){ rows.push({ date:b.date, label:t("billNo")+" "+esc(b.no)+(num(b.paid)>0?" · "+t("paidAmt")+": "+money(b.paid, partyCur(p)):""), amount:num(b.total)-num(b.paid), ts:b.ts||0, billId:b.id, kind:"bill", part:"To Sales A/c", note:(num(b.paid)>0?"Bill total "+money(b.total, partyCur(p))+", paid "+money(b.paid, partyCur(p)):""), vchType:"Sales", vchNo:String(b.no==null?"":b.no) }); } });
+    DB.bills.forEach(function(b){ if(b.customerId===id){ var _bt = toParty(num(b.total), b.currency, b.rate, p, b.partyRateAt), _bp = toParty(num(b.paid), b.currency, b.rate, p, b.partyRateAt); rows.push({ date:b.date, label:t("billNo")+" "+esc(b.no)+(num(b.paid)>0?" · "+t("paidAmt")+": "+money(_bp, partyCur(p)):""), amount:_bt-_bp, ts:b.ts||0, billId:b.id, kind:"bill", part:"To Sales A/c", note:(num(b.paid)>0?"Bill total "+money(_bt, partyCur(p))+", paid "+money(_bp, partyCur(p)):""), vchType:"Sales", vchNo:String(b.no==null?"":b.no) }); } });
   } else {
-    DB.purchases.forEach(function(x){ if(x.supplierId===id){ rows.push({ date:x.date, label:"Purchase #"+x.no+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(x.paid):""), amount:num(x.total)-num(x.paid), ts:x.ts||0, kind:"purchase", part:"By Purchase A/c", note:(num(x.paid)>0?"Purchase total "+money(x.total, partyCur(p))+", paid "+money(x.paid, partyCur(p)):""), vchType:"Purchase", vchNo:String(x.no==null?"":x.no) }); } });
+    DB.purchases.forEach(function(x){ if(x.supplierId===id){ var _pt = toParty(num(x.total), x.currency, x.rate, p, x.partyRateAt), _pp = toParty(num(x.paid), x.currency, x.rate, p, x.partyRateAt); rows.push({ date:x.date, label:"Purchase #"+esc(x.no)+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(_pp, partyCur(p)):""), amount:_pt-_pp, ts:x.ts||0, kind:"purchase", part:"By Purchase A/c", note:(num(x.paid)>0?"Purchase total "+money(_pt, partyCur(p))+", paid "+money(_pp, partyCur(p)):""), vchType:"Purchase", vchNo:String(x.no==null?"":x.no) }); } });
   }
   DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){
     var _acc = (e.method==="bank" ? "Bank" : "Cash") + " A/c";
@@ -3690,7 +3793,7 @@ function partyHistory(type, id){
     else { _vt = "Payment"; _part = "To " + _acc; }
     rows.push({ date:e.date, label:(e.note?e.note:(e.type==="udhaar"?(type==="customer"?t("udhaarDiya"):t("tookUdhar")):(type==="customer"?t("paisaMila"):t("tPaid")))) + (typeof efEntryMarks==="function" ? efEntryMarks(e) : ""), amount: e.type==="udhaar"? num(e.amount) : -num(e.amount), ts:e.ts||0, entryId:e.id, entryType:e.type, kind:"entry", part:_part, note:(e.note||""), vchType:_vt, vchNo:String(e.billNo||"") });
   } });
-  DB.returns.forEach(function(r){ if(r.partyId===id && ((type==="customer"&&r.kind==="sale")||(type==="supplier"&&r.kind==="purchase"))){ rows.push({ date:r.date, label:(r.kind==="sale"?t("saleRet"):t("purRet")), amount:-num(r.amount), ts:r.ts||0, kind:"return", part:(r.kind==="sale"?"By Sales Return A/c":"To Purchase Return A/c"), vchType:(r.kind==="sale"?"Credit Note":"Debit Note"), vchNo:String(r.no==null?"":r.no) }); } });
+  DB.returns.forEach(function(r){ if(r.partyId===id && ((type==="customer"&&r.kind==="sale")||(type==="supplier"&&r.kind==="purchase"))){ var _rd = retDoc(r); rows.push({ date:r.date, label:(r.kind==="sale"?t("saleRet"):t("purRet")), amount:-toParty(Math.max(0,num(r.amount)-num(r.refund)), r.currency || (_rd && _rd.currency), r.rate || (_rd && _rd.rate), p, r.partyRateAt || (_rd && _rd.partyRateAt)), ts:r.ts||0, kind:"return", part:(r.kind==="sale"?"By Sales Return A/c":"To Purchase Return A/c"), vchType:(r.kind==="sale"?"Credit Note":"Debit Note"), vchNo:String(r.no==null?"":r.no) }); } });
   rows.sort(function(a,b){ return (a.date||"").localeCompare(b.date||"") || (a.ts-b.ts); });
   return rows;
 }
@@ -4815,10 +4918,18 @@ function openBillForm(presetType){
     var brate = bcur===shopCur() ? 1 : (num($("blRate").value)>0 ? num($("blRate").value) : num(cust && cust.rate));
     if(bcur!==shopCur() && brate<=0){ toast(t("rateLbl").replace("{cur}",bcur).replace("{shop}",shopCur()), true); $("blRate").focus(); return; }
     if(cust && bcur!==shopCur() && bcur===partyCur(cust)) cust.rate = brate;
-    var _bt = bfBillTypeSel("blType"); var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: $("blDate").value||todayStr(), dueDate: $("blDue").value||"", billType: _bt, einvoiceStatus: _bt==="einvoice" ? "pending_asp" : "", buyerTrn: cust?(cust.trn||""):"", buyerAddress: cust?(cust.address||""):"", buyerEmirate: cust?(cust.emirate||""):"", customerId: custId||"", customerName: cust?cust.name:"", lines: c.lines, subtotal: c.sub, discount: c.disc, discMode: blDiscMode, discVal: blDiscVal, tax: c.taxAmt, taxMode: blTaxMode, taxVal: blTaxVal, total: Math.round(c.total*100)/100, paid: paid, currency: bcur, rate: brate, method: (paySel==="online"||paySel==="bank") ? "bank" : "cash", payType: paySel==="unpaid" ? "credit" : paySel, photos: sanitizeBillPhotos(_blPhotos), attachments: sanitizeBillPdfs(_blPdfs) };
+    var _bt = bfBillTypeSel("blType");
+    if(_bt==="einvoice"){
+      if(!sbEinvoiceOn()){ toast(t("eInvNote"), true); return; }
+      var _miss = sbEinvoiceMissing(cust);
+      if(_miss.length){ toast("E-Invoice ke liye lazmi hai / Required: " + _miss.join(", "), true); return; }
+      if(c.lines.some(function(l){ return l.vatCat && l.vatCat!=="S"; })){
+        toast("Mixed VAT type abhi supported nahi — Normal Bill banayein / Mixed VAT categories not supported yet", true); return; }
+    }
+    var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: $("blDate").value||todayStr(), dueDate: $("blDue").value||"", billType: _bt, einvoiceStatus: _bt==="einvoice" ? "pending_asp" : "", buyerTrn: cust?(cust.trn||""):"", buyerAddress: cust?(cust.address||""):"", buyerEmirate: cust?(cust.emirate||""):"", customerId: custId||"", customerName: cust?cust.name:"", lines: c.lines, subtotal: c.sub, discount: c.disc, discMode: blDiscMode, discVal: blDiscVal, tax: c.taxAmt, taxMode: blTaxMode, taxVal: blTaxVal, total: Math.round(c.total*100)/100, paid: paid, currency: bcur, rate: brate, method: (paySel==="online"||paySel==="bank") ? "bank" : "cash", payType: paySel==="unpaid" ? "credit" : paySel, partyRateAt: cust ? partyRate(cust) : 1, photos: sanitizeBillPhotos(_blPhotos), attachments: sanitizeBillPdfs(_blPdfs) };
     DB.bills.push(bill);
     c.lines.forEach(function(l){
-      DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: bill.date, delta: -l.qty, note: "🧾 Sale — Bill #"+bill.no, who: bill.customerName||t("walkin"), ref: "Bill #"+bill.no });
+      DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: bill.date, delta: -l.qty, note: "🧾 Sale — Bill #"+bill.no, who: bill.customerName||t("walkin"), ref: "Bill #"+bill.no, refId: bill.id });
     });
     save(); closeSheet(); toast(t("billSaved")); go("bills");
   };
@@ -4924,10 +5035,10 @@ function openPurchaseForm(draft){ draft = draft || {};
     if(pcur!==shopCur() && prate<=0){ toast(t("rateLbl").replace("{cur}",pcur).replace("{shop}",shopCur()), true); return; }
     if(sup && pcur!==shopCur() && pcur===partyCur(sup)) sup.rate = prate;
     var paid = Math.min(Math.max(num($("puPaid").value),0), c.total);
-    var pur = { id: uid("pu"), ts: Date.now(), no: DB.seq.purchase++, date: $("puDate").value||todayStr(), supplierId: supId, supplierName: sup?sup.name:"", lines: c.lines, total: Math.round(c.total*100)/100, paid: paid, method: $("puMethod").value, currency: pcur, rate: prate };
+    var pur = { id: uid("pu"), ts: Date.now(), no: DB.seq.purchase++, date: $("puDate").value||todayStr(), supplierId: supId, supplierName: sup?sup.name:"", lines: c.lines, total: Math.round(c.total*100)/100, paid: paid, method: $("puMethod").value, currency: pcur, rate: prate, partyRateAt: sup ? partyRate(sup) : 1 };
     DB.purchases.push(pur);
     c.lines.forEach(function(l){
-      DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: pur.date, delta: +l.qty, note: "📦 Purchase #"+pur.no, who: pur.supplierName, ref: "Purchase #"+pur.no });
+      DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: pur.date, delta: +l.qty, note: "📦 Purchase #"+pur.no, who: pur.supplierName, ref: "Purchase #"+pur.no, refId: pur.id });
       var it = DB.items.filter(function(x){ return x.id===l.itemId; })[0];
       if(it && l.rate>0){ var oldQ = itemQty(it) - l.qty; var shopRate = toShop(l.rate, pur.currency, pur.rate); it.purchasePrice = oldQ>0 ? Math.round(((oldQ*num(it.purchasePrice) + l.qty*shopRate)/(oldQ+l.qty))*100)/100 : shopRate; }
     });
@@ -5011,10 +5122,10 @@ $("returnNew").addEventListener("click", function(){
       if(kind==="purchase"){ var it0 = DB.items.filter(function(x){ return x.id===iid; })[0]; if(it0 && itemQty(it0) < iq){ toast(t("blockNeg")+" ("+it0.name+")", true); return; } }
     }
     if(refund===0 && num(refDoc.paid)>0) refund = Math.min(amt, num(refDoc.paid));
-    var r = { id: uid("r"), ts: Date.now(), no: DB.seq.ret++, kind: kind, refId: refId, partyId: partyId, partyName: partyName, amount: amt, refund: refund, method: $("rtMethod").value, date: $("rtDate").value||todayStr(), currency: refDoc.currency||shopCur(), rate: refDoc.rate||1, itemId: iid||"", qty: iq>0?iq:0, cost: line?num(line.cost||line.rate):0 };
+    var r = { id: uid("r"), ts: Date.now(), no: DB.seq.ret++, kind: kind, refId: refId, partyId: partyId, partyName: partyName, amount: amt, refund: refund, method: $("rtMethod").value, date: $("rtDate").value||todayStr(), currency: refDoc.currency||shopCur(), rate: refDoc.rate||1, partyRateAt: refDoc.partyRateAt||1, itemId: iid||"", qty: iq>0?iq:0, cost: line?num(line.cost||line.rate):0 };
     DB.returns.push(r);
     if(iid && iq>0){
-      DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: iid, date: r.date, delta: kind==="sale" ? +iq : -iq, note: "↩️ "+(kind==="sale"?t("saleRet"):t("purRet"))+" #"+r.no, who: partyName, ref: "Return #"+r.no });
+      DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: iid, date: r.date, delta: kind==="sale" ? +iq : -iq, note: "↩️ "+(kind==="sale"?t("saleRet"):t("purRet"))+" #"+r.no, who: partyName, ref: "Return #"+r.no, refId: r.id });
     }
     save(); closeSheet(); toast(t("retSaved")); render();
   };
@@ -5028,11 +5139,10 @@ function renderReturns(){
 function renderReports(){
   var P = periodTotals("all");
   var gross = P.sales - P.cogs;
-  var net = gross - P.exp + (P.inc||0);
+  var net = P.profit;
   var byCat = {};
   DB.expenses.forEach(function(x){ byCat[x.category] = (byCat[x.category]||0) + num(x.amount); });
-  var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s + ((b>0 && (partyCur(c)===shopCur() || num(c.rate)>0))?b*partyRate(c):0); },0);
-  var paya = DB.suppliers.reduce(function(s,x){ var b=supplierBalance(x); return s + ((b>0 && (partyCur(x)===shopCur() || num(x.rate)>0))?b*partyRate(x):0); },0);
+  var _rp = sbRecvPaya(), recv = _rp.recv, paya = _rp.paya;
   var stockVal = DB.items.reduce(function(s,it){ return s + itemQty(it)*num(it.purchasePrice); },0);
   function row(l, v, bold){ return "<tr><td"+(bold?" style='font-weight:800'":"")+">"+esc(l)+"</td><td class='r'"+(bold?" style='font-weight:800'":"")+">"+money(v)+"</td></tr>"; }
   $("reportBody").innerHTML =
@@ -5077,6 +5187,7 @@ function trialActiveOn(settings, today){
   return settings.trialStart <= today && today < addDaysStr(settings.trialStart, 7);
 }
 function planOf(settings, today){
+  if(typeof sbStoreMode==="function" && sbStoreMode()) return "free"; /* store: paid abhi nahi, backup/trial se unlock nahi */
   if(!settings) return "free";
   var p = settings.plan;
   if((p==="business" || p==="premium") && settings.planExpiry && (!today || settings.planExpiry >= today)) return p;
@@ -5097,12 +5208,7 @@ function actCheck(letter, months, last4){
   for(var i=0;i<4;i++) sum += (parseInt(last4.charAt(i),10)||0) * w[i];
   var c = sum % 97; return (c<10?"0":"") + c;
 }
-function makeActivationCode(plan, months, phone){
-  var last4 = phoneLast4(phone); if(!last4) return "";
-  var letter = plan==="premium" ? "P" : "B";
-  var mm = months>=12 ? "12" : (months>=3 ? "03" : "01");
-  return "SB-"+letter+"-"+mm+"-"+last4+"-"+actCheck(letter, months>=12?12:(months>=3?3:1), last4);
-}
+/* makeActivationCode removed (H3): code banane wala hissa app mein nahi. */
 function parseActivationCode(code, phone){
   var c = String(code||"").toUpperCase().replace(/[\s-]/g,"");
   var m = c.match(/^SB([BP])(01|03|12)(\d{4})(\d{2})$/);
@@ -5294,7 +5400,7 @@ function renderPlans(){
   ].map(function(b){ return "<div class='ben-row'><span class='bic'>"+b[0]+"</span><span>"+esc(b[1])+"</span></div>"; }).join("")+
     "<div class='ben-row free-line'><span class='bic'>☁️</span><span>"+esc(t("benBackupFree"))+"</span></div>";
 
-  var trialHtml = !DB.settings.trialStart
+  var trialHtml = ((typeof sbStoreMode==="function" && sbStoreMode()) ? false : !DB.settings.trialStart)
     ? "<button class='trial-link' id='trialBtn' type='button'>"+esc(t("trialCta"))+"</button><p class='sub' style='text-align:center'>"+esc(t("trialNote"))+"</p>"
     : (trialOn ? "" : "<p class='sub' style='text-align:center;margin-top:10px'>"+esc(t("trialDone"))+"</p>");
 
@@ -5334,7 +5440,7 @@ function renderPlans(){
     var priceTxt = fmtPrice(pp.cur, c.amt);
     var msg = isEn() ? "Hi! I want to activate the Smart Book " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + "). My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
       : "Assalam o Alaikum! Main Smart Book ka " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + ") activate karna chahta hoon. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
-    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    sbSupportOpen(msg);
   };
   var tb = $("trialBtn"); if(tb) tb.onclick = startTrial;
   var ab = $("actBtn"); if(ab) ab.onclick = applyActivationCode;
@@ -6072,16 +6178,60 @@ function binLabel(coll, o){
   if(coll==="returns") return "Return #"+o.no+" — "+money(o.amount,o.currency);
   return o.name || o.id || "";
 }
+function sbMovementsFor(coll, obj){
+  /* Movements belong to a record by immutable id (refId). Legacy movements
+     only carry "Bill #no": match those by the record's own lines so a
+     duplicate bill number never deletes another bill's stock (H5). */
+  var byId = DB.movements.filter(function(m){ return m.refId && m.refId===obj.id; });
+  if(byId.length) return byId;
+  var refTag = coll==="bills" ? "Bill #"+obj.no : coll==="purchases" ? "Purchase #"+obj.no : coll==="returns" ? "Return #"+obj.no : "";
+  if(!refTag) return [];
+  var cand = DB.movements.filter(function(m){ return m.ref===refTag && !m.refId; });
+  var sameNo = (DB[coll]||[]).filter(function(x){ return String(x.no)===String(obj.no); }).length;
+  if(sameNo <= 1) return cand;
+  var want = {};
+  if(coll==="returns"){
+    if(obj.itemId && num(obj.qty)>0) want[obj.itemId+"|"+(obj.kind==="sale"?num(obj.qty):-num(obj.qty))] = 1;
+  } else {
+    (obj.lines||[]).forEach(function(l){
+      var d = coll==="bills" ? -num(l.qty) : num(l.qty);
+      var k = l.itemId+"|"+d; want[k] = (want[k]||0) + 1;
+    });
+  }
+  return cand.filter(function(m){
+    var k = m.itemId+"|"+num(m.delta);
+    if(want[k]>0){ want[k]--; return true; }
+    return false;
+  });
+}
 function deleteToBin(coll, id){
   var arr = DB[coll]; if(!Array.isArray(arr)) return false;
   var idx = -1;
   for(var i=0;i<arr.length;i++) if(arr[i].id===id){ idx = i; break; }
   if(idx<0) return false;
   var obj = arr[idx];
-  var refTag = coll==="bills" ? "Bill #"+obj.no : coll==="purchases" ? "Purchase #"+obj.no : coll==="returns" ? "Return #"+obj.no : "";
-  var movs = refTag ? DB.movements.filter(function(m){ return m.ref===refTag; }) : [];
-  if(movs.length) DB.movements = DB.movements.filter(function(m){ return m.ref!==refTag; });
-  binArr().unshift({ binId: uid("bin"), coll: coll, label: binLabel(coll, obj), deletedAt: todayStr(), ts: Date.now(), data: obj, movements: movs });
+  var movs = sbMovementsFor(coll, obj);
+  var related = null;
+  /* Deleting a bill/purchase cascades its returns (+ their movements) into
+     the same bin record — no orphaned return/refund/stock (H5). Restore
+     brings everything back together. */
+  if(coll==="bills" || coll==="purchases"){
+    var kind = coll==="bills" ? "sale" : "purchase";
+    var rets = DB.returns.filter(function(r){ return r.refId===id && r.kind===kind; });
+    if(rets.length){
+      related = { returns: rets };
+      rets.forEach(function(r){ movs = movs.concat(sbMovementsFor("returns", r)); });
+      var retIds = {}; rets.forEach(function(r){ retIds[r.id]=1; });
+      DB.returns = DB.returns.filter(function(r){ return !retIds[r.id]; });
+    }
+  }
+  if(movs.length){
+    var movIds = {}; movs.forEach(function(m){ movIds[m.id]=1; });
+    DB.movements = DB.movements.filter(function(m){ return !movIds[m.id]; });
+  }
+  var binRec = { binId: uid("bin"), coll: coll, label: binLabel(coll, obj), deletedAt: todayStr(), ts: Date.now(), data: obj, movements: movs };
+  if(related) binRec.related = related;
+  binArr().unshift(binRec);
   arr.splice(idx,1);
   save(); toast(t("deletedBin"));
   return true;
@@ -6233,30 +6383,12 @@ function renderBin(){
 var profitMonth = "all";
 function monthKeyOf(dateStr){ return String(dateStr||"").slice(0,7); }
 function profitCalc(sel){
-  function inSel(d){ return sel==="all" || monthKeyOf(d)===sel; }
-  var billSale=0, cogs=0, counter=0, otherInc=0, saleRet=0, salaries=0, otherExp=0, purchases=0;
-  DB.bills.forEach(function(b){
-    if(!inSel(b.date)) return;
-    billSale += toShop(b.total, b.currency, b.rate);
-    (b.lines||[]).forEach(function(ln){ cogs += num(ln.qty)*num(ln.cost); });
-  });
-  DB.entries.forEach(function(e){
-    if(!inSel(e.date)) return;
-    if(e.type==="sale") counter += num(e.amount);
-    if(e.type==="income") otherInc += num(e.amount);
-  });
-  DB.returns.forEach(function(r){ if(r.kind==="sale" && inSel(r.date)){ saleRet += retShopAmt(r, r.amount); cogs -= retCogs(r); } });
-  DB.expenses.forEach(function(x){
-    if(!inSel(x.date)) return;
-    if(["Salaries","Tankhwah","تنخواہیں","الرواتب"].indexOf(x.category)>-1) salaries += num(x.amount); else otherExp += num(x.amount);
-  });
-  DB.purchases.forEach(function(p){ if(inSel(p.date)) purchases += toShop(p.total, p.currency, p.rate); });
-  DB.returns.forEach(function(r){ if(r.kind==="purchase" && inSel(r.date)) purchases -= retShopAmt(r, r.amount); });
-  var income = billSale + counter + otherInc - saleRet;
-  var expense = cogs + salaries + otherExp;
-  return { billSale:billSale, counter:counter, otherInc:otherInc, saleRet:saleRet, cogs:cogs,
-           salaries:salaries, otherExp:otherExp, purchases:purchases,
-           income:income, expense:expense, profit:income-expense };
+  var P = periodTotals(sel==="all" ? "all" : sel);
+  var income = P.billSales + P.counterSales + P.inc - P.saleRet;
+  var expense = P.cogs + P.exp;
+  return { billSale:P.billSales, counter:P.counterSales, otherInc:P.inc, saleRet:P.saleRet,
+           cogs:P.cogs, salaries:P.salaries, otherExp:P.exp - P.salaries, purchases:P.pur,
+           tax:P.tax, income:income, expense:expense, profit:P.profit };
 }
 function renderProfit(){
   var el = $("profitBody"); if(!el) return;
@@ -6271,8 +6403,7 @@ function renderProfit(){
   function row(l, v, bold, color){
     return "<tr><td"+(bold?" style='font-weight:800'":"")+">"+esc(l)+"</td><td class='r' style='"+(bold?"font-weight:800;":"")+(color?"color:"+color:"")+"'>"+money(v)+"</td></tr>";
   }
-  var recv = DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s + ((b>0 && (partyCur(c)===shopCur() || num(c.rate)>0))?b*partyRate(c):0); },0);
-  var paya = DB.suppliers.reduce(function(s,x){ var b=supplierBalance(x); return s + ((b>0 && (partyCur(x)===shopCur() || num(x.rate)>0))?b*partyRate(x):0); },0);
+  var _rp = sbRecvPaya(), recv = _rp.recv, paya = _rp.paya;
   /* last 6 months bars */
   var months = [], maxV = 1;
   for(var j=5;j>=0;j--){
@@ -6875,22 +7006,146 @@ function renderBackupStatus(){
   el.innerHTML = "<div class='card'><div class='nm'>💾 "+t("dpLastBackup")+": "+esc(fmtBackupDate())+"</div><div class='sub' style='margin-top:4px'>"+(backupIsDue() ? t("dpBackupDueTxt") : t("dpBackupOkTxt"))+"</div><div class='sub' style='margin-top:4px'>"+t("dpBackupRule")+"</div></div>";
 }
 /* ---- Backup restore (plain JSON + PIN-encrypted backup files) ---- */
-function applyRestoredDB(d, done){
+
+/* ===== H2/M2: shared record validator (restore + cloud pull) =====
+   Whitelist fields, numeric coercion, money clamps, id/date checks.
+   Crafted backup/cloud record script nahi ban sakta, plan nahi de sakta. */
+var SB2_REC_FIELDS = {
+  customers:["id","name","phone","opening","created","currency","rate","trn","address","emirate","updatedAt"],
+  suppliers:["id","name","phone","opening","created","currency","rate","trn","address","emirate","updatedAt"],
+  items:["id","name","sku","barcode","openingQty","purchasePrice","sellingPrice","minLevel","expiry","vatCat","unit","updatedAt"],
+  bills:["id","ts","no","date","dueDate","billType","einvoiceStatus","buyerTrn","buyerAddress","buyerEmirate",
+         "customerId","customerName","lines","subtotal","discount","discMode","discVal","tax","taxMode","taxVal",
+         "total","paid","currency","rate","partyRateAt","method","payType","photos","attachments","editHistory","updatedAt"],
+  purchases:["id","ts","no","date","supplierId","supplierName","lines","subtotal","discount","tax","total","paid","currency","rate","partyRateAt","method","payType","updatedAt"],
+  expenses:["id","ts","date","category","note","amount","method","photos","attachments","updatedAt"],
+  entries:["id","ts","date","partyType","partyId","type","amount","method","note","currency","rate","photos","attachments","updatedAt"],
+  returns:["id","ts","no","date","kind","partyId","partyName","refId","itemId","qty","cost","amount","refund","currency","rate","partyRateAt","updatedAt"],
+  movements:["id","ts","itemId","date","delta","note","who","ref","refId","updatedAt"]
+};
+var SB2_NUM_NONNEG = { no:1, subtotal:1, discount:1, discVal:1, tax:1, taxVal:1, total:1, paid:1,
+  amount:1, refund:1, qty:1, cost:1, purchasePrice:1, sellingPrice:1, minLevel:1, openingQty:1, rate:1, partyRateAt:1 };
+function sb2CleanRecord(coll, o){
+  if(!o || typeof o!=="object" || Array.isArray(o)) return null;
+  if(coll==="bin"){
+    if(!/^[A-Za-z0-9_-]{1,80}$/.test(String(o.binId||""))) return null;
+    if(["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements"].indexOf(o.coll)<0) return null;
+    var inner = sb2CleanRecord(o.coll, o.data); if(!inner) return null;
+    var movs = (Array.isArray(o.movements)?o.movements:[]).slice(0,500)
+      .map(function(m){ return sb2CleanRecord("movements", m); }).filter(Boolean);
+    var outB = { binId:String(o.binId), coll:o.coll, label:String(o.label||"").slice(0,300),
+             deletedAt:/^\d{4}-\d{2}-\d{2}$/.test(o.deletedAt||"")?o.deletedAt:"", ts:tsNum(o.ts),
+             data:inner, movements:movs, updatedAt:tsNum(o.updatedAt)||tsNum(o.ts) };
+    if(o.related && Array.isArray(o.related.returns)){
+      var rel = o.related.returns.slice(0,500)
+        .map(function(r){ return sb2CleanRecord("returns", r); }).filter(Boolean);
+      if(rel.length) outB.related = { returns: rel };
+    }
+    return outB;
+  }
+  var fields = SB2_REC_FIELDS[coll]; if(!fields) return null;
+  if(!/^[A-Za-z0-9_-]{1,80}$/.test(String(o.id||""))) return null;
+  var out = {};
+  fields.forEach(function(f){
+    var v = o[f]; if(v===undefined) return;
+    if(f==="lines"){
+      if(!Array.isArray(v) || v.length>500) { out._bad = 1; return; }
+      out.lines = v.map(function(l){
+        if(!l || typeof l!=="object") return null;
+        return { itemId:String(l.itemId||"").slice(0,80), name:String(l.name||"").slice(0,300),
+                 qty:Math.max(0,num(l.qty)), rate:Math.max(0,num(l.rate)), cost:Math.max(0,num(l.cost)),
+                 vatCat:["S","Z","E","O"].indexOf(l.vatCat)>=0?l.vatCat:"S",
+                 unit:String(l.unit||"piece").slice(0,30) };
+      }).filter(Boolean);
+      if(out.lines.length!==v.length) out._bad = 1;
+    }
+    else if(f==="photos") out.photos = sanitizeBillPhotos(v);
+    else if(f==="attachments") out.attachments = sanitizeBillPdfs(v);
+    else if(f==="editHistory") out.editHistory = (Array.isArray(v)?v:[]).slice(0,100).map(function(h){
+      return { ts:tsNum(h&&h.ts), who:String((h&&h.who)||"").slice(0,120),
+               summary:String((h&&h.summary)||"").slice(0,500) }; });
+    else if(f==="date"||f==="dueDate"||f==="created"||f==="expiry"){
+      if(v && !/^\d{4}-\d{2}-\d{2}$/.test(String(v))) out._bad = 1; else out[f] = String(v||"");
+    }
+    else if(f==="ts"||f==="updatedAt") out[f] = tsNum(v);
+    else if(SB2_NUM_NONNEG[f] || f==="opening" || f==="delta")
+      out[f] = SB2_NUM_NONNEG[f] ? Math.max(0, num(v)) : num(v);
+    else if(typeof v==="string") out[f] = v.slice(0, f==="address"||f==="note" ? 1000 : 300);
+    else if(typeof v==="boolean") out[f] = v;
+  });
+  if(out._bad) return null;
+  if(coll==="bills"||coll==="purchases"||coll==="returns") out.no = Math.floor(num(out.no));
+  if(coll==="returns" && num(out.refund) > num(out.amount)) out.refund = num(out.amount);
+  if(out.currency && !/^[A-Z]{3}$/.test(out.currency)) out.currency = "";
+  return out;
+}
+function sb2ValidateDB(d){
   var colls = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements"];
-  if(!d || typeof d!=="object" || !d.settings || typeof d.settings!=="object" || colls.some(function(k){ return !Array.isArray(d[k]) || d[k].length > 100000; })) { toast(t("importBad"), true); return; }
-  var base = blankDB();
-  function cleanObj(o){ var out = {}; Object.keys(o || {}).forEach(function(k){ if(k !== "__proto__" && k !== "constructor" && k !== "prototype") out[k] = o[k]; }); return out; }
-  var merged = { settings: Object.assign({}, base.settings, cleanObj(d.settings)), seq: Object.assign({}, base.seq, cleanObj(d.seq)), bin: Array.isArray(d.bin)?d.bin.slice(0,100000):[] };
-  if(["free","business","premium"].indexOf(merged.settings.plan) < 0) merged.settings.plan = "free";
-  if(merged.settings.planExpiry && !/^\d{4}-\d{2}-\d{2}$/.test(merged.settings.planExpiry)) merged.settings.planExpiry = "";
-  merged.settings.usedCodes = Array.isArray(merged.settings.usedCodes) ? merged.settings.usedCodes.filter(function(c){ return typeof c === "string"; }).slice(0, 500) : [];
-  colls.forEach(function(k){ merged[k] = d[k].filter(function(o){ return o && typeof o==="object"; }); });
-  if(merged.settings.lastBackupAt == null) merged.settings.lastBackupAt = 0;
-  sanitizeBillSettings(merged.settings); _billLogoSrc = ""; _billLogoImg = null;
-  merged.bills.forEach(function(b){ if(b.photos) b.photos = sanitizeBillPhotos(b.photos); if(b.attachments) b.attachments = sanitizeBillPdfs(b.attachments); });
-  merged.bin.forEach(function(r){ if(r && r.data && r.data.photos) r.data.photos = sanitizeBillPhotos(r.data.photos); if(r && r.data && r.data.attachments) r.data.attachments = sanitizeBillPdfs(r.data.attachments); });
+  if(!d || typeof d!=="object" || Array.isArray(d)) return null;
+  if(!d.settings || typeof d.settings!=="object" || Array.isArray(d.settings)) return null;
+  var total = 0, out = { bin: [] };
+  for(var i=0;i<colls.length;i++){
+    var k = colls[i];
+    if(!Array.isArray(d[k]) || d[k].length>100000) return null;
+    total += d[k].length; if(total>200000) return null;
+    var seen = {}, cleaned = [];
+    for(var j=0;j<d[k].length;j++){
+      var c = sb2CleanRecord(k, d[k][j]);
+      if(!c || seen[c.id]) return null; /* invalid ya duplicate id: poori file reject */
+      seen[c.id] = 1; cleaned.push(c);
+    }
+    out[k] = cleaned;
+  }
+  if(d.bin !== undefined){
+    if(!Array.isArray(d.bin) || d.bin.length>10000) return null;
+    var bseen = {};
+    for(var b=0;b<d.bin.length;b++){
+      var bc = sb2CleanRecord("bin", d.bin[b]);
+      if(!bc || bseen[bc.binId]) return null;
+      bseen[bc.binId] = 1; out.bin.push(bc);
+    }
+  }
+  var base = blankDB(), st = {};
+  var allow = Object.keys(base.settings).concat(["referralCode","referredBy","refWelcomeDone",
+    "cardOwner","cardWhatsapp","voiceLang","voiceName","voiceRate","voiceContinuous","hideBal","gemini","_settingsUpdatedAt"]);
+  allow.forEach(function(k){ if(d.settings[k]!==undefined) st[k] = d.settings[k]; });
+  out.settings = Object.assign({}, base.settings, st);
+  /* H3: entitlement device/server state hai, backup state kabhi nahi */
+  out.settings.plan = DB.settings.plan; out.settings.planExpiry = DB.settings.planExpiry;
+  out.settings.usedCodes = DB.settings.usedCodes; out.settings.trialStart = DB.settings.trialStart;
+  out.settings.cloud = DB.settings.cloud; out.settings.lang = DB.settings.lang;
+  ["shopName","country","currency","taxName","phone","address","payMethod","payNumber"].forEach(function(k){
+    out.settings[k] = String(out.settings[k]||"").slice(0,300); });
+  out.settings.taxRate = Math.max(0, Math.min(100, num(out.settings.taxRate)));
+  out.settings.openingCash = num(out.settings.openingCash);
+  out.settings.openingBank = num(out.settings.openingBank);
+  out.settings.lastBackupAt = tsNum(out.settings.lastBackupAt);
+  if(typeof COUNTRIES!=="undefined" && !COUNTRIES[out.settings.country]) out.settings.country = "Pakistan";
+  if(typeof CURRENCIES!=="undefined" && CURRENCIES.indexOf(out.settings.currency)<0) out.settings.currency = "PKR";
+  if(typeof safeImgSrc==="function"){
+    out.settings.payQr = safeImgSrc(out.settings.payQr);
+    out.settings.payAccounts = (Array.isArray(out.settings.payAccounts)?out.settings.payAccounts:[])
+      .slice(0,20).map(function(a){ return { label:String((a&&a.label)||"").slice(0,80),
+        number:String((a&&a.number)||"").slice(0,80), qr:safeImgSrc(a&&a.qr) }; });
+  }
+  sanitizeBillSettings(out.settings);
+  out.seq = {};
+  ["bill","purchase","entry","party","item","ret"].forEach(function(k){
+    out.seq[k] = Math.max(1, Math.min(1e9, Math.floor(num(d.seq && d.seq[k])) || base.seq[k])); });
+  out.seq.bill = Math.max(out.seq.bill,
+    out.bills.reduce(function(m,x){ return Math.max(m, x.no+1); }, 1001));
+  out.seq.purchase = Math.max(out.seq.purchase,
+    out.purchases.reduce(function(m,x){ return Math.max(m, x.no+1); }, 501));
+  return out;
+}
+function applyRestoredDB(d, done){
+  var merged = sb2ValidateDB(d);
+  if(!merged){ toast(t("importBad"), true); return; } /* validate pehle: kuch mutate nahi hua */
+  _billLogoSrc = ""; _billLogoImg = null;
   ENC_PENDING = null;
-  DB = merged;
+  DB = merged; sb2Ensure();
+  try{ localStorage.removeItem("smartbook_sync_shadow_v1"); }catch(e){}
+  DB.syncQueue = []; /* restored hisaab next sync par upload hoga */
   save(); toast(t("importOk"));
   if(done) done();
   render(); if(currentView==="party") renderParty(); if(currentView==="item") renderItem();
@@ -6913,6 +7168,7 @@ function openRestorePinSheet(env, done){
       return crypto.subtle.decrypt({ name:"AES-GCM", iv:new Uint8Array(b64dec(env.iv)) }, key, b64dec(env.ct)).then(function(pt){
         var d = JSON.parse(new TextDecoder().decode(pt));
         /* Keep the same PIN protection on this phone: same salts/verifier, data re-encrypted at rest. */
+        if(!sb2ValidateDB(d)) throw new Error("invalid-backup"); /* SEC/PIN untouched */
         SEC = { enabled:true, saltH:env.saltH, hash:env.hash, saltE:env.saltE, autoLockMin:5, kdfIter:kdfIterOf(env) };
         saveSec(); unlockedKey = key; isLocked = false;
         $("lockScreen").classList.remove("open"); $("hdrLock").style.display = "";
@@ -7632,7 +7888,7 @@ function aiNorm(s){
   s = s.replace(/\b(?:in|for|on|under)\s+(?:the\s+)?name\s+of\b/g," ")
        .replace(/\bname\s+of\b/g," ")
        .replace(/\bke\s+naam\s+(?:se|par|ka|ki)\b/g," ");
-  return s.replace(/['’`]/g,"").replace(/\s+/g," ").trim();
+  return s.replace(/['’`]s\b/g," ").replace(/['’`]/g,"").replace(/\s+/g," ").trim();
 }
 var AI_NUMWORDS = { ek:1, aik:1, one:1, do:2, two:2, teen:3, three:3, char:4, four:4, paanch:5, panch:5, five:5,
   chhe:6, chay:6, six:6, saat:7, seven:7, aath:8, eight:8, nau:9, nine:9, das:10, ten:10, gyarah:11, barah:12,
@@ -7649,6 +7905,11 @@ function aiParseAmount(text){
   var toks = text.split(" "), total = 0, cur = 0, found = false, used = {};
   for(var i=0;i<toks.length;i++){
     var w = toks[i];
+    /* "do" = give (verb) vs 2: "udhaar do" verb hai; "do hazaar" number hai. */
+    if(w === "do" && !/^(so|hazaar|thousand|lakh|lac|crore|hundred)$/.test(toks[i+1] || "") &&
+       (i === toks.length-1 ||
+        /^(udhaar|wasool|kharcha|bill|stock|sale|bikri)$/.test(toks[i+1] || "") ||
+        /^(udhaar|wasool|kharcha|bill|sale|bikri)$/.test(toks[i-1] || ""))) continue;
     if(AI_NUMWORDS[w] != null){ cur += AI_NUMWORDS[w]; found = true; used[i] = 1; }
     else if(w==="so" || w==="hundred"){ cur = (cur||1)*100; found = true; used[i] = 1; }
     else if(w==="hazaar" || w==="thousand"){ total += (cur||1)*1000; cur = 0; found = true; used[i] = 1; }
@@ -7662,7 +7923,7 @@ function aiParseAmount(text){
   return { amount: 0, rest: text };
 }
 var AI_STOP = {};
-("ke ka ki ko mein me se par per khate khata wasool wasooli karo kar do diya diye di mila mile paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi banao number phone mobile kholo open bill stock kharcha kharch hue hua expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao barha daalo dalo daal dal liya liye li ne is us isne usne woh wo ye yeh uska uske iska iske le gaya gayi laya layi aaya aya de wapas haan nahi ji bring brought take taken borrow borrowed paid pay pays naam bannaam banaam benaam print whatsapp kilo kg gram piece pieces packet rate total write kam set price qeemat bhi wala wali aur and phir collect collected make create for me my i he she they we you sir now just credit debit owes owed much how new yesterday ek aik one kal mahine mahina dashboard report summary loss nuqsan purchases kharidari cash bank dena zyada sab value receivables payables bil bila banaa bana bnna banna mera meri dukaan poora pura ledger best selling bikne wali wala cheez cheezein har ada discount search dhoondo dhundo saal year nagad naqd carton name named called invoice receive receiving generate prepare issue client mr mrs mister miss account amount only did sell sold how much many what should purchase order restock").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
+("ke ka ki ko mein me se par per khate khata wasool wasooli karo kar do diya diye di mila mile paisa payment udhaar udhar balance kitna kitni hai batao bata rupay rupee rupees rs dirham aed pkr afn inr usd please record entry likho likh add received gave collect collection aaj today the a an of from to in on show dikhao list who owes owe customer agent assistant zara jaldi banao number phone mobile kholo open bill stock kharcha kharch hue hua expense bikri sale supplier yaad dahani dilao reminder bhejo send munafa profit kul total bachi bacha barhao barha daalo dalo daal dal liya liye li ne is us isne usne woh wo ye yeh uska uske iska iske le gaya gayi laya layi aaya aya de wapas haan nahi ji bring brought take taken borrow borrowed paid pay pays naam bannaam banaam benaam print whatsapp kilo kg gram piece pieces packet rate total write kam set price qeemat bhi wala wali aur and phir collect collected make create for me my i he she they we you sir now just credit debit owes owed much how new yesterday ek aik one kal mahine mahina dashboard report summary loss nuqsan purchases kharidari cash bank dena zyada sab value receivables payables bil bila banaa bana bnna banna mera meri dukaan poora pura ledger best selling bikne wali wala cheez cheezein har ada discount search dhoondo dhundo saal year nagad naqd carton name named called invoice receive receiving generate prepare issue client mr mrs mister miss account amount only did sell sold how much many what should purchase order restock tell give gives items item sales todays").split(" ").forEach(function(w){ AI_STOP[w] = 1; });
 function aiCandidateName(rest){
   var toks = String(rest||"").replace(/[^a-z\u0600-\u06FF ]/g," ").split(" ").filter(function(w){ return w && !AI_STOP[w]; });
   return toks.join(" ").trim();
@@ -7682,8 +7943,8 @@ function aiEditDist(a,b){
   return d[m][n];
 }
 function aiMatchIn(arr, cand){
-  var c = String(cand||"").toLowerCase().trim(); if(!c) return [];
-  var exact = arr.filter(function(x){ return x.name.toLowerCase().trim()===c; });
+  var c = aiNameCanon(cand); if(!c) return [];
+  var exact = arr.filter(function(x){ return aiNameCanon(x.name)===c; });
   if(exact.length) return exact;
   var ct = c.split(" ");
   var part = arr.filter(function(x){
@@ -7702,14 +7963,22 @@ function aiMatchIn(arr, cand){
 function aiMatchCustomers(cand){ return aiMatchIn(DB.customers, cand); }
 /* Strict = exact or clear partial match (safe to auto-use).
    Close = only edit-distance similarity (may be a misheard name — must ask). */
+/* Ek hi naam ki mukhtalif spellings ek samjho: Ahmad/Ahmed (Urdu احمد
+   norm mein "ahmed" banta hai, khate mein "Ahmad" likha hota hai). */
+var AI_NAME_ALIAS = { ahmed:"ahmad", mohammad:"muhammad", mohammed:"muhammad",
+  mohamed:"muhammad", yousuf:"yusuf", yousef:"yusuf", osman:"usman", othman:"usman" };
+function aiNameCanon(s){
+  return String(s||"").toLowerCase().trim().split(/\s+/)
+    .map(function(w){ return AI_NAME_ALIAS[w] || w; }).join(" ");
+}
 function aiMatchStrict(arr, cand){
-  var c = String(cand||"").toLowerCase().trim(); if(!c) return [];
-  var exact = arr.filter(function(x){ return x.name.toLowerCase().trim()===c; });
+  var c = aiNameCanon(cand); if(!c) return [];
+  var exact = arr.filter(function(x){ return aiNameCanon(x.name)===c; });
   if(exact.length) return exact;
   var ct = c.split(" ");
   /* Token-level only: "Zabiqa" must NOT auto-match "Zabi" (misheard name). */
   return arr.filter(function(x){
-    var nt = x.name.toLowerCase().trim().split(" ");
+    var nt = aiNameCanon(x.name).split(" ");
     return ct.every(function(w){ return nt.indexOf(w)>-1; }) || nt.every(function(w){ return ct.indexOf(w)>-1; });
   });
 }
@@ -7747,10 +8016,10 @@ function aiAskCreateParty(kind, heardName, onCreate, onFixedName){
   ]);
 }
 function aiFindInText(arr, text){
-  var best = null;
+  var best = null, ct = aiNameCanon(text);
   arr.forEach(function(x){
-    var n = x.name.toLowerCase().trim();
-    if(n && text.indexOf(n)>-1 && (!best || n.length > best.name.length)) best = x;
+    var n = aiNameCanon(x.name);
+    if(n && ct.indexOf(n)>-1 && (!best || n.length > aiNameCanon(best.name).length)) best = x;
   });
   return best;
 }
@@ -7764,9 +8033,9 @@ function aiDashPeriod(text){
   return "today";
 }
 function aiDashQuestion(text){
-  var q = /kitna|kitni|kitne|how much|batao|bata do|report|dashboard|summary/.test(text);
+  var q = /kitna|kitni|kitne|how much|batao|bata do|report|dashboard|summary|\bshow\b|\btell\b/.test(text);
   var cmdVerb = /likho|likh do|record|add karo|add kar|daalo|dalo|banao|set karo|kam karo/.test(text);
-  if(cmdVerb && aiParseAmount(text).amount>0) return null;
+  if(cmdVerb) return null; /* likho/record = entry hai, report nahi — raqam na ho to slot-fill poochhega */
   if(/dashboard|summary|aaj ka hisaab|poora hisaab|hisaab batao|report do|aaj ki report/.test(text))
     return { intent:"dashQ", metric:"summary", period:"today" };
   if(/sab se zyada|sab se bara|biggest|who owes most|most.*owes|zyada udhaar kis/.test(text))
@@ -7815,12 +8084,18 @@ function aiUdhaarGaya(period){
   });
   return Math.round(sum*100)/100;
 }
-function aiRecvPaya(){
-  return {
-    recv: DB.customers.reduce(function(s,c){ var b=customerBalance(c); return s + ((b>0 && (partyCur(c)===shopCur() || num(c.rate)>0))?b*partyRate(c):0); },0),
-    paya: DB.suppliers.reduce(function(s,x){ var b=supplierBalance(x); return s + ((b>0 && (partyCur(x)===shopCur() || num(x.rate)>0))?b*partyRate(x):0); },0)
-  };
+function sbRecvPaya(){
+  /* Advances count too (H6): customer advance = we owe (payable),
+     supplier advance = they owe us (receivable). Rate-missing foreign
+     parties are excluded, never counted 1:1. */
+  var recv = 0, paya = 0;
+  DB.customers.forEach(function(c){ if(partyCur(c)!==shopCur() && !(num(c.rate)>0)) return;
+    var v = customerBalance(c) * partyRate(c); if(v>0) recv += v; else paya += -v; });
+  DB.suppliers.forEach(function(x){ if(partyCur(x)!==shopCur() && !(num(x.rate)>0)) return;
+    var v = supplierBalance(x) * partyRate(x); if(v>0) paya += v; else recv += -v; });
+  return { recv: Math.round(recv*100)/100, paya: Math.round(paya*100)/100 };
 }
+function aiRecvPaya(){ return sbRecvPaya(); }
 function aiDashAnswer(cmd){
   var per = cmd.period || "today", metric = cmd.metric;
   function ans(icon, label, val){
@@ -7829,7 +8104,7 @@ function aiDashAnswer(cmd){
   }
   if(metric==="summary"){
     var P = periodTotals("today"), rp = aiRecvPaya(), cb = cashBank();
-    var profit = P.sales - P.cogs - P.exp;
+    var profit = P.profit;
     var rows = [
       ["🧾", aiDashLabel("sale","today"), P.sales],
       ["📦", aiDashLabel("purchases","today"), P.pur],
@@ -7938,6 +8213,9 @@ function aiParseCommand(raw){
     return { intent:"voiceDelete" };
   if(/(bill|pichla bill|last bill).*(edit|badlo|change)|edit (karo|bill)/.test(text))
     return { intent:"voiceEditBill" };
+  if(/(?:^|\s)-\s*\d|\b(?:minus|negative)\s+\d/.test(text) &&
+     /receive|wasool|udhaar|credit|give|gave|payment|kharcha|expense|sale|bikri|bill|stock|khareeda|purchase/.test(text))
+    return { intent:"negativeAmount" };
   var ctxAmt = aiParseAmount(text);
   if(/(is mein|ismein|is me|isme|in (his|her|this)|us mein).*(aur )?(add|jama|shamil)|aur add karo/.test(text) && ctxAmt.amount>0)
     return { intent:"ctxAdd", name: ctxName, amount: ctxAmt.amount };
@@ -7949,7 +8227,8 @@ function aiParseCommand(raw){
     var bnums = (text.match(/\d+(?:\.\d+)?/g) || []).map(function(x){ return parseFloat(x); });
     return { intent:"bill", name: ctxName, nums: bnums, text: text, ctx:true, payMethod:"credit" };
   }
-  if(/(is ne|isne|iska|is ka|us ne|ab).*(kitne dene|kitna dena|balance|baqi)|ab balance|balance batao/.test(text) && !aiFindInText(DB.customers, text))
+  if(/(is ne|isne|iska|is ka|us ne|ab).*(kitne dene|kitna dena|balance|baqi)|ab balance|balance batao/.test(text) &&
+     !aiFindInText(DB.customers, text) && !aiCandidateName(text))
     return { intent:"balance", name: ctxName, ctx:true };
   if(/payment history|wasooli history|payments? (dikhao|history)|kab kab (diye|payment)/.test(text)){
     var phName = aiCandidateName(text);
@@ -8073,8 +8352,10 @@ function aiParseCommand(raw){
   }
   amt = aiParseAmount(text);
   name = aiCandidateName(amt.rest);
-  if(/balance/.test(text))
-    return { intent:"balance", name:name };
+  if(/balance/.test(text)){
+    var balCust = aiFindInText(DB.customers, text);
+    return { intent:"balance", name: balCust ? balCust.name : name };
+  }
   if(/khata kholo|kholo|khata dikhao|open/.test(text)){
     return { intent:"openCustomer", name: aiCandidateName(text) };
   }
@@ -8093,6 +8374,10 @@ function aiParseCommand(raw){
   if(/\bgave\b/.test(text) && !/^(i|we) gave\b/.test(text) && !/^gave\b/.test(text))
     return { intent:"payment", name:name, amount:amt.amount };
   if(/ko .*?(diye|diya)|\bgave\b/.test(text))
+    return { intent:"udhaar", name:name, amount:amt.amount };
+  if(/\bgive me\b/.test(text) && amt.amount>0)
+    return { intent:"payment", name:name, amount:amt.amount };
+  if(/\bgive\b/.test(text))
     return { intent:"udhaar", name:name, amount:amt.amount };
   if(/wasool|paisa mila|payment|mila|mile|received|receive|jama|laya|layi|le aaya|de gaya|de gayi|wapas|ne .*?(diye|diya)|aaya|add karo|add kar|\bpaid\b|\bpay\b|\bbring\b|\bbrought\b|\bcollect(ed)?\b/.test(text))
     return { intent:"payment", name:name, amount:amt.amount };
@@ -8212,9 +8497,16 @@ function aiPush(role, html, opts){
   aiRenderChat();
   return m;
 }
+function aiSafeHtml(html){
+  /* H2: assistant HTML allowlist — sirf <b>/<i>/<br>, koi attribute nahi.
+     Backup/cloud se aaya crafted naam/bill-no script nahi ban sakta. */
+  return String(html==null?"":html)
+    .replace(/<(?!\/?(b|br|i)\s*\/?>)[^>]*>/gi, "")
+    .replace(/<(b|i)\s[^>]*>/gi, "<$1>");
+}
 function aiSay(html, opts){
   opts = opts || {};
-  var m = aiPush("assistant", html, opts);
+  var m = aiPush("assistant", aiSafeHtml(html), opts);
   if(opts.speak !== false) aiSpeak(opts.speakText || aiPlain(html));
   return m;
 }
@@ -8236,6 +8528,17 @@ function aiAskYesNo(questionHtml, onYes, onNo, speakText){
   });
   aiAwait = { kind:"yesno", msgId: m.id, onYes: onYes, onNo: onNo };
   return m;
+}
+/* M9: naya command aate hi purane confirm/choice button band — purani
+   entry tap se save nahi ho sakti. Action/undo button is se alag hain. */
+function aiInvalidateChoices(){
+  var changed = false;
+  aiChat.forEach(function(m){
+    if(m.choices && m.choices.length && !m.choiceUsed){
+      m.choiceUsed = true; delete aiHandlerStore[m.id]; changed = true;
+    }
+  });
+  if(changed) aiRenderChat();
 }
 function aiRunChoice(msgId, idx){
   var m = aiChat.filter(function(x){ return x.id===msgId; })[0];
@@ -8558,7 +8861,6 @@ function aiWithCustomer(cmd, cb, opts){
     return;
   }
   var nn = aiTitleCase(name);
-  if(opts.noCreate){ aiSay(aiTpl("aiCustNotFound", { name: esc(nn) })); return; }
   function createNamed(finalName){
     if(limitReached("customers")){ aiSay(aiT("aiLimit")); return; }
     cb(aiCreateCustomer(finalName, cmd.phone||""), true);
@@ -8566,14 +8868,17 @@ function aiWithCustomer(cmd, cb, opts){
   var close = aiCloseMatches(DB.customers, name);
   if(close.length){
     var labels = close.map(function(c){ return c.name+" — "+money(customerBalance(c), partyCur(c)); });
-    labels.push(aiTpl("aiNoNewCust", { name: nn }));
-    labels.push(aiT("aiCancelWord"));
     var handlers = close.map(function(c){ return function(){ aiLastCustomerId = c.id; cb(c, false); }; });
-    handlers.push(function(){ aiAskCreateParty("customer", nn, createNamed, function(fixed){ cmd.name = fixed; aiWithCustomer(cmd, cb, opts); }); });
+    if(!opts.noCreate){ /* read-only sawal se naya customer kabhi nahi (L5) */
+      labels.push(aiTpl("aiNoNewCust", { name: nn }));
+      handlers.push(function(){ aiAskCreateParty("customer", nn, createNamed, function(fixed){ cmd.name = fixed; aiWithCustomer(cmd, cb, opts); }); });
+    }
+    labels.push(aiT("aiCancelWord"));
     handlers.push(function(){ aiSay(aiT("aiNothing")); });
     aiAskChoices(aiTpl("aiMeanThis", { name: esc(close[0].name) }), labels, handlers);
     return;
   }
+  if(opts.noCreate){ aiSay(aiTpl("aiCustNotFound", { name: esc(nn) })); return; }
   aiAskCreateParty("customer", nn, createNamed, function(fixed){ cmd.name = fixed; aiWithCustomer(cmd, cb, opts); });
 }
 function aiWithSupplier(cmd, cb){
@@ -8617,7 +8922,7 @@ function aiWithItem(cmd, cb, opts){
   opts = opts || {};
   var name = cmd.name;
   if(!name){
-    if(aiLastItemId){
+    if(aiLastItemId && !opts.noLast){
       var last = DB.items.filter(function(x){ return x.id===aiLastItemId; })[0];
       if(last){ cb(last, false); return; }
     }
@@ -8855,14 +9160,24 @@ function aiBillCommand(cmd){
     } else {
       var sn2 = segNums(text), qty2, rate2 = lab.rate, total2 = lab.total;
       if(!sn2.nums.length && cmd.nums && cmd.nums.length) sn2.nums = cmd.nums.slice();
-      qty2 = lab.qty || (sn2.nums.length>=2 ? sn2.nums[0] : 1);
+      var _custToks = aiNameCanon(c.name).split(" ");
+      var _rest0 = (aiCandidateName(text) || billCmd.name).toLowerCase().split(/\s+/)
+        .filter(function(w){ return w && _custToks.indexOf(aiNameCanon(w))<0; }).join(" ").trim();
+      if(_rest0 && aiCloseMatches([c], _rest0).length) _rest0 = "";
+      /* "2 unknownthing": item se pehle wala akela number qty hai, total
+         NAHI — qeemat poochho, andaza kabhi nahi (H9). */
+      var _numPos = sn2.nums.length===1 ? text.search(/\d/) : -1;
+      var _itemPos = _rest0 ? text.indexOf(_rest0.split(" ")[0]) : -1;
+      var qtyFirstUnknown = !!(_rest0 && sn2.nums.length===1 && !lab.rate && !lab.total &&
+                               _numPos > -1 && _itemPos > _numPos);
+      qty2 = lab.qty || (qtyFirstUnknown ? sn2.nums[0] : (sn2.nums.length>=2 ? sn2.nums[0] : 1));
       if(!total2 && sn2.nums.length>=2 && !lab.qty) total2 = sn2.nums[sn2.nums.length-1];
       if(!total2 && rate2) total2 = Math.round(qty2*rate2*100)/100;
-      if(!total2 && sn2.nums.length===1) total2 = sn2.nums[0];
+      if(!total2 && sn2.nums.length===1 && !qtyFirstUnknown) total2 = sn2.nums[0];
       if(rate2 && total2 && Math.abs(qty2*rate2-total2)>0.01)
         spokenNote = aiTpl("aiSpokenTotal", { spoken: money(total2, partyCur(c)), calc: money(qty2*rate2, partyCur(c)) });
       if(total2>0) rate2 = Math.round((total2/qty2)*100)/100;
-      var restName = billCmd.name.toLowerCase().replace(c.name.toLowerCase()," ").replace(/\s+/g," ").trim();
+      var restName = _rest0;
       if(restName && aiCloseMatches([c], restName).length) restName = ""; /* misheard name is not an item */
       lines.push({ item: null, name: restName ? aiTitleCase(restName) : aiT("aiSaman"), qty: qty2, rate: rate2, total: total2 });
     }
@@ -8913,14 +9228,14 @@ function aiBillCommand(cmd){
       var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: todayStr(), customerId: c.id, customerName: c.name,
         lines: lines.map(function(l){ return { itemId: (deduct && l.item) ? l.item.id : "", name: l.name, qty: l.qty, rate: l.rate, cost: l.item ? num(l.item.purchasePrice) : 0 }; }),
         subtotal: grand, discount: disc, tax: taxAmt, total: finalTotal,
-        paid: payMethod==="credit" ? 0 : finalTotal, currency: partyCur(c), rate: partyRate(c),
+        paid: payMethod==="credit" ? 0 : finalTotal, currency: partyCur(c), rate: partyRate(c), partyRateAt: partyRate(c),
         method: payMethod==="bank" ? "bank" : "cash",
         payType: payMethod==="bank" ? "card" : payMethod };
       DB.bills.push(bill);
       if(deduct) lines.forEach(function(l){
         if(!l.item) return;
         var mv = { id: uid("m"), ts: Date.now(), itemId: l.item.id, date: todayStr(), delta: -l.qty,
-          note:"🧾 Sale — Bill #"+bill.no, who: c.name, ref:"Bill #"+bill.no };
+          note:"🧾 Sale — Bill #"+bill.no, who: c.name, ref:"Bill #"+bill.no, refId: bill.id };
         DB.movements.push(mv); movementIds.push(mv.id); aiLastItemId = l.item.id;
       });
       aiLastCustomerId = c.id; aiLastBillId = bill.id;
@@ -8928,7 +9243,7 @@ function aiBillCommand(cmd){
       var lineTxt = lines.map(function(l){
         return "• "+esc(l.name)+" "+num(l.qty)+" × "+money(l.rate, partyCur(c))+" = <b>"+money(l.total, partyCur(c))+"</b>";
       }).join("<br>");
-      aiSay(aiT("aiDone")+" "+aiTpl("aiBillDone", { no: bill.no, name: esc(c.name), amt: money(finalTotal, partyCur(c)) })+
+      aiSay(aiT("aiDone")+" "+aiTpl("aiBillDone", { no: esc(bill.no), name: esc(c.name), amt: money(finalTotal, partyCur(c)) })+
             "<br>"+lineTxt+(spokenNote ? "<br>"+spokenNote : "")+
             "<br>"+aiT("aiNewBal")+": <b>"+aiBalText(customerBalance(c), partyCur(c))+"</b>",
         { actions: [aiT("aiPrintBtn"), aiT("aiBillWaBtn"), t("bpAdd")],
@@ -8978,7 +9293,8 @@ function aiPurchaseFlow(cmd){
   function withSup(s, createdSupplier){
     var total = Math.round(cmd.qty*cmd.rate*100)/100;
     aiConfirm(aiTpl("aiRbPurchase", { name: esc(s.name), item: esc(aiTitleCase(cmd.itemName)),
-        qty: cmd.qty, rate: money(cmd.rate), amt: money(total) })+aiBigAmtHtml(total),
+        qty: cmd.qty, rate: money(cmd.rate), amt: money(total) })+
+        " ("+aiT("aiPayCredit")+")"+aiBigAmtHtml(total),
       null, "purchase|"+s.id+"|"+cmd.itemName.toLowerCase()+"|"+cmd.qty+"|"+cmd.rate,
       function(){
         var it = aiMatchStrict(DB.items, cmd.itemName)[0] || aiMatchIn(DB.items, cmd.itemName)[0];
@@ -8992,15 +9308,17 @@ function aiPurchaseFlow(cmd){
         var pur = { id: uid("pu"), ts: Date.now(), no: DB.seq.purchase++, date: todayStr(),
           supplierId: s.id, supplierName: s.name,
           lines: [{ itemId: it.id, name: it.name, qty: cmd.qty, rate: cmd.rate }],
-          total: total, paid: 0, method: cmd.method||"cash" };
+          total: total, paid: num(cmd.paid)>0 ? Math.min(num(cmd.paid), total) : 0,
+          method: cmd.method||"cash", currency: cmd.currency||shopCur(),
+          rate: num(cmd.rateFx)>0 ? num(cmd.rateFx) : 1, partyRateAt: partyRate(s) };
         DB.purchases.push(pur);
         var mv = { id: uid("m"), ts: Date.now(), itemId: it.id, date: pur.date, delta: +cmd.qty,
-          note: "📦 Purchase #"+pur.no, who: s.name, ref: "Purchase #"+pur.no };
+          note: "📦 Purchase #"+pur.no, who: s.name, ref: "Purchase #"+pur.no, refId: pur.id };
         DB.movements.push(mv);
         if(cmd.rate>0) it.purchasePrice = cmd.rate;
         aiLastSupplierId = s.id; aiLastItemId = it.id;
         aiRefresh();
-        aiSay(aiT("aiDone")+" "+aiTpl("aiPurchaseDone", { no: pur.no, name: esc(s.name), amt: money(total) })+
+        aiSay(aiT("aiDone")+" "+aiTpl("aiPurchaseDone", { no: esc(pur.no), name: esc(s.name), amt: money(total) })+
               "<br>"+aiT("aiNewBal")+": <b>"+money(Math.abs(supplierBalance(s)), partyCur(s))+" ("+t("dena")+")</b>",
           { undo: { kind:"purchase", purchaseId: pur.id, movementId: mv.id, itemId: it.id,
                     createdItemId: createdItem ? it.id : null,
@@ -9032,8 +9350,13 @@ function aiLedgerAnswer(kind, party){
 }
 function aiDispatch(cmd){
   var today = todayStr();
+  aiInvalidateChoices(); /* M9: naya command purane confirm button ko khatam karta hai */
   cmd.structured = aiStructured(cmd);
   var _val = aiValidateAction(cmd.structured);
+  if(!_val.ok && _val.why === "amount-required" &&
+     /^(payment|udhaar|expense|supplierPayment|supplierUdhaar)$/.test(cmd.intent)){
+    aiAskAmount(cmd, "amount"); return; /* H8: pehle raqam poochho, reject baad mein */
+  }
   if(!_val.ok && cmd.intent!=="unknown"){
     aiAudit("REJECTED_INVALID", cmd.intent+"|"+_val.why, cmd.amount||0); save();
     aiSetState("ERROR"); aiSay(aiT2("ai2Invalid"), { speak:false }); return;
@@ -9043,6 +9366,9 @@ function aiDispatch(cmd){
   }
   if(cmd.ctx && !cmd.name && /payment|udhaar|bill|balance|ctxAdd/.test(cmd.intent)){
     aiSay(aiT2("ai2NoCtx")); aiSetState("NEEDS_CLARIFICATION"); return;
+  }
+  if(cmd.intent==="negativeAmount"){
+    aiSetState("NEEDS_CLARIFICATION"); aiSay(aiT2("ai2Invalid")); return;
   }
   if(cmd.intent==="ctxAdd"){
     var cc0 = aiContextCustomer();
@@ -9094,7 +9420,7 @@ function aiDispatch(cmd){
     var blines = (foundBill.lines||[]).map(function(l){
       return "• "+esc(l.name)+" "+num(l.qty)+" × "+money(l.rate, foundBill.currency);
     }).join("<br>");
-    aiSay("🧾 "+aiT2("ai2BillOf", { name: esc(foundBill.customerName||""), no: foundBill.no,
+    aiSay("🧾 "+aiT2("ai2BillOf", { name: esc(foundBill.customerName||""), no: esc(foundBill.no),
         amt: money(foundBill.total, foundBill.currency), date: esc(foundBill.date||"") })+
       (blines ? "<br>"+blines : ""),
       { actions: [aiT("aiPrintBtn"), aiT("aiBillWaBtn")],
@@ -9137,10 +9463,10 @@ function aiDispatch(cmd){
     var llines = (lb.lines||[]).map(function(l){
       return "• "+esc(l.name)+" "+num(l.qty)+" × "+money(l.rate, lb.currency)+" = <b>"+money(num(l.qty)*num(l.rate), lb.currency)+"</b>";
     }).join("<br>");
-    aiSay("🧾 "+aiT2("ai2BillShow", { no: lb.no, name: esc(lb.customerName||""), amt: money(lb.total, lb.currency) })+"<br>"+llines,
+    aiSay("🧾 "+aiT2("ai2BillShow", { no: esc(lb.no), name: esc(lb.customerName||""), amt: money(lb.total, lb.currency) })+"<br>"+llines,
       { actions:[aiT("aiPrintBtn"), aiT("aiBillWaBtn")],
         actionHandlers:[function(){ billPDF(lb); }, function(){ billWhatsApp(lb); }],
-        speakText: aiT2("ai2BillShow", { no: lb.no, name: lb.customerName||"", amt: Math.round(num(lb.total)) }) });
+        speakText: aiT2("ai2BillShow", { no: esc(lb.no), name: lb.customerName||"", amt: Math.round(num(lb.total)) }) });
     aiSetState("SUCCESS"); return;
   }
   if(cmd.intent==="paymentHistory"){
@@ -9304,7 +9630,7 @@ function aiDispatch(cmd){
       }
       aiSay("👤 "+esc(c.name)+" "+aiT("aiBalIs")+" <b>"+aiBalText(bal, partyCur(c))+"</b>",
         Object.assign({ speakText: c.name+" "+aiT("aiBalIs")+" "+Math.round(Math.abs(bal)) }, undoOpt));
-    });
+    }, { noCreate:true });
     return;
   }
   if(cmd.intent==="bill"){ aiBillCommand(cmd); return; }
@@ -9365,7 +9691,7 @@ function aiDispatch(cmd){
           { undo: { kind:"stock", movementId: mv.id, itemId: it.id, createdItemId: createdItem ? it.id : null } });
         return mv;
       }, function(){ aiSay(aiT("aiCancelled")); });
-    });
+    }, { noLast:true });
     return;
   }
   if(cmd.intent==="expense"){
@@ -9442,6 +9768,16 @@ function aiDispatch(cmd){
   aiSetState("ERROR");
   aiSay(aiT("aiNoUnderstand"));
 }
+/* M9: haan sirf tab jab poora jawab haan ho. "yes but amount is wrong" /
+   "haan nahi" mein inkaar hai — kabhi save nahi. */
+function aiYesNoKind(text){
+  var t = String(text||"").replace(/[.!؟?،,]+$/g,"").trim();
+  if(/\b(nahi|nahin|no|not|wrong|galat|ghalat|mat|cancel|lekin|magar|but)\b/.test(t) ||
+     /نہیں|غلط|لا/.test(t) || /^(ruk jao|stop)$/.test(t)) return "no";
+  if(/^(haan|han|yes|ji|ok|okay|theek|theek hai|save|save karo|save kar do|kar do|bana do|bana dein|haan save karo|yes save it|ji haan|haan ji|نعم)$/.test(t))
+    return "yes";
+  return "";
+}
 function aiHandleAwait(raw){
   if(!aiAwait) return false;
   var text = aiNorm(raw);
@@ -9456,7 +9792,8 @@ function aiHandleAwait(raw){
     return true;
   }
   if(aw.kind==="confirm" || aw.kind==="yesno"){
-    if(/^(haan|han|yes|ji|theek|kar do|bana do|bana dein|save|ok|naعم|نعم)/.test(text) || /\b(save karo|save kar do)\b/.test(text)){
+    var _yn = aiYesNoKind(text);
+    if(_yn === "yes"){
       aiAwait = null;
       var m1 = aiChat.filter(function(x){ return x.id===aw.msgId; })[0];
       if(m1) m1.choiceUsed = true;
@@ -9464,7 +9801,7 @@ function aiHandleAwait(raw){
       aw.onYes();
       return true;
     }
-    if(/^(nahi|nahin|no|mat|rehne do|cancel|لا)/.test(text)){
+    if(_yn === "no"){
       aiAwait = null;
       var m2 = aiChat.filter(function(x){ return x.id===aw.msgId; })[0];
       if(m2) m2.choiceUsed = true;
@@ -9476,15 +9813,20 @@ function aiHandleAwait(raw){
     return false;
   }
   if(aw.kind==="choice"){
-    /* Voice haan = first (suggested) choice, nahi/cancel = cancel choice */
-    if(/^(haan|han|yes|ji|theek|ok|نعم)/.test(text)){
+    var _yn2 = aiYesNoKind(text);
+    if(_yn2 === "yes"){
       aiAwait = null; aiRunChoice(aw.msgId, 0); return true;
     }
-    if(/^(nahi|nahin|no|cancel|لا)/.test(text)){
+    if(_yn2 === "no"){
       var ci = -1;
       for(var cj=0;cj<aw.labels.length;cj++)
         if(/cancel|nahi|نہیں|إلغاء/i.test(aw.labels[cj])) ci = cj;
-      if(ci>-1){ aiAwait = null; aiRunChoice(aw.msgId, ci); return true; }
+      aiAwait = null;
+      if(ci>-1){ aiRunChoice(aw.msgId, ci); return true; }
+      var m3 = aiChat.filter(function(x){ return x.id===aw.msgId; })[0];
+      if(m3) m3.choiceUsed = true;
+      aiRenderChat(); aiSay(aiT("aiNothing"));
+      return true;
     }
     var cand = aiCandidateName(text);
     for(var i=0;i<aw.labels.length;i++){
@@ -9631,6 +9973,7 @@ function aiHandle(raw, fromVoice){
   aiUserBubble((fromVoice ? "🎙️ " : "") + raw);
   aiSetState("PROCESSING");
   if(aiHandleAwait(raw)) return;
+  aiInvalidateChoices();
   var cmd = aiParseCommand(raw);
   cmd.raw = raw;
   if(!cmd.method) cmd.method = aiMethodOf(aiNorm(raw));
@@ -9656,7 +9999,7 @@ function openAssistant(){
     "<button id='gemLiveBtn' type='button' style='width:min(320px,86vw);padding:20px 24px;border:0;border-radius:999px;background:#0284c7;color:#fff;font-size:22px;font-weight:900;box-shadow:0 8px 24px rgba(2,132,199,.45);cursor:pointer'>Start</button></div>"
   );
   $("sheet").classList.add("aiSheet");
-  aiChat = []; aiUndoStore = {}; aiHandlerStore = {}; aiAwait = null;
+  aiChat = []; aiUndoStore = {}; aiHandlerStore = {}; aiAwait = null; if(typeof gemPendingConfirm !== "undefined") gemPendingConfirm = null;
   aiRenderChat();
   $("aiCloseBtn").onclick = function(){
     if(typeof gemStop==="function") gemStop("close");
@@ -9861,10 +10204,10 @@ function sb2CloudConfigured(){ return !!(SB2_CLOUD.supabaseUrl && SB2_CLOUD.anon
 /* ---------- i18n (same keys in all 4 languages) ---------- */
 (function(){
   var K = {
-    ru:{ sb2Barcode:"Barcode", sb2Scan:"📷 Barcode Scan karein", sb2ScanTitle:"Barcode Scan", sb2ScanManual:"Barcode likh kar dein", sb2ScanGo:"Dhoondein", sb2ScanPhoto:"📸 Photo se scan", sb2ScanNoCam:"Is phone/browser mein camera scan available nahi hai — barcode haath se likh dein. (iPhone Safari mein camera barcode aksar nahi chalta.)", sb2ScanNotFound:"Ye barcode kisi item par nahi mila: ", sb2BarcodeDup:"Ye barcode pehle se is item par hai: ", sb2BarcodeBad:"Barcode theek nahi hai (4–128 harf).", sb2ScanCreate:"➕ Is barcode se naya item banao", sb2QtyAsk:"Kitni quantity? ", sb2EditBill:"✏️ Edit", sb2History:"🕘 History", sb2EditTitle:"Bill Edit karein", sb2EditUnlock:"Ye bill PAID / final hai. Edit karne se hisaab badal jayega. Kya aap waqai edit kholna chahte hain?", sb2EditSaved:"Bill edit ho gaya ✓", sb2EditHistEmpty:"Is bill ki koi edit history nahi hai.", sb2EditedBy:"Edit kiya", sb2ReturnBlock:"Is bill par return ho chuka hai — total/quantity return se kam nahi ho sakti.", sb2Unsaved:"Form mein tabdeeli save nahi hui. Kya aap baghair save kiye wapas jana chahte hain?", sb2Discard:"Baghair save jayein", sb2Stay:"Yahin rahein", sb2BackAgain:"Band karne ke liye dobara Back dabayein", sb2BackupHist:"Backup History", sb2BackupHistEmpty:"Abhi koi backup record nahi hai.", sb2PwBackup:"🔐 Password wala backup", sb2PwAsk:"Backup ke liye password likhein (kam se kam 6 harf). Ye password bhool gaye to backup nahi khulega.", sb2PwAgain:"Password dobara likhein", sb2PwMismatch:"Password match nahi hua.", sb2PwRestore:"Ye backup password se band hai. Password likhein:", sb2PwWrong:"Password ghalat hai — backup nahi khula.", sb2Snapshot:"Auto Snapshot (phone ke andar)", sb2SnapshotNone:"Abhi koi auto snapshot nahi hai.", sb2SnapshotRestore:"Snapshot wapas layein", sb2RestoreConfirm:"Restore karne se pehle check karein:", sb2RestoreReplace:"Purana hata kar ye lagayein", sb2RestoreMerge:"Dono mila dein (purana mehfooz)", sb2RestoreCounts:"Customers {c} · Bills {b} · Items {i} · Entries {e}", sb2Cloud:"☁️ Cloud / Google", sb2CloudPending:"☁️ Cloud aur Google sign-in ON hai. Google se sign in karein, aap ka hisaab cloud mein mehfooz hoga — phone kho jaye tab bhi wapas milega. Data ki hifazat sab plans ke liye FREE hai. Backup file bhi saath rakhein.", sb2Google:"Google se sign in karein", sb2SignedIn:"✅ Sign in hai", sb2SignOut:"Sign out karein", sb2SignInOk:"✅ Google sign in ho gaya — hisaab cloud se sync ho raha hai", sb2CloudQueue:"Sync queue", sb2CloudConflicts:"Conflict log", sb2SyncNow:"Abhi sync karein", sb2SyncNotReady:"Pehle Google sign-in karein, phir sync hoga.", sb2FreeLine:"Free line (stock item nahi)", sb2DelBtn:"🗑️ Mera cloud account / data delete karein", sb2DelTitle:"Cloud account delete karein?", sb2DelWarn:"Ye aap ke Google account ke under cloud mein rakha saara hisaab hamesha ke liye delete kar dega. Ye wapas nahi aayega. Pehle backup download kar lein agar hisaab rakhna hai.", sb2DelBackup:"⬇️ Pehle backup download karein", sb2DelKeep:"Phone ka hisaab rakhein (sirf cloud delete ho)", sb2DelErase:"Phone ka hisaab bhi mita dein", sb2DelKeepNote:"Note: phone ka hisaab rakha to dobara isi Google se sign in karne par wo phir cloud mein sync ho jayega.", sb2DelContinue:"Aage barhein", sb2DelType:"Pakka karne ke liye neeche DELETE likhein:", sb2DelFinal:"Hamesha ke liye delete karein", sb2DelCancel:"Cancel — kuch delete na karein", sb2DelWorking:"Cloud data delete ho raha hai…", sb2DelOk:"✅ Cloud data delete ho gaya aur sign out ho gaya. Kuch cloud mein baqi nahi raha.", sb2DelFail:"❌ Cloud data delete NAHI hua. Internet check karke dobara koshish karein. Aap abhi sign in hain, kuch mitaya nahi gaya.", sb2DelPartial:"❌ Delete adhoora raha — kuch cloud data baqi ho sakta hai. Dobara koshish karein. Aap abhi sign in hain.", sb2DelNotSigned:"Pehle Google sign in karein, phir cloud data delete hoga." },
-    en:{ sb2Barcode:"Barcode", sb2Scan:"📷 Scan barcode", sb2ScanTitle:"Scan Barcode", sb2ScanManual:"Type the barcode", sb2ScanGo:"Find", sb2ScanPhoto:"📸 Scan from photo", sb2ScanNoCam:"Camera scanning is not available in this phone/browser — type the barcode manually. (iPhone Safari often cannot scan barcodes.)", sb2ScanNotFound:"No item has this barcode: ", sb2BarcodeDup:"This barcode is already on item: ", sb2BarcodeBad:"Invalid barcode (4–128 characters).", sb2ScanCreate:"➕ Create new item with this barcode", sb2QtyAsk:"How many? ", sb2EditBill:"✏️ Edit", sb2History:"🕘 History", sb2EditTitle:"Edit Bill", sb2EditUnlock:"This bill is PAID / final. Editing will change the accounts. Do you really want to unlock it for editing?", sb2EditSaved:"Bill updated ✓", sb2EditHistEmpty:"This bill has no edit history.", sb2EditedBy:"Edited by", sb2ReturnBlock:"A return exists on this bill — total/quantity cannot go below the returned amount.", sb2Unsaved:"This form has unsaved changes. Leave without saving?", sb2Discard:"Leave without saving", sb2Stay:"Stay here", sb2BackAgain:"Press Back again to exit", sb2BackupHist:"Backup History", sb2BackupHistEmpty:"No backup record yet.", sb2PwBackup:"🔐 Password-protected backup", sb2PwAsk:"Set a backup password (at least 6 characters). If you forget it, the backup cannot be opened.", sb2PwAgain:"Type the password again", sb2PwMismatch:"Passwords do not match.", sb2PwRestore:"This backup is locked with a password. Enter it:", sb2PwWrong:"Wrong password — backup could not be opened.", sb2Snapshot:"Auto Snapshot (on this phone)", sb2SnapshotNone:"No auto snapshot yet.", sb2SnapshotRestore:"Restore snapshot", sb2RestoreConfirm:"Check before restoring:", sb2RestoreReplace:"Replace current data", sb2RestoreMerge:"Merge both (keep current)", sb2RestoreCounts:"Customers {c} · Bills {b} · Items {i} · Entries {e}", sb2Cloud:"☁️ Cloud / Google", sb2CloudPending:"☁️ Cloud and Google sign-in are ON. Sign in with Google and your accounts stay safe in the cloud — even if the phone is lost. Data safety is FREE on every plan. Keep the backup file too.", sb2Google:"Sign in with Google", sb2SignedIn:"✅ Signed in", sb2SignOut:"Sign out", sb2SignInOk:"✅ Signed in with Google — syncing your accounts to the cloud", sb2CloudQueue:"Sync queue", sb2CloudConflicts:"Conflict log", sb2SyncNow:"Sync now", sb2SyncNotReady:"Sign in with Google first, then sync will run.", sb2FreeLine:"Free line (not a stock item)", sb2DelBtn:"🗑️ Delete my cloud account / data", sb2DelTitle:"Delete cloud account?", sb2DelWarn:"This permanently deletes all your records stored in the cloud under your Google account. It cannot be undone. Download a backup first if you want to keep your records.", sb2DelBackup:"⬇️ Download backup first", sb2DelKeep:"Keep records on this phone (delete cloud only)", sb2DelErase:"Erase records on this phone too", sb2DelKeepNote:"Note: if you keep phone records and sign in again with the same Google account, they will sync to the cloud again.", sb2DelContinue:"Continue", sb2DelType:"Type DELETE below to confirm:", sb2DelFinal:"Delete permanently", sb2DelCancel:"Cancel — delete nothing", sb2DelWorking:"Deleting cloud data…", sb2DelOk:"✅ Cloud data deleted and signed out. Nothing remains in the cloud.", sb2DelFail:"❌ Cloud data was NOT deleted. Check your internet and try again. You are still signed in; nothing was erased.", sb2DelPartial:"❌ Deletion was incomplete — some cloud data may remain. Please try again. You are still signed in.", sb2DelNotSigned:"Sign in with Google first, then you can delete cloud data." },
-    ur:{ sb2Barcode:"بارکوڈ", sb2Scan:"📷 بارکوڈ اسکین کریں", sb2ScanTitle:"بارکوڈ اسکین", sb2ScanManual:"بارکوڈ لکھ کر دیں", sb2ScanGo:"تلاش کریں", sb2ScanPhoto:"📸 تصویر سے اسکین", sb2ScanNoCam:"اس فون/براؤزر میں کیمرہ اسکین دستیاب نہیں — بارکوڈ ہاتھ سے لکھ دیں۔", sb2ScanNotFound:"یہ بارکوڈ کسی آئٹم پر نہیں ملا: ", sb2BarcodeDup:"یہ بارکوڈ پہلے سے اس آئٹم پر ہے: ", sb2BarcodeBad:"بارکوڈ درست نہیں (4–128 حرف)۔", sb2ScanCreate:"➕ اس بارکوڈ سے نیا آئٹم بنائیں", sb2QtyAsk:"کتنی مقدار؟ ", sb2EditBill:"✏️ ترمیم", sb2History:"🕘 تاریخ", sb2EditTitle:"بل میں ترمیم", sb2EditUnlock:"یہ بل ادا شدہ / حتمی ہے۔ ترمیم سے حساب بدل جائے گا۔ کیا واقعی کھولنا چاہتے ہیں؟", sb2EditSaved:"بل اپڈیٹ ہو گیا ✓", sb2EditHistEmpty:"اس بل کی کوئی ترمیمی تاریخ نہیں۔", sb2EditedBy:"ترمیم کی", sb2ReturnBlock:"اس بل پر واپسی ہو چکی ہے — کل/مقدار واپسی سے کم نہیں ہو سکتی۔", sb2Unsaved:"فارم میں تبدیلی محفوظ نہیں ہوئی۔ بغیر محفوظ کیے واپس جائیں؟", sb2Discard:"بغیر محفوظ جائیں", sb2Stay:"یہیں رہیں", sb2BackAgain:"بند کرنے کے لیے دوبارہ Back دبائیں", sb2BackupHist:"بیک اپ تاریخ", sb2BackupHistEmpty:"ابھی کوئی بیک اپ ریکارڈ نہیں۔", sb2PwBackup:"🔐 پاس ورڈ والا بیک اپ", sb2PwAsk:"بیک اپ کا پاس ورڈ لکھیں (کم از کم 6 حرف)۔ بھول گئے تو بیک اپ نہیں کھلے گا۔", sb2PwAgain:"پاس ورڈ دوبارہ لکھیں", sb2PwMismatch:"پاس ورڈ میل نہیں کھاتا۔", sb2PwRestore:"یہ بیک اپ پاس ورڈ سے بند ہے۔ پاس ورڈ لکھیں:", sb2PwWrong:"پاس ورڈ غلط ہے — بیک اپ نہیں کھلا۔", sb2Snapshot:"خودکار اسنیپ شاٹ (اسی فون میں)", sb2SnapshotNone:"ابھی کوئی اسنیپ شاٹ نہیں۔", sb2SnapshotRestore:"اسنیپ شاٹ واپس لائیں", sb2RestoreConfirm:"بحال کرنے سے پہلے دیکھ لیں:", sb2RestoreReplace:"موجودہ ہٹا کر یہ لگائیں", sb2RestoreMerge:"دونوں ملا دیں (موجودہ محفوظ)", sb2RestoreCounts:"کسٹمر {c} · بل {b} · آئٹم {i} · انٹری {e}", sb2Cloud:"☁️ کلاؤڈ / گوگل", sb2CloudPending:"☁️ کلاؤڈ اور گوگل سائن اِن آن ہے۔ گوگل سے سائن اِن کریں، آپ کا حساب کلاؤڈ میں محفوظ ہوگا — فون کھو جائے تب بھی واپس ملے گا۔ ڈیٹا کی حفاظت سب پلانز کے لیے مفت ہے۔ بیک اپ فائل بھی ساتھ رکھیں۔", sb2Google:"گوگل سے سائن اِن کریں", sb2SignedIn:"✅ سائن اِن ہے", sb2SignOut:"سائن آؤٹ کریں", sb2SignInOk:"✅ گوگل سائن اِن ہو گیا — حساب کلاؤڈ سے سنک ہو رہا ہے", sb2CloudQueue:"سنک قطار", sb2CloudConflicts:"تصادم لاگ", sb2SyncNow:"ابھی سنک کریں", sb2SyncNotReady:"پہلے گوگل سائن اِن کریں، پھر سنک ہوگا۔", sb2FreeLine:"آزاد لائن (اسٹاک آئٹم نہیں)", sb2DelBtn:"🗑️ میرا کلاؤڈ اکاؤنٹ / ڈیٹا حذف کریں", sb2DelTitle:"کلاؤڈ اکاؤنٹ حذف کریں؟", sb2DelWarn:"یہ آپ کے گوگل اکاؤنٹ کے تحت کلاؤڈ میں رکھا سارا حساب ہمیشہ کے لیے حذف کر دے گا۔ یہ واپس نہیں آئے گا۔ حساب رکھنا ہے تو پہلے بیک اپ ڈاؤن لوڈ کر لیں۔", sb2DelBackup:"⬇️ پہلے بیک اپ ڈاؤن لوڈ کریں", sb2DelKeep:"فون کا حساب رکھیں (صرف کلاؤڈ حذف ہو)", sb2DelErase:"فون کا حساب بھی مٹا دیں", sb2DelKeepNote:"نوٹ: فون کا حساب رکھا تو دوبارہ اسی گوگل سے سائن اِن کرنے پر وہ پھر کلاؤڈ میں سنک ہو جائے گا۔", sb2DelContinue:"آگے بڑھیں", sb2DelType:"پکا کرنے کے لیے نیچے DELETE لکھیں:", sb2DelFinal:"ہمیشہ کے لیے حذف کریں", sb2DelCancel:"منسوخ — کچھ حذف نہ کریں", sb2DelWorking:"کلاؤڈ ڈیٹا حذف ہو رہا ہے…", sb2DelOk:"✅ کلاؤڈ ڈیٹا حذف ہو گیا اور سائن آؤٹ ہو گیا۔ کلاؤڈ میں کچھ باقی نہیں رہا۔", sb2DelFail:"❌ کلاؤڈ ڈیٹا حذف نہیں ہوا۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔ آپ ابھی سائن اِن ہیں، کچھ نہیں مٹایا گیا۔", sb2DelPartial:"❌ حذف ادھورا رہا — کچھ کلاؤڈ ڈیٹا باقی ہو سکتا ہے۔ دوبارہ کوشش کریں۔ آپ ابھی سائن اِن ہیں۔", sb2DelNotSigned:"پہلے گوگل سائن اِن کریں، پھر کلاؤڈ ڈیٹا حذف ہوگا۔" },
-    ar:{ sb2Barcode:"الباركود", sb2Scan:"📷 مسح الباركود", sb2ScanTitle:"مسح الباركود", sb2ScanManual:"اكتب الباركود", sb2ScanGo:"بحث", sb2ScanPhoto:"📸 مسح من صورة", sb2ScanNoCam:"المسح بالكاميرا غير متاح في هذا الهاتف/المتصفح — اكتب الباركود يدويًا.", sb2ScanNotFound:"لا يوجد منتج بهذا الباركود: ", sb2BarcodeDup:"هذا الباركود موجود على المنتج: ", sb2BarcodeBad:"باركود غير صالح (4–128 حرفًا).", sb2ScanCreate:"➕ إنشاء منتج جديد بهذا الباركود", sb2QtyAsk:"ما الكمية؟ ", sb2EditBill:"✏️ تعديل", sb2History:"🕘 السجل", sb2EditTitle:"تعديل الفاتورة", sb2EditUnlock:"هذه الفاتورة مدفوعة / نهائية. التعديل سيغيّر الحسابات. هل تريد فتحها للتعديل حقًا؟", sb2EditSaved:"تم تحديث الفاتورة ✓", sb2EditHistEmpty:"لا يوجد سجل تعديل لهذه الفاتورة.", sb2EditedBy:"عدّلها", sb2ReturnBlock:"يوجد إرجاع على هذه الفاتورة — لا يمكن أن يقل الإجمالي/الكمية عن المُرجع.", sb2Unsaved:"هذا النموذج فيه تغييرات غير محفوظة. المغادرة دون حفظ؟", sb2Discard:"المغادرة دون حفظ", sb2Stay:"البقاء هنا", sb2BackAgain:"اضغط رجوع مرة أخرى للخروج", sb2BackupHist:"سجل النسخ الاحتياطي", sb2BackupHistEmpty:"لا يوجد سجل نسخ بعد.", sb2PwBackup:"🔐 نسخة محمية بكلمة مرور", sb2PwAsk:"ضع كلمة مرور للنسخة (6 أحرف على الأقل). إن نسيتها لن تُفتح النسخة.", sb2PwAgain:"اكتب كلمة المرور مرة أخرى", sb2PwMismatch:"كلمتا المرور غير متطابقتين.", sb2PwRestore:"هذه النسخة مقفلة بكلمة مرور. أدخلها:", sb2PwWrong:"كلمة مرور خاطئة — تعذّر فتح النسخة.", sb2Snapshot:"لقطة تلقائية (على هذا الهاتف)", sb2SnapshotNone:"لا توجد لقطة بعد.", sb2SnapshotRestore:"استعادة اللقطة", sb2RestoreConfirm:"تحقق قبل الاستعادة:", sb2RestoreReplace:"استبدال البيانات الحالية", sb2RestoreMerge:"دمج الاثنين (الحفاظ على الحالية)", sb2RestoreCounts:"عملاء {c} · فواتير {b} · منتجات {i} · قيود {e}", sb2Cloud:"☁️ السحابة / جوجل", sb2CloudPending:"☁️ السحابة وتسجيل الدخول بجوجل يعملان. سجّل الدخول بجوجل وستبقى حساباتك آمنة في السحابة — حتى لو ضاع الهاتف. حماية البيانات مجانية في كل الباقات. احتفظ بملف النسخة أيضًا.", sb2Google:"تسجيل الدخول بجوجل", sb2SignedIn:"✅ تم تسجيل الدخول", sb2SignOut:"تسجيل الخروج", sb2SignInOk:"✅ تم تسجيل الدخول بجوجل — تتم مزامنة حساباتك مع السحابة", sb2CloudQueue:"قائمة المزامنة", sb2CloudConflicts:"سجل التعارض", sb2SyncNow:"مزامنة الآن", sb2SyncNotReady:"سجّل الدخول بجوجل أولًا، ثم ستعمل المزامنة.", sb2FreeLine:"سطر حر (ليس منتج مخزون)", sb2DelBtn:"🗑️ حذف حسابي / بياناتي السحابية", sb2DelTitle:"حذف الحساب السحابي؟", sb2DelWarn:"سيحذف هذا نهائيًا كل سجلاتك المخزنة في السحابة تحت حساب جوجل الخاص بك. لا يمكن التراجع. نزّل نسخة احتياطية أولًا إن أردت الاحتفاظ بسجلاتك.", sb2DelBackup:"⬇️ تنزيل النسخة الاحتياطية أولًا", sb2DelKeep:"الاحتفاظ بالسجلات على هذا الهاتف (حذف السحابة فقط)", sb2DelErase:"مسح سجلات هذا الهاتف أيضًا", sb2DelKeepNote:"ملاحظة: إن احتفظت بسجلات الهاتف وسجلت الدخول بنفس حساب جوجل، ستتم مزامنتها إلى السحابة مجددًا.", sb2DelContinue:"متابعة", sb2DelType:"اكتب DELETE بالأسفل للتأكيد:", sb2DelFinal:"حذف نهائي", sb2DelCancel:"إلغاء — لا تحذف شيئًا", sb2DelWorking:"جارٍ حذف البيانات السحابية…", sb2DelOk:"✅ تم حذف البيانات السحابية وتسجيل الخروج. لم يتبقَّ شيء في السحابة.", sb2DelFail:"❌ لم تُحذف البيانات السحابية. تحقق من الإنترنت وحاول مجددًا. ما زلت مسجلًا للدخول ولم يُمسح شيء.", sb2DelPartial:"❌ كان الحذف غير مكتمل — قد تتبقى بعض البيانات السحابية. حاول مجددًا. ما زلت مسجلًا للدخول.", sb2DelNotSigned:"سجّل الدخول بجوجل أولًا، ثم يمكنك حذف البيانات السحابية." }
+    ru:{ sb2Barcode:"Barcode", sb2Scan:"📷 Barcode Scan karein", sb2ScanTitle:"Barcode Scan", sb2ScanManual:"Barcode likh kar dein", sb2ScanGo:"Dhoondein", sb2ScanPhoto:"📸 Photo se scan", sb2ScanNoCam:"Is phone/browser mein camera scan available nahi hai — barcode haath se likh dein. (iPhone Safari mein camera barcode aksar nahi chalta.)", sb2ScanNotFound:"Ye barcode kisi item par nahi mila: ", sb2BarcodeDup:"Ye barcode pehle se is item par hai: ", sb2BarcodeBad:"Barcode theek nahi hai (4–128 harf).", sb2ScanCreate:"➕ Is barcode se naya item banao", sb2QtyAsk:"Kitni quantity? ", sb2EditBill:"✏️ Edit", sb2History:"🕘 History", sb2EditTitle:"Bill Edit karein", sb2EditUnlock:"Ye bill PAID / final hai. Edit karne se hisaab badal jayega. Kya aap waqai edit kholna chahte hain?", sb2EditSaved:"Bill edit ho gaya ✓", sb2EditHistEmpty:"Is bill ki koi edit history nahi hai.", sb2EditedBy:"Edit kiya", sb2ReturnBlock:"Is bill par return ho chuka hai — total/quantity return se kam nahi ho sakti.", sb2Unsaved:"Form mein tabdeeli save nahi hui. Kya aap baghair save kiye wapas jana chahte hain?", sb2Discard:"Baghair save jayein", sb2Stay:"Yahin rahein", sb2BackAgain:"Band karne ke liye dobara Back dabayein", sb2BackupHist:"Backup History", sb2BackupHistEmpty:"Abhi koi backup record nahi hai.", sb2PwBackup:"🔐 Password wala backup", sb2PwAsk:"Backup ke liye password likhein (kam se kam 6 harf). Ye password bhool gaye to backup nahi khulega.", sb2PwAgain:"Password dobara likhein", sb2PwMismatch:"Password match nahi hua.", sb2PwRestore:"Ye backup password se band hai. Password likhein:", sb2PwWrong:"Password ghalat hai — backup nahi khula.", sb2Snapshot:"Auto Snapshot (phone ke andar)", sb2SnapshotNone:"Abhi koi auto snapshot nahi hai.", sb2SnapshotRestore:"Snapshot wapas layein", sb2RestoreConfirm:"Restore karne se pehle check karein:", sb2RestoreReplace:"Purana hata kar ye lagayein", sb2RestoreMerge:"Dono mila dein (purana mehfooz)", sb2RestoreCounts:"Customers {c} · Bills {b} · Items {i} · Entries {e}", sb2Cloud:"☁️ Cloud / Google", sb2CloudPending:"☁️ Cloud sync ON hai. Google se sign in karein — hisaab cloud mein sync hoga aur doosre phone par sign-in se mil sakega. Data ki hifazat sab plans ke liye FREE hai. Backup file bhi saath rakhein.", sb2Google:"Google se sign in karein", sb2SignedIn:"✅ Sign in hai", sb2SignOut:"Sign out karein", sb2SignInOk:"✅ Google sign in ho gaya — hisaab cloud se sync ho raha hai", sb2CloudQueue:"Sync queue", sb2CloudConflicts:"Conflict log", sb2SyncNow:"Abhi sync karein", sb2SyncNotReady:"Pehle Google sign-in karein, phir sync hoga.", sb2FreeLine:"Free line (stock item nahi)", sb2DelBtn:"🗑️ Mera cloud account / data delete karein", sb2DelTitle:"Cloud account delete karein?", sb2DelWarn:"Ye aap ke Google account ke under cloud mein rakha saara hisaab hamesha ke liye delete kar dega. Ye wapas nahi aayega. Pehle backup download kar lein agar hisaab rakhna hai.", sb2DelBackup:"⬇️ Pehle backup download karein", sb2DelKeep:"Phone ka hisaab rakhein (sirf cloud delete ho)", sb2DelErase:"Phone ka hisaab bhi mita dein", sb2DelKeepNote:"Note: phone ka hisaab rakha to dobara isi Google se sign in karne par wo phir cloud mein sync ho jayega.", sb2DelContinue:"Aage barhein", sb2DelType:"Pakka karne ke liye neeche DELETE likhein:", sb2DelFinal:"Hamesha ke liye delete karein", sb2DelCancel:"Cancel — kuch delete na karein", sb2DelWorking:"Cloud data delete ho raha hai…", sb2DelOk:"✅ Cloud data delete ho gaya aur sign out ho gaya. Kuch cloud mein baqi nahi raha.", sb2DelFail:"❌ Cloud data delete NAHI hua. Internet check karke dobara koshish karein. Aap abhi sign in hain, kuch mitaya nahi gaya.", sb2DelPartial:"❌ Delete adhoora raha — kuch cloud data baqi ho sakta hai. Dobara koshish karein. Aap abhi sign in hain.", sb2DelNotSigned:"Pehle Google sign in karein, phir cloud data delete hoga." },
+    en:{ sb2Barcode:"Barcode", sb2Scan:"📷 Scan barcode", sb2ScanTitle:"Scan Barcode", sb2ScanManual:"Type the barcode", sb2ScanGo:"Find", sb2ScanPhoto:"📸 Scan from photo", sb2ScanNoCam:"Camera scanning is not available in this phone/browser — type the barcode manually. (iPhone Safari often cannot scan barcodes.)", sb2ScanNotFound:"No item has this barcode: ", sb2BarcodeDup:"This barcode is already on item: ", sb2BarcodeBad:"Invalid barcode (4–128 characters).", sb2ScanCreate:"➕ Create new item with this barcode", sb2QtyAsk:"How many? ", sb2EditBill:"✏️ Edit", sb2History:"🕘 History", sb2EditTitle:"Edit Bill", sb2EditUnlock:"This bill is PAID / final. Editing will change the accounts. Do you really want to unlock it for editing?", sb2EditSaved:"Bill updated ✓", sb2EditHistEmpty:"This bill has no edit history.", sb2EditedBy:"Edited by", sb2ReturnBlock:"A return exists on this bill — total/quantity cannot go below the returned amount.", sb2Unsaved:"This form has unsaved changes. Leave without saving?", sb2Discard:"Leave without saving", sb2Stay:"Stay here", sb2BackAgain:"Press Back again to exit", sb2BackupHist:"Backup History", sb2BackupHistEmpty:"No backup record yet.", sb2PwBackup:"🔐 Password-protected backup", sb2PwAsk:"Set a backup password (at least 6 characters). If you forget it, the backup cannot be opened.", sb2PwAgain:"Type the password again", sb2PwMismatch:"Passwords do not match.", sb2PwRestore:"This backup is locked with a password. Enter it:", sb2PwWrong:"Wrong password — backup could not be opened.", sb2Snapshot:"Auto Snapshot (on this phone)", sb2SnapshotNone:"No auto snapshot yet.", sb2SnapshotRestore:"Restore snapshot", sb2RestoreConfirm:"Check before restoring:", sb2RestoreReplace:"Replace current data", sb2RestoreMerge:"Merge both (keep current)", sb2RestoreCounts:"Customers {c} · Bills {b} · Items {i} · Entries {e}", sb2Cloud:"☁️ Cloud / Google", sb2CloudPending:"☁️ Cloud sync is ON. Sign in with Google — your hisaab syncs to the cloud and can be fetched by signing in on another phone. Data safety is FREE on every plan. Keep a backup file too.", sb2Google:"Sign in with Google", sb2SignedIn:"✅ Signed in", sb2SignOut:"Sign out", sb2SignInOk:"✅ Signed in with Google — syncing your accounts to the cloud", sb2CloudQueue:"Sync queue", sb2CloudConflicts:"Conflict log", sb2SyncNow:"Sync now", sb2SyncNotReady:"Sign in with Google first, then sync will run.", sb2FreeLine:"Free line (not a stock item)", sb2DelBtn:"🗑️ Delete my cloud account / data", sb2DelTitle:"Delete cloud account?", sb2DelWarn:"This permanently deletes all your records stored in the cloud under your Google account. It cannot be undone. Download a backup first if you want to keep your records.", sb2DelBackup:"⬇️ Download backup first", sb2DelKeep:"Keep records on this phone (delete cloud only)", sb2DelErase:"Erase records on this phone too", sb2DelKeepNote:"Note: if you keep phone records and sign in again with the same Google account, they will sync to the cloud again.", sb2DelContinue:"Continue", sb2DelType:"Type DELETE below to confirm:", sb2DelFinal:"Delete permanently", sb2DelCancel:"Cancel — delete nothing", sb2DelWorking:"Deleting cloud data…", sb2DelOk:"✅ Cloud data deleted and signed out. Nothing remains in the cloud.", sb2DelFail:"❌ Cloud data was NOT deleted. Check your internet and try again. You are still signed in; nothing was erased.", sb2DelPartial:"❌ Deletion was incomplete — some cloud data may remain. Please try again. You are still signed in.", sb2DelNotSigned:"Sign in with Google first, then you can delete cloud data." },
+    ur:{ sb2Barcode:"بارکوڈ", sb2Scan:"📷 بارکوڈ اسکین کریں", sb2ScanTitle:"بارکوڈ اسکین", sb2ScanManual:"بارکوڈ لکھ کر دیں", sb2ScanGo:"تلاش کریں", sb2ScanPhoto:"📸 تصویر سے اسکین", sb2ScanNoCam:"اس فون/براؤزر میں کیمرہ اسکین دستیاب نہیں — بارکوڈ ہاتھ سے لکھ دیں۔", sb2ScanNotFound:"یہ بارکوڈ کسی آئٹم پر نہیں ملا: ", sb2BarcodeDup:"یہ بارکوڈ پہلے سے اس آئٹم پر ہے: ", sb2BarcodeBad:"بارکوڈ درست نہیں (4–128 حرف)۔", sb2ScanCreate:"➕ اس بارکوڈ سے نیا آئٹم بنائیں", sb2QtyAsk:"کتنی مقدار؟ ", sb2EditBill:"✏️ ترمیم", sb2History:"🕘 تاریخ", sb2EditTitle:"بل میں ترمیم", sb2EditUnlock:"یہ بل ادا شدہ / حتمی ہے۔ ترمیم سے حساب بدل جائے گا۔ کیا واقعی کھولنا چاہتے ہیں؟", sb2EditSaved:"بل اپڈیٹ ہو گیا ✓", sb2EditHistEmpty:"اس بل کی کوئی ترمیمی تاریخ نہیں۔", sb2EditedBy:"ترمیم کی", sb2ReturnBlock:"اس بل پر واپسی ہو چکی ہے — کل/مقدار واپسی سے کم نہیں ہو سکتی۔", sb2Unsaved:"فارم میں تبدیلی محفوظ نہیں ہوئی۔ بغیر محفوظ کیے واپس جائیں؟", sb2Discard:"بغیر محفوظ جائیں", sb2Stay:"یہیں رہیں", sb2BackAgain:"بند کرنے کے لیے دوبارہ Back دبائیں", sb2BackupHist:"بیک اپ تاریخ", sb2BackupHistEmpty:"ابھی کوئی بیک اپ ریکارڈ نہیں۔", sb2PwBackup:"🔐 پاس ورڈ والا بیک اپ", sb2PwAsk:"بیک اپ کا پاس ورڈ لکھیں (کم از کم 6 حرف)۔ بھول گئے تو بیک اپ نہیں کھلے گا۔", sb2PwAgain:"پاس ورڈ دوبارہ لکھیں", sb2PwMismatch:"پاس ورڈ میل نہیں کھاتا۔", sb2PwRestore:"یہ بیک اپ پاس ورڈ سے بند ہے۔ پاس ورڈ لکھیں:", sb2PwWrong:"پاس ورڈ غلط ہے — بیک اپ نہیں کھلا۔", sb2Snapshot:"خودکار اسنیپ شاٹ (اسی فون میں)", sb2SnapshotNone:"ابھی کوئی اسنیپ شاٹ نہیں۔", sb2SnapshotRestore:"اسنیپ شاٹ واپس لائیں", sb2RestoreConfirm:"بحال کرنے سے پہلے دیکھ لیں:", sb2RestoreReplace:"موجودہ ہٹا کر یہ لگائیں", sb2RestoreMerge:"دونوں ملا دیں (موجودہ محفوظ)", sb2RestoreCounts:"کسٹمر {c} · بل {b} · آئٹم {i} · انٹری {e}", sb2Cloud:"☁️ کلاؤڈ / گوگل", sb2CloudPending:"☁️ کلاؤڈ اور گوگل سائن اِن آن ہے۔ گوگل سے سائن اِن کریں، آپ کا حساب کلاؤڈ میں محفوظ ہوگا — دوسرے فون پر سائن اِن سے مل سکے گا۔ ڈیٹا کی حفاظت سب پلانز کے لیے مفت ہے۔ بیک اپ فائل بھی ساتھ رکھیں۔", sb2Google:"گوگل سے سائن اِن کریں", sb2SignedIn:"✅ سائن اِن ہے", sb2SignOut:"سائن آؤٹ کریں", sb2SignInOk:"✅ گوگل سائن اِن ہو گیا — حساب کلاؤڈ سے سنک ہو رہا ہے", sb2CloudQueue:"سنک قطار", sb2CloudConflicts:"تصادم لاگ", sb2SyncNow:"ابھی سنک کریں", sb2SyncNotReady:"پہلے گوگل سائن اِن کریں، پھر سنک ہوگا۔", sb2FreeLine:"آزاد لائن (اسٹاک آئٹم نہیں)", sb2DelBtn:"🗑️ میرا کلاؤڈ اکاؤنٹ / ڈیٹا حذف کریں", sb2DelTitle:"کلاؤڈ اکاؤنٹ حذف کریں؟", sb2DelWarn:"یہ آپ کے گوگل اکاؤنٹ کے تحت کلاؤڈ میں رکھا سارا حساب ہمیشہ کے لیے حذف کر دے گا۔ یہ واپس نہیں آئے گا۔ حساب رکھنا ہے تو پہلے بیک اپ ڈاؤن لوڈ کر لیں۔", sb2DelBackup:"⬇️ پہلے بیک اپ ڈاؤن لوڈ کریں", sb2DelKeep:"فون کا حساب رکھیں (صرف کلاؤڈ حذف ہو)", sb2DelErase:"فون کا حساب بھی مٹا دیں", sb2DelKeepNote:"نوٹ: فون کا حساب رکھا تو دوبارہ اسی گوگل سے سائن اِن کرنے پر وہ پھر کلاؤڈ میں سنک ہو جائے گا۔", sb2DelContinue:"آگے بڑھیں", sb2DelType:"پکا کرنے کے لیے نیچے DELETE لکھیں:", sb2DelFinal:"ہمیشہ کے لیے حذف کریں", sb2DelCancel:"منسوخ — کچھ حذف نہ کریں", sb2DelWorking:"کلاؤڈ ڈیٹا حذف ہو رہا ہے…", sb2DelOk:"✅ کلاؤڈ ڈیٹا حذف ہو گیا اور سائن آؤٹ ہو گیا۔ کلاؤڈ میں کچھ باقی نہیں رہا۔", sb2DelFail:"❌ کلاؤڈ ڈیٹا حذف نہیں ہوا۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔ آپ ابھی سائن اِن ہیں، کچھ نہیں مٹایا گیا۔", sb2DelPartial:"❌ حذف ادھورا رہا — کچھ کلاؤڈ ڈیٹا باقی ہو سکتا ہے۔ دوبارہ کوشش کریں۔ آپ ابھی سائن اِن ہیں۔", sb2DelNotSigned:"پہلے گوگل سائن اِن کریں، پھر کلاؤڈ ڈیٹا حذف ہوگا۔" },
+    ar:{ sb2Barcode:"الباركود", sb2Scan:"📷 مسح الباركود", sb2ScanTitle:"مسح الباركود", sb2ScanManual:"اكتب الباركود", sb2ScanGo:"بحث", sb2ScanPhoto:"📸 مسح من صورة", sb2ScanNoCam:"المسح بالكاميرا غير متاح في هذا الهاتف/المتصفح — اكتب الباركود يدويًا.", sb2ScanNotFound:"لا يوجد منتج بهذا الباركود: ", sb2BarcodeDup:"هذا الباركود موجود على المنتج: ", sb2BarcodeBad:"باركود غير صالح (4–128 حرفًا).", sb2ScanCreate:"➕ إنشاء منتج جديد بهذا الباركود", sb2QtyAsk:"ما الكمية؟ ", sb2EditBill:"✏️ تعديل", sb2History:"🕘 السجل", sb2EditTitle:"تعديل الفاتورة", sb2EditUnlock:"هذه الفاتورة مدفوعة / نهائية. التعديل سيغيّر الحسابات. هل تريد فتحها للتعديل حقًا؟", sb2EditSaved:"تم تحديث الفاتورة ✓", sb2EditHistEmpty:"لا يوجد سجل تعديل لهذه الفاتورة.", sb2EditedBy:"عدّلها", sb2ReturnBlock:"يوجد إرجاع على هذه الفاتورة — لا يمكن أن يقل الإجمالي/الكمية عن المُرجع.", sb2Unsaved:"هذا النموذج فيه تغييرات غير محفوظة. المغادرة دون حفظ؟", sb2Discard:"المغادرة دون حفظ", sb2Stay:"البقاء هنا", sb2BackAgain:"اضغط رجوع مرة أخرى للخروج", sb2BackupHist:"سجل النسخ الاحتياطي", sb2BackupHistEmpty:"لا يوجد سجل نسخ بعد.", sb2PwBackup:"🔐 نسخة محمية بكلمة مرور", sb2PwAsk:"ضع كلمة مرور للنسخة (6 أحرف على الأقل). إن نسيتها لن تُفتح النسخة.", sb2PwAgain:"اكتب كلمة المرور مرة أخرى", sb2PwMismatch:"كلمتا المرور غير متطابقتين.", sb2PwRestore:"هذه النسخة مقفلة بكلمة مرور. أدخلها:", sb2PwWrong:"كلمة مرور خاطئة — تعذّر فتح النسخة.", sb2Snapshot:"لقطة تلقائية (على هذا الهاتف)", sb2SnapshotNone:"لا توجد لقطة بعد.", sb2SnapshotRestore:"استعادة اللقطة", sb2RestoreConfirm:"تحقق قبل الاستعادة:", sb2RestoreReplace:"استبدال البيانات الحالية", sb2RestoreMerge:"دمج الاثنين (الحفاظ على الحالية)", sb2RestoreCounts:"عملاء {c} · فواتير {b} · منتجات {i} · قيود {e}", sb2Cloud:"☁️ السحابة / جوجل", sb2CloudPending:"☁️ السحابة وتسجيل الدخول بجوجل يعملان. سجّل الدخول بجوجل وستبقى حساباتك آمنة في السحابة — ويمكن جلبه بتسجيل الدخول على هاتف آخر. حماية البيانات مجانية في كل الباقات. احتفظ بملف النسخة أيضًا.", sb2Google:"تسجيل الدخول بجوجل", sb2SignedIn:"✅ تم تسجيل الدخول", sb2SignOut:"تسجيل الخروج", sb2SignInOk:"✅ تم تسجيل الدخول بجوجل — تتم مزامنة حساباتك مع السحابة", sb2CloudQueue:"قائمة المزامنة", sb2CloudConflicts:"سجل التعارض", sb2SyncNow:"مزامنة الآن", sb2SyncNotReady:"سجّل الدخول بجوجل أولًا، ثم ستعمل المزامنة.", sb2FreeLine:"سطر حر (ليس منتج مخزون)", sb2DelBtn:"🗑️ حذف حسابي / بياناتي السحابية", sb2DelTitle:"حذف الحساب السحابي؟", sb2DelWarn:"سيحذف هذا نهائيًا كل سجلاتك المخزنة في السحابة تحت حساب جوجل الخاص بك. لا يمكن التراجع. نزّل نسخة احتياطية أولًا إن أردت الاحتفاظ بسجلاتك.", sb2DelBackup:"⬇️ تنزيل النسخة الاحتياطية أولًا", sb2DelKeep:"الاحتفاظ بالسجلات على هذا الهاتف (حذف السحابة فقط)", sb2DelErase:"مسح سجلات هذا الهاتف أيضًا", sb2DelKeepNote:"ملاحظة: إن احتفظت بسجلات الهاتف وسجلت الدخول بنفس حساب جوجل، ستتم مزامنتها إلى السحابة مجددًا.", sb2DelContinue:"متابعة", sb2DelType:"اكتب DELETE بالأسفل للتأكيد:", sb2DelFinal:"حذف نهائي", sb2DelCancel:"إلغاء — لا تحذف شيئًا", sb2DelWorking:"جارٍ حذف البيانات السحابية…", sb2DelOk:"✅ تم حذف البيانات السحابية وتسجيل الخروج. لم يتبقَّ شيء في السحابة.", sb2DelFail:"❌ لم تُحذف البيانات السحابية. تحقق من الإنترنت وحاول مجددًا. ما زلت مسجلًا للدخول ولم يُمسح شيء.", sb2DelPartial:"❌ كان الحذف غير مكتمل — قد تتبقى بعض البيانات السحابية. حاول مجددًا. ما زلت مسجلًا للدخول.", sb2DelNotSigned:"سجّل الدخول بجوجل أولًا، ثم يمكنك حذف البيانات السحابية." }
   };
   ["ru","en","ur","ar"].forEach(function(l){ if(L[l]) Object.assign(L[l], K[l]); });
 })();
@@ -9878,7 +10221,7 @@ function sb2Ensure(){
 }
 sb2Ensure();
 var _sb2Save = save;
-save = function(){ sb2Ensure(); _sb2Save(); sb2SheetClean = true; };
+save = function(){ sb2Ensure(); if(!window._sb2ApplyingRemote && typeof sb2DiffQueue==="function") sb2DiffQueue(); _sb2Save(); sb2SheetClean = true; };
 
 /* ---------- generic overlay (never replaces an open form sheet) ---------- */
 function sb2Overlay(html){
@@ -10274,7 +10617,7 @@ function sb2EditBill(b){
     b.updatedAt = Date.now();
     c.lines.forEach(function(l){
       if(!l.itemId || !DB.items.some(function(x){ return x.id===l.itemId; })) return;
-      DB.movements.push({ id:uid("m"), ts:Date.now(), itemId:l.itemId, date:b.date, delta:-l.qty, note:"🧾 Sale — Bill #"+b.no+" (edited)", who:b.customerName||t("walkin"), ref:"Bill #"+b.no });
+      DB.movements.push({ id:uid("m"), ts:Date.now(), itemId:l.itemId, date:b.date, delta:-l.qty, note:"🧾 Sale — Bill #"+b.no+" (edited)", who:b.customerName||t("walkin"), ref:"Bill #"+b.no, refId:b.id });
     });
     if(!Array.isArray(b.editHistory)) b.editHistory = [];
     var summary = money(old.total, old.currency) + " → " + money(b.total, b.currency) +
@@ -10571,10 +10914,71 @@ renderBackupStatus = function(){
 };
 
 /* ================= CLOUD LAYER (ready to connect, honest until configured) ================= */
+/* ===== H1: central cloud sync — har mutation queue hoti hai =====
+   Shadow hash per record; deduped queue, NO silent truncation; delete =
+   tombstone; settings+seq sync (entitlement/device keys excluded);
+   PIN-lock blank DB kabhi mass-delete queue nahi karta. */
+var SB2_COLLS = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","bin"];
+var SB2_SET_SKIP = { plan:1, planExpiry:1, usedCodes:1, trialStart:1, cloud:1, lang:1,
+  lastBackupAt:1, hideBal:1, gemini:1, voiceName:1, voiceRate:1, voiceLang:1, voiceContinuous:1,
+  _settingsUpdatedAt:1 };
+function sb2RecId(coll, r){ return coll==="bin" ? (r && r.binId) : (r && r.id); }
+function sb2Hash(str){ var h = 5381; for(var i=0;i<str.length;i++) h = ((h<<5)+h+str.charCodeAt(i))|0; return h + ":" + str.length; }
+function sb2ShadowLoad(){ try{ return JSON.parse(localStorage.getItem("smartbook_sync_shadow_v1")||"{}"); }catch(e){ return {}; } }
+function sb2ShadowSave(sh){ try{ localStorage.setItem("smartbook_sync_shadow_v1", JSON.stringify(sh)); }catch(e){} }
+function sb2SettingsPayload(){
+  var out = {}; Object.keys(DB.settings||{}).forEach(function(k){ if(!SB2_SET_SKIP[k]) out[k] = DB.settings[k]; });
+  return { _settings: out, _seq: DB.seq || {}, _updatedAt: DB.settings._settingsUpdatedAt || 0 };
+}
 function sb2Queue(coll, id, op){
+  if(isLocked || (typeof ENC_PENDING!=="undefined" && ENC_PENDING && !unlockedKey)) return;
   sb2Ensure();
-  DB.syncQueue.push({ coll:coll, id:id, op:op||"upsert", ts:Date.now() });
-  if(DB.syncQueue.length > 500) DB.syncQueue = DB.syncQueue.slice(-500);
+  var key = coll + "|" + id;
+  DB.syncQueue = DB.syncQueue.filter(function(q){ return (q.coll+"|"+q.id) !== key; });
+  DB.syncQueue.push({ coll:coll, id:id, op:op||"upsert", ts:Date.now() }); /* truncation nahi: dedupe bound hai */
+}
+function sb2DiffQueue(){
+  if(isLocked || (typeof ENC_PENDING!=="undefined" && ENC_PENDING && !unlockedKey) || !DB.settings) return;
+  sb2Ensure();
+  var sh = sb2ShadowLoad(), dirty = false, now = Date.now();
+  SB2_COLLS.forEach(function(coll){
+    var seen = {}, prev = sh[coll] || {};
+    (DB[coll]||[]).forEach(function(r){
+      var id = sb2RecId(coll, r); if(!id) return;
+      seen[id] = 1;
+      var h = sb2Hash(JSON.stringify(r));
+      if(prev[id] !== h){
+        if(prev[id] === undefined){ if(!r.updatedAt) r.updatedAt = tsNum(r.ts) || now; }
+        else r.updatedAt = now;
+        h = sb2Hash(JSON.stringify(r));
+        sb2Queue(coll, id, "upsert"); dirty = true;
+      }
+      prev[id] = h;
+    });
+    Object.keys(prev).forEach(function(id){
+      if(!seen[id]){ sb2Queue(coll, id, "delete"); delete prev[id]; dirty = true; }
+    });
+    sh[coll] = prev;
+  });
+  var sp = sb2SettingsPayload(), shSet = sb2Hash(JSON.stringify(sp._settings) + JSON.stringify(sp._seq));
+  if(sh.settings !== shSet){
+    if(sh.settings !== undefined) DB.settings._settingsUpdatedAt = now;
+    sb2Queue("settings", "settings", "upsert"); sh.settings = shSet; dirty = true;
+  }
+  if(dirty) sb2ShadowSave(sh);
+}
+function sb2ShadowRebuild(){
+  var sh = {};
+  SB2_COLLS.forEach(function(coll){ sh[coll] = {};
+    (DB[coll]||[]).forEach(function(r){ var id = sb2RecId(coll, r); if(id) sh[coll][id] = sb2Hash(JSON.stringify(r)); }); });
+  var sp = sb2SettingsPayload();
+  sh.settings = sb2Hash(JSON.stringify(sp._settings) + JSON.stringify(sp._seq));
+  sb2ShadowSave(sh);
+}
+function sb2LogConflict(row, kept){
+  sb2Ensure();
+  DB.conflictLog.unshift({ ts:Date.now(), id:row.record_id, coll:row.collection, kept:kept });
+  DB.conflictLog = DB.conflictLog.slice(0, 50);
 }
 function sb2ResolveConflict(local, remote){
   /* Last-write-wins per record; every real conflict is logged, never silent. */
@@ -10633,12 +11037,16 @@ function sb2FetchEmail(){
 }
 function sb2GoogleSignOut(){
   var tok = sb2CloudToken();
-  sb2SaveSession(null);
+  var done = function(){ sb2SaveSession(null); sb2RenderCloud(); };
   if(tok && sb2CloudConfigured()){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, 3000) : null;
     fetch(SB2_CLOUD.supabaseUrl + "/auth/v1/logout", { method:"POST",
-      headers:{ "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + tok } }).catch(function(){});
-  }
-  sb2RenderCloud();
+      headers:{ "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + tok },
+      signal: ctrl ? ctrl.signal : undefined })
+      .then(function(){ if(to) clearTimeout(to); done(); })
+      .catch(function(){ if(to) clearTimeout(to); done(); });
+  } else done();
 }
 /* ---------- Delete my cloud account/data (Apple review requirement) ----------
    Deletes ONLY this signed-in user's rows in sb_records + sb_backups
@@ -10707,6 +11115,11 @@ function sb2DeleteCloudData(eraseLocal){
         localStorage.removeItem(KEY + "_mirror");
         localStorage.removeItem(KEY + "_corrupt_backup");
         localStorage.removeItem("smartbook_snapshot_v1");
+        localStorage.removeItem("smartbook_sync_shadow_v1");
+        localStorage.removeItem("smartbook_trial_v1");
+        if(typeof SEC_KEY!=="undefined") localStorage.removeItem(SEC_KEY);
+        if(typeof LOCK_KEY!=="undefined") localStorage.removeItem(LOCK_KEY);
+        if(typeof ACT_LOCK_KEY!=="undefined") localStorage.removeItem(ACT_LOCK_KEY);
       }catch(e){}
     }
     save();
@@ -10777,38 +11190,109 @@ function sb2SyncNow(){
   return sb2EnsureFreshToken().then(function(freshTok){ return sb2SyncWithToken(freshTok); });
 }
 function sb2SyncWithToken(freshTok){
-  var headers = { "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + freshTok, "Content-Type":"application/json", "Prefer":"resolution=merge-duplicates" };
-  var rows = [];
-  sb2Ensure();
-  DB.syncQueue.forEach(function(q){
-    var rec = (DB[q.coll]||[]).filter(function(x){ return x.id===q.id; })[0];
-    rows.push({ collection:q.coll, record_id:q.id, op:q.op, data:rec||null, updated_at:new Date(q.ts).toISOString() });
-  });
-  var push = rows.length
-    ? fetch(SB2_CLOUD.supabaseUrl + "/rest/v1/sb_records", { method:"POST", headers:headers, body:JSON.stringify(rows) })
-    : Promise.resolve({ ok:true });
-  return push.then(function(r){
-    if(!r.ok) throw new Error("push " + r.status);
-    return fetch(SB2_CLOUD.supabaseUrl + "/rest/v1/sb_records?select=collection,record_id,op,data,updated_at", { headers:headers });
-  }).then(function(r){
-    if(!r.ok) throw new Error("pull " + r.status);
-    return r.json();
-  }).then(function(remote){
-    (remote||[]).forEach(function(row){
-      if(!Array.isArray(DB[row.collection]) || !row.data) return;
-      var idx = -1;
-      DB[row.collection].forEach(function(x,i){ if(x.id===row.record_id) idx = i; });
-      if(idx < 0){ if(row.op!=="delete") DB[row.collection].push(row.data); return; }
-      var res = sb2ResolveConflict(DB[row.collection][idx], row.data);
-      DB[row.collection][idx] = res.winner;
+  var base = SB2_CLOUD.supabaseUrl.replace(/\/$/, "");
+  var headers = { "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + freshTok,
+                  "Content-Type":"application/json", "Prefer":"resolution=merge-duplicates" };
+  sb2Ensure(); sb2DiffQueue();
+  var pushedKeys = {}, conflicts = 0, pushed = 0, pulled = 0, settingsPending = false;
+  return fetch(base + "/auth/v1/user", { headers:headers }).then(function(r){
+    if(!r.ok) throw new Error("user " + r.status); return r.json();
+  }).then(function(u){
+    if(!u || !u.id) throw new Error("no-user-id");
+    DB.settings.cloud = DB.settings.cloud || {};
+    if(DB.settings.cloud.ownerId && DB.settings.cloud.ownerId !== u.id){
+      DB.syncQueue = []; try{ localStorage.removeItem("smartbook_sync_shadow_v1"); }catch(e){}
+      sb2DiffQueue(); /* naya account: is phone ka hisaab wahan upload */
+    }
+    DB.settings.cloud.ownerId = u.id; DB.settings.cloud.email = u.email || DB.settings.cloud.email || "";
+    var queue = DB.syncQueue.slice();
+    var rows = queue.map(function(q){
+      if(q.coll === "settings")
+        return { collection:"settings", record_id:"settings", op:"upsert", _q:q,
+                 data: sb2SettingsPayload(), updated_at:new Date(q.ts).toISOString() };
+      var rec = (DB[q.coll]||[]).filter(function(x){ return sb2RecId(q.coll,x)===q.id; })[0];
+      return { collection:q.coll, record_id:q.id, op:(q.op==="delete"||!rec)?"delete":"upsert", _q:q,
+               data:rec||null, updated_at:new Date(q.ts).toISOString() };
     });
-    DB.syncQueue = [];
-    DB.settings.cloud.lastSyncAt = Date.now();
-    DB.settings.cloud.linked = true;
-    save(); render();
-    return { ok:true };
+    var chain = Promise.resolve();
+    for(var i=0;i<rows.length;i+=200){ (function(batch){
+      chain = chain.then(function(){
+        var isSettings = batch.length===1 && batch[0].collection==="settings";
+        var body = batch.map(function(r){ var o = {}; Object.keys(r).forEach(function(k){ if(k!=="_q") o[k]=r[k]; }); return o; });
+        return fetch(base + "/rest/v1/sb_records", { method:"POST", headers:headers, body:JSON.stringify(body) })
+          .then(function(r){
+            if(!r.ok){
+              /* settings collection migration (SQL) na chala ho to baqi sync
+                 na ruke: settings queue mein rehta hai, jhooti success nahi. */
+              if(isSettings){ settingsPending = true; return; }
+              throw new Error("push " + r.status);
+            }
+            batch.forEach(function(r2){ pushedKeys[r2._q.coll+"|"+r2._q.id+"|"+r2._q.ts] = 1; });
+            pushed += batch.length;
+          });
+      });
+    })(rows.slice(i, i+200)); }
+    return chain;
+  }).then(function(){
+    var remote = [], offset = 0;
+    function page(){
+      return fetch(base + "/rest/v1/sb_records?select=collection,record_id,op,data,updated_at" +
+                   "&order=collection.asc,record_id.asc&limit=500&offset=" + offset, { headers:headers })
+        .then(function(r){ if(!r.ok) throw new Error("pull " + r.status); return r.json(); })
+        .then(function(rows){ remote = remote.concat(rows||[]);
+          if(rows && rows.length === 500){ offset += 500; return page(); } return remote; });
+    }
+    return page();
+  }).then(function(remote){
+    window._sb2ApplyingRemote = true;
+    try{
+      var queuedIds = {};
+      DB.syncQueue.forEach(function(q){ if(!pushedKeys[q.coll+"|"+q.id+"|"+q.ts]) queuedIds[q.coll+"|"+q.id] = 1; });
+      (remote||[]).forEach(function(row){
+        pulled++;
+        if(row.collection === "settings"){
+          var d = row.data; if(!d || !d._settings) return;
+          var rt = tsNum(d._updatedAt), lt = tsNum(DB.settings._settingsUpdatedAt);
+          if(rt > lt){
+            Object.keys(d._settings).forEach(function(k){ if(!SB2_SET_SKIP[k]) DB.settings[k] = d._settings[k]; });
+            DB.settings._settingsUpdatedAt = rt;
+            if(d._seq) Object.keys(d._seq).forEach(function(k){
+              DB.seq[k] = Math.max(num(DB.seq[k]), num(d._seq[k])); });
+            sanitizeBillSettings(DB.settings);
+          } else if(lt > rt) sb2Queue("settings","settings","upsert");
+          return;
+        }
+        if(SB2_COLLS.indexOf(row.collection) < 0) return;
+        var arr = DB[row.collection], idx = -1;
+        arr.forEach(function(x,i){ if(sb2RecId(row.collection,x)===row.record_id) idx = i; });
+        var local = idx >= 0 ? arr[idx] : null;
+        var lt2 = local ? tsNum(local.updatedAt || local.ts) : 0;
+        var rt2 = row.data ? tsNum(row.data.updatedAt || row.data.ts)
+                           : (Date.parse(row.updated_at) || 0);
+        if(row.op === "delete" || !row.data){ /* tombstone: delete wapas zinda nahi hota */
+          if(local && rt2 >= lt2) arr.splice(idx, 1);
+          else if(local){ conflicts++; sb2Queue(row.collection, row.record_id, "upsert"); }
+          return;
+        }
+        var clean = sb2CleanRecord(row.collection, row.data); /* H2 validation */
+        if(!clean) return; /* crafted row drop */
+        if(!local){ arr.push(clean); return; }
+        if(JSON.stringify(local) === JSON.stringify(clean)) return;
+        if(rt2 > lt2){
+          if(queuedIds[row.collection+"|"+row.record_id]){ conflicts++; sb2LogConflict(row, "remote"); }
+          arr[idx] = clean;
+        } else if(lt2 > rt2){ sb2Queue(row.collection, row.record_id, "upsert"); }
+        else { conflicts++; sb2LogConflict(row, "local"); sb2Queue(row.collection, row.record_id, "upsert"); }
+      });
+      DB.syncQueue = DB.syncQueue.filter(function(q){ return !pushedKeys[q.coll+"|"+q.id+"|"+q.ts]; });
+      DB.settings.cloud.lastSyncAt = Date.now(); DB.settings.cloud.linked = true;
+      sb2ShadowRebuild();
+      save(); render();
+    } finally { window._sb2ApplyingRemote = false; }
+    return { ok:true, pushed:pushed, pulled:pulled, conflicts:conflicts, settingsPending:settingsPending };
   }).catch(function(e){
-    toast(t("errRetry"), true);
+    window._sb2ApplyingRemote = false;
+    toast(t("errRetry"), true); /* queue retained: kuch chupke se drop nahi */
     return { ok:false, reason:String(e && e.message || e) };
   });
 }
@@ -11040,7 +11524,7 @@ function gemSystemInstruction(){
     "Do NOT speak first and do NOT greet on your own — wait silently until the user speaks, then reply only to what the user actually said. If the user says Assalamualaikum, reply Wa alaikum assalam briefly and ask how you can help. Keep answers short and clear, medium speed, warm and confident, never robotic. " +
     "You help with bills/invoices, udhaar (credit), payments received, supplier payments, stock/inventory, purchases, expenses, customer balances and reports. " +
     "CRITICAL RULES: (1) Never invent customer names, prices, quantities, balances or results — every number must come from a tool result. " +
-    "(2) Before ANY financial change (bill, payment, credit, expense, purchase, stock), first call the tool WITHOUT confirmed to get the read-back, speak the read-back to the user, and only after the user clearly says yes/haan/ji/\u062C\u06CC call again with confirmed=true, the EXACT confirmation_id from the tool result copied character-for-character, and the SAME name/amount args unchanged. Never invent or shorten the confirmation_id. If a tool returns an error, retry once with the same pending confirmation instead of telling the user the entry failed. " +
+    "(2) Before ANY financial change (bill, payment, credit, expense, purchase, stock), first call the tool WITHOUT confirmed to get the read-back, speak the read-back to the user, and only after the user clearly says yes/haan/ji/\u062C\u06CC call again with confirmed=true, the EXACT confirmation_id from the tool result copied character-for-character, and the SAME name/amount args unchanged. Never invent or shorten the confirmation_id. If a tool returns needs_confirmation again (expired, changed args, or wrong confirmation_id), speak the NEW read-back and wait for a fresh yes — never reuse an old confirmation_id, and never call with confirmed=true before the user has said yes to the read-back you just spoke. " +
     "(3) Never claim success unless the tool result says saved/verified. If a tool returns needs_confirmation, duplicate_blocked, pending_sync or an error, say exactly that. " +
     "(4) If a detail is missing, ask ONE short question. Remember earlier answers in this conversation. " +
     "(5) Amounts are in " + shopCur() + " unless the user says another currency (AED/PKR). " +
@@ -11050,7 +11534,7 @@ function gemToolSchemas(){
   function S(props, req){ return { type:"OBJECT", properties:props, required:req||[] }; }
   var name = { type:"STRING", description:"Customer/supplier/item name as spoken" };
   var amount = { type:"NUMBER", description:"Amount, greater than 0" };
-  var conf = { confirmed:{ type:"BOOLEAN", description:"true only after user said yes to read-back" },
+  var conf = { confirmed:{ type:"BOOLEAN", description:"true ONLY after user said yes to the read-back from a needs_confirmation result, together with its exact confirmation_id and unchanged args" },
                confirmation_id:{ type:"STRING" },
                idempotency_key:{ type:"STRING", description:"Unique key per intended transaction" } };
   function withConf(props){ var o={}; Object.keys(props).forEach(function(k){o[k]=props[k];});
@@ -11076,8 +11560,10 @@ function gemToolSchemas(){
         supplier:name, amount:amount, method:{ type:"STRING", enum:["cash","bank","online"] } }),["supplier","amount"]) },
     { name:"add_expense", description:"Record an expense. Financial.", parameters:S(withConf({
         category:{ type:"STRING" }, amount:amount }),["amount"]) },
-    { name:"add_purchase", description:"Record a stock purchase from supplier. Financial.", parameters:S(withConf({
-        supplier:name, item:name, qty:{type:"NUMBER"}, amount:amount }),["item","amount"]) },
+    { name:"add_purchase", description:"Record a stock purchase from supplier. Financial. amount is the TOTAL (qty x rate).", parameters:S(withConf({
+        supplier:name, item:name, qty:{type:"NUMBER"},
+        amount:{ type:"NUMBER", description:"TOTAL purchase amount (qty x rate), greater than 0" } }),
+        ["supplier","item","qty","amount"]) },
     { name:"update_stock", description:"Add or remove stock quantity. Financial.", parameters:S(withConf({
         item:name, qty:{type:"NUMBER"}, direction:{ type:"STRING", enum:["add","remove"] } }),["item","qty"]) },
     { name:"search_inventory", description:"Check stock quantity/price, or low-stock list", parameters:S({ name:name }) },
@@ -11122,16 +11608,14 @@ function gemPeriodRange(period){
   return period==="month" ? today.slice(0,7) : today;
 }
 function gemReport(kind, period){
-  var key = gemPeriodRange(period);
-  function inP(d){ return String(d||"").indexOf(key)===0; }
-  var sales=0, expenses=0, cost=0;
-  DB.bills.forEach(function(b){ if(inP(b.date)){ sales += num(b.total);
-    (b.lines||[]).forEach(function(l){ cost += num(l.qty)*num(l.cost); }); } });
-  DB.expenses.forEach(function(e){ if(inP(e.date)) expenses += num(e.amount); });
-  if(kind==="sales") return { period:period||"today", sales:sales, currency:shopCur() };
-  if(kind==="expenses") return { period:period||"today", expenses:expenses, currency:shopCur() };
-  return { period:period||"today", sales:sales, cost:cost, expenses:expenses,
-           profit: Math.round((sales-cost-expenses)*100)/100, currency:shopCur() };
+  var range = period==="month" ? "month" : period==="week" ? "week" : period==="all" ? "all" : "today";
+  var P = periodTotals(range);
+  if(kind==="sales") return { period:period||"today", sales:Math.round(P.sales*100)/100, currency:shopCur() };
+  if(kind==="expenses") return { period:period||"today", expenses:Math.round(P.exp*100)/100, currency:shopCur() };
+  return { period:period||"today", sales:Math.round(P.sales*100)/100, cost:Math.round(P.cogs*100)/100,
+           expenses:Math.round(P.exp*100)/100, other_income:Math.round(P.inc*100)/100,
+           tax_collected:Math.round(P.tax*100)/100,
+           profit:Math.round(P.profit*100)/100, currency:shopCur() };
 }
 var GEM_FINANCIAL = { create_invoice:1, add_sale:1, record_payment:1, record_credit:1,
   pay_supplier:1, add_expense:1, add_purchase:1, update_stock:1,
@@ -11139,18 +11623,21 @@ var GEM_FINANCIAL = { create_invoice:1, add_sale:1, record_payment:1, record_cre
 function gemCmdFor(tool, a){
   switch(tool){
     case "record_payment": return { intent:"payment", name:a.customer, amount:num(a.amount),
-      method: a.method==="cash" ? "cash" : "bank" };
+      method: (a.method==="bank" || a.method==="online") ? "bank" : "cash" };
     case "record_credit": return { intent:"udhaar", name:a.customer, amount:num(a.amount) };
     case "pay_supplier": return { intent:"supplierPayment", name:a.supplier, amount:num(a.amount),
-      method: a.method==="cash" ? "cash" : "bank" };
+      method: (a.method==="bank" || a.method==="online") ? "bank" : "cash" };
     case "add_expense": return { intent:"expense", name:a.category||"", amount:num(a.amount),
       text:(a.category||"kharcha") + " " + num(a.amount) };
     case "add_sale": return { intent:"daySale", amount:num(a.amount) };
     case "update_stock": return { intent: a.direction==="remove" ? "stockReduce" : "stockAdd",
       name:a.item, qty:num(a.qty) };
-    case "add_purchase": return { intent:"purchase", name:a.supplier||"", itemName:a.item,
-      qty:num(a.qty)||1, amount:num(a.amount),
-      text:((a.supplier||"")+" "+a.item+" "+(num(a.qty)||1)+" "+num(a.amount)).trim() };
+    case "add_purchase": {
+      var _qty = num(a.qty), _rate = Math.round((num(a.amount)/_qty)*100)/100;
+      return { intent:"purchase", supplierName:a.supplier||"", itemName:a.item,
+        qty:_qty, rate:_rate, method:"cash",
+        text:((a.supplier||"")+" "+a.item+" "+_qty+" rate "+_rate).trim() };
+    }
     case "create_invoice": {
       var itemsTxt = (a.items||[]).map(function(it){
         return (num(it.qty)||1) + " " + it.name + (num(it.rate)>0 ? " rate " + num(it.rate) : "");
@@ -11167,20 +11654,48 @@ function gemCmdFor(tool, a){
 function gemReadback(tool, a){
   var cur = shopCur();
   switch(tool){
-    case "record_payment": return a.customer + " se " + num(a.amount) + " " + cur + " wasool karoon?";
+    case "record_payment": return a.customer + " se " + num(a.amount) + " " + cur + " wasool karoon (" +
+      ((a.method==="bank" || a.method==="online") ? "bank" : "cash") + ")?";
     case "record_credit": return a.customer + " ko " + num(a.amount) + " " + cur + " udhaar likhoon?";
-    case "pay_supplier": return a.supplier + " ko " + num(a.amount) + " " + cur + " payment karoon?";
+    case "pay_supplier": return a.supplier + " ko " + num(a.amount) + " " + cur + " payment karoon (" +
+      ((a.method==="bank" || a.method==="online") ? "bank" : "cash") + ")?";
     case "add_expense": return (a.category||"Kharcha") + " " + num(a.amount) + " " + cur + " likhoon?";
     case "add_sale": return "Aaj ki bikri " + num(a.amount) + " " + cur + " likhoon?";
     case "update_stock": return a.item + " stock mein " + num(a.qty) + (a.direction==="remove" ? " kam karoon?" : " add karoon?");
-    case "add_purchase": return a.item + " ki khareed " + num(a.amount) + " " + cur + " likhoon?";
+    case "add_purchase": {
+      var _q = num(a.qty), _r = Math.round((num(a.amount)/_q)*100)/100;
+      return a.supplier + " se " + a.item + " " + _q + " x " + _r + " = " +
+        Math.round(_q*_r*100)/100 + " " + cur + " purchase likhoon (supplier udhaar)?";
+    }
     case "create_customer": return "Naya customer '" + a.name + "' Smart Book mein likh doon?";
     case "create_supplier": return "Naya supplier '" + a.name + "' Smart Book mein likh doon?";
     case "create_invoice": return a.customer + " ka bill banaoon" +
-      ((a.items||[]).length ? " (" + a.items.map(function(i){ return (num(i.qty)||1)+" "+i.name; }).join(", ") + ")" : "") +
+      ((a.items||[]).length ? " (" + a.items.map(function(i){
+        var _st2 = DB.items.filter(function(x){
+          return String(x.name).toLowerCase() === String(i.name||"").trim().toLowerCase(); })[0];
+        var _rate2 = num(i.rate) > 0 ? num(i.rate) : num(_st2 && _st2.sellingPrice);
+        return (num(i.qty)||1) + " " + i.name + " x " + _rate2 + " = " +
+          Math.round((num(i.qty)||1)*_rate2*100)/100;
+      }).join(", ") + ")" : "") +
       (num(a.amount)>0 ? " kul " + num(a.amount) + " " + cur : "") + "?";
   }
   return "Ye kaam karoon?";
+}
+/* C2: confirmation is APP-controlled. The model can never confirm its own
+   transaction: confirmed=true is honoured only with the one-time
+   confirmation_id this app issued after a read-back, for the exact same
+   material transaction, within 3 minutes. Replay/mismatch/expired = no save. */
+var GEM_MATERIAL = ["customer","supplier","name","item","amount","qty","quantity","rate","price","method","currency","paid","phone","category","note"];
+function gemMaterialMismatch(a, b){
+  for(var i=0;i<GEM_MATERIAL.length;i++){
+    var k = GEM_MATERIAL[i];
+    if(a[k]===undefined || b[k]===undefined || a[k]==="" || b[k]==="") continue;
+    var na = Number(a[k]), nb = Number(b[k]);
+    if(!isNaN(na) && !isNaN(nb) && String(a[k]).trim()!=="" && String(b[k]).trim()!==""){
+      if(Math.abs(na-nb) > 0.005) return k;
+    } else if(String(a[k]).trim().toLowerCase() !== String(b[k]).trim().toLowerCase()) return k;
+  }
+  return "";
 }
 function gemExecuteTool(tool, args){
   args = args || {};
@@ -11198,6 +11713,24 @@ function gemExecuteTool(tool, args){
   if(tool==="pay_supplier" && !String(args.supplier||"").trim())
     return { ok:false, error:"missing_supplier" };
   if(tool==="update_stock" && !(num(args.qty)>0)) return { ok:false, error:"invalid_qty" };
+  if(tool==="add_purchase" && !String(args.supplier||"").trim())
+    return { ok:false, error:"missing_supplier", detail:"Supplier ka naam nahi mila — user se sirf supplier ka naam poochein." };
+  if(tool==="add_purchase" && !String(args.item||"").trim())
+    return { ok:false, error:"missing_item", detail:"Item ka naam nahi mila — user se sirf item poochein." };
+  if(tool==="add_purchase" && !(num(args.qty)>0))
+    return { ok:false, error:"missing_qty", detail:"Quantity nahi mili — user se quantity poochein. amount kul total hai." };
+  if(tool==="create_invoice"){
+    if(num(args.amount) < 0) return { ok:false, error:"invalid_amount" };
+    var _badRate = (args.items||[]).filter(function(it){
+      if(num(it.qty) < 0 || num(it.rate) < 0) return true;
+      if(num(it.rate) > 0) return false;
+      var _st = DB.items.filter(function(x){
+        return String(x.name).toLowerCase() === String(it.name||"").trim().toLowerCase(); })[0];
+      return !(_st && num(_st.sellingPrice) > 0); /* unknown item: price kabhi guess nahi */
+    })[0];
+    if(_badRate) return { ok:false, error:"missing_rate", item:_badRate.name,
+      detail:"'" + _badRate.name + "' ka rate nahi mila — user se ek ki qeemat poochein, khud andaza na lagayein." };
+  }
   /* read tools */
   if(tool==="search_customer"){
     var found = DB.customers.filter(function(c){
@@ -11248,33 +11781,45 @@ function gemExecuteTool(tool, args){
     aiDispatch({ intent:"navigate", screen:args.screen });
     return { ok:true, opened:args.screen };
   }
-  /* financial tools: confirmation gate */
+  /* financial tools: confirmation gate (C2) */
   var idem = String(args.idempotency_key || "");
   if(idem && DB.geminiIdem.indexOf(idem)>-1)
     return { ok:false, error:"duplicate_blocked", idempotency_key:idem };
-  if(!args.confirmed){
-    gemPendingConfirm = { id: uid("cf"), tool:tool, args:JSON.parse(JSON.stringify(args)) };
+  if(!args.confirmed || (!gemPendingConfirm && !args.confirmation_id)){
+    /* No app-issued read-back exists yet. Even if the model sent
+       confirmed=true, nothing saves: issue a one-time confirmation. */
+    var cleanArgs = JSON.parse(JSON.stringify(args));
+    delete cleanArgs.confirmed; delete cleanArgs.confirmation_id;
+    gemPendingConfirm = { id: uid("cf"), tool:tool, args:cleanArgs,
+                          createdAt: Date.now(), expiresAt: Date.now() + 180000 };
     return { ok:false, status:"needs_confirmation", confirmation_id:gemPendingConfirm.id,
-             readback: gemReadback(tool, args),
-             instruction:"Read-back user ko sunayein. User haan/ji/yes kahe to isi tool ko confirmed=true, confirmation_id='" + gemPendingConfirm.id + "' aur wohi args ke saath dobara call karein." };
+             readback: gemReadback(tool, cleanArgs),
+             instruction:"Read-back user ko sunayein. Sirf user ke wazeh haan/ji/yes par isi tool ko confirmed=true, confirmation_id='" + gemPendingConfirm.id + "' aur wohi args ke saath dobara call karein. User na/no kahe, ya rakam/naam badle, to confirmed call bilkul na karein." };
   }
-  /* User ne haan/ji keh diya hai — pending read-back hi asal hai. Model
-     confirmation_id bhool jaye, ghalat likh de ya args badal de to bhi
-     entry fail NA ho: pending args se save karo (14:36 wala bug). */
-  if(gemPendingConfirm && gemPendingConfirm.tool === tool){
-    var pendingArgs = gemPendingConfirm.args;
-    gemPendingConfirm = null;
-    args = pendingArgs;
-  } else if(gemPendingConfirm && args.confirmation_id && gemPendingConfirm.id === args.confirmation_id){
-    tool = gemPendingConfirm.tool;
-    args = gemPendingConfirm.args;
-    gemPendingConfirm = null;
-  } else {
-    /* confirmed=true aaya lekin pending nahi (session restart/model ne
-       seedha confirm kiya) — user ki haan par bharosa karke aage barho,
-       validation upar ho chuki hai. */
-    gemPendingConfirm = null;
+  /* confirmed=true WITH a confirmation_id: validate strictly. */
+  if(!gemPendingConfirm || gemPendingConfirm.id !== args.confirmation_id){
+    return { ok:false, error:"confirmation_invalid",
+             detail:"Confirmation maujood nahi ya istemal ho chuki hai. Pehle read-back karein, phir user ki haan par naya confirmation_id istemal karein. Kuch save nahi hua." };
   }
+  if(Date.now() > gemPendingConfirm.expiresAt){
+    gemPendingConfirm = null;
+    return { ok:false, error:"confirmation_expired",
+             detail:"Confirmation ka waqt khatam ho gaya. Dobara read-back karein. Kuch save nahi hua." };
+  }
+  if(gemPendingConfirm.tool !== tool){
+    gemPendingConfirm = null;
+    return { ok:false, error:"confirmation_mismatch",
+             detail:"Tool read-back se alag hai. Kuch save nahi hua; dobara read-back karein." };
+  }
+  var mismatchField = gemMaterialMismatch(gemPendingConfirm.args, args);
+  if(mismatchField){
+    gemPendingConfirm = null;
+    return { ok:false, error:"confirmation_mismatch", field:mismatchField,
+             detail:"Read-back ke baad " + mismatchField + " badal gaya. Kuch save nahi hua; nayi tafseel par dobara read-back karein." };
+  }
+  /* Exact transaction the user heard is the one that saves, exactly once. */
+  args = gemPendingConfirm.args;
+  gemPendingConfirm = null;
   if(tool==="create_customer" || tool==="create_supplier"){
     var isCust = tool==="create_customer";
     var coll = isCust ? DB.customers : DB.suppliers;
@@ -11536,6 +12081,7 @@ function gemCleanupAudio(){
   gemStopPlayback();
 }
 function gemStop(reason){
+  gemPendingConfirm = null; /* C2: read-back session ke saath khatam */
   if(gemState.ws){ try{ gemState.ws.close(); }catch(e){} gemState.ws = null; }
   gemCleanupAudio();
   gemSetStatus(reason==="offline" ? "offline" : "idle");
