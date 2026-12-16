@@ -2,7 +2,7 @@
    App shell precached; pages network-first (fresh version when online,
    cache when offline); CDN libraries (jsPDF etc.) runtime-cached so PDF
    keeps working offline after first use. */
-var CACHE = "smartbook-v42"; /* v42: Tally-style ledger statement PDF (Debit/Credit/Balance) */
+var CACHE = "smartbook-v43"; /* v43: UAE e-invoicing Phase A fields */
 var CORE = ["./", "index.html", "manifest.json", "privacy-policy.html", "stock-tracking.html",
             "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", function(e){
