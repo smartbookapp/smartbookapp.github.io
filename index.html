@@ -539,6 +539,33 @@
   .hidebal-row{ display:flex; justify-content:flex-end; margin:2px 0 4px; }
   .hidebal-row button{ background:none; border:0; color:var(--muted); font-weight:700; font-size:13.5px; min-height:44px; }
   @media (max-width:380px){ .pro-hero .amt{ font-size:28px; } .pro-stat .val{ font-size:17px; } }
+  /* v45: lock horizontal movement everywhere (Bills/Stock/Purchase/Ledger/modals).
+     Root cause: grid/flex children kept their min-content width (inputs/selects),
+     pushing sheets/pages wider than the phone; pan-x then let the whole page slide. */
+  html,body{ overflow-x:hidden; overflow-x:clip; max-width:100%; }
+  body{ position:relative; width:100%; }
+  html,body,button,[role="button"],a,select,input,textarea,label{ touch-action:pan-y; }
+  main,.view,.card,.sheet,.bf-pop,.lockcard{ max-width:100%; }
+  .sheet{ width:min(860px,100vw); overflow-x:hidden; overflow-x:clip; overscroll-behavior:contain; }
+  .bf-popwrap,#lockScreen{ overflow-x:hidden; }
+  img,video,canvas,svg{ max-width:100%; }
+  input.f,select.f,textarea.f,.search{ min-width:0; max-width:100%; }
+  .grid2{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .grid3{ grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); }
+  @media (max-width:420px){ .grid3{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  .grid2>*,.grid3>*,.qa>*,.pro-grid>*,.cycle-grid>*,.big2>*{ min-width:0; }
+  .qa{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+  @media (max-width:560px){ .qa{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  .billline{ max-width:100%; }
+  .billline .grow2{ flex:2 1 0; min-width:0; } .billline .grow1{ flex:1 1 0; min-width:0; }
+  .billline select,.billline input{ min-width:0; max-width:100%; }
+  .btnrow{ max-width:100%; } .btnrow .btn{ flex:1 1 0; min-width:0; overflow-wrap:anywhere; }
+  .bf-pay{ max-width:100%; } .bf-pay label{ flex:0 1 auto; min-width:0; overflow-wrap:anywhere; }
+  .bf-pay input{ flex:none; }
+  .bf-attachrow,.menuitem,.listrow{ max-width:100%; }
+  .note,.sub,.nm{ overflow-wrap:anywhere; }
+  /* Intentional inner scrollers keep their own horizontal scroll, page stays locked */
+  table.mini,.kh-tabs{ touch-action:pan-x pan-y; max-width:100%; }
 </style>
 </head>
 <body>
@@ -678,7 +705,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 44 — 16 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 45 — 16 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
