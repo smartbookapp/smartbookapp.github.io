@@ -684,13 +684,13 @@
 </style>
 </head>
 <body>
-<div id="sbSplash" aria-hidden="true"><div class="logo">S</div><div class="nm">Smart Book</div><div class="tg">Dukaan ka hisaab, phone par</div><div class="bar"><i></i></div></div><div id="sbPrintArea"></div>
+<div id="sbSplash" aria-hidden="true"><div class="logo">S</div><div class="nm">Smart Book</div><div class="tg" id="splashTag">Your shop accounts, safe on your phone</div><div class="bar"><i></i></div></div><div id="sbPrintArea"></div>
 
 <header class="topbar">
   <div class="row">
     <div>
       <h1 class="shopname" id="hdrShop" style="margin:0">Smart Book</h1>
-      <div class="shopsub" id="hdrSub">Shop Khata · Hisab Kitab</div>
+      <div class="shopsub" id="hdrSub">Accounting Software</div>
     </div>
     <div style="display:flex;gap:6px">
       <button class="iconbtn" id="themeToggle" type="button" aria-label="Day / Night mode" style="font-size:17px;line-height:1"><span id="themeIcon">☀️</span></button>
@@ -839,7 +839,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 51 — 17 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 52 — 17 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -1108,7 +1108,7 @@ var L = {
     restoreBtn:"Purana hisaab wapas layein (Restore)", restoreHelp:"Agar aap pehle se Smart Book istemal kar rahe thay aur aap ke paas backup file hai (phone gum gaya, app delete ho gayi, ya phone badal liya), to nayi setup ki bajaye pehle wahi file yahan chunein — poora hisaab wapas aa jayega.",
     restoreTitle:"📥 Purana hisaab wapas layein", restorePinHelp:"Ye backup file PIN se band (encrypted) hai. Wahi PIN likhein jo us waqt laga tha jab backup banaya tha.", restorePinLbl:"Backup ka PIN", restoreGo:"Restore karein", restoreWrong:"PIN ghalat hai — backup nahi khula",
     restoreNote:"Phone gum jaye ya app delete ho jaye to ghabrayein nahi: naye phone par Smart Book kholein, pehli screen par 'Purana hisaab wapas layein' dabakar apni backup file chunein — poora hisaab wapas aa jayega. Google se sign in kiya ho to naye phone par usi Google se sign in karne se hisaab cloud se wapas aa jata hai — cloud backup sab plans ke liye FREE hai. Backup file bhi saath rakhein.",
-    hdrSub:"Dukaan Khata · Hisaab Kitaab", footerTag:"Dukaan ka hisaab, aap ke phone mein mehfooz 🔒",
+    hdrSub:"Accounting Software", footerTag:"Dukaan ka hisaab, aap ke phone mein mehfooz 🔒",
     cogsNote:"COGS = bechi hui cheezon ki asal lagat (purchase price) — sales − purchases wala ghalat hisaab nahi.",
     addPartyFirst:" — pehle customer/supplier add karein", addSupplierFirst:" — pehle supplier add karein",
     stockReturnNote:"Stock auto wapas ho jayega jab aap neeche item + qty chunein (optional):",
@@ -1298,7 +1298,7 @@ var L = {
     restoreBtn:"Restore my data", restoreHelp:"If you already used Smart Book and have a backup file (phone lost, app deleted, or phone changed), choose that file here first instead of a new setup — your whole ledger comes back.",
     restoreTitle:"📥 Restore my data", restorePinHelp:"This backup file is locked (encrypted) with a PIN. Enter the same PIN that was set when the backup was made.", restorePinLbl:"Backup PIN", restoreGo:"Restore", restoreWrong:"Wrong PIN — backup could not be opened",
     restoreNote:"If your phone is lost or the app is deleted, do not worry: open Smart Book on the new phone, tap 'Restore my data' on the first screen and choose your backup file — the whole ledger comes back. If you signed in with Google, signing in with the same Google account on the new phone brings your accounts back from the cloud — cloud backup is FREE on every plan. Keep a backup file too.",
-    hdrSub:"Shop Ledger · Accounts", footerTag:"Your shop accounts, safe on your phone 🔒",
+    hdrSub:"Accounting Software", footerTag:"Your shop accounts, safe on your phone 🔒",
     cogsNote:"COGS = the real cost (purchase price) of items sold — not the incorrect sales − purchases calculation.",
     addPartyFirst:" — add a customer/supplier first", addSupplierFirst:" — add a supplier first",
     stockReturnNote:"Stock will be returned automatically when you choose an item + qty below (optional):",
@@ -1750,7 +1750,7 @@ var L = {
       "restoreGo": "واپس لائیں",
       "restoreWrong": "PIN غلط ہے — بیک اپ نہیں کھلا",
       "restoreNote": "فون گم ہو جائے یا ایپ حذف ہو جائے تو گھبرائیں نہیں: نئے فون پر Smart Book کھولیں، پہلی اسکرین پر ’پرانا حساب واپس لائیں‘ دبا کر اپنی بیک اپ فائل منتخب کریں — پورا حساب واپس آ جائے گا۔ اگر Google سے سائن اِن کیا ہو تو نئے فون پر اسی Google سے سائن اِن کرنے سے حساب کلاؤڈ سے واپس آ جاتا ہے — کلاؤڈ بیک اپ سب پلانز کے لیے مفت ہے۔ بیک اپ فائل بھی ساتھ رکھیں۔",
-      "hdrSub": "دکان کا کھاتہ · حساب کتاب",
+      "hdrSub": "اکاؤنٹنگ سافٹ ویئر",
       "footerTag": "دکان کا حساب، آپ کے فون میں محفوظ 🔒",
       "cogsNote": "COGS = بچی ہوئی چیزوں کی اصل لاگت (خرید قیمت) — فروخت − خریداری والا غلط حساب نہیں۔",
       "addPartyFirst": " — پہلے گاہک/سپلائر شامل کریں",
@@ -2313,7 +2313,7 @@ var L = {
       "restoreGo": "استعادة",
       "restoreWrong": "PIN غير صحيح — تعذّر فتح النسخة الاحتياطية",
       "restoreNote": "إذا فُقد هاتفك أو حُذف التطبيق، فلا تقلق: افتح Smart Book على الهاتف الجديد، واضغط «استعادة بياناتي» في الشاشة الأولى واختر ملف النسخة الاحتياطية — وسيعود دفتر الحسابات كاملًا. إذا سجلت الدخول بـ Google، فإن تسجيل الدخول بنفس حساب Google على الهاتف الجديد يعيد حساباتك من السحابة — النسخ الاحتياطي السحابي مجاني في كل الخطط. احتفظ بملف نسخة احتياطية أيضًا.",
-      "hdrSub": "دفتر حسابات المحل · الحسابات",
+      "hdrSub": "برنامج محاسبة",
       "footerTag": "حسابات محلك، آمنة على هاتفك 🔒",
       "cogsNote": "COGS = التكلفة الحقيقية (سعر الشراء) للأصناف المباعة — وليس الحساب غير الصحيح: المبيعات − المشتريات.",
       "addPartyFirst": " — أضف عميلًا/موردًا أولًا",
@@ -2538,10 +2538,12 @@ Object.assign(L.ru,{navReports:"Reports",dashTotal:"Total Balance",dashTotalSub:
 Object.assign(L.en,{navReports:"Reports",dashTotal:"Total Balance",dashTotalSub:"Cash + Bank + Receivables − Payables",qaVoice:"Voice Entry",qaReceive:"Receive",qaGive:"Give",viewAll:"View All",dSales:"Sales",dPurchases:"Purchases",dExpenses:"Expenses",dProfit:"Net Profit",txSale:"Sale Invoice",txPurchase:"Purchase Bill",txExpense:"Expense",txReceived:"Payment Received",txGiven:"Payment Given",txCredit:"Credit",txReturn:"Return",stPaid:"Paid",stPart:"Part Paid",stUnpaid:"Unpaid",stCredit:"Credit",referralMenu:"Referral / Rewards",dkAddParty:"＋ Add Party",dkAddItem:"＋ Add Item",dkSelectParty:"Select Party",dkSearch:"Search",dkAddNewCust:"Add New Customer",dkInvoiceAmt:"Invoice Amount",dkEnterDetails:"Enter details",dkBillNumber:"Sale Invoice Number",dkStock:"Stock",dkRate:"Rate",dkTotal:"TOTAL",dkNext:"NEXT",dkUnit:"Unit",dkCategory:"Business Category",dkBarcode:"Barcode",dkRateSale:"Rate (Sale)",dkRatePur:"Rate (Purchase)",dkAddNewUnit:"Add New Unit",dkAddNewCat:"Add New Category",dkBack:"← Back",dkAddToBill:"Add to Sale Invoice",dkItemCol:"ITEM",dkAmtCol:"Amount",dkWalkin:"Walk-in (no party)",tiChallan:"Challan No. (optional)",tiBroker:"Broker (optional)",tiCustTrn:"Customer TRN (optional)",tiTermsPay:"Terms of Payment (optional)",tiTransport:"Transport / Hamali (optional)",tiPcs:"Pcs (optional)",tiMts:"Mts/Yds (optional)",tiShopAr:"Shop Arabic name (optional)",tiPoBox:"P.O. Box (optional)",tiFax:"Fax (optional)",tiEmail:"Email (optional)",itemSupplier:"Supplier (bought from)",itemSupplierNone:"— No supplier (optional)",itemSupplierFrom:"Supplier"});
 Object.assign(L.ur,{navReports:"رپورٹس",dashTotal:"کل بیلنس",dashTotalSub:"نقد + بینک + لینا ہے − دینا ہے",qaVoice:"آواز سے بل",qaReceive:"لینا ہے",qaGive:"دینا ہے",viewAll:"سب دیکھیں",dSales:"بکری",dPurchases:"خریداری",dExpenses:"اخراجات",dProfit:"خالص منافع",txSale:"سیل بل",txPurchase:"خریداری",txExpense:"خرچہ",txReceived:"پیسے ملے",txGiven:"پیسے دیے",txCredit:"ادھار",txReturn:"واپسی",stPaid:"ادا شدہ",stPart:"جزوی ادا",stUnpaid:"باقی",stCredit:"ادھار",referralMenu:"ریفرل / انعام",dkAddParty:"＋ پارٹی شامل کریں",dkAddItem:"＋ آئٹم شامل کریں",dkSelectParty:"پارٹی چنیں",dkSearch:"تلاش",dkAddNewCust:"نیا کسٹمر شامل کریں",dkInvoiceAmt:"انوائس رقم",dkEnterDetails:"تفصیل لکھیں",dkBillNumber:"بل نمبر",dkStock:"اسٹاک",dkRate:"ریٹ",dkTotal:"کل",dkNext:"اگلا",dkUnit:"یونٹ",dkCategory:"کاروباری زمرہ",dkBarcode:"بارکوڈ",dkRateSale:"ریٹ (فروخت)",dkRatePur:"ریٹ (خرید)",dkAddNewUnit:"نیا یونٹ شامل کریں",dkAddNewCat:"نیا زمرہ شامل کریں",dkBack:"← واپس",dkAddToBill:"بل میں شامل کریں",dkItemCol:"آئٹم",dkAmtCol:"رقم",dkWalkin:"واک اِن (کوئی پارٹی نہیں)",tiChallan:"چالان نمبر (اختیاری)",tiBroker:"بروکر (اختیاری)",tiCustTrn:"کسٹمر TRN (اختیاری)",tiTermsPay:"ادائیگی کی شرائط (اختیاری)",tiTransport:"ٹرانسپورٹ / حمالی (اختیاری)",tiPcs:"Pcs (اختیاری)",tiMts:"Mts/Yds (اختیاری)",tiShopAr:"دکان کا عربی نام (اختیاری)",tiPoBox:"P.O. Box (اختیاری)",tiFax:"فیکس (اختیاری)",tiEmail:"ای میل (اختیاری)",itemSupplier:"سپلائر (کس سے لیا)",itemSupplierNone:"— سپلائر نہیں (اختیاری)",itemSupplierFrom:"سپلائر"});
 Object.assign(L.ar,{navReports:"التقارير",dashTotal:"الرصيد الإجمالي",dashTotalSub:"نقد + بنك + مستحقات − ديون",qaVoice:"فوترة صوتية",qaReceive:"استلام",qaGive:"دفع",viewAll:"عرض الكل",dSales:"المبيعات",dPurchases:"المشتريات",dExpenses:"المصاريف",dProfit:"صافي الربح",txSale:"فاتورة بيع",txPurchase:"شراء",txExpense:"مصروف",txReceived:"دفعة مستلمة",txGiven:"دفعة مدفوعة",txCredit:"دين",txReturn:"مرتجع",stPaid:"مدفوع",stPart:"مدفوع جزئيًا",stUnpaid:"غير مدفوع",stCredit:"دين",referralMenu:"الإحالة / المكافآت",dkAddParty:"＋ إضافة طرف",dkAddItem:"＋ إضافة صنف",dkSelectParty:"اختر الطرف",dkSearch:"بحث",dkAddNewCust:"إضافة عميل جديد",dkInvoiceAmt:"مبلغ الفاتورة",dkEnterDetails:"أدخل التفاصيل",dkBillNumber:"رقم الفاتورة",dkStock:"المخزون",dkRate:"السعر",dkTotal:"المجموع",dkNext:"التالي",dkUnit:"الوحدة",dkCategory:"فئة العمل",dkBarcode:"الباركود",dkRateSale:"سعر البيع",dkRatePur:"سعر الشراء",dkAddNewUnit:"إضافة وحدة جديدة",dkAddNewCat:"إضافة فئة جديدة",dkBack:"← رجوع",dkAddToBill:"إضافة إلى الفاتورة",dkItemCol:"الصنف",dkAmtCol:"المبلغ",dkWalkin:"زبون عابر (بدون طرف)",tiChallan:"رقم الشالان (اختياري)",tiBroker:"الوسيط (اختياري)",tiCustTrn:"الرقم الضريبي للعميل (اختياري)",tiTermsPay:"شروط الدفع (اختياري)",tiTransport:"النقل / الحمالة (اختياري)",tiPcs:"Pcs (اختياري)",tiMts:"Mts/Yds (اختياري)",tiShopAr:"اسم المحل بالعربية (اختياري)",tiPoBox:"صندوق البريد (اختياري)",tiFax:"الفاكس (اختياري)",tiEmail:"البريد (اختياري)",itemSupplier:"المورد (اشتريت منه)",itemSupplierNone:"— بدون مورد (اختياري)",itemSupplierFrom:"المورد"});
-Object.assign(L.ru,{viewDashboard:"📊 View Dashboard",khataSec:"KHATA",tileParty:"Party",tileCash:"Cash",tileBill:"Sale Invoice",tileStaff:"Staff",cashBook:"Cash Book",staffBook:"Staff Book",cashIn:"Cash In +",cashOut:"Cash Out −",staffAdd:"Staff +",staffName:"Staff ka naam",staffSalary:"Mahina Salary",attendance:"Hazri (Attendance)",present:"Hazir",absent:"Ghair Hazir",salaryPay:"Salary Diya",overtime:"Overtime",bonus:"Bonus",advancePay:"Advance Diya",staffEntry:"Entry",cashSaved:"Cash entry save ho gayi ✓",cbPartyIn:"Customer chunein — wasool khata mein automatic jayega (optional)",cbPartyOut:"Supplier chunein — payment khata mein automatic jayegi (optional)",cbPartyNone:"— Koi party nahi (sirf cash)",staffSaved:"Staff save ho gaya ✓"});
-Object.assign(L.en,{viewDashboard:"📊 View Dashboard",khataSec:"ACCOUNTING",tileParty:"Party",tileCash:"Cash",tileBill:"Sale Invoice",tileStaff:"Staff",cashBook:"Cash Book",staffBook:"Staff Book",cashIn:"Cash In +",cashOut:"Cash Out −",staffAdd:"Add Staff +",staffName:"Staff name",staffSalary:"Monthly Salary",attendance:"Attendance",present:"Present",absent:"Absent",salaryPay:"Salary Paid",overtime:"Overtime",bonus:"Bonus",advancePay:"Advance Paid",staffEntry:"Entry",cashSaved:"Cash entry saved ✓",cbPartyIn:"Choose customer — received amount posts to their ledger automatically (optional)",cbPartyOut:"Choose supplier — payment posts to their ledger automatically (optional)",cbPartyNone:"— No party (cash only)",staffSaved:"Staff saved ✓"});
-Object.assign(L.ur,{viewDashboard:"📊 ڈیش بورڈ دیکھیں",khataSec:"کھاتہ",tileParty:"پارٹی",tileCash:"کیش",tileBill:"سیل انوائس",tileStaff:"اسٹاف",cashBook:"کیش بک",staffBook:"اسٹاف بک",cashIn:"کیش آیا +",cashOut:"کیش گیا −",staffAdd:"اسٹاف شامل کریں +",staffName:"اسٹاف کا نام",staffSalary:"ماہانہ تنخواہ",attendance:"حاضری",present:"حاضر",absent:"غیر حاضر",salaryPay:"تنخواہ دی",overtime:"اوور ٹائم",bonus:"بونس",advancePay:"ایڈوانس دیا",staffEntry:"انٹری",cashSaved:"کیش انٹری محفوظ ✓",cbPartyIn:"گاہک چنیں — وصولی کھاتے میں خود بخود جائے گی (اختیاری)",cbPartyOut:"سپلائر چنیں — ادائیگی کھاتے میں خود بخود جائے گی (اختیاری)",cbPartyNone:"— کوئی پارٹی نہیں (صرف کیش)",staffSaved:"اسٹاف محفوظ ✓"});
-Object.assign(L.ar,{viewDashboard:"📊 عرض لوحة المعلومات",khataSec:"الدفتر",tileParty:"الطرف",tileCash:"النقد",tileBill:"فاتورة بيع",tileStaff:"الموظفون",cashBook:"دفتر النقد",staffBook:"دفتر الموظفين",cashIn:"نقد وارد +",cashOut:"نقد صادر −",staffAdd:"إضافة موظف +",staffName:"اسم الموظف",staffSalary:"الراتب الشهري",attendance:"الحضور",present:"حاضر",absent:"غائب",salaryPay:"دفع الراتب",overtime:"عمل إضافي",bonus:"مكافأة",advancePay:"دفعة مقدمة",staffEntry:"قيد",cashSaved:"تم حفظ قيد النقد ✓",cbPartyIn:"اختر العميل — يُرحَّل الاستلام إلى حسابه تلقائيًا (اختياري)",cbPartyOut:"اختر المورد — تُرحَّل الدفعة إلى حسابه تلقائيًا (اختياري)",cbPartyNone:"— بدون طرف (نقد فقط)",staffSaved:"تم حفظ الموظف ✓"});
+Object.assign(L.ru,{viewDashboard:"📊 View Dashboard",khataSec:"KHATA",tileParty:"Party",tileCash:"Cash",tileBill:"Sale Invoice",tileStaff:"Staff",cashBook:"Cash Book",staffBook:"Staff Book",cashIn:"Cash In +",cashOut:"Cash Out −",staffAdd:"Staff +",staffName:"Staff ka naam",staffSalary:"Mahina Salary",attendance:"Hazri (Attendance)",present:"Hazir",absent:"Ghair Hazir",salaryPay:"Salary Diya",overtime:"Overtime",bonus:"Bonus",advancePay:"Advance Diya",staffEntry:"Entry",cashSaved:"Cash entry save ho gayi ✓",cbPartyIn:"Customer chunein — wasool khata mein automatic jayega (optional)",cbPartyOut:"Supplier chunein — payment khata mein automatic jayegi (optional)",cbPartyNone:"— Koi party nahi (sirf cash)",staffSaved:"Staff save ho gaya ✓",staffJoining:"Date of Joining (join karne ki tareekh)",staffJoined:"Join kiya",staffExit:"Exit Date (nikalne ki tareekh)",staffExited:"Exit"});
+Object.assign(L.en,{viewDashboard:"📊 View Dashboard",khataSec:"ACCOUNTING",tileParty:"Party",tileCash:"Cash",tileBill:"Sale Invoice",tileStaff:"Staff",cashBook:"Cash Book",staffBook:"Staff Book",cashIn:"Cash In +",cashOut:"Cash Out −",staffAdd:"Add Staff +",staffName:"Staff name",staffSalary:"Monthly Salary",attendance:"Attendance",present:"Present",absent:"Absent",salaryPay:"Salary Paid",overtime:"Overtime",bonus:"Bonus",advancePay:"Advance Paid",staffEntry:"Entry",cashSaved:"Cash entry saved ✓",cbPartyIn:"Choose customer — received amount posts to their ledger automatically (optional)",cbPartyOut:"Choose supplier — payment posts to their ledger automatically (optional)",cbPartyNone:"— No party (cash only)",staffSaved:"Staff saved ✓",staffJoining:"Date of Joining",staffJoined:"Joined",staffExit:"Exit Date",staffExited:"Exit"});
+Object.assign(L.ur,{viewDashboard:"📊 ڈیش بورڈ دیکھیں",khataSec:"کھاتہ",tileParty:"پارٹی",tileCash:"کیش",tileBill:"سیل انوائس",tileStaff:"اسٹاف",cashBook:"کیش بک",staffBook:"اسٹاف بک",cashIn:"کیش آیا +",cashOut:"کیش گیا −",staffAdd:"اسٹاف شامل کریں +",staffName:"اسٹاف کا نام",staffSalary:"ماہانہ تنخواہ",attendance:"حاضری",present:"حاضر",absent:"غیر حاضر",salaryPay:"تنخواہ دی",overtime:"اوور ٹائم",bonus:"بونس",advancePay:"ایڈوانس دیا",staffEntry:"انٹری",cashSaved:"کیش انٹری محفوظ ✓",cbPartyIn:"گاہک چنیں — وصولی کھاتے میں خود بخود جائے گی (اختیاری)",cbPartyOut:"سپلائر چنیں — ادائیگی کھاتے میں خود بخود جائے گی (اختیاری)",cbPartyNone:"— کوئی پارٹی نہیں (صرف کیش)",staffSaved:"اسٹاف محفوظ ✓",staffJoining:"شمولیت کی تاریخ",staffJoined:"شامل ہوئے",staffExit:"نکلنے کی تاریخ",staffExited:"نکلے"});
+Object.assign(L.ur,{planNoteStore:"مفت پلان میں 250 گاہک اور 500 آئٹم تک پورا بنیادی حساب کھلا ہے — ابھی سب کے لیے یہی پلان ہے۔ بزنس اور پریمیم پلان جلد آ رہے ہیں۔",storeSoon:"بزنس اور پریمیم پلان جلد آ رہے ہیں — ابھی مفت پلان سب کے لیے کھلا ہے۔",manualActStore:"ادائیگی والے پلان جلد آ رہے ہیں۔ تب تک مفت پلان میں پورا حساب چلتا رہے گا، اور ڈیٹا بیک اپ ہر کسی کے لیے مفت ہے — ہمیشہ۔"});
+Object.assign(L.ar,{planNoteStore:"تشمل الخطة المجانية المحاسبة الأساسية كاملة حتى 250 عميلًا و500 منتج — هذه هي الخطة للجميع الآن. خطتا الأعمال والمميزة قادمتان قريبًا.",storeSoon:"خطتا الأعمال والمميزة قادمتان قريبًا — الخطة المجانية مفتوحة للجميع الآن.",manualActStore:"الخطط المدفوعة قادمة قريبًا. حتى ذلك الحين تستمر محاسبتك كاملة في الخطة المجانية، والنسخ الاحتياطي مجاني للجميع — دائمًا."});
+Object.assign(L.ar,{viewDashboard:"📊 عرض لوحة المعلومات",khataSec:"الدفتر",tileParty:"الطرف",tileCash:"النقد",tileBill:"فاتورة بيع",tileStaff:"الموظفون",cashBook:"دفتر النقد",staffBook:"دفتر الموظفين",cashIn:"نقد وارد +",cashOut:"نقد صادر −",staffAdd:"إضافة موظف +",staffName:"اسم الموظف",staffSalary:"الراتب الشهري",attendance:"الحضور",present:"حاضر",absent:"غائب",salaryPay:"دفع الراتب",overtime:"عمل إضافي",bonus:"مكافأة",advancePay:"دفعة مقدمة",staffEntry:"قيد",cashSaved:"تم حفظ قيد النقد ✓",cbPartyIn:"اختر العميل — يُرحَّل الاستلام إلى حسابه تلقائيًا (اختياري)",cbPartyOut:"اختر المورد — تُرحَّل الدفعة إلى حسابه تلقائيًا (اختياري)",cbPartyNone:"— بدون طرف (نقد فقط)",staffSaved:"تم حفظ الموظف ✓",staffJoining:"تاريخ الالتحاق",staffJoined:"التحق",staffExit:"تاريخ الخروج",staffExited:"خرج"});
 Object.assign(L.ru,{"ctTitle": "Corporate Tax (UAE)", "ctYear": "Saal", "ctProfit": "Saal ka profit (automatic)", "ctRevenue": "Saal ki kul sale (revenue)", "ctFree": "Pehle AED 375,000 profit par 0% tax", "ctTaxable": "Tax wala profit (375,000 se upar)", "ctTax": "Corporate Tax 9% (andaaza)", "ctSbr": "Small Business Relief: agar saal ki kul sale AED 3,000,000 ya us se kam hai to shartein poori hon par tax 0% ho sakta hai — pehle confirm karein.", "ctVatTitle": "VAT summary (alag hisaab)", "ctVatOut": "Sale par VAT (output)", "ctVatIn": "Purchase par VAT (input)", "ctVatNet": "Baqi VAT (output − input)", "ctVatTrn": "VAT TRN", "ctCorpTrn": "Corporate Tax TRN", "ctSaveTrn": "TRN save karein", "ctSaved": "TRN save ho gaya ✓", "ctNote": "Ye sirf hisaab ki madad hai — government filing nahi hai. Asal tax, relief aur filing ke liye accountant / FTA se confirm karein.", "ctUaeOnly": "Ye hisaab UAE ke liye hai (9% Corporate Tax). Doosre mulk ke liye apne mulk ka qanoon dekhein.", "ctOpen": "🏛️ Corporate Tax (UAE) dekhein"});
 Object.assign(L.en,{"ctTitle": "Corporate Tax (UAE)", "ctYear": "Year", "ctProfit": "Year profit (automatic)", "ctRevenue": "Total sales for the year (revenue)", "ctFree": "First AED 375,000 of profit: 0% tax", "ctTaxable": "Taxable profit (above 375,000)", "ctTax": "Corporate Tax at 9% (estimate)", "ctSbr": "Small Business Relief: if total sales for the year are AED 3,000,000 or less, tax may be 0% when the conditions are met — confirm first.", "ctVatTitle": "VAT summary (separate)", "ctVatOut": "VAT on sales (output)", "ctVatIn": "VAT on purchases (input)", "ctVatNet": "VAT balance (output − input)", "ctVatTrn": "VAT TRN", "ctCorpTrn": "Corporate Tax TRN", "ctSaveTrn": "Save TRN", "ctSaved": "TRN saved ✓", "ctNote": "This is only a calculation aid — it is not government filing. Confirm the real tax, relief and filing with an accountant / the FTA.", "ctUaeOnly": "This calculation is for the UAE (9% Corporate Tax). For another country, check that country's law.", "ctOpen": "🏛️ View Corporate Tax (UAE)"});
 Object.assign(L.ur,{"ctTitle": "کارپوریٹ ٹیکس (متحدہ عرب امارات)", "ctYear": "سال", "ctProfit": "سال کا منافع (خودکار)", "ctRevenue": "سال کی کل فروخت", "ctFree": "پہلے 375,000 درہم منافع پر ٹیکس 0 فیصد", "ctTaxable": "قابلِ ٹیکس منافع (375,000 سے اوپر)", "ctTax": "کارپوریٹ ٹیکس 9 فیصد (اندازہ)", "ctSbr": "چھوٹے کاروبار کی رعایت: اگر سال کی کل فروخت 3,000,000 درہم یا اس سے کم ہے تو شرائط پوری ہونے پر ٹیکس 0 فیصد ہو سکتا ہے — پہلے تصدیق کریں۔", "ctVatTitle": "قدرِ اضافی ٹیکس کا خلاصہ (الگ حساب)", "ctVatOut": "فروخت پر ٹیکس", "ctVatIn": "خریداری پر ٹیکس", "ctVatNet": "بقایا ٹیکس (فروخت − خریداری)", "ctVatTrn": "قدرِ اضافی ٹیکس نمبر (TRN)", "ctCorpTrn": "کارپوریٹ ٹیکس نمبر (TRN)", "ctSaveTrn": "ٹیکس نمبر محفوظ کریں", "ctSaved": "ٹیکس نمبر محفوظ ہو گیا ✓", "ctNote": "یہ صرف حساب کی مدد ہے — حکومتی فائلنگ نہیں ہے۔ اصل ٹیکس، رعایت اور فائلنگ کے لیے اکاؤنٹنٹ یا وفاقی ٹیکس اتھارٹی سے تصدیق کریں۔", "ctUaeOnly": "یہ حساب متحدہ عرب امارات کے لیے ہے (9 فیصد کارپوریٹ ٹیکس)۔ دوسرے ملک کے لیے اپنے ملک کا قانون دیکھیں۔", "ctOpen": "🏛️ کارپوریٹ ٹیکس دیکھیں"});
@@ -2559,17 +2561,17 @@ Object.assign(L.ru,{mdTitle:"Multi Devices",mdMore:"MORE",mdHomeSub:"Doosre phon
 Object.assign(L.en,{mdTitle:"Multi Devices",mdMore:"More",mdHomeSub:"Same accounts on another phone",mdIntro:"Sign in with Google and the same accounts open on another phone too. Enter on one phone, it appears on the other.",mdStep1:"Sign in with Google on this phone.",mdStep2:"Open Smart Book on the other phone and sign in with the same Google account.",mdStep3:"Your accounts sync automatically. Tap Sync now any time.",mdStatusOut:"Not signed in yet",mdLastSync:"Last sync"});
 Object.assign(L.ur,{mdTitle:"ایک سے زیادہ فون",mdMore:"مزید",mdHomeSub:"دوسرے فون پر وہی حساب",mdIntro:"گوگل سائن اِن سے وہی حساب دوسرے فون پر بھی کھل جاتا ہے۔ ایک فون پر انٹری کریں، دوسرے پر خود آ جاتی ہے۔",mdStep1:"اس فون پر گوگل سے سائن اِن کریں۔",mdStep2:"دوسرے فون پر Smart Book کھولیں اور اسی گوگل سے سائن اِن کریں۔",mdStep3:"حساب خود سنک ہو جائے گا۔ چاہیں تو Sync now دبائیں۔",mdStatusOut:"ابھی سائن اِن نہیں ہے",mdLastSync:"آخری سنک"});
 Object.assign(L.ar,{mdTitle:"أجهزة متعددة",mdMore:"المزيد",mdHomeSub:"نفس الحسابات على هاتف آخر",mdIntro:"سجّل الدخول بجوجل وستفتح نفس الحسابات على هاتف آخر أيضًا. أدخل على هاتف وتظهر على الآخر.",mdStep1:"سجّل الدخول بجوجل على هذا الهاتف.",mdStep2:"افتح Smart Book على الهاتف الآخر وسجّل الدخول بنفس حساب جوجل.",mdStep3:"تتم مزامنة حساباتك تلقائيًا. اضغط Sync now في أي وقت.",mdStatusOut:"لم يتم تسجيل الدخول بعد",mdLastSync:"آخر مزامنة"});
-Object.assign(L.en,{purchaseVoucher:"Purchase Voucher",puVoucherNo:"Purchase Voucher Number",puSupplierBillNo:"Supplier Bill Number",puBillNoHelp:"Write the bill number printed on the supplier's bill (optional).",billRefNo:"Sale Invoice Number (Reference)",billNoDup:"This number is already used on another bill. Save with the same number anyway?",dupLedgerTitle:"⚠️ Duplicate Ledger",dupLedgerMsg:"A ledger with this name/phone already exists:",dupUseExisting:"Use existing ledger",dupCreateAnyway:"Create duplicate anyway",muTitle:"Multi User",muIntro:"Staff can log in with their own PIN and do daily work. Staff cannot see profit, reports or settings. Only the owner can exit staff mode with the Owner PIN.",muOwnerPin:"Owner PIN",muSetOwnerPin:"Set Owner PIN",muChangeOwnerPin:"Change Owner PIN",muStaffLogin:"Staff Login",muSelectStaff:"Select staff",muPin:"PIN (4-6 digits)",muLoginBtn:"Login",muWrongPin:"Wrong PIN. Try again.",muNoLoginStaff:"No staff login is enabled yet. Owner: tap Login / Invite on a staff member first.",muInvite:"Login / Invite",muInviteTitle:"Staff Login & Invite",muInviteCode:"Invite Code",muInviteShare:"Send Invite (WhatsApp / Share)",muInviteCopy:"Copy Invite",muInviteHelp:"Send this invite to the staff member. On their phone they open Smart Book, sign in with the shop Google account (same hisaab sync), then use Staff Login with their PIN. Staff cannot see profit.",muEnableLogin:"Enable staff login",muDisableLogin:"Disable staff login",muSetStaffPin:"Set / Reset Staff PIN",muStaffMode:"Staff",muOwnerMode:"Owner Mode",muExitStaff:"Exit (Owner)",muProfitHidden:"Profit and reports are only for the owner.",muLoginOn:"Login ON",muLoginOff:"Login OFF",muPinHelp:"PIN 4 to 6 digits. PIN is saved safely (hashed), never shown.",muSaved:"Saved ✓",muOwnerPinWrong:"Wrong Owner PIN.",muNeedOwnerPin:"First set the Owner PIN. Without it staff mode cannot be exited safely.",muCopied:"Invite copied ✓",muInviteMsg:"Assalam-o-Alaikum {name}, you are invited to Smart Book of {shop}. Open this link: {link} — sign in with the shop Google account so the same hisaab syncs, then tap Staff Login and enter your PIN. Your invite code: {code}"});
-Object.assign(L.ru,{purchaseVoucher:"Purchase Voucher",puVoucherNo:"Purchase Voucher Number",puSupplierBillNo:"Supplier Bill Number",puBillNoHelp:"Supplier ke bill par chhapa bill number likhein (optional).",billRefNo:"Sale Invoice Number (Reference)",billNoDup:"Ye number pehle se doosre bill par hai. Phir bhi isi number se save karein?",dupLedgerTitle:"⚠️ Duplicate Ledger",dupLedgerMsg:"Is naam/phone ka ledger pehle se bana hua hai:",dupUseExisting:"Purana ledger istemal karein",dupCreateAnyway:"Phir bhi naya bana dein",muTitle:"Multi User",muIntro:"Staff apne PIN se login karke roz ka kaam kar sakta hai. Staff profit, reports aur settings nahi dekh sakta. Staff mode se sirf owner apne Owner PIN se bahar aa sakta hai.",muOwnerPin:"Owner PIN",muSetOwnerPin:"Owner PIN lagayein",muChangeOwnerPin:"Owner PIN badlein",muStaffLogin:"Staff Login",muSelectStaff:"Staff chunein",muPin:"PIN (4-6 digits)",muLoginBtn:"Login karein",muWrongPin:"PIN ghalat hai. Dobara koshish karein.",muNoLoginStaff:"Abhi kisi staff ka login on nahi hai. Owner pehle staff par Login / Invite dabaye.",muInvite:"Login / Invite",muInviteTitle:"Staff Login aur Invite",muInviteCode:"Invite Code",muInviteShare:"Invite bhejein (WhatsApp / Share)",muInviteCopy:"Invite copy karein",muInviteHelp:"Ye invite staff ko bhejein. Woh apne phone par Smart Book khole, dukaan ke Google account se sign in kare (wahi hisaab sync hoga), phir Staff Login mein apna PIN lagaye. Staff profit nahi dekh sakta.",muEnableLogin:"Staff login on karein",muDisableLogin:"Staff login band karein",muSetStaffPin:"Staff PIN lagayein / badlein",muStaffMode:"Staff",muOwnerMode:"Owner Mode",muExitStaff:"Bahar (Owner)",muProfitHidden:"Profit aur reports sirf owner ke liye hain.",muLoginOn:"Login ON",muLoginOff:"Login OFF",muPinHelp:"PIN 4 se 6 digits. PIN mehfooz (hashed) save hota hai, kabhi dikhta nahi.",muSaved:"Save ho gaya ✓",muOwnerPinWrong:"Owner PIN ghalat hai.",muNeedOwnerPin:"Pehle Owner PIN lagayein. Us ke baghair staff mode se mehfooz bahar nahi aaya ja sakta.",muCopied:"Invite copy ho gaya ✓",muInviteMsg:"Assalam-o-Alaikum {name}, aap ko {shop} ke Smart Book mein invite kiya gaya hai. Ye link kholein: {link} — dukaan ke Google account se sign in karein taake wahi hisaab sync ho, phir Staff Login dabakar apna PIN lagayein. Aap ka invite code: {code}"});
-Object.assign(L.ur,{purchaseVoucher:"خریداری واؤچر",puVoucherNo:"خریداری واؤچر نمبر",puSupplierBillNo:"سپلائر بل نمبر",puBillNoHelp:"سپلائر کے بل پر چھپا بل نمبر لکھیں (اختیاری)۔",billRefNo:"سیل انوائس نمبر (حوالہ)",billNoDup:"یہ نمبر پہلے سے دوسرے بل پر ہے۔ پھر بھی اسی نمبر سے محفوظ کریں؟",dupLedgerTitle:"⚠️ ڈپلیکیٹ کھاتہ",dupLedgerMsg:"اس نام/فون کا کھاتہ پہلے سے بنا ہوا ہے:",dupUseExisting:"پرانا کھاتہ استعمال کریں",dupCreateAnyway:"پھر بھی نیا بنا دیں",muTitle:"ملٹی یوزر",muIntro:"عملہ اپنے PIN سے لاگ اِن کر کے روز کا کام کر سکتا ہے۔ عملہ منافع، رپورٹس اور سیٹنگز نہیں دیکھ سکتا۔ اسٹاف موڈ سے صرف مالک اپنے Owner PIN سے باہر آ سکتا ہے۔",muOwnerPin:"مالک کا PIN",muSetOwnerPin:"مالک کا PIN لگائیں",muChangeOwnerPin:"مالک کا PIN بدلیں",muStaffLogin:"اسٹاف لاگ اِن",muSelectStaff:"اسٹاف چنیں",muPin:"PIN (4-6 ہندسے)",muLoginBtn:"لاگ اِن کریں",muWrongPin:"PIN غلط ہے۔ دوبارہ کوشش کریں۔",muNoLoginStaff:"ابھی کسی اسٹاف کا لاگ اِن آن نہیں ہے۔ مالک پہلے اسٹاف پر Login / Invite دبائے۔",muInvite:"لاگ اِن / دعوت",muInviteTitle:"اسٹاف لاگ اِن اور دعوت",muInviteCode:"دعوت کوڈ",muInviteShare:"دعوت بھیجیں (واٹس ایپ / شیئر)",muInviteCopy:"دعوت کاپی کریں",muInviteHelp:"یہ دعوت اسٹاف کو بھیجیں۔ وہ اپنے فون پر Smart Book کھولے، دکان کے گوگل اکاؤنٹ سے سائن اِن کرے (وہی حساب سنک ہوگا)، پھر اسٹاف لاگ اِن میں اپنا PIN لگائے۔ اسٹاف منافع نہیں دیکھ سکتا۔",muEnableLogin:"اسٹاف لاگ اِن آن کریں",muDisableLogin:"اسٹاف لاگ اِن بند کریں",muSetStaffPin:"اسٹاف PIN لگائیں / بدلیں",muStaffMode:"اسٹاف",muOwnerMode:"مالک موڈ",muExitStaff:"باہر (مالک)",muProfitHidden:"منافع اور رپورٹس صرف مالک کے لیے ہیں۔",muLoginOn:"لاگ اِن آن",muLoginOff:"لاگ اِن بند",muPinHelp:"PIN 4 سے 6 ہندسے۔ PIN محفوظ (hashed) محفوظ ہوتا ہے، کبھی دکھتا نہیں۔",muSaved:"محفوظ ہو گیا ✓",muOwnerPinWrong:"مالک کا PIN غلط ہے۔",muNeedOwnerPin:"پہلے مالک کا PIN لگائیں۔ اس کے بغیر اسٹاف موڈ سے محفوظ باہر نہیں آیا جا سکتا۔",muCopied:"دعوت کاپی ہو گئی ✓",muInviteMsg:"السلام علیکم {name}، آپ کو {shop} کے Smart Book میں دعوت دی گئی ہے۔ یہ لنک کھولیں: {link} — دکان کے گوگل اکاؤنٹ سے سائن اِن کریں تاکہ وہی حساب سنک ہو، پھر اسٹاف لاگ اِن دبا کر اپنا PIN لگائیں۔ آپ کا دعوت کوڈ: {code}"});
-Object.assign(L.ar,{purchaseVoucher:"قسيمة شراء",puVoucherNo:"رقم قسيمة الشراء",puSupplierBillNo:"رقم فاتورة المورد",puBillNoHelp:"اكتب رقم الفاتورة المطبوع على فاتورة المورد (اختياري).",billRefNo:"رقم فاتورة البيع (مرجع)",billNoDup:"هذا الرقم مستخدم على فاتورة أخرى. الحفظ بنفس الرقم على أي حال؟",dupLedgerTitle:"⚠️ حساب مكرر",dupLedgerMsg:"يوجد حساب بهذا الاسم/الهاتف من قبل:",dupUseExisting:"استخدام الحساب الموجود",dupCreateAnyway:"إنشاء مكرر على أي حال",muTitle:"مستخدمون متعددون",muIntro:"يمكن للموظف تسجيل الدخول برقمه السري والقيام بالعمل اليومي. لا يرى الموظف الربح أو التقارير أو الإعدادات. المالك فقط يخرج من وضع الموظف برقمه السري.",muOwnerPin:"رقم المالك السري",muSetOwnerPin:"تعيين رقم المالك السري",muChangeOwnerPin:"تغيير رقم المالك السري",muStaffLogin:"دخول الموظف",muSelectStaff:"اختر الموظف",muPin:"الرقم السري (4-6 أرقام)",muLoginBtn:"تسجيل الدخول",muWrongPin:"رقم سري خاطئ. حاول مجددًا.",muNoLoginStaff:"لم يتم تفعيل دخول أي موظف بعد. على المالك الضغط على دخول / دعوة أولًا.",muInvite:"دخول / دعوة",muInviteTitle:"دخول ودعوة الموظف",muInviteCode:"رمز الدعوة",muInviteShare:"إرسال الدعوة (واتساب / مشاركة)",muInviteCopy:"نسخ الدعوة",muInviteHelp:"أرسل هذه الدعوة للموظف. يفتح Smart Book على هاتفه، يسجل الدخول بحساب جوجل الخاص بالمتجر (تتم مزامنة نفس الحسابات)، ثم يستخدم دخول الموظف برقمه السري. لا يرى الموظف الربح.",muEnableLogin:"تفعيل دخول الموظف",muDisableLogin:"إيقاف دخول الموظف",muSetStaffPin:"تعيين / تغيير رقم الموظف السري",muStaffMode:"موظف",muOwnerMode:"وضع المالك",muExitStaff:"خروج (المالك)",muProfitHidden:"الربح والتقارير للمالك فقط.",muLoginOn:"الدخول يعمل",muLoginOff:"الدخول متوقف",muPinHelp:"الرقم السري 4 إلى 6 أرقام. يُحفظ بأمان (مشفّر) ولا يظهر أبدًا.",muSaved:"تم الحفظ ✓",muOwnerPinWrong:"رقم المالك السري خاطئ.",muNeedOwnerPin:"عيّن رقم المالك السري أولًا. بدونه لا يمكن الخروج من وضع الموظف بأمان.",muCopied:"تم نسخ الدعوة ✓",muInviteMsg:"السلام عليكم {name}، أنت مدعو إلى Smart Book الخاص بـ {shop}. افتح هذا الرابط: {link} — سجل الدخول بحساب جوجل الخاص بالمتجر لمزامنة نفس الحسابات، ثم اضغط دخول الموظف وأدخل رقمك السري. رمز الدعوة: {code}"});
+Object.assign(L.en,{purchaseVoucher:"Purchase Bill",puVoucherNo:"Purchase Bill Number",puSupplierBillNo:"Supplier Bill Number",puBillNoHelp:"Write the bill number printed on the supplier's bill (optional).",billRefNo:"Sale Invoice Number (Reference)",billNoDup:"This number is already used on another bill. Save with the same number anyway?",dupLedgerTitle:"⚠️ Duplicate Ledger",dupLedgerMsg:"A ledger with this name/phone already exists:",dupUseExisting:"Use existing ledger",dupCreateAnyway:"Create duplicate anyway",muTitle:"Multi User",muIntro:"Staff can log in with their own PIN and do daily work. Staff cannot see profit, reports or settings. Only the owner can exit staff mode with the Owner PIN.",muOwnerPin:"Owner PIN",muSetOwnerPin:"Set Owner PIN",muChangeOwnerPin:"Change Owner PIN",muStaffLogin:"Staff Login",muSelectStaff:"Select staff",muPin:"PIN (4-6 digits)",muLoginBtn:"Login",muWrongPin:"Wrong PIN. Try again.",muNoLoginStaff:"No staff login is enabled yet. Owner: tap Login / Invite on a staff member first.",muInvite:"Login / Invite",muInviteTitle:"Staff Login & Invite",muInviteCode:"Invite Code",muInviteShare:"Send Invite (WhatsApp / Share)",muInviteCopy:"Copy Invite",muInviteHelp:"Send this invite to the staff member. On their phone they open Smart Book, sign in with the shop Google account (same hisaab sync), then use Staff Login with their PIN. Staff cannot see profit.",muEnableLogin:"Enable staff login",muDisableLogin:"Disable staff login",muSetStaffPin:"Set / Reset Staff PIN",muStaffMode:"Staff",muOwnerMode:"Owner Mode",muExitStaff:"Exit (Owner)",muProfitHidden:"Profit and reports are only for the owner.",muLoginOn:"Login ON",muLoginOff:"Login OFF",muPinHelp:"PIN 4 to 6 digits. PIN is saved safely (hashed), never shown.",muSaved:"Saved ✓",muOwnerPinWrong:"Wrong Owner PIN.",muNeedOwnerPin:"First set the Owner PIN. Without it staff mode cannot be exited safely.",muCopied:"Invite copied ✓",muInviteMsg:"Assalam-o-Alaikum {name}, you are invited to Smart Book of {shop}. Open this link: {link} — sign in with the shop Google account so the same hisaab syncs, then tap Staff Login and enter your PIN. Your invite code: {code}"});
+Object.assign(L.ru,{purchaseVoucher:"Purchase Bill",puVoucherNo:"Purchase Bill Number",puSupplierBillNo:"Supplier Bill Number",puBillNoHelp:"Supplier ke bill par chhapa bill number likhein (optional).",billRefNo:"Sale Invoice Number (Reference)",billNoDup:"Ye number pehle se doosre bill par hai. Phir bhi isi number se save karein?",dupLedgerTitle:"⚠️ Duplicate Ledger",dupLedgerMsg:"Is naam/phone ka ledger pehle se bana hua hai:",dupUseExisting:"Purana ledger istemal karein",dupCreateAnyway:"Phir bhi naya bana dein",muTitle:"Multi User",muIntro:"Staff apne PIN se login karke roz ka kaam kar sakta hai. Staff profit, reports aur settings nahi dekh sakta. Staff mode se sirf owner apne Owner PIN se bahar aa sakta hai.",muOwnerPin:"Owner PIN",muSetOwnerPin:"Owner PIN lagayein",muChangeOwnerPin:"Owner PIN badlein",muStaffLogin:"Staff Login",muSelectStaff:"Staff chunein",muPin:"PIN (4-6 digits)",muLoginBtn:"Login karein",muWrongPin:"PIN ghalat hai. Dobara koshish karein.",muNoLoginStaff:"Abhi kisi staff ka login on nahi hai. Owner pehle staff par Login / Invite dabaye.",muInvite:"Login / Invite",muInviteTitle:"Staff Login aur Invite",muInviteCode:"Invite Code",muInviteShare:"Invite bhejein (WhatsApp / Share)",muInviteCopy:"Invite copy karein",muInviteHelp:"Ye invite staff ko bhejein. Woh apne phone par Smart Book khole, dukaan ke Google account se sign in kare (wahi hisaab sync hoga), phir Staff Login mein apna PIN lagaye. Staff profit nahi dekh sakta.",muEnableLogin:"Staff login on karein",muDisableLogin:"Staff login band karein",muSetStaffPin:"Staff PIN lagayein / badlein",muStaffMode:"Staff",muOwnerMode:"Owner Mode",muExitStaff:"Bahar (Owner)",muProfitHidden:"Profit aur reports sirf owner ke liye hain.",muLoginOn:"Login ON",muLoginOff:"Login OFF",muPinHelp:"PIN 4 se 6 digits. PIN mehfooz (hashed) save hota hai, kabhi dikhta nahi.",muSaved:"Save ho gaya ✓",muOwnerPinWrong:"Owner PIN ghalat hai.",muNeedOwnerPin:"Pehle Owner PIN lagayein. Us ke baghair staff mode se mehfooz bahar nahi aaya ja sakta.",muCopied:"Invite copy ho gaya ✓",muInviteMsg:"Assalam-o-Alaikum {name}, aap ko {shop} ke Smart Book mein invite kiya gaya hai. Ye link kholein: {link} — dukaan ke Google account se sign in karein taake wahi hisaab sync ho, phir Staff Login dabakar apna PIN lagayein. Aap ka invite code: {code}"});
+Object.assign(L.ur,{purchaseVoucher:"خریداری بل",puVoucherNo:"خریداری بل نمبر",puSupplierBillNo:"سپلائر بل نمبر",puBillNoHelp:"سپلائر کے بل پر چھپا بل نمبر لکھیں (اختیاری)۔",billRefNo:"سیل انوائس نمبر (حوالہ)",billNoDup:"یہ نمبر پہلے سے دوسرے بل پر ہے۔ پھر بھی اسی نمبر سے محفوظ کریں؟",dupLedgerTitle:"⚠️ ڈپلیکیٹ کھاتہ",dupLedgerMsg:"اس نام/فون کا کھاتہ پہلے سے بنا ہوا ہے:",dupUseExisting:"پرانا کھاتہ استعمال کریں",dupCreateAnyway:"پھر بھی نیا بنا دیں",muTitle:"ملٹی یوزر",muIntro:"عملہ اپنے PIN سے لاگ اِن کر کے روز کا کام کر سکتا ہے۔ عملہ منافع، رپورٹس اور سیٹنگز نہیں دیکھ سکتا۔ اسٹاف موڈ سے صرف مالک اپنے Owner PIN سے باہر آ سکتا ہے۔",muOwnerPin:"مالک کا PIN",muSetOwnerPin:"مالک کا PIN لگائیں",muChangeOwnerPin:"مالک کا PIN بدلیں",muStaffLogin:"اسٹاف لاگ اِن",muSelectStaff:"اسٹاف چنیں",muPin:"PIN (4-6 ہندسے)",muLoginBtn:"لاگ اِن کریں",muWrongPin:"PIN غلط ہے۔ دوبارہ کوشش کریں۔",muNoLoginStaff:"ابھی کسی اسٹاف کا لاگ اِن آن نہیں ہے۔ مالک پہلے اسٹاف پر Login / Invite دبائے۔",muInvite:"لاگ اِن / دعوت",muInviteTitle:"اسٹاف لاگ اِن اور دعوت",muInviteCode:"دعوت کوڈ",muInviteShare:"دعوت بھیجیں (واٹس ایپ / شیئر)",muInviteCopy:"دعوت کاپی کریں",muInviteHelp:"یہ دعوت اسٹاف کو بھیجیں۔ وہ اپنے فون پر Smart Book کھولے، دکان کے گوگل اکاؤنٹ سے سائن اِن کرے (وہی حساب سنک ہوگا)، پھر اسٹاف لاگ اِن میں اپنا PIN لگائے۔ اسٹاف منافع نہیں دیکھ سکتا۔",muEnableLogin:"اسٹاف لاگ اِن آن کریں",muDisableLogin:"اسٹاف لاگ اِن بند کریں",muSetStaffPin:"اسٹاف PIN لگائیں / بدلیں",muStaffMode:"اسٹاف",muOwnerMode:"مالک موڈ",muExitStaff:"باہر (مالک)",muProfitHidden:"منافع اور رپورٹس صرف مالک کے لیے ہیں۔",muLoginOn:"لاگ اِن آن",muLoginOff:"لاگ اِن بند",muPinHelp:"PIN 4 سے 6 ہندسے۔ PIN محفوظ (hashed) محفوظ ہوتا ہے، کبھی دکھتا نہیں۔",muSaved:"محفوظ ہو گیا ✓",muOwnerPinWrong:"مالک کا PIN غلط ہے۔",muNeedOwnerPin:"پہلے مالک کا PIN لگائیں۔ اس کے بغیر اسٹاف موڈ سے محفوظ باہر نہیں آیا جا سکتا۔",muCopied:"دعوت کاپی ہو گئی ✓",muInviteMsg:"السلام علیکم {name}، آپ کو {shop} کے Smart Book میں دعوت دی گئی ہے۔ یہ لنک کھولیں: {link} — دکان کے گوگل اکاؤنٹ سے سائن اِن کریں تاکہ وہی حساب سنک ہو، پھر اسٹاف لاگ اِن دبا کر اپنا PIN لگائیں۔ آپ کا دعوت کوڈ: {code}"});
+Object.assign(L.ar,{purchaseVoucher:"فاتورة شراء",puVoucherNo:"رقم فاتورة الشراء",puSupplierBillNo:"رقم فاتورة المورد",puBillNoHelp:"اكتب رقم الفاتورة المطبوع على فاتورة المورد (اختياري).",billRefNo:"رقم فاتورة البيع (مرجع)",billNoDup:"هذا الرقم مستخدم على فاتورة أخرى. الحفظ بنفس الرقم على أي حال؟",dupLedgerTitle:"⚠️ حساب مكرر",dupLedgerMsg:"يوجد حساب بهذا الاسم/الهاتف من قبل:",dupUseExisting:"استخدام الحساب الموجود",dupCreateAnyway:"إنشاء مكرر على أي حال",muTitle:"مستخدمون متعددون",muIntro:"يمكن للموظف تسجيل الدخول برقمه السري والقيام بالعمل اليومي. لا يرى الموظف الربح أو التقارير أو الإعدادات. المالك فقط يخرج من وضع الموظف برقمه السري.",muOwnerPin:"رقم المالك السري",muSetOwnerPin:"تعيين رقم المالك السري",muChangeOwnerPin:"تغيير رقم المالك السري",muStaffLogin:"دخول الموظف",muSelectStaff:"اختر الموظف",muPin:"الرقم السري (4-6 أرقام)",muLoginBtn:"تسجيل الدخول",muWrongPin:"رقم سري خاطئ. حاول مجددًا.",muNoLoginStaff:"لم يتم تفعيل دخول أي موظف بعد. على المالك الضغط على دخول / دعوة أولًا.",muInvite:"دخول / دعوة",muInviteTitle:"دخول ودعوة الموظف",muInviteCode:"رمز الدعوة",muInviteShare:"إرسال الدعوة (واتساب / مشاركة)",muInviteCopy:"نسخ الدعوة",muInviteHelp:"أرسل هذه الدعوة للموظف. يفتح Smart Book على هاتفه، يسجل الدخول بحساب جوجل الخاص بالمتجر (تتم مزامنة نفس الحسابات)، ثم يستخدم دخول الموظف برقمه السري. لا يرى الموظف الربح.",muEnableLogin:"تفعيل دخول الموظف",muDisableLogin:"إيقاف دخول الموظف",muSetStaffPin:"تعيين / تغيير رقم الموظف السري",muStaffMode:"موظف",muOwnerMode:"وضع المالك",muExitStaff:"خروج (المالك)",muProfitHidden:"الربح والتقارير للمالك فقط.",muLoginOn:"الدخول يعمل",muLoginOff:"الدخول متوقف",muPinHelp:"الرقم السري 4 إلى 6 أرقام. يُحفظ بأمان (مشفّر) ولا يظهر أبدًا.",muSaved:"تم الحفظ ✓",muOwnerPinWrong:"رقم المالك السري خاطئ.",muNeedOwnerPin:"عيّن رقم المالك السري أولًا. بدونه لا يمكن الخروج من وضع الموظف بأمان.",muCopied:"تم نسخ الدعوة ✓",muInviteMsg:"السلام عليكم {name}، أنت مدعو إلى Smart Book الخاص بـ {shop}. افتح هذا الرابط: {link} — سجل الدخول بحساب جوجل الخاص بالمتجر لمزامنة نفس الحسابات، ثم اضغط دخول الموظف وأدخل رقمك السري. رمز الدعوة: {code}"});
 
 /* Day Book pura system (Zabi 2026-12-17): Cash/Bank pada hua, bank jama, opening set */
 Object.assign(L.en,{dbTotalPaas:"Total with Me (Cash + Bank)",dbOpeningSet:"Set Opening Cash / Bank",dbBankDeposit:"Bank Deposit — Cash to Bank",dbBankWithdraw:"Bank Withdraw — Bank to Cash",dbSalesTot:"Sales",dbPurchaseTot:"Purchase",dbReceiveTot:"Receive",dbGiveTot:"Give",dbBankTot:"Bank",dbCashTot:"Cash",dbOpeningCashRow:"Opening Cash in Hand",dbOpeningBankRow:"Opening Bank Balance",dbTransferHelp:"Cash will decrease and Bank will increase by the same amount. No customer/supplier ledger.",dbWithdrawHelp:"Bank will decrease and Cash will increase by the same amount. No customer/supplier ledger."});
 Object.assign(L.ru,{dbTotalPaas:"Total Mere Paas (Cash + Bank)",dbOpeningSet:"Opening Cash / Bank Set Karein",dbBankDeposit:"Bank Jama — Cash se Bank",dbBankWithdraw:"Bank se Nikala — Bank se Cash",dbSalesTot:"Sales",dbPurchaseTot:"Purchase",dbReceiveTot:"Receive",dbGiveTot:"Give",dbBankTot:"Bank",dbCashTot:"Cash",dbOpeningCashRow:"Opening Cash in Hand",dbOpeningBankRow:"Opening Bank Balance",dbTransferHelp:"Cash utna kam hoga, Bank utna badhega. Kisi customer/supplier ke khate mein nahi jayega.",dbWithdrawHelp:"Bank utna kam hoga, Cash utna badhega. Kisi customer/supplier ke khate mein nahi jayega."});
 if(L.ur)Object.assign(L.ur,{dbTotalPaas:"کل میرے پاس (نقدی + بینک)",dbOpeningSet:"ابتدائی نقدی / بینک مقرر کریں",dbBankDeposit:"بینک جمع — نقدی سے بینک",dbBankWithdraw:"بینک سے نکالا — بینک سے نقدی",dbSalesTot:"فروخت",dbPurchaseTot:"خریداری",dbReceiveTot:"وصولی",dbGiveTot:"ادائیگی",dbBankTot:"بینک",dbCashTot:"نقدی",dbOpeningCashRow:"ابتدائی نقدی",dbOpeningBankRow:"ابتدائی بینک بیلنس",dbTransferHelp:"نقدی اتنی کم ہوگی، بینک اتنا بڑھے گا۔ کسی گاہک/سپلائر کے کھاتے میں نہیں جائے گا۔",dbWithdrawHelp:"بینک اتنا کم ہوگا، نقدی اتنی بڑھے گی۔ کسی گاہک/سپلائر کے کھاتے میں نہیں جائے گا۔"});
 if(L.ar)Object.assign(L.ar,{dbTotalPaas:"الإجمالي معي (نقد + بنك)",dbOpeningSet:"تعيين النقد / البنك الافتتاحي",dbBankDeposit:"إيداع بنكي — من النقد إلى البنك",dbBankWithdraw:"سحب بنكي — من البنك إلى النقد",dbSalesTot:"المبيعات",dbPurchaseTot:"المشتريات",dbReceiveTot:"المقبوضات",dbGiveTot:"المدفوعات",dbBankTot:"البنك",dbCashTot:"النقد",dbOpeningCashRow:"النقد الافتتاحي المتوفر",dbOpeningBankRow:"رصيد البنك الافتتاحي",dbTransferHelp:"سينقص النقد ويزيد البنك بنفس المبلغ. لن يدخل حساب عميل/مورد.",dbWithdrawHelp:"سينقص البنك ويزيد النقد بنفس المبلغ. لن يدخل حساب عميل/مورد."});
-function t(k){ var lang = DB.settings.lang || "ru"; return (L[lang] && L[lang][k]) || L.ru[k] || k; }
+function t(k){ var lang = DB.settings.lang || "ru"; return (L[lang] && L[lang][k]) || (L.en && L.en[k]) || L.ru[k] || k; }
 function isEn(){ return DB.settings.lang === "en"; }
 
 /* ================= STATE ================= */
@@ -2682,7 +2684,7 @@ function showLock(){ isLocked = true; $("lockScreen").classList.add("open"); $("
 function hideLock(){ isLocked = false; $("lockScreen").classList.remove("open"); $("hdrLock").style.display = SEC.enabled ? "" : "none"; }
 function updateLockMsg(){
   var lo = getLockout(), now = Date.now();
-  if(lo.until > now){ $("lockMsg").textContent = "⏳ Bohat galat koshishein — " + Math.ceil((lo.until-now)/1000) + "s intezaar karein / Too many wrong tries — wait " + Math.ceil((lo.until-now)/1000) + "s"; $("lockBtn").disabled = true; }
+  if(lo.until > now){ $("lockMsg").textContent = isEn() ? "⏳ Too many wrong tries — wait " + Math.ceil((lo.until-now)/1000) + "s" : "⏳ Bohat galat koshishein — " + Math.ceil((lo.until-now)/1000) + "s intezaar karein"; $("lockBtn").disabled = true; }
   else { if($("lockBtn").disabled && lo.until){ $("lockMsg").textContent = ""; } $("lockBtn").disabled = false; }
 }
 setInterval(function(){ if(isLocked) updateLockMsg(); }, 1000);
@@ -2720,7 +2722,7 @@ function maybeMigrateKdf(pin){
 function tryUnlock(){
   var pin = $("lockPin").value.trim();
   if(pinLockWaitSec() > 0){ updateLockMsg(); return; }
-  if(!/^\d{4,6}$/.test(pin)){ $("lockMsg").textContent = "PIN 4–6 digits ka hota hai / PIN is 4–6 digits"; return; }
+  if(!/^\d{4,6}$/.test(pin)){ $("lockMsg").textContent = isEn() ? "PIN is 4–6 digits" : "PIN 4–6 digits ka hota hai"; return; }
   $("lockBtn").disabled = true; $("lockMsg").textContent = "…";
   pinVerifier(pin, SEC.saltH, kdfIterOf(SEC)).then(function(h){
     if(!ctEq(h, SEC.hash)){
@@ -2758,11 +2760,11 @@ function tryUnlock(){
         idx++;
         if(idx < envs.length) return attempt();
         $("lockBtn").disabled = false;
-        $("lockMsg").textContent = "Data khul nahi saka — PIN theek hai magar file kharab hai / Data could not be decrypted";
+        $("lockMsg").textContent = isEn() ? "Data could not be decrypted" : "Data khul nahi saka — PIN theek hai magar file kharab hai";
       });
     }
     return attempt();
-  }).catch(function(){ $("lockBtn").disabled = false; $("lockMsg").textContent = "Error — dobara koshish karein / Try again"; });
+  }).catch(function(){ $("lockBtn").disabled = false; $("lockMsg").textContent = isEn() ? "Error — try again" : "Error — dobara koshish karein"; });
 }
 function uid(p){ return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -3608,6 +3610,7 @@ function applyI18n(){
   document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = t(el.getAttribute("data-t")); });
   $("hdrShop").textContent = DB.settings.shopName || "Smart Book";
   $("hdrSub").textContent = t("hdrSub");
+  var _stg=$("splashTag"); if(_stg) _stg.textContent = t("footerTag");
   var _ft=$("footerTag"); if(_ft) _ft.textContent = t("footerTag");
   document.querySelectorAll("#dashSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-range")); });
   document.querySelectorAll("#dbSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-range")); });
@@ -4288,9 +4291,11 @@ function renderStaffBook(){
   $("staffBody").innerHTML = "<h3 style='margin:0 0 12px'>🧑‍🤝‍🧑 "+esc(t("staffBook"))+"</h3>" + _muCard +
     (DB.staff.length ? "<div class='card'>" + DB.staff.map(function(st){
       var att = DB.staffEntries.filter(function(x){ return x.staffId===st.id && x.kind==="attendance" && x.date===today; })[0];
+      var _join = (st.joiningDate ? " · "+esc(t("staffJoined"))+": "+esc(st.joiningDate) : "") + (st.exitDate ? " · "+esc(t("staffExited"))+": "+esc(st.exitDate) : "");
+      var _phone = st.phone ? " · "+esc(st.phone) : "";
       var _sub = _staffMode
-        ? ((att?esc(att.present?t("present"):t("absent")):"")+(st.canLogin&&st.pinHash?" · "+esc(t("muLoginOn")):""))
-        : (esc(t("staffSalary"))+": "+esc(money(st.salary))+" · "+esc(t("salaryPay"))+": "+esc(money(staffPaidTotal(st.id)))+(att?" · "+esc(att.present?t("present"):t("absent")):"")+" · "+esc(st.canLogin&&st.pinHash?t("muLoginOn"):t("muLoginOff")));
+        ? ((att?esc(att.present?t("present"):t("absent")):"")+(st.canLogin&&st.pinHash?" · "+esc(t("muLoginOn")):"")+_join)
+        : (esc(t("staffSalary"))+": "+esc(money(st.salary))+" · "+esc(t("salaryPay"))+": "+esc(money(staffPaidTotal(st.id)))+(att?" · "+esc(att.present?t("present"):t("absent")):"")+" · "+esc(st.canLogin&&st.pinHash?t("muLoginOn"):t("muLoginOff"))+_phone+_join);
       return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(st.name)+"</div><div class='sub'>"+_sub+"</div></div>" +
         "<button class='btn ghost' type='button' data-staffentry='"+esc(st.id)+"'>"+esc(t("staffEntry"))+" +</button>"+
         (_staffMode ? "" : "<button class='btn ghost' type='button' data-staffinvite='"+esc(st.id)+"'>👥 "+esc(t("muInvite"))+"</button><button class='btn ghost' type='button' data-staffedit='"+esc(st.id)+"'>"+esc(t("edit"))+"</button><button class='btn ghost' type='button' data-staffdel='"+esc(st.id)+"'>"+esc(t("del"))+"</button>")+"</div>";
@@ -4315,14 +4320,16 @@ function openStaffForm(editId){
     "<label class='fl'>"+esc(t("staffName"))+" *</label><input class='f' id='stName' />" +
     "<label class='fl'>"+esc(t("phone"))+"</label><input class='f' id='stPhone' />" +
     "<label class='fl'>"+esc(t("staffSalary"))+"</label><input class='f' id='stSalary' type='number' inputmode='decimal' />" +
+    "<label class='fl'>"+esc(t("staffJoining"))+"</label><input class='f' id='stJoining' type='date' />" +
+    "<label class='fl'>"+esc(t("staffExit"))+"</label><input class='f' id='stExit' type='date' />" +
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='stCancel' type='button'>"+esc(t("cancel"))+"</button><button class='btn' id='stSave' type='button'>"+esc(t("save"))+"</button></div></div>"
   );
-  if(stEdit){ $("stName").value=stEdit.name||""; $("stPhone").value=stEdit.phone||""; $("stSalary").value=stEdit.salary||""; }
+  if(stEdit){ $("stName").value=stEdit.name||""; $("stPhone").value=stEdit.phone||""; $("stSalary").value=stEdit.salary||""; $("stJoining").value=stEdit.joiningDate||""; $("stExit").value=stEdit.exitDate||""; } else { $("stJoining").value=todayStr(); }
   $("stCancel").onclick = closeSheet;
   $("stSave").onclick = function(){
     var name = $("stName").value.trim(); if(!name){ toast(t("staffName")+" *", true); return; }
-    if(stEdit){ stEdit.name=name; stEdit.phone=$("stPhone").value.trim(); stEdit.salary=num($("stSalary").value); }
-    else DB.staff.push({ id:uid("st"), ts:Date.now(), name:name, phone:$("stPhone").value.trim(), salary:num($("stSalary").value) });
+    if(stEdit){ stEdit.name=name; stEdit.phone=$("stPhone").value.trim(); stEdit.salary=num($("stSalary").value); stEdit.joiningDate=$("stJoining").value||""; stEdit.exitDate=$("stExit").value||""; }
+    else DB.staff.push({ id:uid("st"), ts:Date.now(), name:name, phone:$("stPhone").value.trim(), salary:num($("stSalary").value), joiningDate:$("stJoining").value||todayStr(), exitDate:$("stExit").value||"" });
     save(); closeSheet(); toast(t("staffSaved")); render();
   };
 }
@@ -6158,7 +6165,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
       var _miss = sbEinvoiceMissing(cust);
       if(_miss.length){ toast("E-Invoice ke liye lazmi hai / Required: " + _miss.join(", "), true); return; }
       if(c.lines.some(function(l){ return l.vatCat && l.vatCat!=="S"; })){
-        toast("Mixed VAT type abhi supported nahi — Normal Bill banayein / Mixed VAT categories not supported yet", true); return; }
+        toast(isEn() ? "Mixed VAT categories not supported yet — make a Normal Sale Invoice" : "Mixed VAT type abhi supported nahi — Normal Bill banayein", true); return; }
     }
     var _blNo = sbRefVal(_blRef);
     if(typeof _blNo==="number" && _blNo>=DB.seq.bill) DB.seq.bill = _blNo+1;
@@ -7631,7 +7638,7 @@ function renderSettings(){
     s.payAccounts = readPayDom().filter(function(a){ return a.number || a.bankName || a.title || a.extra || a.qr; }).slice(0,3);
     var first = s.payAccounts[0] || { method:"", number:"", qr:"" };
     s.payMethod = first.method; s.payNumber = first.number; s.payQr = first.qr;
-    s.openingCash = num($("stCash").value); s.openingBank = num($("stBank").value); if(!s.openingDate) s.openingDate = todayStr(); s.lang = $("stLang").value; s.setupDone = true;
+    s.openingCash = num($("stCash").value); s.openingBank = num($("stBank").value); if(!s.openingDate) s.openingDate = todayStr(); s.lang = $("stLang").value; s.voiceLang = s.lang==="en" ? "en-US" : "ur-PK"; s.setupDone = true;
     readBillCustomizeInto(s);
     save(); requestPersist(); toast(t("settingsSaved")); render();
   };
@@ -8854,7 +8861,7 @@ var SB2_REC_FIELDS = {
   entries:["id","ts","date","partyType","partyId","type","amount","method","note","currency","rate","photos","attachments","updatedAt"],
   returns:["id","ts","no","date","kind","partyId","partyName","refId","itemId","qty","cost","amount","refund","currency","rate","partyRateAt","updatedAt"],
   movements:["id","ts","itemId","date","delta","note","who","ref","refId","updatedAt"],
-  staff:["id","ts","name","phone","salary","canLogin","pinHash","pinSalt","inviteCode","updatedAt"],
+  staff:["id","ts","name","phone","salary","joiningDate","exitDate","canLogin","pinHash","pinSalt","inviteCode","updatedAt"],
   staffEntries:["id","ts","staffId","kind","present","amount","method","date","note","updatedAt"],
   cashEntries:["id","ts","date","kind","amount","method","note","updatedAt"]
 };
@@ -9052,6 +9059,7 @@ var LANG_LABEL = { ru:"Roman Urdu", ur:"اردو", en:"English", ar:"العرب�
 $("langToggle").addEventListener("click", function(){
   var i = LANG_CYCLE.indexOf(DB.settings.lang);
   DB.settings.lang = LANG_CYCLE[(i+1) % LANG_CYCLE.length];
+  DB.settings.voiceLang = DB.settings.lang==="en" ? "en-US" : "ur-PK";
   save(); render();
   if(currentView==="party") renderParty();
   if(currentView==="item") renderItem();
@@ -9093,7 +9101,7 @@ function openSetup(){
     s.shopName = name; s.country = $("suCountry").value; s.currency = $("suCur").value;
     s.taxName = $("suTaxName").value.trim()||"Tax"; s.taxRate = num($("suTaxRate").value);
     s.phone = $("suPhone").value.trim(); s.address = $("suAddr").value.trim();
-    s.openingCash = num($("suCash").value); s.openingBank = num($("suBank").value); if(!s.openingDate) s.openingDate = todayStr(); s.lang = $("suLang").value; s.setupDone = true;
+    s.openingCash = num($("suCash").value); s.openingBank = num($("suBank").value); if(!s.openingDate) s.openingDate = todayStr(); s.lang = $("suLang").value; s.voiceLang = s.lang==="en" ? "en-US" : "ur-PK"; s.setupDone = true;
     save(); requestPersist(); closeSheet(); toast(t("saved")); render();
   };
 }
@@ -9234,10 +9242,10 @@ function impBuildRows(){
   for(var i=start;i<impGrid.grid.length;i++){
     var r = impGrid.grid[i], lineNo = i+1;
     var name = String(cell(r,"name")||"").trim();
-    if(!name){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": naam nahi"); continue; }
+    if(!name){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+(isEn()?": no name":": naam nahi")); continue; }
     if(impMode==="customers"){
       var bal = parseImportBalance(cell(r,"balance")!==""?cell(r,"balance"):cell(r,"amount"));
-      if(bal===null){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": balance samajh nahi aaya"); continue; }
+      if(bal===null){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+(isEn()?": balance not understood":": balance samajh nahi aaya")); continue; }
       rows.push({ name:name, phone:String(cell(r,"phone")||"").trim(), balance:bal });
     } else {
       var amt = null, type = parseImportType(cell(r,"type"));
@@ -9249,10 +9257,10 @@ function impBuildRows(){
         if(amt!==null && amt<0){ amt = Math.abs(amt); if(!type) type = "payment"; }
         if(!type) type = "udhaar";
       }
-      if(amt===null || amt<=0){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": raqam samajh nahi aayi"); continue; }
+      if(amt===null || amt<=0){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+(isEn()?": amount not understood":": raqam samajh nahi aayi")); continue; }
       var date = parseImportDate(cell(r,"date"));
       var dparts = date ? date.split("-") : [], dchk = date ? new Date(+dparts[0], +dparts[1]-1, +dparts[2]) : null;
-      if(!date || +dparts[0] < 2000 || +dparts[0] > 2100 || dchk.getFullYear() !== +dparts[0] || dchk.getMonth() !== +dparts[1]-1 || dchk.getDate() !== +dparts[2]){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+": date samajh nahi aayi"); continue; }
+      if(!date || +dparts[0] < 2000 || +dparts[0] > 2100 || dchk.getFullYear() !== +dparts[0] || dchk.getMonth() !== +dparts[1]-1 || dchk.getDate() !== +dparts[2]){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+(isEn()?": date not understood":": date samajh nahi aayi")); continue; }
       rows.push({ name:name, phone:String(cell(r,"phone")||"").trim(), amount:amt, type:type, date:date, note:String(cell(r,"note")||"").trim() });
     }
   }
@@ -10232,7 +10240,8 @@ function aiParseCommand(raw){
   return { intent:"unknown", name:name, amount:amt.amount };
 }
 function aiTtsLang(){
-  /* Spoken reply in the language the shopkeeper used. */
+  /* Zabi order: UI English = voice English, no Urdu/Hindi. */
+  if((DB.settings.lang||"ru")==="en") return "en-US";
   if(aiReplyLang==="en") return "en-US";
   if(aiReplyLang==="ur") return "ur-PK";
   return DB.settings.voiceLang==="en-US" ? "en-US" : "ur-PK";
@@ -10412,8 +10421,8 @@ var AI_HI = {
   aiTryEnglish:"🎙️ English में कोशिश करें", aiTryAgain:"🔁 दोबारा कोशिश करें"
 };
 function aiT(k){
-  /* Voice replies follow the language just spoken (auto-detected);
-     saved selector is the fallback. UI languages unchanged. */
+  /* Zabi order: UI English = har jagah English, mic/voice bhi. */
+  if((DB.settings.lang||"ru")==="en") return (L.en && L.en[k]) || t(k);
   if(aiReplyLang==="en") return (L.en && L.en[k]) || t(k);
   if(aiReplyLang==="ur"){
     var ui0 = DB.settings.lang || "ru";
@@ -10455,11 +10464,12 @@ var AI2_L = {
  ar:{ ai2SaveFail:"⚠️ تعذّر الحفظ — لم يُسجَّل شيء. حاول مرة أخرى.", ai2Invalid:"⚠️ لم أفهم ذلك بأمان، لذا لم يُحفظ شيء. كرر الاسم والمبلغ بوضوح.", ai2NoCtx:"قل اسم عميل أولًا، ثم يمكنك قول «له».", ai2CtxAddQ:"أضيف {amt} إلى حساب {name} — كيف؟", ai2CtxAddUdhaar:"إضافة كدين", ai2CtxAddBill:"إضافة إلى آخر فاتورة (تعديل على الشاشة)", ai2LowStock:"⚠️ منتجات منخفضة المخزون", ai2LowNone:"لا يوجد منتج منخفض المخزون ✅", ai2PayHist:"سجل مدفوعات {name}", ai2PayNone:"لم يدفع {name} شيئًا بعد.", ai2CustDetail:"تفاصيل العميل", ai2PriceIs:"سعر {name} هو {amt}، المخزون {qty}.", ai2BillShow:"آخر فاتورة #{no} — {name}، {amt}", ai2NoBill:"لا توجد فاتورة بعد.", ai2VoiceLog:"🎙️ إجراءات تمت بالصوت", ai2VoiceLogNone:"لم يُسجَّل أي إجراء مالي بالصوت بعد.", ai2DeleteScreen:"الحذف لا يتم بالصوت — قد تُمحى الحسابات بالخطأ. افعله على الشاشة: افتح الفاتورة واضغط 🗑️، وهناك يُسأل أولًا أيضًا.", ai2EditScreen:"أفتح شاشة تعديل الفاتورة — تحقق واحفظ هناك.", ai2Cont:"🔁 استمر في الاستماع", ai2ContOn:"الاستماع المستمر يعمل. قل «توقف» أو اضغط الميكروفون للإيقاف.", ai2ContOff:"توقف الاستماع المستمر.", ai2RbStockAdd:"أضيف {qty} {name} إلى المخزون؟ سيصبح المخزون {total}.", ai2RbStockReduce:"أنقص {qty} {name} من المخزون؟ سيصبح المخزون {total}.", ai2RbRate:"أعيّن سعر {name} إلى {amt}؟", ai2BigAmt:"⚠️ مبلغ كبير: {amt}. تأكد أنه لم يُسمَع صفر زائد بالخطأ. اضغط «نعم، احفظ» فقط إذا كان صحيحًا." }
 };
 function aiT2(k, vars){
-  var lang = aiReplyLang==="en" ? "en"
+  var lang = (DB.settings.lang||"ru")==="en" ? "en"
+    : aiReplyLang==="en" ? "en"
     : (aiReplyLang==="ur" ? ((DB.settings.lang||"ru")==="ur" ? "ur" : "ru")
     : (DB.settings.voiceLang==="en-US" ? "en"
     : ((DB.settings.lang||"ru")==="ur" ? "ur" : "ru")));
-  var s = (AI2_L[lang] && AI2_L[lang][k]) || AI2_L.ru[k] || k;
+  var s = (AI2_L[lang] && AI2_L[lang][k]) || AI2_L.en[k] || AI2_L.ru[k] || k;
   if(vars) Object.keys(vars).forEach(function(x){ s = s.split("{"+x+"}").join(String(vars[x])); });
   return s;
 }
@@ -11864,6 +11874,7 @@ function aiSpeechLang(){
      Only ur-PK / en-US are offered (owner order). */
   /* Owner order: voice languages ONLY Urdu + English. Any older saved
      Arabic/Hindi/Pashto choice falls back to Urdu. */
+  if((DB.settings.lang||"ru")==="en") return "en-US";
   if(aiReplyLang==="en") return "en-US";
   if(aiReplyLang==="ur") return "ur-PK";
   var saved = DB.settings.voiceLang;
@@ -13641,7 +13652,7 @@ var gemState = { status:"idle", ws:null, stream:null, ctx:null, proc:null, src:n
   playCtx:null, playQueue:[], playing:[], nextPlayAt:0, resumeHandle:"", lastError:"",
   inText:"", outText:"", levelTimer:0, setupTimer:0, setupDone:false, lastVoiceAt:0, chunksSent:0, noAudioWarned:false, noAudioTimer:0 };
 function gemStatusText(){
-  if(!gemOnline()) return "Internet nahi hai";
+  if(!gemOnline()) return isEn() ? "No internet" : "Internet nahi hai";
   if(!gemConfigured()) return "Pehle Google sign-in karein";
   return "";
 }
@@ -13654,7 +13665,7 @@ function gemSetStatus(s, detail){
     else if(s==="live") line = "Sun raha hoon \u2014 bolein";
     else if(s==="speaking") line = "Bol raha hai\u2026";
     else if(s==="thinking") line = "Hisaab check kar raha hoon\u2026";
-    else if(s==="offline") line = "Internet nahi hai";
+    else if(s==="offline") line = isEn() ? "No internet" : "Internet nahi hai";
     else if(s==="setup-pending") line = "Pehle Google sign-in karein";
     else line = gemStatusText();
   }
@@ -13732,7 +13743,7 @@ function gemSyncPending(){
 window.addEventListener("online", function(){
   gemSetStatus(gemState.status);
   gemSyncPending().then(function(r){
-    if(r.ok && r.conflicts) aiSay("⚠️ Sync ho gaya, lekin " + r.conflicts + " record mein conflict mila — purana hisaab chup chaap overwrite nahi kiya, conflict log mein dekh lein.", { speak:false });
+    if(r.ok && r.conflicts) aiSay(isEn() ? "⚠️ Synced, but " + r.conflicts + " record(s) had a conflict — old accounts were not overwritten silently, please check the conflict log." : "⚠️ Sync ho gaya, lekin " + r.conflicts + " record mein conflict mila — purana hisaab chup chaap overwrite nahi kiya, conflict log mein dekh lein.", { speak:false });
     else if(r.ok) gemSetStatus("idle");
   });
 });
@@ -13744,8 +13755,9 @@ window.addEventListener("offline", function(){
 /* ---------- system instruction + tool schemas ---------- */
 function gemSystemInstruction(){
   return "You ARE the voice accountant INSIDE the Smart Book app on this phone. You are connected directly to the shopkeeper's real Smart Book khata through your tools. You CAN and MUST do the khata work yourself by calling tools: create new customers and suppliers, record wasooli (payment received), udhaar (credit), bills, expenses, purchases, stock, and answer balance/report questions from tool results. NEVER refuse and NEVER say you cannot access the app, cannot enter data, or that the user must do it himself — that is false, your tools write directly into Smart Book. If the user asks for any khata work, your FIRST action is to call the matching tool (for example: 'naya customer likho Ahmed' -> create_customer; 'Sami se 1000 wasool karo' -> record_payment; 'Ahmed ko 500 udhaar do' -> record_credit; 'bill banao' -> create_invoice; 'balance kitna hai' -> get_customer_balance). Only ask a question when a required detail (name or amount) is truly missing, and ask only for that one detail. " +
-    "Speak naturally in the language the user uses: Urdu (clear Pakistani pronunciation), Pashto, or English, " +
-    "and handle mixed Urdu/Pashto/English sentences. If the user speaks Pashto, reply in Pashto. " +
+    (isEn()
+      ? "The app language is English: ALWAYS speak and reply in English only, including every read-back confirmation. Never reply in Urdu, Hindi or Pashto. "
+      : "Speak naturally in the language the user uses: Urdu (clear Pakistani pronunciation), Pashto, or English, and handle mixed Urdu/Pashto/English sentences. If the user speaks Pashto, reply in Pashto. ") +
     "Do NOT speak first and do NOT greet on your own — wait silently until the user speaks, then reply only to what the user actually said. If the user says Assalamualaikum, reply Wa alaikum assalam briefly and ask how you can help. Keep answers short and clear, medium speed, warm and confident, never robotic. " +
     "You help with bills/invoices, udhaar (credit), payments received, supplier payments, stock/inventory, purchases, expenses, customer balances and reports. " +
     "CRITICAL RULES: (1) Never invent customer names, prices, quantities, balances or results — every number must come from a tool result. " +
@@ -13878,6 +13890,24 @@ function gemCmdFor(tool, a){
 }
 function gemReadback(tool, a){
   var cur = shopCur();
+  if(isEn()){
+    switch(tool){
+      case "record_payment": return "Record " + num(a.amount) + " " + cur + " received from " + a.customer + " (" + ((a.method==="bank" || a.method==="online") ? "bank" : "cash") + ")?";
+      case "record_credit": return "Record " + num(a.amount) + " " + cur + " credit for " + a.customer + "?";
+      case "pay_supplier": return "Record " + num(a.amount) + " " + cur + " paid to supplier " + a.supplier + " (" + ((a.method==="bank" || a.method==="online") ? "bank" : "cash") + ")?";
+      case "add_expense": return "Record " + (a.category||"Expense") + " expense " + num(a.amount) + " " + cur + "?";
+      case "add_sale": return "Record today's sale " + num(a.amount) + " " + cur + "?";
+      case "update_stock": return (a.direction==="remove" ? "Remove " : "Add ") + num(a.qty) + " " + a.item + (a.direction==="remove" ? " from stock?" : " to stock?");
+      case "add_purchase": {
+        var _qe = num(a.qty), _re = Math.round((num(a.amount)/_qe)*100)/100;
+        return "Record purchase from " + a.supplier + ": " + a.item + " " + _qe + " x " + _re + " = " + Math.round(_qe*_re*100)/100 + " " + cur + " (supplier credit)?";
+      }
+      case "create_customer": return "Create new customer '" + a.name + "' in Smart Book?";
+      case "create_supplier": return "Create new supplier '" + a.name + "' in Smart Book?";
+      case "create_invoice": return "Create bill for " + a.customer + (num(a.amount)>0 ? ", total " + num(a.amount) + " " + cur : "") + "?";
+    }
+    return "Shall I do this?";
+  }
   switch(tool){
     case "record_payment": return a.customer + " se " + num(a.amount) + " " + cur + " wasool karoon (" +
       ((a.method==="bank" || a.method==="online") ? "bank" : "cash") + ")?";
