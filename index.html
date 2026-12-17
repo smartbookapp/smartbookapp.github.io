@@ -610,6 +610,77 @@
   .note,.sub,.nm{ overflow-wrap:anywhere; }
   /* Intentional inner scrollers keep their own horizontal scroll, page stays locked */
   table.mini,.kh-tabs{ touch-action:pan-x pan-y; max-width:100%; }
+
+  /* ===== v51 Clean White design (Zabi Option 2, 2026-12-17) =====
+     Sirf design: safed background, halke tiles, neela View Dashboard,
+     gehra Total Balance card. Koi button/feature minus nahi.
+     Light theme par lagta hai; Dark theme apna purana rehta hai. */
+  :root[data-theme="light"]{
+    --sky:#0369a1; --sky2:#0284c7; --sky-soft:#e0f2fe; --ink:#0b1626; --muted:#64748b;
+    --bg:#ffffff; --card:#ffffff; --line:#dbe7f3;
+  }
+  :root[data-theme="light"] body{ background:#ffffff; }
+  /* Header: safed, dukaan ka naam gehra, EN pill halka neela */
+  :root[data-theme="light"] .topbar{ background:#ffffff; color:var(--ink); box-shadow:none; border-bottom:1px solid #eef4fa; padding:16px 16px 10px; }
+  :root[data-theme="light"] .shopname{ font-size:24px; font-weight:900; letter-spacing:.1px; }
+  :root[data-theme="light"] .shopsub{ color:var(--muted); opacity:1; font-size:13.5px; margin-top:1px; }
+  :root[data-theme="light"] .langbtn{ background:var(--sky-soft); color:var(--sky); border:0; padding:8px 18px; }
+  :root[data-theme="light"] .iconbtn{ background:#f1f7fc; color:var(--sky); border:0; }
+  /* View Dashboard: gehra neela bara button */
+  .viewdash{ background:#0369a1; border-radius:18px; padding:18px 18px; font-size:18px; box-shadow:0 10px 24px rgba(3,105,161,.28); }
+  .viewdash small{ font-size:15px; opacity:1; }
+  /* Section headings */
+  .khata-sec,.home-flow .pro-sec-head h2{ color:#8a9bb0; letter-spacing:1.8px; }
+  /* Accounting + More tiles: halka safed, icon chip, left-aligned (sample jaisa) */
+  :root[data-theme="light"] .tile{ background:#f8fafc; border:1px solid #dbe7f3; border-radius:20px; box-shadow:none; align-items:flex-start; text-align:start; padding:16px 14px 14px; min-height:112px; }
+  .tile .tic2{ width:42px; height:42px; border-radius:12px; background:var(--sky-soft); font-size:22px; }
+  .tile .tl{ font-size:15.5px; font-weight:800; text-align:start; }
+  .tile .ts{ text-align:start; font-size:12px; }
+  /* Quick Work: safed card, neela icon, koi chip nahi */
+  :root[data-theme="light"] .home-flow .qa button{ background:#ffffff; border:1px solid #dbe7f3; border-radius:18px; box-shadow:none; min-height:96px; }
+  .home-flow .qa .ic{ background:transparent; color:var(--sky); width:auto; height:auto; font-size:24px; }
+  .home-flow .qa button.primary .ic{ background:transparent; color:var(--sky); }
+  /* Day Book: halka neela bara button */
+  .big2 button{ background:var(--sky-soft); border:0; color:var(--sky); border-radius:20px; min-height:72px; font-size:19px; }
+  .big2 button small{ color:var(--muted); font-size:13px; }
+  /* Total Balance: gehra navy card, halka neela label */
+  .pro-hero{ background:#0b1626; border-radius:20px; padding:20px 18px; }
+  .pro-hero .lbl{ color:#7dd3fc; opacity:1; }
+  .pro-hero .amt{ color:#ffffff; font-size:36px; font-weight:900; }
+  .pro-hero .sub2{ color:#cbd5e1; opacity:1; }
+  /* Baqi cards/stats saaf safed */
+  :root[data-theme="light"] .card,:root[data-theme="light"] .pro-stat,:root[data-theme="light"] .stat,
+  :root[data-theme="light"] .kh-summary,:root[data-theme="light"] .kh-list,:root[data-theme="light"] .pd-balcard,
+  :root[data-theme="light"] .pd-table,:root[data-theme="light"] .menuitem{
+    background:#ffffff; border:1px solid #dbe7f3; border-radius:18px; box-shadow:0 4px 16px rgba(3,105,161,.05);
+  }
+  :root[data-theme="light"] .seg{ background:#f1f7fc; }
+  :root[data-theme="light"] input.f,:root[data-theme="light"] select.f,:root[data-theme="light"] textarea.f,
+  :root[data-theme="light"] .search{ background:#ffffff; border-color:#dbe7f3; border-radius:14px; }
+  .btn{ border-radius:14px; }
+  /* Bottom nav safed */
+  :root[data-theme="light"] nav.bottom{ background:#ffffff; border-top:1px solid #e3edf7; box-shadow:0 -4px 18px rgba(3,105,161,.06); }
+  nav.bottom button.on{ color:var(--sky); }
+  .khata-sec{ text-transform:uppercase; }
+  .home-flow .qa{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  :root[data-theme="light"] .home-flow .qa button{ font-size:13.5px; padding:14px 2px 12px; min-height:92px; }
+  .home-flow .tile .tl{ text-align:start; }
+  #moreGrid{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  #moreGrid .tile{ padding:14px 8px 12px; min-height:104px; }
+  #moreGrid .tile .tl{ font-size:13px; }
+  #moreGrid .tile .ts{ font-size:11px; }
+  /* Splash bhi saaf */
+  #sbSplash{ background:#ffffff; color:var(--ink); }
+  #sbSplash .logo{ background:var(--sky-soft); color:var(--sky); box-shadow:none; }
+  #sbSplash .tg{ color:var(--muted); opacity:1; }
+  #sbSplash .bar{ background:#e0f2fe; } #sbSplash .bar i{ background:var(--sky); }
+  /* Complaint 2026-12-17: staff mode mein profit/reports/settings nahi dikhte */
+  body.sb-staff #viewDashBtn, body.sb-staff #moreReports,
+  body.sb-staff [data-go="profit"], body.sb-staff [data-go="corptax"],
+  body.sb-staff [data-go="plans"], body.sb-staff [data-go="backup"],
+  body.sb-staff [data-go="settings"],
+  body.sb-staff nav.bottom button[data-nav="reports"]{ display:none !important; }
+  #sbRoleBar{ display:none; align-items:center; justify-content:space-between; gap:10px; margin:10px 14px 0; padding:10px 14px; border-radius:14px; background:var(--sky-soft,#e0f2fe); color:var(--ink); font-weight:800; font-size:14px; }
 </style>
 </head>
 <body>
@@ -629,6 +700,7 @@
     </div>
   </div>
 </header>
+<div id="sbRoleBar"></div>
 
 <main>
   <!-- ============ DASHBOARD ============ -->
@@ -641,6 +713,7 @@
       <button class="tile" id="tileCash" type="button"><span class="tic2" >💵</span><span class="tl" data-t="tileCash"></span><span class="ts" id="tileCashSub"></span></button>
       <button class="tile" id="tileStock" type="button"><span class="tic2" >📦</span><span class="tl" data-t="navStock"></span><span class="ts" id="tileStockSub"></span></button>
       <button class="tile" id="tileBill" type="button"><span class="tic2" >🧾</span><span class="tl" data-t="tileBill"></span><span class="ts" id="tileBillSub"></span></button>
+      <button class="tile" id="tilePurchaseVoucher" type="button"><span class="tic2" >📦</span><span class="tl" data-t="purchaseVoucher"></span><span class="ts" id="tilePurchaseSub"></span></button>
       <button class="tile" id="tileStaff" type="button"><span class="tic2" >🧑‍🤝‍🧑</span><span class="tl" data-t="tileStaff"></span><span class="ts" id="tileStaffSub"></span></button>
       <button class="tile" id="tileExpense" type="button"><span class="tic2" >💸</span><span class="tl" data-t="expense"></span><span class="ts" id="tileExpenseSub"></span></button>
     </div>
@@ -753,7 +826,7 @@
       <button class="menuitem" data-go="cash" type="button"><span class="ic">💵</span><span data-t="cashBook"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="staff" type="button"><span class="ic">🧑‍🤝‍🧑</span><span data-t="staffBook"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="referral" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg></span><span data-t="referralMenu"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="purchases" type="button"><span class="ic">📦</span><span data-t="purchases"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-go="purchases" type="button"><span class="ic">📦</span><span data-t="purchaseVoucher"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="expenses" type="button"><span class="ic">💸</span><span data-t="expenses"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="returns" type="button"><span class="ic">↩️</span><span data-t="returns"></span><span class="arr">›</span></button>
       <button class="menuitem" id="moreReports" type="button"><span class="ic">📊</span><span data-t="reports"></span><span class="arr">›</span></button>
@@ -766,7 +839,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 50 — 17 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 51 — 17 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -963,10 +1036,10 @@ var L = {
     customers:"Customers", suppliers:"Suppliers", searchParty:"Naam ya number se search…", searchStock:"Item search…",
     addSupplier:"Supplier +", balance:"Balance", lena:"Lena hai", dena:"Dena hai", clear:"Hisaab clear", advance:"Advance (zyada diya)", invalidAmt:"Ghalat raqam — qty/rate/discount sahi likhein", walkinCredit:"Walk-in ka udhaar nahi ho sakta — customer chunein ya poori payment lein", refundLbl:"Refund cash wapas diya (agar diya ho)", rateMissing:"rate nahi likha", saveFail:"Save nahi hua — phone storage full ho sakti hai, backup lein", backupEncFail:"Backup encrypt nahi ho saka — file NAHI banayi gayi",
     purchases:"Purchase Bill", expenses:"Kharchay", returns:"Returns / Wapsi", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
-    planNote:"Free plan mein 250 customer aur 500 item tak saara basic hisaab khula hai. Us se zyada ke liye Business ya Premium lein. Staff login aur cloud backup cloud version mein jald aa raha hai — abhi available nahi. Payment WhatsApp par hoti hai, payment ke baad activation code milta hai jo neeche daalna hai.",
+    planNote:"Free plan mein 250 customer aur 500 item tak saara basic hisaab khula hai. Us se zyada ke liye Business ya Premium lein. Staff login Staff Book mein hai — staff profit nahi dekh sakta. Payment WhatsApp par hoti hai, payment ke baad activation code milta hai jo neeche daalna hai.",
     monthly:"Monthly", annual:"Annual (saal)", quarterly:"Quarterly (3 mahine)", perMonth:"/month", perYear:"/year", perQuarter:"/3 mahine",
     choosePlan:"🎯 PLAN CHUNEIN", benefitsTitle:"Is plan ke faide", subscribeNow:"Subscribe Now — WhatsApp par",
-    benUnlimited:"Unlimited customer aur stock item", benBizLimits:"1000 customer · 1500 stock item", benTeam:"Staff login abhi nahi hai — ek account, ek dukaan, sirf owner", benRemind:"Payment reminder aur wasooli (WhatsApp)", benReports:"Reports aur Excel export", benPin:"PIN lock — hisaab sirf aap ke phone me", benBackupFree:"Data backup har kisi ke liye FREE — hamesha",
+    benUnlimited:"Unlimited customer aur stock item", benBizLimits:"1000 customer · 1500 stock item", benTeam:"Staff login — staff profit nahi dekh sakta", benRemind:"Payment reminder aur wasooli (WhatsApp)", benReports:"Reports aur Excel export", benPin:"PIN lock — hisaab sirf aap ke phone me", benBackupFree:"Data backup har kisi ke liye FREE — hamesha",
     saveWord:"bachat", bestValue:"Sab se best",
     trialCta:"ya 7 din ka Premium FREE trial shuru karein", trialActive:"🎁 Aap ka 7 din ka Premium trial chal raha hai — {d} din baqi (aakhri tareekh {date})", trialDone:"Aap ka 7 din ka free trial istemaal ho chuka hai", trialOk:"Mubarak! 7 din ka Premium trial chalu ho gaya ✓", trialNote:"Trial ke baad plan wapas Free ho jayega — aap ka hisaab/data kabhi band nahi hoga.",
     dataNote:"🔒 Aap ka data AAP KE PHONE mein save hota hai. Google se sign in karein to free cloud sync bhi hota hai. Phone badalne se pehle Backup file zaroor bana lein — sirf cloud par bharosa na karein.",
@@ -993,8 +1066,8 @@ var L = {
     retType:"Return ki type", saleRet:"Sale Return (customer wapsi)", purRet:"Purchase Return (supplier wapsi)", billPick:"Sale Invoice / Purchase Bill chunein", retSaved:"Return save ho gaya ✓", retWhoCust:"Kis customer ne return kiya", retWhoSup:"Kis supplier ko return kiya", retRemaining:"Baqi return", retAlready:"Ye bill pehle hi poora return ho chuka hai",
     plTitle:"Profit & Loss (munafa)", salesRev:"Sales (bills se)", cogs:"COGS (bechi hui cheezon ki lagat)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Kharchay category ke hisab se", stockReport:"Stock Valuation",
     planBusiness:"Business", planPremium:"Premium", activate:"WhatsApp par Activate karein",
-    bizF:["1000 customer","1500 stock item","1 owner (staff login abhi nahi)","Sab khata, bill, stock, munafa, reminder, QR","Free cloud sync + backup file","Support (coming soon)"],
-    premF:["Unlimited customer","Unlimited stock item","1 owner (staff login abhi nahi)","Sab Business features","Free cloud sync + backup file","Priority support (coming soon)"],
+    bizF:["1000 customer","1500 stock item","Staff login (profit sirf owner)","Sab khata, bill, stock, munafa, reminder, QR","Free cloud sync + backup file","Support (coming soon)"],
+    premF:["Unlimited customer","Unlimited stock item","Staff login (profit sirf owner)","Sab Business features","Free cloud sync + backup file","Priority support (coming soon)"],
     freeF:["250 customer","500 stock item","1 owner (sirf aap)","Khata, bill, stock, munafa, reminder, payment QR, PIN lock","Backup file hamesha free"],
     freePlan:"Free — hamesha free, koi card nahi",
     planFree:"Free", curPlan:"Aap ka maujooda plan", planExpiryLbl:"Expiry (aakhri tareekh)", planUsage:"Istemaal", custWord:"Customer", itemWord:"Item", unlimited:"Unlimited",
@@ -1003,7 +1076,7 @@ var L = {
     warnCust:"⚠ Sirf {n} customer baqi hain ({used}/{limit}) — limit qareeb hai", warnItem:"⚠ Sirf {n} item baqi hain ({used}/{limit}) — limit qareeb hai",
     actTitle:"🔑 Activation code", actHelp:"WhatsApp par payment karne ke baad jo code mile, woh yahan daalein. Code aap ke dukaan phone number se banta hai — Settings me wahi number hona chahiye jo aap ne payment ke waqt bataya tha.", actPh:"Code likhein (maslan SB-P-01-1234-56)", actBtn:"Code laga kar plan chalu karein",
     actOk:"Mubarak! {plan} plan chalu ho gaya ✓ Expiry: {date}", actBad:"Ye code sahi nahi hai — code aur Settings wala dukaan phone number check karein", actUsed:"Ye code pehle istemaal ho chuka hai", actAlready:"Aap ke paas pehle se is se bara plan chalu hai",
-    planNoteStore:"Free plan mein 250 customer aur 500 item tak saara basic hisaab khula hai — abhi sab ke liye yahi plan hai. Business aur Premium plan jald aa rahe hain.", storeSoon:"Business aur Premium plan jald aa rahe hain — abhi Free plan sab ke liye khula hai.", manualActStore:"Paid plan jald aa raha hai. Tab tak Free plan mein poora hisaab chalta rahega, aur data backup har kisi ke liye FREE hai — hamesha.", manualAct:"Payment aur activation abhi WhatsApp par manual hai — koi online card payment nahi hai. Staff login aur cloud backup cloud version mein jald aa raha hai.",
+    planNoteStore:"Free plan mein 250 customer aur 500 item tak saara basic hisaab khula hai — abhi sab ke liye yahi plan hai. Business aur Premium plan jald aa rahe hain.", storeSoon:"Business aur Premium plan jald aa rahe hain — abhi Free plan sab ke liye khula hai.", manualActStore:"Paid plan jald aa raha hai. Tab tak Free plan mein poora hisaab chalta rahega, aur data backup har kisi ke liye FREE hai — hamesha.", manualAct:"Payment aur activation abhi WhatsApp par manual hai — koi online card payment nahi hai. Staff login Staff Book mein hai.",
     csvTitle:"📊 Excel / CSV Export", csvHelp:"Excel me khulne wali file download karein — customer khata, stock list, ya sales/bills.", csvCust:"Customer khata (CSV)", csvStock:"Stock list (CSV)", csvSales:"Sales / Bills (CSV)", csvDone:"CSV file download ho gayi ✓",
     setupTitle:"👋 Smart Book mein khush amdeed!", setupSub:"Pehle apni dukaan ki maloomat dein — 1 minute lagega.",
     shopName:"Dukaan / Business ka naam", country:"Country", currency:"Currency", taxName:"Tax ka naam", taxRate:"Tax rate %", shopPhone:"Dukaan ka phone", shopAddr:"Dukaan ka address", openCash:"Opening Cash in Hand", openBank:"Opening Bank Balance", startBtn:"Shuru karein →",
@@ -1153,10 +1226,10 @@ var L = {
     customers:"Customers", suppliers:"Suppliers", searchParty:"Search name or phone…", searchStock:"Search items…",
     addSupplier:"+ Supplier", balance:"Balance", lena:"You'll Get", dena:"You'll Give", clear:"Settled", advance:"Advance (overpaid)", invalidAmt:"Invalid amount — check qty/rate/discount", walkinCredit:"Walk-in cannot be on credit — pick a customer or take full payment", refundLbl:"Cash refund given (if any)", rateMissing:"rate missing", saveFail:"Save failed — phone storage may be full, take a backup", backupEncFail:"Backup could not be encrypted — file NOT created",
     purchases:"Purchase Bill", expenses:"Expenses", returns:"Returns", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
-    planNote:"The Free plan includes all basic accounting for up to 250 customers and 500 items. For more, take Business or Premium. Staff login and cloud backup are coming soon in the cloud version — not available yet. Payment is on WhatsApp; after payment you get an activation code to enter below.",
+    planNote:"The Free plan includes all basic accounting for up to 250 customers and 500 items. For more, take Business or Premium. Staff login is in the Staff Book — staff cannot see profit. Payment is on WhatsApp; after payment you get an activation code to enter below.",
     monthly:"Monthly", annual:"Annual", quarterly:"Quarterly", perMonth:"/month", perYear:"/year", perQuarter:"/quarter",
     choosePlan:"🎯 CHOOSE PLAN", benefitsTitle:"Benefits", subscribeNow:"Subscribe Now — on WhatsApp",
-    benUnlimited:"Unlimited customers & stock items", benBizLimits:"1000 customers · 1500 stock items", benTeam:"No staff login yet — one account, one shop, owner only", benRemind:"Payment reminders & collection (WhatsApp)", benReports:"Reports & Excel export", benPin:"PIN lock — accounts stay on your phone", benBackupFree:"Data backup FREE for everyone — always",
+    benUnlimited:"Unlimited customers & stock items", benBizLimits:"1000 customers · 1500 stock items", benTeam:"Staff login — staff cannot see profit", benRemind:"Payment reminders & collection (WhatsApp)", benReports:"Reports & Excel export", benPin:"PIN lock — accounts stay on your phone", benBackupFree:"Data backup FREE for everyone — always",
     saveWord:"save", bestValue:"Best value",
     trialCta:"or start a 7-day free Premium trial", trialActive:"🎁 Your 7-day Premium trial is running — {d} days left (ends {date})", trialDone:"Your 7-day free trial has already been used", trialOk:"Congratulations! Your 7-day Premium trial is now active ✓", trialNote:"After the trial the plan returns to Free — your accounts/data are never locked.",
     dataNote:"🔒 Your data is saved on YOUR phone. Sign in with Google for a free cloud backup too — phone lost, your accounts come back. Always export a backup before changing phones.",
@@ -1183,8 +1256,8 @@ var L = {
     retType:"Return type", saleRet:"Sale return (from customer)", purRet:"Purchase return (to supplier)", billPick:"Choose Sale Invoice / Purchase Bill", retSaved:"Return saved ✓", retWhoCust:"Which customer returned it", retWhoSup:"Which supplier was it returned to", retRemaining:"Return left", retAlready:"This bill is already fully returned",
     plTitle:"Profit & Loss", salesRev:"Sales (from bills)", cogs:"COGS (cost of goods sold)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Expenses by category", stockReport:"Stock Valuation",
     planBusiness:"Business", planPremium:"Premium", activate:"Activate on WhatsApp",
-    bizF:["1000 customers","1500 stock items","1 staff (coming soon in the cloud version)","All ledger, bills, stock, profit, reminders, QR","Cloud backup (coming soon)","Support (coming soon)"],
-    premF:["Unlimited customers","Unlimited stock items","Unlimited team (coming soon in the cloud version)","Everything in Business","Cloud backup (coming soon)","Priority support (coming soon)"],
+    bizF:["1000 customers","1500 stock items","Staff login (profit owner only)","All ledger, bills, stock, profit, reminders, QR","Cloud backup (coming soon)","Support (coming soon)"],
+    premF:["Unlimited customers","Unlimited stock items","Staff login (profit owner only)","Everything in Business","Cloud backup (coming soon)","Priority support (coming soon)"],
     freeF:["250 customers","500 stock items","1 owner (only you)","Ledger, bills, stock, profit, reminders, payment QR, PIN lock","Backup file always free"],
     freePlan:"Free — free forever, no card needed",
     planFree:"Free", curPlan:"Your current plan", planExpiryLbl:"Expiry date", planUsage:"Usage", custWord:"Customers", itemWord:"Items", unlimited:"Unlimited",
@@ -1193,7 +1266,7 @@ var L = {
     warnCust:"⚠ Only {n} customers left ({used}/{limit}) — limit is near", warnItem:"⚠ Only {n} items left ({used}/{limit}) — limit is near",
     actTitle:"🔑 Activation code", actHelp:"After paying on WhatsApp, enter the code you receive here. The code is made from your shop phone number — Settings must have the same number you gave when paying.", actPh:"Enter code (e.g. SB-P-01-1234-56)", actBtn:"Apply code & start plan",
     actOk:"Congratulations! {plan} plan is now active ✓ Expiry: {date}", actBad:"This code is not correct — check the code and the shop phone number in Settings", actUsed:"This code has already been used", actAlready:"You already have a bigger plan active",
-    planNoteStore:"The Free plan includes all basic accounting for up to 250 customers and 500 items — this is the plan for everyone right now. Business and Premium plans are coming soon.", storeSoon:"Business and Premium plans are coming soon — the Free plan is open for everyone right now.", manualActStore:"Paid plans are coming soon. Until then the Free plan keeps your full accounting running, and data backup is FREE for everyone — always.", manualAct:"Payment and activation are manual on WhatsApp for now — there is no online card payment. Staff login and cloud backup are coming soon in the cloud version.",
+    planNoteStore:"The Free plan includes all basic accounting for up to 250 customers and 500 items — this is the plan for everyone right now. Business and Premium plans are coming soon.", storeSoon:"Business and Premium plans are coming soon — the Free plan is open for everyone right now.", manualActStore:"Paid plans are coming soon. Until then the Free plan keeps your full accounting running, and data backup is FREE for everyone — always.", manualAct:"Payment and activation are manual on WhatsApp for now — there is no online card payment. Staff login is in the Staff Book.",
     csvTitle:"📊 Excel / CSV Export", csvHelp:"Download a file that opens in Excel — customer ledger, stock list, or sales/bills.", csvCust:"Customer ledger (CSV)", csvStock:"Stock list (CSV)", csvSales:"Sales / Bills (CSV)", csvDone:"CSV file downloaded ✓",
     setupTitle:"👋 Welcome to Smart Book!", setupSub:"First, your shop details — takes 1 minute.",
     shopName:"Shop / Business name", country:"Country", currency:"Currency", taxName:"Tax name", taxRate:"Tax rate %", shopPhone:"Shop phone", shopAddr:"Shop address", openCash:"Opening cash in hand", openBank:"Opening bank balance", startBtn:"Start →",
@@ -1389,7 +1462,7 @@ var L = {
       "subscribeNow": "ابھی سبسکرائب کریں — WhatsApp پر",
       "benUnlimited": "لامحدود گاہک اور اسٹاک آئٹمز",
       "benBizLimits": "1000 گاہک · 1500 اسٹاک آئٹمز",
-      "benTeam": "اسٹاف / ٹیم (کلاؤڈ ورژن میں جلد آ رہا ہے)",
+      "benTeam": "اسٹاف لاگ اِن — اسٹاف منافع نہیں دیکھ سکتا",
       "benRemind": "ادائیگی کی یاد دہانی اور وصولی (WhatsApp)",
       "benReports": "رپورٹس اور Excel ایکسپورٹ",
       "benPin": "PIN لاک — حساب صرف آپ کے فون میں",
@@ -1952,7 +2025,7 @@ var L = {
       "subscribeNow": "اشترك الآن — عبر WhatsApp",
       "benUnlimited": "عملاء وأصناف مخزون بلا حدود",
       "benBizLimits": "1000 عميل · 1500 صنف مخزون",
-      "benTeam": "الموظفون / الفريق (قريبًا في النسخة السحابية)",
+      "benTeam": "دخول الموظف — لا يرى الموظف الربح",
       "benRemind": "تذكيرات الدفع والتحصيل (WhatsApp)",
       "benReports": "التقارير وتصدير Excel",
       "benPin": "قفل PIN — حساباتك تبقى على هاتفك",
@@ -2486,6 +2559,10 @@ Object.assign(L.ru,{mdTitle:"Multi Devices",mdMore:"MORE",mdHomeSub:"Doosre phon
 Object.assign(L.en,{mdTitle:"Multi Devices",mdMore:"More",mdHomeSub:"Same accounts on another phone",mdIntro:"Sign in with Google and the same accounts open on another phone too. Enter on one phone, it appears on the other.",mdStep1:"Sign in with Google on this phone.",mdStep2:"Open Smart Book on the other phone and sign in with the same Google account.",mdStep3:"Your accounts sync automatically. Tap Sync now any time.",mdStatusOut:"Not signed in yet",mdLastSync:"Last sync"});
 Object.assign(L.ur,{mdTitle:"ایک سے زیادہ فون",mdMore:"مزید",mdHomeSub:"دوسرے فون پر وہی حساب",mdIntro:"گوگل سائن اِن سے وہی حساب دوسرے فون پر بھی کھل جاتا ہے۔ ایک فون پر انٹری کریں، دوسرے پر خود آ جاتی ہے۔",mdStep1:"اس فون پر گوگل سے سائن اِن کریں۔",mdStep2:"دوسرے فون پر Smart Book کھولیں اور اسی گوگل سے سائن اِن کریں۔",mdStep3:"حساب خود سنک ہو جائے گا۔ چاہیں تو Sync now دبائیں۔",mdStatusOut:"ابھی سائن اِن نہیں ہے",mdLastSync:"آخری سنک"});
 Object.assign(L.ar,{mdTitle:"أجهزة متعددة",mdMore:"المزيد",mdHomeSub:"نفس الحسابات على هاتف آخر",mdIntro:"سجّل الدخول بجوجل وستفتح نفس الحسابات على هاتف آخر أيضًا. أدخل على هاتف وتظهر على الآخر.",mdStep1:"سجّل الدخول بجوجل على هذا الهاتف.",mdStep2:"افتح Smart Book على الهاتف الآخر وسجّل الدخول بنفس حساب جوجل.",mdStep3:"تتم مزامنة حساباتك تلقائيًا. اضغط Sync now في أي وقت.",mdStatusOut:"لم يتم تسجيل الدخول بعد",mdLastSync:"آخر مزامنة"});
+Object.assign(L.en,{purchaseVoucher:"Purchase Voucher",puVoucherNo:"Purchase Voucher Number",puSupplierBillNo:"Supplier Bill Number",puBillNoHelp:"Write the bill number printed on the supplier's bill (optional).",billRefNo:"Sale Invoice Number (Reference)",billNoDup:"This number is already used on another bill. Save with the same number anyway?",dupLedgerTitle:"⚠️ Duplicate Ledger",dupLedgerMsg:"A ledger with this name/phone already exists:",dupUseExisting:"Use existing ledger",dupCreateAnyway:"Create duplicate anyway",muTitle:"Multi User",muIntro:"Staff can log in with their own PIN and do daily work. Staff cannot see profit, reports or settings. Only the owner can exit staff mode with the Owner PIN.",muOwnerPin:"Owner PIN",muSetOwnerPin:"Set Owner PIN",muChangeOwnerPin:"Change Owner PIN",muStaffLogin:"Staff Login",muSelectStaff:"Select staff",muPin:"PIN (4-6 digits)",muLoginBtn:"Login",muWrongPin:"Wrong PIN. Try again.",muNoLoginStaff:"No staff login is enabled yet. Owner: tap Login / Invite on a staff member first.",muInvite:"Login / Invite",muInviteTitle:"Staff Login & Invite",muInviteCode:"Invite Code",muInviteShare:"Send Invite (WhatsApp / Share)",muInviteCopy:"Copy Invite",muInviteHelp:"Send this invite to the staff member. On their phone they open Smart Book, sign in with the shop Google account (same hisaab sync), then use Staff Login with their PIN. Staff cannot see profit.",muEnableLogin:"Enable staff login",muDisableLogin:"Disable staff login",muSetStaffPin:"Set / Reset Staff PIN",muStaffMode:"Staff",muOwnerMode:"Owner Mode",muExitStaff:"Exit (Owner)",muProfitHidden:"Profit and reports are only for the owner.",muLoginOn:"Login ON",muLoginOff:"Login OFF",muPinHelp:"PIN 4 to 6 digits. PIN is saved safely (hashed), never shown.",muSaved:"Saved ✓",muOwnerPinWrong:"Wrong Owner PIN.",muNeedOwnerPin:"First set the Owner PIN. Without it staff mode cannot be exited safely.",muCopied:"Invite copied ✓",muInviteMsg:"Assalam-o-Alaikum {name}, you are invited to Smart Book of {shop}. Open this link: {link} — sign in with the shop Google account so the same hisaab syncs, then tap Staff Login and enter your PIN. Your invite code: {code}"});
+Object.assign(L.ru,{purchaseVoucher:"Purchase Voucher",puVoucherNo:"Purchase Voucher Number",puSupplierBillNo:"Supplier Bill Number",puBillNoHelp:"Supplier ke bill par chhapa bill number likhein (optional).",billRefNo:"Sale Invoice Number (Reference)",billNoDup:"Ye number pehle se doosre bill par hai. Phir bhi isi number se save karein?",dupLedgerTitle:"⚠️ Duplicate Ledger",dupLedgerMsg:"Is naam/phone ka ledger pehle se bana hua hai:",dupUseExisting:"Purana ledger istemal karein",dupCreateAnyway:"Phir bhi naya bana dein",muTitle:"Multi User",muIntro:"Staff apne PIN se login karke roz ka kaam kar sakta hai. Staff profit, reports aur settings nahi dekh sakta. Staff mode se sirf owner apne Owner PIN se bahar aa sakta hai.",muOwnerPin:"Owner PIN",muSetOwnerPin:"Owner PIN lagayein",muChangeOwnerPin:"Owner PIN badlein",muStaffLogin:"Staff Login",muSelectStaff:"Staff chunein",muPin:"PIN (4-6 digits)",muLoginBtn:"Login karein",muWrongPin:"PIN ghalat hai. Dobara koshish karein.",muNoLoginStaff:"Abhi kisi staff ka login on nahi hai. Owner pehle staff par Login / Invite dabaye.",muInvite:"Login / Invite",muInviteTitle:"Staff Login aur Invite",muInviteCode:"Invite Code",muInviteShare:"Invite bhejein (WhatsApp / Share)",muInviteCopy:"Invite copy karein",muInviteHelp:"Ye invite staff ko bhejein. Woh apne phone par Smart Book khole, dukaan ke Google account se sign in kare (wahi hisaab sync hoga), phir Staff Login mein apna PIN lagaye. Staff profit nahi dekh sakta.",muEnableLogin:"Staff login on karein",muDisableLogin:"Staff login band karein",muSetStaffPin:"Staff PIN lagayein / badlein",muStaffMode:"Staff",muOwnerMode:"Owner Mode",muExitStaff:"Bahar (Owner)",muProfitHidden:"Profit aur reports sirf owner ke liye hain.",muLoginOn:"Login ON",muLoginOff:"Login OFF",muPinHelp:"PIN 4 se 6 digits. PIN mehfooz (hashed) save hota hai, kabhi dikhta nahi.",muSaved:"Save ho gaya ✓",muOwnerPinWrong:"Owner PIN ghalat hai.",muNeedOwnerPin:"Pehle Owner PIN lagayein. Us ke baghair staff mode se mehfooz bahar nahi aaya ja sakta.",muCopied:"Invite copy ho gaya ✓",muInviteMsg:"Assalam-o-Alaikum {name}, aap ko {shop} ke Smart Book mein invite kiya gaya hai. Ye link kholein: {link} — dukaan ke Google account se sign in karein taake wahi hisaab sync ho, phir Staff Login dabakar apna PIN lagayein. Aap ka invite code: {code}"});
+Object.assign(L.ur,{purchaseVoucher:"خریداری واؤچر",puVoucherNo:"خریداری واؤچر نمبر",puSupplierBillNo:"سپلائر بل نمبر",puBillNoHelp:"سپلائر کے بل پر چھپا بل نمبر لکھیں (اختیاری)۔",billRefNo:"سیل انوائس نمبر (حوالہ)",billNoDup:"یہ نمبر پہلے سے دوسرے بل پر ہے۔ پھر بھی اسی نمبر سے محفوظ کریں؟",dupLedgerTitle:"⚠️ ڈپلیکیٹ کھاتہ",dupLedgerMsg:"اس نام/فون کا کھاتہ پہلے سے بنا ہوا ہے:",dupUseExisting:"پرانا کھاتہ استعمال کریں",dupCreateAnyway:"پھر بھی نیا بنا دیں",muTitle:"ملٹی یوزر",muIntro:"عملہ اپنے PIN سے لاگ اِن کر کے روز کا کام کر سکتا ہے۔ عملہ منافع، رپورٹس اور سیٹنگز نہیں دیکھ سکتا۔ اسٹاف موڈ سے صرف مالک اپنے Owner PIN سے باہر آ سکتا ہے۔",muOwnerPin:"مالک کا PIN",muSetOwnerPin:"مالک کا PIN لگائیں",muChangeOwnerPin:"مالک کا PIN بدلیں",muStaffLogin:"اسٹاف لاگ اِن",muSelectStaff:"اسٹاف چنیں",muPin:"PIN (4-6 ہندسے)",muLoginBtn:"لاگ اِن کریں",muWrongPin:"PIN غلط ہے۔ دوبارہ کوشش کریں۔",muNoLoginStaff:"ابھی کسی اسٹاف کا لاگ اِن آن نہیں ہے۔ مالک پہلے اسٹاف پر Login / Invite دبائے۔",muInvite:"لاگ اِن / دعوت",muInviteTitle:"اسٹاف لاگ اِن اور دعوت",muInviteCode:"دعوت کوڈ",muInviteShare:"دعوت بھیجیں (واٹس ایپ / شیئر)",muInviteCopy:"دعوت کاپی کریں",muInviteHelp:"یہ دعوت اسٹاف کو بھیجیں۔ وہ اپنے فون پر Smart Book کھولے، دکان کے گوگل اکاؤنٹ سے سائن اِن کرے (وہی حساب سنک ہوگا)، پھر اسٹاف لاگ اِن میں اپنا PIN لگائے۔ اسٹاف منافع نہیں دیکھ سکتا۔",muEnableLogin:"اسٹاف لاگ اِن آن کریں",muDisableLogin:"اسٹاف لاگ اِن بند کریں",muSetStaffPin:"اسٹاف PIN لگائیں / بدلیں",muStaffMode:"اسٹاف",muOwnerMode:"مالک موڈ",muExitStaff:"باہر (مالک)",muProfitHidden:"منافع اور رپورٹس صرف مالک کے لیے ہیں۔",muLoginOn:"لاگ اِن آن",muLoginOff:"لاگ اِن بند",muPinHelp:"PIN 4 سے 6 ہندسے۔ PIN محفوظ (hashed) محفوظ ہوتا ہے، کبھی دکھتا نہیں۔",muSaved:"محفوظ ہو گیا ✓",muOwnerPinWrong:"مالک کا PIN غلط ہے۔",muNeedOwnerPin:"پہلے مالک کا PIN لگائیں۔ اس کے بغیر اسٹاف موڈ سے محفوظ باہر نہیں آیا جا سکتا۔",muCopied:"دعوت کاپی ہو گئی ✓",muInviteMsg:"السلام علیکم {name}، آپ کو {shop} کے Smart Book میں دعوت دی گئی ہے۔ یہ لنک کھولیں: {link} — دکان کے گوگل اکاؤنٹ سے سائن اِن کریں تاکہ وہی حساب سنک ہو، پھر اسٹاف لاگ اِن دبا کر اپنا PIN لگائیں۔ آپ کا دعوت کوڈ: {code}"});
+Object.assign(L.ar,{purchaseVoucher:"قسيمة شراء",puVoucherNo:"رقم قسيمة الشراء",puSupplierBillNo:"رقم فاتورة المورد",puBillNoHelp:"اكتب رقم الفاتورة المطبوع على فاتورة المورد (اختياري).",billRefNo:"رقم فاتورة البيع (مرجع)",billNoDup:"هذا الرقم مستخدم على فاتورة أخرى. الحفظ بنفس الرقم على أي حال؟",dupLedgerTitle:"⚠️ حساب مكرر",dupLedgerMsg:"يوجد حساب بهذا الاسم/الهاتف من قبل:",dupUseExisting:"استخدام الحساب الموجود",dupCreateAnyway:"إنشاء مكرر على أي حال",muTitle:"مستخدمون متعددون",muIntro:"يمكن للموظف تسجيل الدخول برقمه السري والقيام بالعمل اليومي. لا يرى الموظف الربح أو التقارير أو الإعدادات. المالك فقط يخرج من وضع الموظف برقمه السري.",muOwnerPin:"رقم المالك السري",muSetOwnerPin:"تعيين رقم المالك السري",muChangeOwnerPin:"تغيير رقم المالك السري",muStaffLogin:"دخول الموظف",muSelectStaff:"اختر الموظف",muPin:"الرقم السري (4-6 أرقام)",muLoginBtn:"تسجيل الدخول",muWrongPin:"رقم سري خاطئ. حاول مجددًا.",muNoLoginStaff:"لم يتم تفعيل دخول أي موظف بعد. على المالك الضغط على دخول / دعوة أولًا.",muInvite:"دخول / دعوة",muInviteTitle:"دخول ودعوة الموظف",muInviteCode:"رمز الدعوة",muInviteShare:"إرسال الدعوة (واتساب / مشاركة)",muInviteCopy:"نسخ الدعوة",muInviteHelp:"أرسل هذه الدعوة للموظف. يفتح Smart Book على هاتفه، يسجل الدخول بحساب جوجل الخاص بالمتجر (تتم مزامنة نفس الحسابات)، ثم يستخدم دخول الموظف برقمه السري. لا يرى الموظف الربح.",muEnableLogin:"تفعيل دخول الموظف",muDisableLogin:"إيقاف دخول الموظف",muSetStaffPin:"تعيين / تغيير رقم الموظف السري",muStaffMode:"موظف",muOwnerMode:"وضع المالك",muExitStaff:"خروج (المالك)",muProfitHidden:"الربح والتقارير للمالك فقط.",muLoginOn:"الدخول يعمل",muLoginOff:"الدخول متوقف",muPinHelp:"الرقم السري 4 إلى 6 أرقام. يُحفظ بأمان (مشفّر) ولا يظهر أبدًا.",muSaved:"تم الحفظ ✓",muOwnerPinWrong:"رقم المالك السري خاطئ.",muNeedOwnerPin:"عيّن رقم المالك السري أولًا. بدونه لا يمكن الخروج من وضع الموظف بأمان.",muCopied:"تم نسخ الدعوة ✓",muInviteMsg:"السلام عليكم {name}، أنت مدعو إلى Smart Book الخاص بـ {shop}. افتح هذا الرابط: {link} — سجل الدخول بحساب جوجل الخاص بالمتجر لمزامنة نفس الحسابات، ثم اضغط دخول الموظف وأدخل رقمك السري. رمز الدعوة: {code}"});
 
 /* Day Book pura system (Zabi 2026-12-17): Cash/Bank pada hua, bank jama, opening set */
 Object.assign(L.en,{dbTotalPaas:"Total with Me (Cash + Bank)",dbOpeningSet:"Set Opening Cash / Bank",dbBankDeposit:"Bank Deposit — Cash to Bank",dbBankWithdraw:"Bank Withdraw — Bank to Cash",dbSalesTot:"Sales",dbPurchaseTot:"Purchase",dbReceiveTot:"Receive",dbGiveTot:"Give",dbBankTot:"Bank",dbCashTot:"Cash",dbOpeningCashRow:"Opening Cash in Hand",dbOpeningBankRow:"Opening Bank Balance",dbTransferHelp:"Cash will decrease and Bank will increase by the same amount. No customer/supplier ledger.",dbWithdrawHelp:"Bank will decrease and Cash will increase by the same amount. No customer/supplier ledger."});
@@ -2500,7 +2577,7 @@ var KEY = "smartbook_public_v1";
 var DB = load();
 function blankDB(){
   return {
-    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, openingDate:"", lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[], trialStart:"", billTagline:"", billPhone2:"", billEmail:"", billTrn:"", billLogo:"", billTheme:"sky", billHeaderStyle:"center", billFooterNote:"", billTerms:"", billShowLogo:true, billShowContact:true, billShowQr:true, legalName:"", tradeLicence:"", licenceType:"", emirate:"", vatRegistered:false, uaeEinvoice:false, shopNameAr:"", poBox:"", fax:"", corpTaxTrn:"", taxId:"", taxId2:"", taxRegistered:false },
+    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, openingDate:"", lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[], trialStart:"", billTagline:"", billPhone2:"", billEmail:"", billTrn:"", billLogo:"", billTheme:"sky", billHeaderStyle:"center", billFooterNote:"", billTerms:"", billShowLogo:true, billShowContact:true, billShowQr:true, legalName:"", tradeLicence:"", licenceType:"", emirate:"", vatRegistered:false, uaeEinvoice:false, shopNameAr:"", poBox:"", fax:"", corpTaxTrn:"", taxId:"", taxId2:"", taxRegistered:false, ownerPinHash:"", ownerPinSalt:"" },
     customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[], bin:[], voiceLog:[], staff:[], staffEntries:[], cashEntries:[] ,
     seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1 }
   };
@@ -3314,6 +3391,213 @@ function confirmBox(msg, cb){
   $("cfNo").onclick=closeSheet;
   $("cfYes").onclick=function(){ closeSheet(); cb(); };
 }
+/* ===== Complaint 2026-12-17 (3): duplicate ledger popup =====
+   Same naam ya same phone ka ledger pehle se ho to popup message aaye.
+   Form peeche waisa hi rehta hai (overlay), kuch minus nahi hota. */
+function sbNormName(x){ return String(x||"").trim().toLowerCase().replace(/\s+/g," ").replace(/[.,'’\-_]/g,""); }
+function sbFindDupParty(type,name,phone,excludeId){
+  var arr = type==="supplier" ? DB.suppliers : DB.customers;
+  var nn = sbNormName(name), ph = String(phone||"").replace(/\D/g,"");
+  if(!nn && ph.length<7) return null;
+  for(var i=0;i<arr.length;i++){
+    var x=arr[i]; if(excludeId && x.id===excludeId) continue;
+    if(nn && sbNormName(x.name)===nn) return x;
+    if(ph.length>=7 && String(x.phone||"").replace(/\D/g,"")===ph) return x;
+  }
+  return null;
+}
+function sbDupPopup(type,existing,onUse,onCreate){
+  var isC = type!=="supplier";
+  var bal = isC ? customerBalance(existing) : supplierBalance(existing);
+  var d = sb2Overlay(
+    "<h3 style='margin:2px 0 8px'>"+esc(t("dupLedgerTitle"))+"</h3>"+
+    "<p class='sub'>"+esc(t("dupLedgerMsg"))+"</p>"+
+    "<div class='card' style='margin:10px 0'><div class='nm'>"+esc(existing.name)+"</div>"+
+    "<div class='sub'>"+esc(isC?t("customers"):t("suppliers"))+(existing.phone?" · "+esc(existing.phone):"")+" · "+esc(money(Math.abs(bal),partyCur(existing)))+"</div></div>"+
+    "<button class='btn block' id='dupUse' type='button'>"+esc(t("dupUseExisting"))+"</button>"+
+    "<button class='btn ghost block' id='dupCreate' type='button' style='margin-top:8px'>"+esc(t("dupCreateAnyway"))+"</button>"+
+    "<button class='btn ghost block' id='dupCancel' type='button' style='margin-top:8px'>"+esc(t("cancel"))+"</button>");
+  d.querySelector("#dupUse").onclick=function(){ sb2CloseOverlay(); if(onUse) onUse(existing); };
+  d.querySelector("#dupCreate").onclick=function(){ sb2CloseOverlay(); if(onCreate) onCreate(); };
+  d.querySelector("#dupCancel").onclick=function(){ sb2CloseOverlay(); };
+}
+/* Bill/purchase number reference: sirf digits hon to number, warna text ref */
+function sbRefVal(v){ v=String(v||"").trim().slice(0,40); return /^\d+$/.test(v) ? parseInt(v,10) : v; }
+function sbItemMatch(it,q){
+  q=String(q||"").trim().toLowerCase(); if(!q) return true;
+  return (it.name||"").toLowerCase().indexOf(q)>-1
+    || (it.sku||"").toLowerCase().indexOf(q)>-1
+    || (it.barcode||"").toLowerCase().indexOf(q)>-1
+    || (it.category||"").toLowerCase().indexOf(q)>-1
+    || itemSupplierName(it).toLowerCase().indexOf(q)>-1;
+}
+function sbFilterItemSelects(containerSel, selectCls, q, allowNew){
+  document.querySelectorAll(containerSel+" ."+selectCls).forEach(function(sel){
+    var cur=sel.value;
+    if(cur==="__free") return; /* purani free line waisi ki waisi */
+    sel.innerHTML=itemOptions(cur,allowNew!==false,q);
+    sel.value=cur;
+  });
+}
+function sbRefDup(coll,ref,excludeId){
+  var r=String(ref||"").trim().toLowerCase(); if(!r) return null;
+  var arr=DB[coll]||[];
+  for(var i=0;i<arr.length;i++){ if(excludeId&&arr[i].id===excludeId) continue;
+    if(String(arr[i].no).trim().toLowerCase()===r) return arr[i]; }
+  return null;
+}
+
+/* ===== Complaint 2026-12-17 (1): Multi User — staff login + owner invite =====
+   Staff apne PIN se login karta hai, roz ka kaam karta hai, profit/reports/
+   settings nahi dekh sakta. Owner PIN se hi staff mode se bahar aate hain.
+   PIN sirf salted hash (PBKDF2) save hota hai, plain kabhi nahi.
+   Staff list/PIN hash cloud sync se doosre phone par bhi jata hai (wahi
+   Google hisaab), invite link se staff seedha login par aata hai. */
+var SB_ROLE_KEY="smartbook_role_v1";
+function sbRole(){ try{ var r=JSON.parse(localStorage.getItem(SB_ROLE_KEY)||"null"); if(r&&r.role==="staff"&&r.staffId) return r; }catch(e){} return {role:"owner"}; }
+function sbIsStaff(){ return sbRole().role==="staff"; }
+function sbSetRole(r){
+  try{ if(r&&r.role==="staff") localStorage.setItem(SB_ROLE_KEY,JSON.stringify(r)); else localStorage.removeItem(SB_ROLE_KEY); }catch(e){}
+  sbApplyRole();
+}
+function sbApplyRole(){
+  var staff=sbIsStaff();
+  if(document.body) document.body.classList.toggle("sb-staff",staff);
+  var bar=$("sbRoleBar"); if(!bar) return;
+  if(staff){
+    bar.style.display="flex";
+    bar.innerHTML="<span>🧑‍🤝‍🧑 "+esc(t("muStaffMode"))+": "+esc(sbRole().name||"")+"</span>"+
+      "<button class='btn ghost' id='sbExitStaff' type='button'>"+esc(t("muExitStaff"))+"</button>";
+    var b=$("sbExitStaff"); if(b) b.onclick=sbOpenOwnerExit;
+  } else { bar.style.display="none"; bar.innerHTML=""; }
+}
+function sbPinSet(pin,cb){
+  var salt=randB64(16);
+  pinVerifier(pin,salt,KDF_ITER).then(function(h){ cb(h,salt); }).catch(function(){ toast(t("errRetry"),true); });
+}
+function sbPinCheck(pin,hash,salt,cb){
+  if(!hash||!salt){ cb(false); return; }
+  pinVerifier(pin,salt,KDF_ITER).then(function(h){ cb(ctEq(h,hash)); }).catch(function(){ cb(false); });
+}
+function sbValidPin(pin){ return /^\d{4,6}$/.test(String(pin||"")); }
+function sbOpenOwnerPin(cb){
+  openSheet(
+    "<h3>👑 "+esc(t("muOwnerPin"))+"</h3><p class='sub'>"+esc(t("muPinHelp"))+"</p>"+
+    "<label class='fl'>"+esc(t("muPin"))+"</label><input class='f' id='muOwnerPinIn' type='password' inputmode='numeric' maxlength='6' autocomplete='off' />"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='muOwnerCancel' type='button'>"+esc(t("cancel"))+"</button>"+
+    "<button class='btn' id='muOwnerSave' type='button'>"+esc(t("save"))+"</button></div></div>");
+  $("muOwnerCancel").onclick=closeSheet;
+  $("muOwnerSave").onclick=function(){
+    var pin=$("muOwnerPinIn").value.trim();
+    if(!sbValidPin(pin)){ toast(t("muPin"),true); return; }
+    sbPinSet(pin,function(h,salt){
+      DB.settings.ownerPinHash=h; DB.settings.ownerPinSalt=salt; save();
+      sb2SheetClean=true; closeSheet(); toast(t("muSaved")); render(); if(cb) cb();
+    });
+  };
+}
+function sbOpenOwnerExit(){
+  if(!DB.settings.ownerPinHash){ sbSetRole({role:"owner"}); toast(t("muOwnerMode")); render(); return; }
+  openSheet(
+    "<h3>👑 "+esc(t("muOwnerMode"))+"</h3>"+
+    "<label class='fl'>"+esc(t("muOwnerPin"))+"</label><input class='f' id='muExitPin' type='password' inputmode='numeric' maxlength='6' autocomplete='off' />"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='muExitCancel' type='button'>"+esc(t("cancel"))+"</button>"+
+    "<button class='btn' id='muExitGo' type='button'>"+esc(t("muLoginBtn"))+"</button></div></div>");
+  $("muExitCancel").onclick=closeSheet;
+  $("muExitGo").onclick=function(){
+    sbPinCheck($("muExitPin").value.trim(),DB.settings.ownerPinHash,DB.settings.ownerPinSalt,function(ok){
+      if(!ok){ toast(t("muOwnerPinWrong"),true); return; }
+      sbSetRole({role:"owner"}); sb2SheetClean=true; closeSheet(); toast(t("muOwnerMode")); render();
+    });
+  };
+}
+function sbOpenStaffLogin(preselectId){
+  var list=(DB.staff||[]).filter(function(x){ return x.canLogin && x.pinHash; });
+  if(!list.length){ toast(t("muNoLoginStaff"),true); return; }
+  openSheet(
+    "<h3>🧑‍🤝‍🧑 "+esc(t("muStaffLogin"))+"</h3><p class='sub'>"+esc(t("muIntro"))+"</p>"+
+    "<label class='fl'>"+esc(t("muSelectStaff"))+"</label><select class='f' id='muStaffSel'>"+
+    list.map(function(x){ return "<option value='"+esc(x.id)+"'"+(x.id===preselectId?" selected":"")+">"+esc(x.name)+"</option>"; }).join("")+"</select>"+
+    "<label class='fl'>"+esc(t("muPin"))+"</label><input class='f' id='muStaffPin' type='password' inputmode='numeric' maxlength='6' autocomplete='off' />"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='muLoginCancel' type='button'>"+esc(t("cancel"))+"</button>"+
+    "<button class='btn' id='muLoginGo' type='button'>"+esc(t("muLoginBtn"))+"</button></div></div>");
+  $("muLoginCancel").onclick=closeSheet;
+  $("muLoginGo").onclick=function(){
+    var st=list.filter(function(x){ return x.id===$("muStaffSel").value; })[0]; if(!st) return;
+    sbPinCheck($("muStaffPin").value.trim(),st.pinHash,st.pinSalt,function(ok){
+      if(!ok){ toast(t("muWrongPin"),true); return; }
+      sbSetRole({role:"staff",staffId:st.id,name:st.name});
+      sb2SheetClean=true; closeSheet(); toast(t("muStaffMode")+": "+st.name); go("dash");
+    });
+  };
+}
+function sbInviteLink(code){
+  var base=(location.protocol==="http:"||location.protocol==="https:") ? (location.origin+location.pathname) : "https://smartbookapp.github.io/";
+  return base+"?staffInvite="+encodeURIComponent(code||"");
+}
+function sbInviteText(st){
+  return t("muInviteMsg").replace("{name}",st.name||"").replace("{shop}",DB.settings.shopName||"Smart Book")
+    .replace("{link}",sbInviteLink(st.inviteCode||"")).replace("{code}",st.inviteCode||"");
+}
+function sbOpenStaffInvite(staffId){
+  if(sbIsStaff()){ toast(t("muProfitHidden"),true); return; }
+  var st=(DB.staff||[]).filter(function(x){ return x.id===staffId; })[0]; if(!st) return;
+  if(!DB.settings.ownerPinHash){
+    toast(t("muNeedOwnerPin"),true);
+    sbOpenOwnerPin(function(){ sbOpenStaffInvite(staffId); });
+    return;
+  }
+  if(!st.inviteCode){
+    st.inviteCode="SB-"+Array.from(crypto.getRandomValues(new Uint8Array(6))).map(function(n){ return "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n%32]; }).join("");
+    save();
+  }
+  openSheet(
+    "<h3>👥 "+esc(t("muInviteTitle"))+" — "+esc(st.name)+"</h3>"+
+    "<p class='sub'>"+esc(t("muIntro"))+"</p>"+
+    "<div class='card' style='margin:10px 0'><div class='nm'>"+esc(st.canLogin&&st.pinHash?t("muLoginOn"):t("muLoginOff"))+"</div>"+
+    "<div class='sub'>"+esc(t("muInviteCode"))+": <b>"+esc(st.inviteCode)+"</b></div></div>"+
+    "<label class='fl'>"+esc(t("muSetStaffPin"))+"</label><input class='f' id='muNewPin' type='password' inputmode='numeric' maxlength='6' autocomplete='off' placeholder='••••' />"+
+    "<p class='sub'>"+esc(t("muPinHelp"))+"</p>"+
+    "<button class='btn block' id='muEnable' type='button'>"+esc(t("muEnableLogin"))+"</button>"+
+    (st.canLogin?"<button class='btn ghost block' id='muDisable' type='button' style='margin-top:8px'>"+esc(t("muDisableLogin"))+"</button>":"")+
+    "<label class='fl' style='margin-top:14px'>"+esc(t("muInvite"))+"</label>"+
+    "<p class='sub'>"+esc(t("muInviteHelp"))+"</p>"+
+    "<textarea class='f' id='muInviteTxt' rows='5' readonly>"+esc(sbInviteText(st))+"</textarea>"+
+    "<div class='btnrow' style='margin-top:8px'><button class='btn' id='muShare' type='button'>"+esc(t("muInviteShare"))+"</button>"+
+    "<button class='btn ghost' id='muCopy' type='button'>"+esc(t("muInviteCopy"))+"</button></div>"+
+    "<div class='savezone'><button class='btn ghost block' id='muInvClose' type='button'>"+esc(t("cancel"))+"</button></div>");
+  $("muInvClose").onclick=closeSheet;
+  $("muEnable").onclick=function(){
+    var pin=$("muNewPin").value.trim();
+    if(pin && !sbValidPin(pin)){ toast(t("muPin"),true); return; }
+    if(!pin && !st.pinHash){ toast(t("muPin"),true); $("muNewPin").focus(); return; }
+    function done(){ st.canLogin=true; st.updatedAt=Date.now(); save(); toast(t("muSaved")); sbOpenStaffInvite(staffId); render(); }
+    if(pin) sbPinSet(pin,function(h,salt){ st.pinHash=h; st.pinSalt=salt; done(); });
+    else done();
+  };
+  if($("muDisable")) $("muDisable").onclick=function(){ st.canLogin=false; st.updatedAt=Date.now(); save(); toast(t("muSaved")); sbOpenStaffInvite(staffId); render(); };
+  $("muShare").onclick=function(){
+    var txt=sbInviteText(st);
+    if(navigator.share){ navigator.share({title:"Smart Book",text:txt}).catch(function(){}); }
+    else window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
+  };
+  $("muCopy").onclick=function(){
+    var txt=sbInviteText(st);
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast(t("muCopied")); }).catch(function(){ $("muInviteTxt").select(); });
+    else { $("muInviteTxt").select(); try{ document.execCommand("copy"); toast(t("muCopied")); }catch(e){} }
+  };
+}
+function sbCaptureStaffInvite(){
+  try{
+    var code=new URLSearchParams(location.search).get("staffInvite");
+    if(!code||isLocked||!DB.settings.setupDone) return;
+    history.replaceState(history.state,"",location.pathname);
+    var st=(DB.staff||[]).filter(function(x){ return x.inviteCode===code; })[0];
+    if(st&&st.canLogin&&st.pinHash) sbOpenStaffLogin(st.id);
+    else toast(t("muInviteHelp"));
+  }catch(e){}
+}
+
 function applyI18n(){
   try{ var _dark = document.documentElement.getAttribute("data-theme")==="dark"; var _tc = document.querySelector('meta[name="theme-color"]'); if(_tc) _tc.setAttribute("content", _dark ? "#0b1220" : "#0284c7"); }catch(e){}
   if(typeof sbSyncThemeUI === "function") sbSyncThemeUI();
@@ -3337,7 +3621,7 @@ function applyI18n(){
   $("billNewEInvoice").textContent = "＋ " + t("newEInvoiceBill");
   $("billNewEInvoice").style.display = ""; /* v47: hamesha dikhe — off ho to form mein enable ka tareeqa bataya jata hai */
   $("stockAdd").textContent = "＋ " + t("itemName");
-  $("purchaseNew").textContent = "＋ " + t("purchase");
+  $("purchaseNew").textContent = "＋ " + t("purchaseVoucher");
   $("expenseNew").textContent = "＋ " + t("expense");
   $("returnNew").textContent = "＋ " + t("returns");
   $("btnExport").textContent = t("exportBtn");
@@ -3375,6 +3659,7 @@ function resetSubState(){
   if($("moreMenu")) $("moreMenu").style.display = "block";
 }
 function go(view){
+  if(sbIsStaff() && view==="reports"){ toast(t("muProfitHidden"),true); return; }
   if(view==="reports" && currentView!=="reports" && !navBacking) reportsOrigin = currentView;
   if(view!=="more" && !navBacking) resetSubState();
   activateView(view);
@@ -3388,6 +3673,7 @@ document.querySelectorAll("nav.bottom button").forEach(function(b){
   });
 });
 function showSub(name, origin){
+  if(sbIsStaff() && ["profit","corptax","plans","settings","backup"].indexOf(name)>-1){ toast(t("muProfitHidden"),true); return; }
   if(name && !navBacking && name!==currentSub){
     var o;
     if(currentSub && (!origin || origin==="more" || (typeof origin==="object" && origin.view==="more" && !origin.sub)))
@@ -3437,6 +3723,7 @@ document.querySelectorAll(".subBack,#itemBack,#reportsBack").forEach(function(b)
 var dashRange="today", dbRange="today", khataTab="customers", planTier="premium", planSelCycle="annual";
 function render(){
   applyI18n();
+  sbApplyRole();
   if(currentView==="dash") renderDash();
   if(currentView==="khata") renderKhata();
   if(currentView==="party") renderParty();
@@ -3582,7 +3869,7 @@ function allTransactions(){
   if(num(DB.settings.openingCash)!==0) tx.push({ date:DB.settings.openingDate||"", label:"💵 "+t("dbOpeningCashRow"), amount:0, dispAmount:Math.abs(num(DB.settings.openingCash)), inAmt:0, outAmt:0, kind:"openingCash", method:"cash", ts:0, coll:"", refId:"", noDel:true });
   if(num(DB.settings.openingBank)!==0) tx.push({ date:DB.settings.openingDate||"", label:"🏦 "+t("dbOpeningBankRow"), amount:0, dispAmount:Math.abs(num(DB.settings.openingBank)), inAmt:0, outAmt:0, kind:"openingBank", method:"bank", ts:0, coll:"", refId:"", noDel:true });
   DB.bills.forEach(function(b){ tx.push({ date:b.date, label:"🧾 "+t("navBills")+" #"+esc(b.no)+" — "+(b.customerName||t("walkin"))+" ("+money(b.total,b.currency)+")", amount:toShop(b.paid, b.currency, b.rate), dispAmount:num(b.total), dispCur:b.currency, inAmt:toShop(b.paid, b.currency, b.rate), outAmt:toShop(Math.max(0,num(b.total)-num(b.paid)), b.currency, b.rate), kind:"sale", method:b.method||"cash", balDir:num(b.total)>num(b.paid)?"get":"", ts:b.ts||0, coll:"bills", refId:b.id }); });
-  DB.purchases.forEach(function(p){ tx.push({ date:p.date, label:"📦 "+t("purchase")+" #"+esc(p.no)+" — "+(p.supplierName||"")+" ("+money(p.total,p.currency)+")", amount:-toShop(p.paid, p.currency, p.rate), dispAmount:num(p.total), dispCur:p.currency, inAmt:toShop(Math.max(0,num(p.total)-num(p.paid)), p.currency, p.rate), outAmt:toShop(p.paid, p.currency, p.rate), kind:"purchase", method:p.method||"cash", balDir:num(p.total)>num(p.paid)?"give":"", ts:p.ts||0, coll:"purchases", refId:p.id }); });
+  DB.purchases.forEach(function(p){ tx.push({ date:p.date, label:"📦 "+t("purchaseVoucher")+" #"+esc(p.no)+(p.billNo?" · "+t("puSupplierBillNo")+": "+p.billNo:"")+" — "+(p.supplierName||"")+" ("+money(p.total,p.currency)+")", amount:-toShop(p.paid, p.currency, p.rate), dispAmount:num(p.total), dispCur:p.currency, inAmt:toShop(Math.max(0,num(p.total)-num(p.paid)), p.currency, p.rate), outAmt:toShop(p.paid, p.currency, p.rate), kind:"purchase", method:p.method||"cash", balDir:num(p.total)>num(p.paid)?"give":"", ts:p.ts||0, coll:"purchases", refId:p.id }); });
   DB.expenses.forEach(function(x){ tx.push({ date:x.date, label:"💸 "+x.category+(x.note?" — "+x.note:""), amount:-num(x.amount), dispAmount:num(x.amount), inAmt:0, outAmt:num(x.amount), kind:"expense", method:x.method||"cash", ts:x.ts||0, coll:"expenses", refId:x.id }); });
   DB.entries.forEach(function(e){
     var nm = partyName(e.partyType, e.partyId);
@@ -3736,8 +4023,9 @@ function renderDash(){
   if($("viewDashSub")) $("viewDashSub").textContent = money(cb.cash + cb.bank);
   if($("tilePartySub")) $("tilePartySub").textContent = (DB.customers.length + DB.suppliers.length) + " · " + t("navKhata");
   if($("tileCashSub")) $("tileCashSub").textContent = money(cb.cash);
-  if($("tileStockSub")) $("tileStockSub").textContent = DB.items.length + " " + t("items");
+  if($("tileStockSub")) $("tileStockSub").textContent = "\uD83D\uDD0E " + t("searchStock");
   if($("tileBillSub")) $("tileBillSub").textContent = DB.bills.filter(function(b){ return b.date===todayStr(); }).length + " " + t("today");
+  if($("tilePurchaseSub")) $("tilePurchaseSub").textContent = DB.purchases.filter(function(x){ return x.date===todayStr(); }).length + " " + t("today");
   if($("tileStaffSub")) $("tileStaffSub").textContent = DB.staff.length + " " + t("tileStaff");
   if($("tileExpenseSub")) $("tileExpenseSub").textContent = money(P.exp);
   var _mdSess = (typeof sb2CloudSession==="function") ? sb2CloudSession() : null;
@@ -3754,6 +4042,7 @@ function renderDash(){
     [t("cashHand"), money(cb.cash), "sky", PRO_ICONS.cash, "cash"], [t("bankBal"), money(cb.bank), "sky", PRO_ICONS.bank, "bank"],
     [t("receivables"), money(recv), "red", PRO_ICONS.recv, "recv"], [t("payables"), money(paya), "green", PRO_ICONS.paya, "paya"]
   ];
+  if(sbIsStaff()) stats = stats.filter(function(x){ return x[4]!=="profit"; });
   $("dashStats").innerHTML = stats.map(function(x){ return "<button type='button' class='pro-stat' data-stat='"+x[4]+"'><span class='ic'>"+x[3]+"</span><span class='lbl' style='display:block'>"+esc(x[0])+"</span><span class='val "+x[2]+"' style='display:block'>"+esc(x[1])+"</span></button>"; }).join("");
   $("dashStats").querySelectorAll("[data-stat]").forEach(function(b){ b.addEventListener("click", function(){ openStat(b.getAttribute("data-stat")); }); });
   var low = DB.items.filter(function(it){ return num(it.minLevel)>0 && itemQty(it) <= num(it.minLevel); });
@@ -3990,13 +4279,27 @@ function staffPaidTotal(id){ return DB.staffEntries.filter(function(x){ return x
 function renderStaffBook(){
   sbHomeEnsure();
   var today = todayStr();
-  $("staffBody").innerHTML = "<h3 style='margin:0 0 12px'>🧑‍🤝‍🧑 "+esc(t("staffBook"))+"</h3>" +
+  var _staffMode = sbIsStaff();
+  var _muCard = "<div class='card' style='margin-bottom:12px'><div class='nm'>👥 "+esc(t("muTitle"))+"</div>"+
+    "<div class='sub' style='margin:4px 0 10px'>"+esc(t("muIntro"))+"</div>"+
+    "<div class='btnrow'>"+(_staffMode ? "" :
+      "<button class='btn ghost' type='button' id='muOwnerPinBtn'>👑 "+esc(DB.settings.ownerPinHash?t("muChangeOwnerPin"):t("muSetOwnerPin"))+"</button>")+
+    "<button class='btn' type='button' id='muStaffLoginBtn'>🧑‍🤝‍🧑 "+esc(t("muStaffLogin"))+"</button></div></div>";
+  $("staffBody").innerHTML = "<h3 style='margin:0 0 12px'>🧑‍🤝‍🧑 "+esc(t("staffBook"))+"</h3>" + _muCard +
     (DB.staff.length ? "<div class='card'>" + DB.staff.map(function(st){
       var att = DB.staffEntries.filter(function(x){ return x.staffId===st.id && x.kind==="attendance" && x.date===today; })[0];
-      return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(st.name)+"</div><div class='sub'>"+esc(t("staffSalary"))+": "+esc(money(st.salary))+" · "+esc(t("salaryPay"))+": "+esc(money(staffPaidTotal(st.id)))+(att?" · "+esc(att.present?t("present"):t("absent")):"")+"</div></div>" +
-        "<button class='btn ghost' type='button' data-staffentry='"+esc(st.id)+"'>"+esc(t("staffEntry"))+" +</button><button class='btn ghost' type='button' data-staffedit='"+esc(st.id)+"'>"+esc(t("edit"))+"</button><button class='btn ghost' type='button' data-staffdel='"+esc(st.id)+"'>"+esc(t("del"))+"</button></div>";
+      var _sub = _staffMode
+        ? ((att?esc(att.present?t("present"):t("absent")):"")+(st.canLogin&&st.pinHash?" · "+esc(t("muLoginOn")):""))
+        : (esc(t("staffSalary"))+": "+esc(money(st.salary))+" · "+esc(t("salaryPay"))+": "+esc(money(staffPaidTotal(st.id)))+(att?" · "+esc(att.present?t("present"):t("absent")):"")+" · "+esc(st.canLogin&&st.pinHash?t("muLoginOn"):t("muLoginOff")));
+      return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(st.name)+"</div><div class='sub'>"+_sub+"</div></div>" +
+        "<button class='btn ghost' type='button' data-staffentry='"+esc(st.id)+"'>"+esc(t("staffEntry"))+" +</button>"+
+        (_staffMode ? "" : "<button class='btn ghost' type='button' data-staffinvite='"+esc(st.id)+"'>👥 "+esc(t("muInvite"))+"</button><button class='btn ghost' type='button' data-staffedit='"+esc(st.id)+"'>"+esc(t("edit"))+"</button><button class='btn ghost' type='button' data-staffdel='"+esc(st.id)+"'>"+esc(t("del"))+"</button>")+"</div>";
     }).join("") + "</div>" : "<div class='card empty'>"+esc(t("noneYet"))+"</div>");
   $("staffAddBtn").textContent = t("staffAdd");
+  $("staffAddBtn").style.display = _staffMode ? "none" : "";
+  if($("muOwnerPinBtn")) $("muOwnerPinBtn").onclick = function(){ sbOpenOwnerPin(); };
+  if($("muStaffLoginBtn")) $("muStaffLoginBtn").onclick = function(){ sbOpenStaffLogin(); };
+  $("staffBody").querySelectorAll("[data-staffinvite]").forEach(function(b){ b.addEventListener("click", function(){ sbOpenStaffInvite(b.getAttribute("data-staffinvite")); }); });
   $("staffBody").querySelectorAll("[data-staffentry]").forEach(function(b){
     b.addEventListener("click", function(){ openStaffEntryForm(b.getAttribute("data-staffentry")); });
   });
@@ -4004,6 +4307,7 @@ function renderStaffBook(){
   $("staffBody").querySelectorAll("[data-staffdel]").forEach(function(b){ b.addEventListener("click", function(){ var id=b.getAttribute("data-staffdel"); confirmBox(t("confDelBin"), function(){ deleteToBin("staff", id); render(); }); }); });
 }
 function openStaffForm(editId){
+  if(sbIsStaff()){ toast(t("muProfitHidden"),true); return; }
   sbHomeEnsure();
   var stEdit = editId ? (DB.staff||[]).filter(function(x){ return x.id===editId; })[0] : null;
   openSheet(
@@ -4055,6 +4359,7 @@ $("tileParty").addEventListener("click", function(){ openKhataTab("customers"); 
 $("tileCash").addEventListener("click", function(){ showSub("cash", currentView); });
 $("tileStock").addEventListener("click", function(){ go("stock"); });
 $("tileBill").addEventListener("click", function(){ go("bills"); });
+$("tilePurchaseVoucher").addEventListener("click", function(){ showSub("purchases", currentView); });
 $("tileMulti").addEventListener("click", function(){ showSub("multidevice", currentView); });
 $("tileBizCard").addEventListener("click", function(){ showSub("bizcard", currentView); });
 $("tileBin").addEventListener("click", function(){ showSub("bin", currentView); });
@@ -4359,7 +4664,7 @@ function openPartyForm(type, existing, onDone){
   function pfDirPaint(){ if($("pfDirGet")){ /* Zabi: sirf Receive (red) / Give (green), koi lambi wording nahi */ $("pfDirGet").className = "btn grow1" + (pfDirSel==="get" ? " red" : " ghost"); $("pfDirGet").style.color = pfDirSel==="get" ? "#fff" : "var(--red)"; $("pfDirGet").style.borderColor = "var(--red)"; $("pfDirGive").className = "btn grow1" + (pfDirSel==="give" ? " green" : " ghost"); $("pfDirGive").style.color = pfDirSel==="give" ? "#fff" : "var(--green)"; $("pfDirGive").style.borderColor = "var(--green)"; } }
   if($("pfDirGet")){ $("pfDirGet").onclick = function(){ pfDirSel = "get"; pfDirPaint(); }; $("pfDirGive").onclick = function(){ pfDirSel = "give"; pfDirPaint(); }; pfDirPaint(); }
   $("pfCancel").onclick = function(){ if(onDone) onDone(null); else closeSheet(); };
-  function pfDoSave(next){
+  function pfDoSave(next, forceDup){
     var name = $("pfName").value.trim();
     if(!name){ toast(t("name")+" *", true); return; }
     var pfDigits = $("pfPhone").value.replace(/\D/g, "");
@@ -4368,6 +4673,17 @@ function openPartyForm(type, existing, onDone){
     var pcur = $("pfCur").value, prate = pcur===shopCur() ? 1 : num($("pfRate").value);
     if(pcur!==shopCur() && prate<=0){ toast(t("rateLbl").replace("{cur}",pcur).replace("{shop}",shopCur()), true); $("pfRate").focus(); return; }
     if(!existing && isC && limitReached("customers")){ showUpgrade("customers"); return; }
+    if(!forceDup){
+      var _dup = sbFindDupParty(type, name, $("pfPhone").value, existing?existing.id:"");
+      if(_dup){
+        sbDupPopup(type, _dup, function(ex){
+          if(next){ if(isC) openBillForm("normal", ex.id); else openPurchaseForm({ supplierId:ex.id }); }
+          else if(onDone){ onDone(ex); }
+          else { sb2SheetClean=true; closeSheet(); openParty(ex.id, type); }
+        }, function(){ pfDoSave(next, true); });
+        return;
+      }
+    }
     if(existing){
       existing.name = name; existing.phone = $("pfPhone").value.trim();
       (function(){ var amt=Math.abs(num($("pfOpening").value));
@@ -4415,7 +4731,7 @@ function partyHistory(type, id){
   if(type==="customer"){
     DB.bills.forEach(function(b){ if(b.customerId===id){ var _bt = toParty(num(b.total), b.currency, b.rate, p, b.partyRateAt), _bp = toParty(num(b.paid), b.currency, b.rate, p, b.partyRateAt); rows.push({ date:b.date, label:t("billNo")+" "+esc(b.no)+(num(b.paid)>0?" · "+t("paidAmt")+": "+money(_bp, partyCur(p)):""), amount:_bt-_bp, ts:b.ts||0, billId:b.id, kind:"bill", part:"To Sales A/c", note:(num(b.paid)>0?"Bill total "+money(_bt, partyCur(p))+", paid "+money(_bp, partyCur(p)):""), vchType:"Sales", vchNo:String(b.no==null?"":b.no) }); } });
   } else {
-    DB.purchases.forEach(function(x){ if(x.supplierId===id){ var _pt = toParty(num(x.total), x.currency, x.rate, p, x.partyRateAt), _pp = toParty(num(x.paid), x.currency, x.rate, p, x.partyRateAt); rows.push({ date:x.date, label:"Purchase #"+esc(x.no)+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(_pp, partyCur(p)):""), amount:_pt-_pp, ts:x.ts||0, kind:"purchase", part:"By Purchase A/c", note:(num(x.paid)>0?"Purchase total "+money(_pt, partyCur(p))+", paid "+money(_pp, partyCur(p)):""), vchType:"Purchase", vchNo:String(x.no==null?"":x.no) }); } });
+    DB.purchases.forEach(function(x){ if(x.supplierId===id){ var _pt = toParty(num(x.total), x.currency, x.rate, p, x.partyRateAt), _pp = toParty(num(x.paid), x.currency, x.rate, p, x.partyRateAt); rows.push({ date:x.date, label:t("purchaseVoucher")+" #"+esc(x.no)+(x.billNo?" · "+t("puSupplierBillNo")+": "+esc(x.billNo):"")+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(_pp, partyCur(p)):""), amount:_pt-_pp, ts:x.ts||0, kind:"purchase", part:"By Purchase A/c", note:(num(x.paid)>0?"Purchase total "+money(_pt, partyCur(p))+", paid "+money(_pp, partyCur(p)):""), vchType:"Purchase", vchNo:String(x.no==null?"":x.no) }); } });
   }
   DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){
     var _acc = (e.method==="bank" ? "Bank" : "Cash") + " A/c";
@@ -5501,7 +5817,7 @@ function openItemForm(existing, draft){ draft = draft || null;
 }
 function renderStock(){
   var q = ($("stockSearch").value||"").toLowerCase();
-  var arr = DB.items.filter(function(it){ return !q || it.name.toLowerCase().indexOf(q)>-1 || (it.sku||"").toLowerCase().indexOf(q)>-1 || itemSupplierName(it).toLowerCase().indexOf(q)>-1; });
+  var arr = DB.items.filter(function(it){ return sbItemMatch(it,q); });
   var val = DB.items.reduce(function(s,it){ return s + itemQty(it)*num(it.purchasePrice); },0);
   $("stockSummary").innerHTML = "<div class='stat' style='margin-bottom:12px'><div class='lbl'>"+t("stockVal")+"</div><div class='val sky'>"+money(val)+"</div></div>" + planWarnHtml("items");
   if(!arr.length){ $("stockList").innerHTML = "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>"; return; }
@@ -5589,14 +5905,14 @@ function renderBills(){
   wireBillAttachThumbs($("billsList"));
   $("billsList").querySelectorAll("[data-bwa]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bwa"); })[0]; if(b) billWhatsApp(b); }); });
 }
-function itemOptions(selId, allowNew){
-  return "<option value=''>"+t("itemSearchPh")+"</option>" + (allowNew?"<option value='__new'>"+t("newItem")+"</option>":"") + DB.items.map(function(it){ return "<option value='"+esc(it.id)+"'"+(it.id===selId?" selected":"")+">"+esc(it.name)+" ("+itemQty(it)+")</option>"; }).join("");
+function itemOptions(selId, allowNew, q){
+  return "<option value=''>"+t("itemSearchPh")+"</option>" + (allowNew?"<option value='__new'>"+t("newItem")+"</option>":"") + DB.items.filter(function(it){ return it.id===selId || sbItemMatch(it,q); }).map(function(it){ return "<option value='"+esc(it.id)+"'"+(it.id===selId?" selected":"")+">"+esc(it.name)+" ("+itemQty(it)+")</option>"; }).join("");
 }
 function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
   var lineId = 0;
   openSheet(
     "<h3>🧾 "+t("bfCreateBill")+"</h3>"+
-    "<div class='grid2'><div><label class='fl'>"+t("dkBillNumber")+"</label><input class='f' id='blBillNo' type='text' readonly value='"+esc(DB.seq.bill)+"' /></div>"+
+    "<div class='grid2'><div><label class='fl'>"+t("billRefNo")+"</label><input class='f' id='blBillNo' type='text' maxlength='40' value='"+esc(draft&&draft.billNo!=null&&draft.billNo!==""?draft.billNo:DB.seq.bill)+"' /></div>"+
     "<div><label class='fl'>"+t("date")+"</label><input class='f' id='blDate' type='date' value='"+todayStr()+"' /></div></div>"+
     "<button class='btn block dk-big' id='blAddParty' type='button'>"+t("dkAddParty")+"</button>"+
     "<label class='fl'>"+t("billFor")+"</label><select class='f' id='blCust'><option value=''>"+t("walkin")+"</option><option value='__new'>"+t("newCustomer")+"</option>"+ DB.customers.map(function(c){ return "<option value='"+esc(c.id)+"'>"+esc(c.name)+"</option>"; }).join("") +"</select>"+
@@ -5606,6 +5922,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
     "<label class='fl'>"+t("dueDateLbl")+"</label><input class='f' id='blDue' type='date' value='' />"+
     "<label class='fl'>"+t("billTypeLbl")+"</label>"+bfBillTypeHtml("blType", presetType==="einvoice"?"einvoice":"normal")+
     "<button class='btn block dk-big' id='blAddItemBtn' type='button'>"+t("dkAddItem")+"</button>"+
+    "<input class='f' id='blItemSearch' type='search' placeholder='🔎 "+t("searchStock")+"' />"+
     "<div class='dk-head' id='blTableHead'><span>"+t("dkItemCol")+"</span><span>"+t("qty")+"</span><span>"+t("dkRate")+"</span><span>"+t("dkAmtCol")+"</span></div>"+
     "<div id='blLines'></div>"+
     "<button class='btn ghost block' id='blAddLine' type='button'>"+t("addLine")+"</button>"+
@@ -5729,6 +6046,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
   });
   syncBlRate();
   $("blAddLine").onclick = function(){ addLine(); calc(); };
+  $("blItemSearch").addEventListener("input", function(){ sbFilterItemSelects("#blLines","blItem",this.value); });
   $("blDiscDisp").onclick = function(){ bfAmountPopup(t("discount"), blDiscMode, blDiscVal, $("blCur").value, function(m,v){ blDiscMode=m; blDiscVal=v; calc(); }); };
   $("blTaxDisp").onclick = function(){ bfAmountPopup(DB.settings.taxName||t("taxLbl"), blTaxMode, blTaxVal, $("blCur").value, function(m,v){ blTaxMode=m; blTaxVal=v; calc(); }); };
   $("blPaid").addEventListener("input", function(){ blPaidTouched=true; calc(); });
@@ -5738,7 +6056,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
       var iid=div.querySelector(".blItem").value; if(!iid) return;
       ls.push({ itemId:iid==="__new"?"":iid, newName:iid==="__new"?div.querySelector(".blNewName").value.trim():"", newStock:num(div.querySelector(".blNewStock").value), cost:num(div.querySelector(".blNewCost").value), qty:num(div.querySelector(".blQty").value), rate:num(div.querySelector(".blRate").value), note:div.dataset.note||"", unit:div.dataset.unit||"", category:div.dataset.category||"", pcs:div.querySelector(".blPcs").value, mts:div.querySelector(".blMts").value });
     });
-    return { type:bfBillTypeSel("blType"), custId:$("blCust").value, cur:$("blCur").value, rate:$("blRate").value, date:$("blDate").value, due:$("blDue").value, lines:ls, discMode:blDiscMode, discVal:blDiscVal, taxMode:blTaxMode, taxVal:blTaxVal, paid:$("blPaid").value, paidTouched:blPaidTouched, pay:bfPaySel("blPay"), note:$("blNote").value, challan:$("blChallan").value, broker:$("blBroker").value, custTrn:$("blCustTrn").value, termsPay:$("blTermsPay").value, transport:$("blTransport").value, photos:_blPhotos, pdfs:_blPdfs };
+    return { billNo:$("blBillNo").value, type:bfBillTypeSel("blType"), custId:$("blCust").value, cur:$("blCur").value, rate:$("blRate").value, date:$("blDate").value, due:$("blDue").value, lines:ls, discMode:blDiscMode, discVal:blDiscVal, taxMode:blTaxMode, taxVal:blTaxVal, paid:$("blPaid").value, paidTouched:blPaidTouched, pay:bfPaySel("blPay"), note:$("blNote").value, challan:$("blChallan").value, broker:$("blBroker").value, custTrn:$("blCustTrn").value, termsPay:$("blTermsPay").value, transport:$("blTransport").value, photos:_blPhotos, pdfs:_blPdfs };
   }
   $("blAddParty").onclick = function(){ dkPartyPicker(captureDraft()); };
   $("blAddItemBtn").onclick = function(){ dkItemPicker(captureDraft()); };
@@ -5747,6 +6065,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
   if(draft){
     if(draft.cur) $("blCur").value = draft.cur;
     if(draft.rate) $("blRate").value = draft.rate;
+    if(draft.billNo!=null && draft.billNo!=="") $("blBillNo").value = draft.billNo;
     if(draft.date) $("blDate").value = draft.date;
     if(draft.due) $("blDue").value = draft.due;
     if(draft.note) $("blNote").value = draft.note;
@@ -5765,9 +6084,28 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
   }
   var _blPhotos=(draft&&draft.photos)||[], _blPdfs=(draft&&draft.pdfs)||[]; wireBillAttachments("blp",_blPhotos,_blPdfs);
   $("blCancel").onclick = closeSheet;
-  var _blSaving = false;
+  var _blSaving = false, _blRefOk = false, _blDupOk = false;
+  $("blBillNo").addEventListener("input", function(){ _blRefOk = false; });
+  if($("blNewName")) $("blNewName").addEventListener("input", function(){ _blDupOk = false; });
   $("blSave").onclick = function(){
     if(_blSaving) return; /* duplicate-submit guard */
+    var _blRef = $("blBillNo").value.trim();
+    if(!_blRef){ toast(t("billRefNo")+" *", true); $("blBillNo").focus(); return; }
+    if(!_blRefOk && sbRefDup("bills", _blRef, "")){
+      sb2Confirm(t("billNoDup"), t("yes"), function(){ _blRefOk = true; $("blSave").click(); });
+      return;
+    }
+    if($("blCust").value==="__new" && $("blNewName").value.trim() && !_blDupOk){
+      var _dupC = sbFindDupParty("customer", $("blNewName").value, $("blNewPhone").value, "");
+      if(_dupC){
+        sbDupPopup("customer", _dupC, function(ex){
+          $("blCust").value = ex.id;
+          var _nw = $("blNewCust"); if(_nw) _nw.style.display = "none";
+          $("blSave").click();
+        }, function(){ _blDupOk = true; $("blSave").click(); });
+        return;
+      }
+    }
     var unnamed = false;
     $("blLines").querySelectorAll(".billline").forEach(function(div){ if(div.querySelector(".blItem").value==="__new" && !div.querySelector(".blNewName").value.trim()) unnamed = true; });
     if(unnamed){ toast(t("itemName")+" *", true); return; }
@@ -5796,9 +6134,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
     if(custId==="__new"){
       var nn = $("blNewName").value.trim();
       if(!nn){ toast(t("newCustName"), true); $("blNewName").focus(); return; }
-      var exist = DB.customers.filter(function(x){ return x.name.trim().toLowerCase()===nn.toLowerCase(); })[0];
-      if(exist){ custId = exist.id; }
-      else if(limitReached("customers")){ toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers"))+" "+t("limitNote"), true); return; }
+      if(limitReached("customers")){ toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers"))+" "+t("limitNote"), true); return; }
       else { var nc = { id: uid("p"), name: nn, phone: $("blNewPhone").value.trim(), opening: 0, created: todayStr(), currency: $("blNewCur").value, rate: $("blNewCur").value===shopCur()?1:num($("blRate").value) }; DB.customers.push(nc); custId = nc.id; }
     }
     var paySel = bfPaySel("blPay");
@@ -5824,7 +6160,9 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
       if(c.lines.some(function(l){ return l.vatCat && l.vatCat!=="S"; })){
         toast("Mixed VAT type abhi supported nahi — Normal Bill banayein / Mixed VAT categories not supported yet", true); return; }
     }
-    var bill = { id: uid("b"), ts: Date.now(), no: DB.seq.bill++, date: $("blDate").value||todayStr(), dueDate: $("blDue").value||"", billType: _bt, einvoiceStatus: _bt==="einvoice" ? "pending_asp" : "", buyerTrn: $("blCustTrn").value.trim() || (cust?(cust.trn||""):""), challanNo: $("blChallan").value.trim(), broker: $("blBroker").value.trim(), termsPayment: $("blTermsPay").value.trim(), transport: $("blTransport").value.trim(), buyerAddress: cust?(cust.address||""):"", buyerEmirate: cust?(cust.emirate||""):"", customerId: custId||"", customerName: cust?cust.name:"", lines: c.lines, subtotal: c.sub, discount: c.disc, discMode: blDiscMode, discVal: blDiscVal, tax: c.taxAmt, taxMode: blTaxMode, taxVal: blTaxVal, total: Math.round(c.total*100)/100, paid: paid, currency: bcur, rate: brate, method: (paySel==="online"||paySel==="bank") ? "bank" : "cash", payType: paySel==="unpaid" ? "credit" : paySel, partyRateAt: cust ? partyRate(cust) : 1, note: $("blNote").value.trim(), photos: sanitizeBillPhotos(_blPhotos), attachments: sanitizeBillPdfs(_blPdfs) };
+    var _blNo = sbRefVal(_blRef);
+    if(typeof _blNo==="number" && _blNo>=DB.seq.bill) DB.seq.bill = _blNo+1;
+    var bill = { id: uid("b"), ts: Date.now(), no: _blNo, date: $("blDate").value||todayStr(), dueDate: $("blDue").value||"", billType: _bt, einvoiceStatus: _bt==="einvoice" ? "pending_asp" : "", buyerTrn: $("blCustTrn").value.trim() || (cust?(cust.trn||""):""), challanNo: $("blChallan").value.trim(), broker: $("blBroker").value.trim(), termsPayment: $("blTermsPay").value.trim(), transport: $("blTransport").value.trim(), buyerAddress: cust?(cust.address||""):"", buyerEmirate: cust?(cust.emirate||""):"", customerId: custId||"", customerName: cust?cust.name:"", lines: c.lines, subtotal: c.sub, discount: c.disc, discMode: blDiscMode, discVal: blDiscVal, tax: c.taxAmt, taxMode: blTaxMode, taxVal: blTaxVal, total: Math.round(c.total*100)/100, paid: paid, currency: bcur, rate: brate, method: (paySel==="online"||paySel==="bank") ? "bank" : "cash", payType: paySel==="unpaid" ? "credit" : paySel, partyRateAt: cust ? partyRate(cust) : 1, note: $("blNote").value.trim(), photos: sanitizeBillPhotos(_blPhotos), attachments: sanitizeBillPdfs(_blPdfs) };
     _blSaving = true; $("blSave").disabled = true;
     DB.bills.push(bill);
     c.lines.forEach(function(l){
@@ -5867,11 +6205,14 @@ function dkPartyPicker(draft){
     $("dkNCBack").onclick=function(){ dkPartyPicker(draft); };
     $("dkNCSave").onclick=function(){
       var nn=$("dkNCName").value.trim(); if(!nn){ toast(t("name")+" *", true); return; }
-      var ex=DB.customers.filter(function(x){ return x.name.trim().toLowerCase()===nn.toLowerCase(); })[0];
-      if(ex){ draft.custId=ex.id; dkBackToBill(draft); return; }
-      if(limitReached("customers")){ toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers"))+" "+t("limitNote"), true); return; }
-      var nc={ id:uid("p"), name:nn, phone:$("dkNCPhone").value.trim(), opening:0, created:todayStr(), currency:$("dkNCCur").value, rate:$("dkNCCur").value===shopCur()?1:0 };
-      DB.customers.push(nc); save(); draft.custId=nc.id; draft.cur=nc.currency; dkBackToBill(draft);
+      function dkCreate(){
+        if(limitReached("customers")){ toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers"))+" "+t("limitNote"), true); return; }
+        var nc={ id:uid("p"), name:nn, phone:$("dkNCPhone").value.trim(), opening:0, created:todayStr(), currency:$("dkNCCur").value, rate:$("dkNCCur").value===shopCur()?1:0 };
+        DB.customers.push(nc); save(); draft.custId=nc.id; draft.cur=nc.currency; dkBackToBill(draft);
+      }
+      var ex=sbFindDupParty("customer", nn, $("dkNCPhone").value, "");
+      if(ex){ sbDupPopup("customer", ex, function(e2){ draft.custId=e2.id; dkBackToBill(draft); }, dkCreate); return; }
+      dkCreate();
     };
   };
 }
@@ -5885,8 +6226,8 @@ function dkItemPicker(draft){
   );
   function draw(){
     var q=($("dkItemSearch").value||"").toLowerCase();
-    $("dkItemList").innerHTML="<div class='card'>"+DB.items.filter(function(it){ return !q || it.name.toLowerCase().indexOf(q)>-1 || (it.sku||"").toLowerCase().indexOf(q)>-1; }).map(function(it){
-      return "<div class='listrow dk-row' data-itempick='"+esc(it.id)+"'><input type='checkbox' class='dk-check' data-check='"+esc(it.id)+"' style='width:22px;height:22px;margin-right:10px' /><div class='grow'><div class='nm'>"+esc(it.name)+"</div><div class='sub'>"+t("dkStock")+": "+itemQty(it)+" "+esc(it.unit||"piece")+(it.category?" · "+esc(it.category):"")+"</div></div><div class='bal'>"+money(it.sellingPrice)+"</div></div>";
+    $("dkItemList").innerHTML="<div class='card'>"+DB.items.filter(function(it){ return sbItemMatch(it,q); }).map(function(it){
+      return "<div class='listrow dk-row' data-itempick='"+esc(it.id)+"'><input type='checkbox' class='dk-check' data-check='"+esc(it.id)+"' style='width:22px;height:22px;margin-right:10px' /><div class='grow'><div class='nm'>"+esc(it.name)+"</div><div class='sub'>"+t("dkStock")+": "+itemQty(it)+" "+esc(it.unit||"piece")+(it.category?" · "+esc(it.category):"")+(itemSupplierName(it)?" · 🚚 "+esc(itemSupplierName(it)):"")+"</div></div><div class='bal'>"+money(it.sellingPrice)+"</div></div>";
     }).join("")+"</div>";
     $("dkItemList").querySelectorAll("[data-itempick]").forEach(function(r){ r.onclick=function(){ var it=DB.items.filter(function(x){ return x.id===r.getAttribute("data-itempick"); })[0]; if(it) dkQtyRate(draft, it); }; });
   }
@@ -5972,13 +6313,17 @@ function dkChoiceSheet(title, options, addLabel, onPick, onBack){
 $("purchaseNew").addEventListener("click", function(){ openPurchaseForm(); });
 function openPurchaseForm(draft){ draft = draft || {};
   openSheet(
-    "<h3>📦 "+(draft.editId ? "✏️ "+t("puEditTitle")+" #"+esc(draft.no) : t("purchase"))+"</h3>"+
+    "<h3>📦 "+(draft.editId ? "✏️ "+t("puEditTitle")+" #"+esc(draft.no) : t("purchaseVoucher"))+"</h3>"+
+    "<div class='grid2'><div><label class='fl'>"+t("puVoucherNo")+"</label><input class='f' id='puVoucherNo' type='text' maxlength='40' value='"+esc(draft.no!=null&&draft.no!==""?draft.no:DB.seq.purchase)+"' /></div>"+
+    "<div><label class='fl'>"+t("date")+"</label><input class='f' id='puDate' type='date' value='"+esc(draft.date||todayStr())+"' /></div></div>"+
+    "<label class='fl'>"+t("puSupplierBillNo")+"</label><input class='f' id='puBillNo' type='text' maxlength='40' value='"+esc(draft.billNo||"")+"' />"+
+    "<div class='sub' style='margin:-4px 0 10px'>"+esc(t("puBillNoHelp"))+"</div>"+
     "<label class='fl'>"+t("supplierPick")+"</label><select class='f' id='puSup'><option value=''>"+t("supplierPick")+"</option><option value='__new'>"+t("newSupplier")+"</option>"+ DB.suppliers.map(function(s){ return "<option value='"+esc(s.id)+"'"+(s.id===draft.supplierId?" selected":"")+">"+esc(s.name)+"</option>"; }).join("") +"</select>"+
     /* Zabi: Purchase Bill mein naya supplier ka button saaf dikhe */
     "<div class='btnrow' style='margin:8px 0 2px'><button class='btn ghost' id='puNewSup' type='button'>"+esc(t("newSupplier"))+"</button></div>"+
     "<label class='fl'>"+t("currency")+"</label><select class='f' id='puCur'>"+curOptions(draft.cur||shopCur())+"</select>"+
     "<div id='puRateWrap'><label class='fl' id='puRateLbl'></label><input class='f' id='puRate' type='number' inputmode='decimal' placeholder='e.g. 70' /></div>"+
-    "<label class='fl'>"+t("date")+"</label><input class='f' id='puDate' type='date' value='"+esc(draft.date||todayStr())+"' />"+
+    "<input class='f' id='puItemSearch' type='search' placeholder='🔎 "+t("searchStock")+"' />"+
     "<div id='puLines'></div>"+
     "<button class='btn ghost block' id='puAddLine' type='button'>"+t("addLine")+"</button>"+
     "<div class='note' id='puTotals' style='margin-top:12px'></div>"+
@@ -6036,6 +6381,7 @@ function openPurchaseForm(draft){ draft = draft || {};
   $("puCur").addEventListener("change", syncPuRate);
   $("puSup").addEventListener("change", syncPuSup);
   $("puAddLine").onclick = function(){ addLine(); };
+  $("puItemSearch").addEventListener("input", function(){ sbFilterItemSelects("#puLines","puItem",this.value); });
   if(draft.lines && draft.lines.length) draft.lines.forEach(addLine); else addLine();
   if(draft.rate) $("puRate").value = draft.rate;
   if(draft.method) $("puMethod").value = draft.method;
@@ -6043,7 +6389,7 @@ function openPurchaseForm(draft){ draft = draft || {};
   calc(); if(draft.editId) syncPuRate(); else syncPuSup();
   function puNewSupplier(){
     var prev = $("puSup").value && $("puSup").value!=="__new" ? $("puSup").value : (draft.supplierId || "");
-    var d = { lines: readLines(), paid: $("puPaid").value, date: $("puDate").value, cur: $("puCur").value, rate: $("puRate").value, method: $("puMethod").value, editId: draft.editId, no: draft.no };
+    var d = { lines: readLines(), paid: $("puPaid").value, date: $("puDate").value, cur: $("puCur").value, rate: $("puRate").value, method: $("puMethod").value, editId: draft.editId, no: $("puVoucherNo").value, billNo: $("puBillNo").value };
     openPartyForm("supplier", null, function(created){
       d.supplierId = created ? created.id : (prev || (DB.suppliers[0] ? DB.suppliers[0].id : ""));
       openPurchaseForm(d);
@@ -6055,9 +6401,16 @@ function openPurchaseForm(draft){ draft = draft || {};
   });
   if($("puNewSup")) $("puNewSup").onclick = puNewSupplier;
   $("puCancel").onclick = closeSheet;
-  var _puSaving = false;
+  var _puSaving = false, _puRefOk = false;
+  $("puVoucherNo").addEventListener("input", function(){ _puRefOk = false; });
   $("puSave").onclick = function(){
     if(_puSaving) return; /* duplicate-submit guard */
+    var _puRef = $("puVoucherNo").value.trim();
+    if(!_puRef){ toast(t("puVoucherNo")+" *", true); $("puVoucherNo").focus(); return; }
+    if(!_puRefOk && sbRefDup("purchases", _puRef, draft.editId||"")){
+      sb2Confirm(t("billNoDup"), t("yes"), function(){ _puRefOk = true; $("puSave").click(); });
+      return;
+    }
     var unnamed = false;
     $("puLines").querySelectorAll(".billline").forEach(function(div){ if(div.querySelector(".puItem").value==="__new" && !div.querySelector(".puNewName").value.trim()) unnamed = true; });
     if(unnamed){ toast(t("itemName")+" *", true); return; }
@@ -6106,6 +6459,9 @@ function openPurchaseForm(draft){ draft = draft || {};
       var _oldMovs = sbMovementsFor("purchases", editPur);
       var _oldMovIds = {}; _oldMovs.forEach(function(m){ _oldMovIds[m.id]=1; });
       DB.movements = DB.movements.filter(function(m){ return !_oldMovIds[m.id]; });
+      editPur.no = sbRefVal(_puRef);
+      if(typeof editPur.no==="number" && editPur.no>=DB.seq.purchase) DB.seq.purchase = editPur.no+1;
+      editPur.billNo = $("puBillNo").value.trim().slice(0,40);
       editPur.date = $("puDate").value||editPur.date;
       editPur.supplierId = supId; editPur.supplierName = sup?sup.name:"";
       editPur.lines = c.lines; editPur.total = Math.round(c.total*100)/100; editPur.paid = paid;
@@ -6123,7 +6479,9 @@ function openPurchaseForm(draft){ draft = draft || {};
       save(); closeSheet(); toast(t("puEditSaved")); render();
       return;
     }
-    var pur = { id: uid("pu"), ts: Date.now(), no: DB.seq.purchase++, date: $("puDate").value||todayStr(), supplierId: supId, supplierName: sup?sup.name:"", lines: c.lines, total: Math.round(c.total*100)/100, paid: paid, method: $("puMethod").value, currency: pcur, rate: prate, partyRateAt: sup ? partyRate(sup) : 1 };
+    var _puNo = sbRefVal(_puRef);
+    if(typeof _puNo==="number" && _puNo>=DB.seq.purchase) DB.seq.purchase = _puNo+1;
+    var pur = { id: uid("pu"), ts: Date.now(), no: _puNo, billNo: $("puBillNo").value.trim().slice(0,40), date: $("puDate").value||todayStr(), supplierId: supId, supplierName: sup?sup.name:"", lines: c.lines, total: Math.round(c.total*100)/100, paid: paid, method: $("puMethod").value, currency: pcur, rate: prate, partyRateAt: sup ? partyRate(sup) : 1 };
     DB.purchases.push(pur);
     c.lines.forEach(function(l){
       DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: pur.date, delta: +l.qty, note: "📦 Purchase #"+pur.no, who: pur.supplierName, ref: "Purchase #"+pur.no, refId: pur.id });
@@ -6136,7 +6494,7 @@ function openPurchaseForm(draft){ draft = draft || {};
 }
 function openPurchaseEdit(p){
   if(!p) return;
-  openPurchaseForm({ editId:p.id, no:p.no, supplierId:p.supplierId, cur:p.currency||shopCur(),
+  openPurchaseForm({ editId:p.id, no:p.no, billNo:p.billNo||"", supplierId:p.supplierId, cur:p.currency||shopCur(),
     rate:p.rate, date:p.date, paid:p.paid, method:p.method,
     lines:(p.lines||[]).map(function(l){ return { itemId:l.itemId, qty:l.qty, rate:l.rate }; }) });
 }
@@ -6144,7 +6502,7 @@ function renderPurchases(){
   var arr = DB.purchases.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
   $("purchaseList").innerHTML = arr.length ? arr.map(function(p){
     var st = num(p.paid)>=num(p.total) ? "paid" : num(p.paid)>0 ? "part" : "unpaid";
-    return "<div class='card'><div class='listrow' data-popen='"+esc(p.id)+"' style='padding:0;cursor:pointer'><div class='grow'><div class='nm'>"+esc(t("purchase"))+" #"+esc(p.no)+" — "+esc(p.supplierName||"")+"</div><div class='sub'>"+esc(p.date)+" · "+p.lines.length+" "+t("items")+"</div></div><div class='bal'>"+money(p.total,p.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div>"+
+    return "<div class='card'><div class='listrow' data-popen='"+esc(p.id)+"' style='padding:0;cursor:pointer'><div class='grow'><div class='nm'>"+esc(t("purchaseVoucher"))+" #"+esc(p.no)+" — "+esc(p.supplierName||"")+"</div><div class='sub'>"+esc(p.date)+" · "+p.lines.length+" "+t("items")+(p.billNo?" · "+esc(t("puSupplierBillNo"))+": "+esc(p.billNo):"")+"</div></div><div class='bal'>"+money(p.total,p.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div>"+
     "<div class='btnrow'><button class='btn ghost' data-pedit='"+esc(p.id)+"' type='button'>✏️ "+t("edit")+"</button><button class='btn ghost' data-pdel='"+esc(p.id)+"' type='button'>🗑 "+t("del")+"</button></div></div>";
   }).join("") : "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>";
   $("purchaseList").querySelectorAll("[data-pedit],[data-popen]").forEach(function(x){
@@ -6406,6 +6764,7 @@ function renderCorpTax(){
   };
 }
 function renderReports(){
+  if(sbIsStaff()){ var _rb=$("reportBody"); if(_rb) _rb.innerHTML="<div class='card empty'>"+esc(t("muProfitHidden"))+"</div>"; return; }
   var P = periodTotals("all");
   var gross = P.sales - P.cogs;
   var net = P.profit;
@@ -7809,6 +8168,7 @@ function profitCalc(sel){
 }
 function renderProfit(){
   var el = $("profitBody"); if(!el) return;
+  if(sbIsStaff()){ el.innerHTML="<div class='card empty'>"+esc(t("muProfitHidden"))+"</div>"; return; }
   var now = new Date(), opts = ["<option value='all'"+(profitMonth==="all"?" selected":"")+">"+t("lifetime")+"</option>"];
   var monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   for(var i=0;i<12;i++){
@@ -8489,13 +8849,16 @@ var SB2_REC_FIELDS = {
   bills:["id","ts","no","date","dueDate","billType","einvoiceStatus","buyerTrn","buyerAddress","buyerEmirate",
          "customerId","customerName","lines","subtotal","discount","discMode","discVal","tax","taxMode","taxVal",
          "total","paid","currency","rate","partyRateAt","method","payType","photos","attachments","editHistory","updatedAt"],
-  purchases:["id","ts","no","date","supplierId","supplierName","lines","subtotal","discount","tax","total","paid","currency","rate","partyRateAt","method","payType","editHistory","updatedAt"],
+  purchases:["id","ts","no","billNo","date","supplierId","supplierName","lines","subtotal","discount","tax","total","paid","currency","rate","partyRateAt","method","payType","editHistory","updatedAt"],
   expenses:["id","ts","date","category","note","amount","method","photos","attachments","updatedAt"],
   entries:["id","ts","date","partyType","partyId","type","amount","method","note","currency","rate","photos","attachments","updatedAt"],
   returns:["id","ts","no","date","kind","partyId","partyName","refId","itemId","qty","cost","amount","refund","currency","rate","partyRateAt","updatedAt"],
-  movements:["id","ts","itemId","date","delta","note","who","ref","refId","updatedAt"]
+  movements:["id","ts","itemId","date","delta","note","who","ref","refId","updatedAt"],
+  staff:["id","ts","name","phone","salary","canLogin","pinHash","pinSalt","inviteCode","updatedAt"],
+  staffEntries:["id","ts","staffId","kind","present","amount","method","date","note","updatedAt"],
+  cashEntries:["id","ts","date","kind","amount","method","note","updatedAt"]
 };
-var SB2_NUM_NONNEG = { no:1, subtotal:1, discount:1, discVal:1, tax:1, taxVal:1, total:1, paid:1,
+var SB2_NUM_NONNEG = { salary:1, subtotal:1, discount:1, discVal:1, tax:1, taxVal:1, total:1, paid:1,
   amount:1, refund:1, qty:1, cost:1, purchasePrice:1, sellingPrice:1, minLevel:1, openingQty:1, rate:1, partyRateAt:1 };
 function sb2CleanRecord(coll, o){
   if(!o || typeof o!=="object" || Array.isArray(o)) return null;
@@ -8548,18 +8911,20 @@ function sb2CleanRecord(coll, o){
     else if(typeof v==="boolean") out[f] = v;
   });
   if(out._bad) return null;
-  if(coll==="bills"||coll==="purchases"||coll==="returns") out.no = Math.floor(num(out.no));
+  if(coll==="bills"||coll==="purchases") out.no = (typeof out.no==="number"||/^\d+$/.test(String(out.no||""))) ? Math.floor(num(out.no)) : String(out.no||"").slice(0,40);
+  if(coll==="returns") out.no = Math.floor(num(out.no));
   if(coll==="returns" && num(out.refund) > num(out.amount)) out.refund = num(out.amount);
   if(out.currency && !/^[A-Z]{3}$/.test(out.currency)) out.currency = "";
   return out;
 }
 function sb2ValidateDB(d){
-  var colls = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements"];
+  var colls = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","staff","staffEntries","cashEntries"];
   if(!d || typeof d!=="object" || Array.isArray(d)) return null;
   if(!d.settings || typeof d.settings!=="object" || Array.isArray(d.settings)) return null;
   var total = 0, out = { bin: [] };
   for(var i=0;i<colls.length;i++){
     var k = colls[i];
+    if(d[k]===undefined && (k==="staff"||k==="staffEntries"||k==="cashEntries")) d[k]=[];
     if(!Array.isArray(d[k]) || d[k].length>100000) return null;
     total += d[k].length; if(total>200000) return null;
     var seen = {}, cleaned = [];
@@ -8610,9 +8975,9 @@ function sb2ValidateDB(d){
   ["bill","purchase","entry","party","item","ret"].forEach(function(k){
     out.seq[k] = Math.max(1, Math.min(1e9, Math.floor(num(d.seq && d.seq[k])) || base.seq[k])); });
   out.seq.bill = Math.max(out.seq.bill,
-    out.bills.reduce(function(m,x){ return Math.max(m, x.no+1); }, 1001));
+    out.bills.reduce(function(m,x){ return typeof x.no==="number" ? Math.max(m, x.no+1) : m; }, 1001));
   out.seq.purchase = Math.max(out.seq.purchase,
-    out.purchases.reduce(function(m,x){ return Math.max(m, x.no+1); }, 501));
+    out.purchases.reduce(function(m,x){ return typeof x.no==="number" ? Math.max(m, x.no+1) : m; }, 501));
   return out;
 }
 function applyRestoredDB(d, done){
@@ -12305,8 +12670,10 @@ function sb2EditBill(b, resume){ resume = resume || null;
     "<div class='btnrow' style='margin:8px 0 2px'><button class='btn ghost' id='beNewCust' type='button'>" + esc(t("newCustomer")) + "</button></div>" +
     "<label class='fl'>" + t("currency") + "</label><select class='f' id='beCur'>" + curOptions(resume?resume.cur:(b.currency||shopCur())) + "</select>" +
     "<div id='beRateWrap'><label class='fl' id='beRateLbl'></label><input class='f' id='beRate' type='number' inputmode='decimal' value='" + num(resume?resume.rate:(b.rate||1)) + "' /><div class='sub' id='beRateHelp' style='margin:-4px 0 10px'></div></div>" +
-    "<label class='fl'>" + t("date") + "</label><input class='f' id='beDate' type='date' value='" + esc(resume?resume.date:(b.date||todayStr())) + "' />" +
+    "<div class='grid2'><div><label class='fl'>" + t("billRefNo") + "</label><input class='f' id='beBillNo' type='text' maxlength='40' value='" + esc(resume&&resume.billNo!=null&&resume.billNo!==""?resume.billNo:b.no) + "' /></div>" +
+    "<div><label class='fl'>" + t("date") + "</label><input class='f' id='beDate' type='date' value='" + esc(resume?resume.date:(b.date||todayStr())) + "' /></div></div>" +
     "<label class='fl'>" + t("billTypeLbl") + "</label>" + bfBillTypeHtml("beType", resume?resume.type:(b.billType==="einvoice"?"einvoice":"normal")) +
+    "<input class='f' id='beItemSearch' type='search' placeholder='🔎 " + t("searchStock") + "' />" +
     "<div id='beLines'></div>" +
     "<button class='btn ghost block' id='beScan' type='button' style='margin-bottom:8px'>" + t("sb2Scan") + "</button>" +
     "<button class='btn ghost block' id='beAddLine' type='button'>" + t("addLine") + "</button>" +
@@ -12387,6 +12754,7 @@ function sb2EditBill(b, resume){ resume = resume || null;
   ((resume&&resume.lines)?resume.lines:(b.lines||[])).forEach(addLine);
   if(!((resume&&resume.lines)?resume.lines:(b.lines||[])).length) addLine(null);
   $("beAddLine").onclick = function(){ addLine(null); calc(); };
+  $("beItemSearch").addEventListener("input", function(){ sbFilterItemSelects("#beLines","beItem",this.value,false); });
   $("beScan").onclick = function(){
     sb2OpenScanner(function(code){
       var it = sb2FindByBarcode(code);
@@ -12401,7 +12769,7 @@ function sb2EditBill(b, resume){ resume = resume || null;
   };
   var _bePhotos = resume&&resume.photos ? resume.photos : billPhotos(b), _bePdfs = resume&&resume.pdfs ? resume.pdfs : billPdfs(b); wireBillAttachments("bep", _bePhotos, _bePdfs);
   if($("beNewCust")) $("beNewCust").onclick = function(){
-    var r = { custId:$("beCust").value, cur:$("beCur").value, rate:$("beRate").value, date:$("beDate").value,
+    var r = { billNo:$("beBillNo").value, custId:$("beCust").value, cur:$("beCur").value, rate:$("beRate").value, date:$("beDate").value,
       type:bfBillTypeSel("beType"), pay:bfPaySel("bePay"), paid:$("bePaid").value, lines:readLines(),
       discMode:beDiscMode, discVal:beDiscVal, taxMode:beTaxMode, taxVal:beTaxVal, photos:_bePhotos, pdfs:_bePdfs };
     openPartyForm("customer", null, function(created){
@@ -12416,9 +12784,16 @@ function sb2EditBill(b, resume){ resume = resume || null;
   document.querySelectorAll("input[name='bePay']").forEach(function(r){ r.addEventListener("change", function(){ if(this.value==="unpaid"){ bePaidTouched=true; $("bePaid").value=0; } else if(num($("bePaid").value)===0){ bePaidTouched=false; } calc(); }); });
   syncRate(); bfWireBillType("beType");
   $("beCancel").onclick = closeSheet;
-  var saving = false;
+  var saving = false, _beRefOk = false;
+  $("beBillNo").addEventListener("input", function(){ _beRefOk = false; });
   $("beSave").onclick = function(){
     if(saving) return; /* duplicate-submit guard */
+    var _beRef = $("beBillNo").value.trim();
+    if(!_beRef){ toast(t("billRefNo")+" *", true); $("beBillNo").focus(); return; }
+    if(!_beRefOk && sbRefDup("bills", _beRef, b.id)){
+      sb2Confirm(t("billNoDup"), t("yes"), function(){ _beRefOk = true; $("beSave").click(); });
+      return;
+    }
     var c = calc();
     if(!c.lines.length){ toast(t("addLine"), true); return; }
     if(c.lines.some(function(l){ return !(l.rate>0); })){ toast(t("sellPrice")+" *", true); var _nr=$("beLines").querySelector(".billline .blNewSell"); var _rr=$("beLines").querySelector(".billline .blRate, .billline .beRate"); if(_nr && _nr.offsetParent!==null) _nr.focus(); else if(_rr) _rr.focus(); return; }
@@ -12446,7 +12821,10 @@ function sb2EditBill(b, resume){ resume = resume || null;
     if(bcur!==shopCur() && brate<=0){ toast(t("rateLbl").replace("{cur}",bcur).replace("{shop}",shopCur()), true); return; }
     saving = true; $("beSave").disabled = true;
     /* reverse old stock movements, apply new ones — balances/cash derive from the bill itself */
-    DB.movements = DB.movements.filter(function(m){ return m.ref !== "Bill #" + b.no; });
+    var _beOldNo = b.no;
+    DB.movements = DB.movements.filter(function(m){ return m.ref !== "Bill #" + _beOldNo && m.refId !== b.id; });
+    b.no = sbRefVal(_beRef);
+    if(typeof b.no==="number" && b.no>=DB.seq.bill) DB.seq.bill = b.no+1;
     b.customerId = custId||""; b.customerName = cust ? cust.name : "";
     b.date = $("beDate").value || b.date;
     b.lines = c.lines; b.subtotal = c.sub; b.discount = c.disc; b.discMode = beDiscMode; b.discVal = beDiscVal; b.tax = c.taxAmt; b.taxMode = beTaxMode; b.taxVal = beTaxVal;
@@ -12464,6 +12842,7 @@ function sb2EditBill(b, resume){ resume = resume || null;
       " · paid " + money(old.paid, old.currency) + " → " + money(b.paid, b.currency) +
       " · " + (old.lines||[]).length + " → " + c.lines.length + " " + t("items") +
       (old.customerName !== b.customerName ? " · " + (old.customerName||t("walkin")) + " → " + (b.customerName||t("walkin")) : "") +
+      (String(_beOldNo) !== String(b.no) ? " · #" + _beOldNo + " → #" + b.no : "") +
       (finalized ? " · 🔓" : "");
     b.editHistory.push({ ts:Date.now(), who:(DB.settings.shopName||"owner") + " (this phone)", summary:summary });
     delete b._sb2Unlocked;
@@ -12675,7 +13054,7 @@ function sb2MergeDB(cur, inc){
 }
 var _sb2ApplyRestored = applyRestoredDB;
 applyRestoredDB = function(d, done){
-  var colls = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements"];
+  var colls = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","staff","staffEntries","cashEntries"];
   if(!d || typeof d!=="object" || !d.settings || colls.some(function(k){ return !Array.isArray(d[k]); })){
     _sb2ApplyRestored(d, done); return;
   }
@@ -14127,6 +14506,8 @@ requestAnimationFrame(function(){ setTimeout(sbHideSplash, 250); });
 setTimeout(sbHideSplash, 2500); /* splash never blocks the app */
 if(SB_RECOVERED) setTimeout(function(){ try{ toast(t("sbRecovered"), true); }catch(e){} }, 700);
 setTimeout(sbShortcutAction, 350);
+sbApplyRole();
+setTimeout(sbCaptureStaffInvite, 450);
 </script>
 <script>
 /* SW update fix (13 Dec): always fetch fresh sw.js, check for a new
