@@ -683,7 +683,8 @@
 
   <!-- ============ REPORTS ============ -->
   <section class="view" id="view-reports">
-    <div id="reportBody"></div>
+    <button class="btn ghost" id="reportsBack" type="button">←</button>
+    <div id="reportBody" style="margin-top:12px"></div>
   </section>
 
   <!-- ============ MORE ============ -->
@@ -705,7 +706,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 47 — 17 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 48 — 17 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -898,14 +899,15 @@ var L = {
     save:"Save", cancel:"Cancel", name:"Naam", phone:"Phone / WhatsApp", opening:"Opening Balance",
     openingHelpC:"Agar customer par pehle se udhaar hai to wo raqam likhein, warna 0.",
     openingHelpS:"Agar supplier ko pehle se paisa dena hai to wo raqam likhein, warna 0.",
+    openingAmt:"Kitni raqam hai? (pehle ka hisaab)", openingDirGetC:"🔴 Mujhe lena hai — customer ne udhaar liya hai", openingDirGiveC:"🟢 Mujhe dena hai — customer ne advance diya hai", openingDirGiveS:"🟢 Mujhe dena hai — supplier ka udhaar hai", openingDirGetS:"🔴 Mujhe lena hai — supplier ko advance diya hai",
     amount:"Amount", note:"Note (optional)", date:"Date", method:"Cash / Bank", cash:"Cash", bank:"Bank / Online",
     party:"Customer / Supplier", saved:"Save ho gaya ✓", deleted:"Delete ho gaya",
     itemName:"Item ka naam", sku:"SKU / Code", qty:"Quantity", purPrice:"Purchase Price (lagat)", sellPrice:"Selling Price", minLevel:"Minimum Stock Level", expiry:"Expiry Date (optional)",
     stockVal:"Stock ki kul value (lagat par)", items:"items",
     dayAdd:"＋ Nayi Entry", entryType:"Entry ki type", sale:"Sale", income:"Aamdani (Income)", gaveUdhar:"Udhaar diya", gotPayment:"Paisa mila", paidSupplier:"Supplier ko diya", tookUdhar:"Supplier se udhaar liya",
-    partyPick:"Customer/Supplier chunein (khata auto update hoga)",
+    partyPick:"Customer/Supplier chunein (khata auto update hoga)", dbSaleKhata:"Sale — Customer ko udhaar (khata mein jayega)", dbSaleCash:"Sale — Cash counter (sirf cashbook, koi khata nahi)", dbIncomeCash:"Aamdani (Income) — sirf cashbook, koi khata nahi", dbKhataHelp:"Ye entry chune hue customer/supplier ke khata mein automatic jayegi aur balance update hoga.", dbCashOnlyHelp:"Ye sirf cashbook entry hai — kisi customer/supplier ke khata mein nahi jayegi. Khata ke liye upar Customer/Supplier wali type chunein.", dbCashOnlyTag:"sirf cashbook", dbPostedKhata:"{name} ke khata mein entry ho gayi ✓ Naya balance: {bal}",
     noneYet:"Abhi kuch nahi hai", statement:"Statement", history:"Poori History", edit:"Edit", del:"Delete",
-    billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ Naya Customer", newSupplier:"➕ Naya Supplier", newCustName:"Naye customer ka naam", partyCurrency:"Account ki currency", refTitle:"🎁 Dost ko bhejein, Premium FREE payein!", refBody:"Apna link 3 dost dukaandaron ko bhejein. Jab 3 dost app chalana shuru karein to aap ko 1 mahina Premium bilkul FREE milega — aur har dost ko bhi pehla mahina free!", refShare:"WhatsApp par bhejein", refCopy:"Link copy karein", refCopied:"Link copy ho gaya ✓", refCode:"Aap ka code", refClaim:"🎁 Mera bonus claim karein", refWelcome:"🎁 Khush amdeed! Aap dost ke link se aaye hain — pehla mahina Premium FREE aap ka bonus hai.", refWelcomeBtn:"WhatsApp par bonus activate karein", rateLbl:"Rate — 1 {cur} = kitne {shop}?", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
+    billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ Naya Customer", newSupplier:"➕ Naya Supplier", newCustName:"Naye customer ka naam", partyCurrency:"Account ki currency", refTitle:"🎁 Dost ko bhejein, Premium FREE payein!", refBody:"Apna link 3 dost dukaandaron ko bhejein. Jab 3 dost app chalana shuru karein to aap ko 1 mahina Premium bilkul FREE milega — aur har dost ko bhi pehla mahina free!", refShare:"WhatsApp par bhejein", refCopy:"Link copy karein", refCopied:"Link copy ho gaya ✓", refCode:"Aap ka code", refClaim:"🎁 Mera bonus claim karein", refWelcome:"🎁 Khush amdeed! Aap dost ke link se aaye hain — pehla mahina Premium FREE aap ka bonus hai.", refWelcomeBtn:"WhatsApp par bonus activate karein", rateLbl:"Rate — 1 {cur} = kitne {shop}?", rateHelpKhata:"Bill {cur} mein hai aur customer ka khata {party} mein hai — is rate se hisaab khata mein sahi {party} mein lagega.", pfSavePurchase:"Save + 📦 Item add karein (Purchase)", puEditTitle:"Purchase Edit karein", puEditSaved:"Purchase edit ho gaya ✓", puReturnBlock:"Is purchase par return ho chuka hai — total/quantity return se kam nahi ho sakti.", pfSaveBill:"Save + 🧾 Bill banayein (item add karein)", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
     ptCash:"Cash", ptCard:"Card", ptCredit:"Udhaar (Credit)", addLine:"＋ Item add karein", newItem:"➕ Naya Item", newItemStock:"Stock me kitna hai?", itemSearchPh:"Item chunein…",
     blockNeg:"Stock khatam hai! Is item ki quantity kam karein.", billSaved:"Bill save ho gaya ✓",
     supplierPick:"Supplier chunein", purchaseSaved:"Purchase save ho gaya ✓, stock barh gaya",
@@ -954,7 +956,7 @@ var L = {
     dpBackupSaved:"Backup save ho gaya ✓ — file mehfooz jagah rakhein", dpShareFail:"Share nahi ho saka — download kar diya hai",
     restoreBtn:"Purana hisaab wapas layein (Restore)", restoreHelp:"Agar aap pehle se Smart Book istemal kar rahe thay aur aap ke paas backup file hai (phone gum gaya, app delete ho gayi, ya phone badal liya), to nayi setup ki bajaye pehle wahi file yahan chunein — poora hisaab wapas aa jayega.",
     restoreTitle:"📥 Purana hisaab wapas layein", restorePinHelp:"Ye backup file PIN se band (encrypted) hai. Wahi PIN likhein jo us waqt laga tha jab backup banaya tha.", restorePinLbl:"Backup ka PIN", restoreGo:"Restore karein", restoreWrong:"PIN ghalat hai — backup nahi khula",
-    restoreNote:"Phone gum jaye ya app delete ho jaye to ghabrayein nahi: naye phone par Smart Book kholein, pehli screen par 'Purana hisaab wapas layein' dabakar apni backup file chunein — poora hisaab wapas aa jayega. Abhi restore backup file se hota hai; sign-in karte hi hisaab khud wapas aane wala cloud restore paid version mein aayega — abhi aisa koi sign-in/cloud system nahi hai.",
+    restoreNote:"Phone gum jaye ya app delete ho jaye to ghabrayein nahi: naye phone par Smart Book kholein, pehli screen par 'Purana hisaab wapas layein' dabakar apni backup file chunein — poora hisaab wapas aa jayega. Google se sign in kiya ho to naye phone par usi Google se sign in karne se hisaab cloud se wapas aa jata hai — cloud backup sab plans ke liye FREE hai. Backup file bhi saath rakhein.",
     hdrSub:"Dukaan Khata · Hisaab Kitaab", footerTag:"Dukaan ka hisaab, aap ke phone mein mehfooz 🔒",
     cogsNote:"COGS = bechi hui cheezon ki asal lagat (purchase price) — sales − purchases wala ghalat hisaab nahi.",
     addPartyFirst:" — pehle customer/supplier add karein", addSupplierFirst:" — pehle supplier add karein",
@@ -1087,14 +1089,15 @@ var L = {
     save:"Save", cancel:"Cancel", name:"Name", phone:"Phone / WhatsApp", opening:"Opening Balance",
     openingHelpC:"If this customer already owes you money, enter it here, otherwise 0.",
     openingHelpS:"If you already owe this supplier money, enter it here, otherwise 0.",
+    openingAmt:"How much? (previous balance)", openingDirGetC:"🔴 I will receive — customer took credit", openingDirGiveC:"🟢 I will give — customer paid advance", openingDirGiveS:"🟢 I will give — I owe the supplier", openingDirGetS:"🔴 I will receive — I paid supplier advance",
     amount:"Amount", note:"Note (optional)", date:"Date", method:"Cash / Bank", cash:"Cash", bank:"Bank / Online",
     party:"Customer / Supplier", saved:"Saved ✓", deleted:"Deleted",
     itemName:"Item name", sku:"SKU / Code", qty:"Quantity", purPrice:"Purchase price (cost)", sellPrice:"Selling price", minLevel:"Minimum stock level", expiry:"Expiry date (optional)",
     stockVal:"Total stock value (at cost)", items:"items",
     dayAdd:"＋ New Entry", entryType:"Entry type", sale:"Sale", income:"Income", gaveUdhar:"Gave credit", gotPayment:"Payment received", paidSupplier:"Paid supplier", tookUdhar:"Took credit from supplier",
-    partyPick:"Choose customer/supplier (their ledger updates automatically)",
+    partyPick:"Choose customer/supplier (their ledger updates automatically)", dbSaleKhata:"Sale — on credit to customer (posts to their ledger)", dbSaleCash:"Sale — cash counter (cashbook only, no ledger)", dbIncomeCash:"Income — cashbook only, no ledger", dbKhataHelp:"This entry will post automatically to the chosen customer/supplier ledger and update their balance.", dbCashOnlyHelp:"This is a cashbook-only entry — it will not post to any customer/supplier ledger. For a ledger entry, choose a Customer/Supplier type above.", dbCashOnlyTag:"cashbook only", dbPostedKhata:"Posted to {name}'s ledger ✓ New balance: {bal}",
     noneYet:"Nothing here yet", statement:"Statement", history:"Full History", edit:"Edit", del:"Delete",
-    billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ New Customer", newSupplier:"➕ New Supplier", newCustName:"New customer name", partyCurrency:"Account currency", refTitle:"🎁 Share with friends, get Premium FREE!", refBody:"Send your link to 3 shopkeeper friends. When 3 friends start using the app, you get 1 month of Premium completely FREE — and each friend also gets the first month free!", refShare:"Send on WhatsApp", refCopy:"Copy link", refCopied:"Link copied ✓", refCode:"Your code", refClaim:"🎁 Claim my bonus", refWelcome:"🎁 Welcome! You came from a friend's link — your first month of Premium is FREE as your bonus.", refWelcomeBtn:"Activate bonus on WhatsApp", rateLbl:"Rate — 1 {cur} = how many {shop}?", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
+    billFor:"Bill — Customer", walkin:"Walk-in Customer", newCustomer:"➕ New Customer", newSupplier:"➕ New Supplier", newCustName:"New customer name", partyCurrency:"Account currency", refTitle:"🎁 Share with friends, get Premium FREE!", refBody:"Send your link to 3 shopkeeper friends. When 3 friends start using the app, you get 1 month of Premium completely FREE — and each friend also gets the first month free!", refShare:"Send on WhatsApp", refCopy:"Copy link", refCopied:"Link copied ✓", refCode:"Your code", refClaim:"🎁 Claim my bonus", refWelcome:"🎁 Welcome! You came from a friend's link — your first month of Premium is FREE as your bonus.", refWelcomeBtn:"Activate bonus on WhatsApp", rateLbl:"Rate — 1 {cur} = how many {shop}?", rateHelpKhata:"The bill is in {cur} and the customer khata is in {party} — this rate puts the correct {party} amount in the khata.", pfSavePurchase:"Save + 📦 Add items (Purchase)", puEditTitle:"Edit Purchase", puEditSaved:"Purchase updated ✓", puReturnBlock:"A return exists on this purchase — total/quantity cannot go below the returned amount.", pfSaveBill:"Save + 🧾 Make bill (add items)", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
     ptCash:"Cash", ptCard:"Card", ptCredit:"Credit", addLine:"＋ Add item", newItem:"➕ New Item", newItemStock:"How much in stock?", itemSearchPh:"Choose item…",
     blockNeg:"Not enough stock! Reduce the quantity for that item.", billSaved:"Bill saved ✓",
     supplierPick:"Choose supplier", purchaseSaved:"Purchase saved ✓, stock increased",
@@ -1143,7 +1146,7 @@ var L = {
     dpBackupSaved:"Backup saved ✓ — keep the file somewhere safe", dpShareFail:"Could not share — downloaded instead",
     restoreBtn:"Restore my data", restoreHelp:"If you already used Smart Book and have a backup file (phone lost, app deleted, or phone changed), choose that file here first instead of a new setup — your whole ledger comes back.",
     restoreTitle:"📥 Restore my data", restorePinHelp:"This backup file is locked (encrypted) with a PIN. Enter the same PIN that was set when the backup was made.", restorePinLbl:"Backup PIN", restoreGo:"Restore", restoreWrong:"Wrong PIN — backup could not be opened",
-    restoreNote:"If your phone is lost or the app is deleted, do not worry: open Smart Book on the new phone, tap 'Restore my data' on the first screen and choose your backup file — the whole ledger comes back. Right now restore works from the backup file; sign-in cloud restore (data returns automatically when you sign in) is coming in the paid version — there is no sign-in/cloud system yet.",
+    restoreNote:"If your phone is lost or the app is deleted, do not worry: open Smart Book on the new phone, tap 'Restore my data' on the first screen and choose your backup file — the whole ledger comes back. If you signed in with Google, signing in with the same Google account on the new phone brings your hisaab back from the cloud — cloud backup is FREE on every plan. Keep a backup file too.",
     hdrSub:"Shop Ledger · Accounts", footerTag:"Your shop accounts, safe on your phone 🔒",
     cogsNote:"COGS = the real cost (purchase price) of items sold — not the incorrect sales − purchases calculation.",
     addPartyFirst:" — add a customer/supplier first", addSupplierFirst:" — add a supplier first",
@@ -1354,6 +1357,7 @@ var L = {
       "opening": "ابتدائی بیلنس",
       "openingHelpC": "اگر گاہک نے پہلے سے ادھار لینا ہے تو وہ رقم لکھیں، ورنہ 0۔",
       "openingHelpS": "اگر سپلائر کو پہلے سے دینا ہے تو وہ رقم لکھیں، ورنہ 0۔",
+      "openingAmt": "کتنی رقم ہے؟ (پہلے کا حساب)", "openingDirGetC": "🔴 مجھے لینا ہے — گاہک نے ادھار لیا ہے", "openingDirGiveC": "🟢 مجھے دینا ہے — گاہک نے ایڈوانس دیا ہے", "openingDirGiveS": "🟢 مجھے دینا ہے — سپلائر کا ادھار ہے", "openingDirGetS": "🔴 مجھے لینا ہے — سپلائر کو ایڈوانس دیا ہے",
       "amount": "رقم",
       "note": "نوٹ (اختیاری)",
       "date": "تاریخ",
@@ -1380,7 +1384,7 @@ var L = {
       "gotPayment": "پیسے ملے",
       "paidSupplier": "سپلائر کو دیے",
       "tookUdhar": "سپلائر سے ادھار لیا",
-      "partyPick": "گاہک/سپلائر منتخب کریں (کھاتہ خود بخود اپڈیٹ ہوگا)",
+      "partyPick": "گاہک/سپلائر منتخب کریں (کھاتہ خود بخود اپڈیٹ ہوگا)", "dbSaleKhata": "فروخت — گاہک کو ادھار (کھاتے میں جائے گی)", "dbSaleCash": "فروخت — نقد کاؤنٹر (صرف کیش بک، کوئی کھاتہ نہیں)", "dbIncomeCash": "آمدنی — صرف کیش بک، کوئی کھاتہ نہیں", "dbKhataHelp": "یہ انٹری منتخب گاہک/سپلائر کے کھاتے میں خود بخود جائے گی اور بیلنس اپڈیٹ ہوگا۔", "dbCashOnlyHelp": "یہ صرف کیش بک انٹری ہے — کسی گاہک/سپلائر کے کھاتے میں نہیں جائے گی۔ کھاتے کے لیے اوپر گاہک/سپلائر والی قسم چنیں۔", "dbCashOnlyTag": "صرف کیش بک", "dbPostedKhata": "{name} کے کھاتے میں انٹری ہو گئی ✓ نیا بیلنس: {bal}",
       "noneYet": "ابھی کچھ نہیں ہے",
       "statement": "اسٹیٹمنٹ",
       "history": "پوری ہسٹری",
@@ -1400,7 +1404,7 @@ var L = {
       "refClaim": "🎁 میرا بونس حاصل کریں",
       "refWelcome": "🎁 خوش آمدید! آپ دوست کے لنک سے آئے ہیں — پہلا مہینہ پریمیم مفت آپ کا بونس ہے۔",
       "refWelcomeBtn": "WhatsApp پر بونس فعال کریں",
-      "rateLbl": "ریٹ — 1 {cur} = کتنے {shop}؟",
+      "rateLbl": "ریٹ — 1 {cur} = کتنے {shop}؟", "rateHelpKhata": "بل {cur} میں ہے اور گاہک کا کھاتہ {party} میں ہے — اس ریٹ سے حساب کھاتے میں صحیح {party} میں لگے گا۔", "pfSavePurchase": "محفوظ کریں + 📦 آئٹم شامل کریں (خرید)", "puEditTitle": "خرید میں ترمیم", "puEditSaved": "خرید اپڈیٹ ہو گئی ✓", "puReturnBlock": "اس خرید پر واپسی ہو چکی ہے — کل/مقدار واپسی سے کم نہیں ہو سکتی۔", "pfSaveBill": "محفوظ کریں + 🧾 بل بنائیں (آئٹم شامل کریں)",
       "discount": "رعایت",
       "taxLbl": "ٹیکس",
       "total": "کل",
@@ -1594,7 +1598,7 @@ var L = {
       "restorePinLbl": "بیک اپ کا PIN",
       "restoreGo": "واپس لائیں",
       "restoreWrong": "PIN غلط ہے — بیک اپ نہیں کھلا",
-      "restoreNote": "فون گم ہو جائے یا ایپ حذف ہو جائے تو گھبرائیں نہیں: نئے فون پر Smart Book کھولیں، پہلی اسکرین پر ’پرانا حساب واپس لائیں‘ دبا کر اپنی بیک اپ فائل منتخب کریں — پورا حساب واپس آ جائے گا۔ ابھی بحالی بیک اپ فائل سے ہوتی ہے؛ سائن اِن کرتے ہی حساب خود واپس آنے والا کلاؤڈ ریسٹور ادائیگی والے ورژن میں آئے گا — ابھی ایسا کوئی سائن اِن/کلاؤڈ نظام نہیں ہے۔",
+      "restoreNote": "فون گم ہو جائے یا ایپ حذف ہو جائے تو گھبرائیں نہیں: نئے فون پر Smart Book کھولیں، پہلی اسکرین پر ’پرانا حساب واپس لائیں‘ دبا کر اپنی بیک اپ فائل منتخب کریں — پورا حساب واپس آ جائے گا۔ اگر Google سے سائن اِن کیا ہو تو نئے فون پر اسی Google سے سائن اِن کرنے سے حساب کلاؤڈ سے واپس آ جاتا ہے — کلاؤڈ بیک اپ سب پلانز کے لیے مفت ہے۔ بیک اپ فائل بھی ساتھ رکھیں۔",
       "hdrSub": "دکان کا کھاتہ · حساب کتاب",
       "footerTag": "دکان کا حساب، آپ کے فون میں محفوظ 🔒",
       "cogsNote": "COGS = بچی ہوئی چیزوں کی اصل لاگت (خرید قیمت) — فروخت − خریداری والا غلط حساب نہیں۔",
@@ -1916,6 +1920,7 @@ var L = {
       "opening": "الرصيد الافتتاحي",
       "openingHelpC": "إذا كان هذا العميل مدينًا لك بمبلغ من قبل، أدخله هنا، وإلا فأدخل 0.",
       "openingHelpS": "إذا كنت مدينًا لهذا المورد بمبلغ من قبل، أدخله هنا، وإلا فأدخل 0.",
+      "openingAmt": "كم المبلغ؟ (الرصيد السابق)", "openingDirGetC": "🔴 سأستلم — العميل أخذ بالدين", "openingDirGiveC": "🟢 سأدفع — العميل دفع مقدمًا", "openingDirGiveS": "🟢 سأدفع — أنا مدين للمورد", "openingDirGetS": "🔴 سأستلم — دفعت للمورد مقدمًا",
       "amount": "المبلغ",
       "note": "ملاحظة (اختياري)",
       "date": "التاريخ",
@@ -1942,7 +1947,7 @@ var L = {
       "gotPayment": "تم استلام دفعة",
       "paidSupplier": "دفعت للمورد",
       "tookUdhar": "أخذت بالآجل من المورد",
-      "partyPick": "اختر العميل/المورد (يُحدّث دفتر حساباته تلقائيًا)",
+      "partyPick": "اختر العميل/المورد (يُحدّث دفتر حساباته تلقائيًا)", "dbSaleKhata": "بيع — بالآجل للعميل (يُرحَّل إلى حسابه)", "dbSaleCash": "بيع — نقدي (دفتر النقد فقط، بلا حساب عميل)", "dbIncomeCash": "دخل — دفتر النقد فقط، بلا حساب عميل", "dbKhataHelp": "سيُرحَّل هذا القيد تلقائيًا إلى حساب العميل/المورد المختار ويُحدَّث الرصيد.", "dbCashOnlyHelp": "هذا قيد دفتر نقد فقط — لن يُرحَّل إلى حساب أي عميل/مورد. للحساب اختر نوع العميل/المورد أعلاه.", "dbCashOnlyTag": "دفتر النقد فقط", "dbPostedKhata": "تم ترحيل القيد إلى حساب {name} ✓ الرصيد الجديد: {bal}",
       "noneYet": "لا يوجد شيء هنا بعد",
       "statement": "كشف حساب",
       "history": "السجل الكامل",
@@ -1962,7 +1967,7 @@ var L = {
       "refClaim": "🎁 المطالبة بمكافأتي",
       "refWelcome": "🎁 مرحبًا بك! جئت من رابط صديق — شهرك الأول من Premium مجاني كمكافأة لك.",
       "refWelcomeBtn": "تفعيل المكافأة عبر WhatsApp",
-      "rateLbl": "السعر — 1 {cur} = كم {shop}؟",
+      "rateLbl": "السعر — 1 {cur} = كم {shop}؟", "rateHelpKhata": "الفاتورة بـ {cur} وحساب العميل بـ {party} — بهذا السعر يُسجَّل المبلغ الصحيح بـ {party} في الحساب.", "pfSavePurchase": "حفظ + 📦 إضافة أصناف (شراء)", "puEditTitle": "تعديل الشراء", "puEditSaved": "تم تحديث الشراء ✓", "puReturnBlock": "يوجد إرجاع على هذا الشراء — لا يمكن أن يقل الإجمالي/الكمية عن المُرجع.", "pfSaveBill": "حفظ + 🧾 إنشاء فاتورة (إضافة أصناف)",
       "discount": "خصم",
       "taxLbl": "ضريبة",
       "total": "الإجمالي",
@@ -2156,7 +2161,7 @@ var L = {
       "restorePinLbl": "PIN النسخة الاحتياطية",
       "restoreGo": "استعادة",
       "restoreWrong": "PIN غير صحيح — تعذّر فتح النسخة الاحتياطية",
-      "restoreNote": "إذا فُقد هاتفك أو حُذف التطبيق، فلا تقلق: افتح Smart Book على الهاتف الجديد، واضغط «استعادة بياناتي» في الشاشة الأولى واختر ملف النسخة الاحتياطية — وسيعود دفتر الحسابات كاملًا. تعمل الاستعادة حاليًا من ملف النسخة الاحتياطية؛ أما الاستعادة السحابية بتسجيل الدخول (عودة البيانات تلقائيًا عند تسجيل الدخول) فهي قادمة في النسخة المدفوعة — لا يوجد نظام تسجيل دخول/سحابة بعد.",
+      "restoreNote": "إذا فُقد هاتفك أو حُذف التطبيق، فلا تقلق: افتح Smart Book على الهاتف الجديد، واضغط «استعادة بياناتي» في الشاشة الأولى واختر ملف النسخة الاحتياطية — وسيعود دفتر الحسابات كاملًا. إذا سجلت الدخول بـ Google، فإن تسجيل الدخول بنفس حساب Google على الهاتف الجديد يعيد حساباتك من السحابة — النسخ الاحتياطي السحابي مجاني في كل الخطط. احتفظ بملف نسخة احتياطية أيضًا.",
       "hdrSub": "دفتر حسابات المحل · الحسابات",
       "footerTag": "حسابات محلك، آمنة على هاتفك 🔒",
       "cogsNote": "COGS = التكلفة الحقيقية (سعر الشراء) للأصناف المباعة — وليس الحساب غير الصحيح: المبيعات − المشتريات.",
@@ -3068,7 +3073,7 @@ function bfWireBillType(name){
 function customerBalance(c){
   var bal = num(c.opening);
   DB.bills.forEach(function(b){ if(b.customerId===c.id) bal += toParty(num(b.total) - num(b.paid), b.currency, b.rate, c, b.partyRateAt); });
-  DB.entries.forEach(function(e){ if(e.partyType==="customer" && e.partyId===c.id){ if(e.type==="udhaar") bal += num(e.amount); if(e.type==="payment") bal -= num(e.amount); } });
+  DB.entries.forEach(function(e){ if(e.partyType==="customer" && e.partyId===c.id){ if(e.type==="udhaar" || e.type==="sale") bal += num(e.amount); if(e.type==="payment") bal -= num(e.amount); } });
   DB.returns.forEach(function(r){ if(r.kind==="sale" && r.partyId===c.id) bal -= toParty(Math.max(0,num(r.amount)-num(r.refund)), r.currency || ((retDoc(r)||{}).currency), r.rate || ((retDoc(r)||{}).rate), c); });
   return Math.round(bal*100)/100;
 }
@@ -3101,7 +3106,7 @@ function cashBank(){
     if(e.type==="payment" && e.partyType==="customer") add(toShop(e.amount, e.currency, e.rate), e.method, +1);
     if(e.type==="payment" && e.partyType==="supplier") add(toShop(e.amount, e.currency, e.rate), e.method, -1);
     if(e.type==="income") add(e.amount, e.method, +1);
-    if(e.type==="sale") add(e.amount, e.method, +1);
+    if(e.type==="sale" && !e.partyId) add(e.amount, e.method, +1);
   });
   DB.returns.forEach(function(r){ if(num(r.refund)>0){ if(r.kind==="sale") add(retShopAmt(r, r.refund), r.method||"cash", -1); else add(retShopAmt(r, r.refund), r.method||"cash", +1); } });
   return { cash: Math.round(cash*100)/100, bank: Math.round(bank*100)/100 };
@@ -3176,37 +3181,90 @@ function applyI18n(){
 }
 function syncKhataAdd(){ var sup = khataTab==="suppliers"; $("khataAdd").innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M19 8v6M22 11h-6\"/></svg><span>"+esc(sup ? t("khAddSupplier") : t("khAddCustomer"))+"</span>"; }
 
-/* ================= NAVIGATION ================= */
+/* ================= NAVIGATION =================
+   Origin tracking (Zabi, 17 Dec): Calculator Home se khule to back
+   Home par jaye, More menu par nahi. Har More sub-page yaad rakhta
+   hai ke woh kahan se khula tha:
+   - More menu se khula -> back More menu par
+   - Home/Khata/kisi aur view se khula -> back usi view par
+   - Ek sub-page se dusra sub-page (Settings->Backup, Backup->Cloud)
+     -> back pehle sub-page par, phir us ke origin par
+   Naya caller: showSub("calc", currentView) — go("more") pehle mat
+   karo, showSub khud More view par le jata hai. */
 var currentView = "dash";
-function go(view){
+var currentSub = null;        /* visible More sub-page, if any */
+var subOriginStack = [];      /* back targets: {view, sub} */
+var navBacking = false;       /* back transition: naya origin mat likho */
+var reportsOrigin = "dash";   /* Reports kahan se khula (dash/more/...) */
+function activateView(view){
   currentView = view;
   document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
   $("view-"+view).classList.add("active");
   document.querySelectorAll("nav.bottom button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-nav")===view); });
+}
+function resetSubState(){
+  currentSub = null; subOriginStack = [];
+  document.querySelectorAll(".subview").forEach(function(s){ s.style.display="none"; });
+  if($("moreMenu")) $("moreMenu").style.display = "block";
+}
+function go(view){
+  if(view==="reports" && currentView!=="reports" && !navBacking) reportsOrigin = currentView;
+  if(view!=="more" && !navBacking) resetSubState();
+  activateView(view);
   window.scrollTo(0,0);
   render();
 }
 document.querySelectorAll("nav.bottom button").forEach(function(b){
   b.addEventListener("click", function(){
-    if(b.getAttribute("data-nav")==="more"){ showSub(null); }
+    resetSubState();
     go(b.getAttribute("data-nav"));
   });
 });
-function showSub(name){
+function showSub(name, origin){
+  if(name && !navBacking && name!==currentSub){
+    var o;
+    if(currentSub && (!origin || origin==="more" || (typeof origin==="object" && origin.view==="more" && !origin.sub)))
+      o = { view:"more", sub:currentSub };
+    else if(origin && typeof origin==="object") o = { view:origin.view||"more", sub:origin.sub||null };
+    else if(origin) o = { view:origin, sub:null };
+    else if(currentView!=="more") o = { view:currentView, sub:null };
+    else o = { view:"more", sub:null };
+    subOriginStack.push(o);
+  }
+  if(!name) subOriginStack = [];
+  currentSub = name || null;
+  if(name && currentView!=="more") activateView("more");
   document.querySelectorAll(".subview").forEach(function(s){ s.style.display="none"; });
   $("moreMenu").style.display = name ? "none" : "block";
   if(name){ $("sub-"+name).style.display="block"; }
   window.scrollTo(0,0);
   render();
 }
+/* Back from a More sub-page: origin par wapas.
+   raw=true: browser/hardware back (popstate) — history push nahi karna. */
+function subBackGo(raw){
+  var o = subOriginStack.pop() || { view:"more", sub:null };
+  var _go = (raw && typeof _sb2Go==="function") ? _sb2Go : go;
+  var _showSub = (raw && typeof _sb2ShowSub==="function") ? _sb2ShowSub : showSub;
+  navBacking = true;
+  try{
+    if(o.sub){ _showSub(o.sub); }
+    else if(o.view && o.view!=="more"){ resetSubState(); _go(o.view); }
+    else { _showSub(null); if(currentView!=="more") _go("more"); }
+  } finally { navBacking = false; }
+}
 document.querySelectorAll("#moreMenu .menuitem").forEach(function(b){
   b.addEventListener("click", function(){ var g=b.getAttribute("data-go"); if(g) showSub(g); });
 });
-document.querySelectorAll(".subBack").forEach(function(b){ b.addEventListener("click", function(){ showSub(null); }); });
+document.querySelectorAll(".subBack").forEach(function(b){ b.addEventListener("click", function(){ subBackGo(); }); });
 if($("moreKhata")) $("moreKhata").addEventListener("click", function(){ go("khata"); });
 if($("moreDaybook")) $("moreDaybook").addEventListener("click", function(){ go("daybook"); });
 if($("moreReports")) $("moreReports").addEventListener("click", function(){ go("reports"); });
-document.querySelectorAll(".subBack,#itemBack").forEach(function(b){ if(!b.getAttribute("aria-label")) b.setAttribute("aria-label","Back"); });
+if($("reportsBack")) $("reportsBack").addEventListener("click", function(){
+  if(reportsOrigin==="more"){ go("more"); showSub(null); }
+  else go(reportsOrigin && reportsOrigin!=="reports" ? reportsOrigin : "dash");
+});
+document.querySelectorAll(".subBack,#itemBack,#reportsBack").forEach(function(b){ if(!b.getAttribute("aria-label")) b.setAttribute("aria-label","Back"); });
 
 /* ================= RENDER ROOT ================= */
 var dashRange="today", dbRange="today", khataTab="customers", planTier="premium", planSelCycle="annual";
@@ -3325,7 +3383,7 @@ function periodTotals(range){
   DB.entries.forEach(function(e){ if(inRange(e.date, range)){
     if(e.type==="payment" && e.partyType==="customer") rec += shop(e.amount, e.currency, e.rate);
     if(e.type==="payment" && e.partyType==="supplier") paid += shop(e.amount, e.currency, e.rate);
-    if(e.type==="sale"){ sales += num(e.amount); counterSales += num(e.amount); rec += num(e.amount); }
+    if(e.type==="sale" && e.partyId){ sales += shop(e.amount, e.currency, e.rate); } else if(e.type==="sale"){ sales += num(e.amount); counterSales += num(e.amount); rec += num(e.amount); }
     if(e.type==="income"){ rec += num(e.amount); inc += num(e.amount); }
   } });
   return { sales:sales, salesGross:salesGross, billSales:billSales, counterSales:counterSales,
@@ -3342,9 +3400,8 @@ function allTransactions(){
   DB.expenses.forEach(function(x){ tx.push({ date:x.date, label:"🧮 "+x.category+(x.note?" — "+x.note:""), amount:-num(x.amount), kind:"expense", ts:x.ts||0, coll:"expenses", refId:x.id }); });
   DB.entries.forEach(function(e){
     var nm = partyName(e.partyType, e.partyId);
-    var lbl = e.type==="udhaar" ? ("📕 "+t("udhaarDiya")+" — "+nm) : e.type==="payment" ? ("💵 "+t("paisaMila")+"/"+t("tPaid")+" — "+nm) : e.type==="sale" ? ("🧾 "+t("sale")+" — "+(e.note||"")) : ("💰 "+t("income")+" — "+(e.note||""));
-    var amt = (e.type==="udhaar" && e.partyType==="customer") || (e.type==="payment" && e.partyType==="supplier") ? -0 : num(e.amount);
-    tx.push({ date:e.date, label:lbl+(e.note && e.type!=="sale" && e.type!=="income" ? " — "+e.note : ""), amount: e.type==="udhaar" ? 0 : (e.type==="payment"&&e.partyType==="supplier" ? -toShop(e.amount, e.currency, e.rate) : toShop(e.amount, e.currency, e.rate)), kind:e.type, balDir: e.type==="udhaar" ? (e.partyType==="customer" ? "get" : "give") : "", ts:e.ts||0, coll:"entries", refId:e.id });
+    var lbl = e.type==="udhaar" ? ("📕 "+t("udhaarDiya")+" — "+nm) : e.type==="payment" ? ("💵 "+t("paisaMila")+"/"+t("tPaid")+" — "+nm) : e.type==="sale" && e.partyId ? ("🧾 "+t("sale")+" — "+nm) : e.type==="sale" ? ("🧾 "+t("sale")+" — "+(e.note||"")+" ("+t("dbCashOnlyTag")+")") : ("💰 "+t("income")+" — "+(e.note||"")+" ("+t("dbCashOnlyTag")+")");
+    tx.push({ date:e.date, label:lbl+(e.note && e.type!=="sale" && e.type!=="income" ? " — "+e.note : (e.note && e.type==="sale" && e.partyId ? " — "+e.note : "")), amount: (e.type==="udhaar" || (e.type==="sale" && e.partyId)) ? 0 : (e.type==="payment"&&e.partyType==="supplier" ? -toShop(e.amount, e.currency, e.rate) : toShop(e.amount, e.currency, e.rate)), kind:e.type, balDir: (e.type==="udhaar" || (e.type==="sale" && e.partyId)) ? (e.partyType==="customer" ? "get" : "give") : "", ts:e.ts||0, coll:"entries", refId:e.id });
   });
   DB.returns.forEach(function(r){ tx.push({ date:r.date, label:"↩️ "+(r.kind==="sale"?t("saleRet"):t("purRet"))+" — "+(r.partyName||"")+" ("+money(r.amount,r.currency)+")", amount: num(r.refund)>0 ? (r.kind==="sale" ? -toShop(r.refund,r.currency,r.rate) : toShop(r.refund,r.currency,r.rate)) : 0, kind:"return", ts:r.ts||0, coll:"returns", refId:r.id }); });
   tx.sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || (b.ts-a.ts); });
@@ -3416,6 +3473,7 @@ function proRecentTx(){
     var nm=partyName(e.partyType,e.partyId);
     if(e.type==="payment") tx.push({name:nm, type:e.partyType==="supplier"?t("txGiven"):t("txReceived"), amount:money(e.amount,e.currency), sign:e.partyType==="supplier"?-1:1, when:when(e.date,e.ts), date:e.date||"", ts:e.ts||0, badge:stBadge("paid"), icon:e.partyType==="supplier"?PRO_ICONS.paya:PRO_ICONS.recv});
     else if(e.type==="udhaar") tx.push({name:nm, type:t("txCredit"), amount:money(e.amount,e.currency), sign:e.partyType==="supplier"?1:-1, when:when(e.date,e.ts), date:e.date||"", ts:e.ts||0, badge:stBadge("credit"), icon:PRO_ICONS.bill});
+    else if(e.type==="sale" && e.partyId) tx.push({name:nm, type:t("txSale"), amount:money(e.amount,e.currency), sign:-1, when:when(e.date,e.ts), date:e.date||"", ts:e.ts||0, badge:stBadge("credit"), icon:PRO_ICONS.bill});
     else if(e.type==="sale"||e.type==="income") tx.push({name:e.note||t("txSale"), type:t("txSale"), amount:money(e.amount), sign:1, when:when(e.date,e.ts), date:e.date||"", ts:e.ts||0, badge:stBadge("paid"), icon:PRO_ICONS.sales});
   });
   DB.returns.forEach(function(r){ tx.push({name:r.partyName||"—", type:t("txReturn"), amount:money(r.amount,r.currency), sign:r.kind==="sale"?-1:1, when:when(r.date,r.ts), date:r.date||"", ts:r.ts||0, badge:stBadge(num(r.refund)>0?"paid":"credit"), icon:PRO_ICONS.ret}); });
@@ -3469,7 +3527,7 @@ function renderDash(){
       "<div class='btnrow'><button class='btn' id='dashBkDl' type='button'>"+esc(t("dpDownload"))+"</button><button class='btn ghost' id='dashBkShare' type='button'>"+esc(t("dpShare"))+"</button><button class='btn ghost' id='dashBkOpen' type='button'>"+esc(t("backup"))+" ›</button></div></div>";
     $("dashBkDl").onclick = function(){ doExportBackup(); };
     $("dashBkShare").onclick = function(){ doShareBackup(); };
-    $("dashBkOpen").onclick = function(){ go("more"); showSub("backup"); };
+    $("dashBkOpen").onclick = function(){ showSub("backup", currentView); };
   }
   $("dashRecent").innerHTML = tx.length ? tx.map(function(x){
     return "<div class='txrow'><div class='tic'>"+x.icon+"</div><div class='grow'><div class='nm'>"+esc(x.name)+"</div><div class='sub'>"+esc(x.type)+" · "+esc(x.when)+"</div></div><div class='amt' style='color:"+(x.sign<0?"var(--red)":"var(--green)")+"'>"+(x.sign<0?"− ":"")+esc(x.amount)+"<small>"+x.badge+"</small></div></div>";
@@ -3478,17 +3536,17 @@ function renderDash(){
 $("qaBill").addEventListener("click", function(){ go("bills"); openBillForm(); });
 $("qaReceive").addEventListener("click", function(){ openMoneyForm("payment", null, "customer"); });
 $("qaGive").addEventListener("click", function(){ openMoneyForm("payment", null, "supplier"); });
-$("qaPurchase").addEventListener("click", function(){ go("more"); showSub("purchases"); openPurchaseForm(); });
-$("qaExpense").addEventListener("click", function(){ go("more"); showSub("expenses"); openExpenseForm(); });
+$("qaPurchase").addEventListener("click", function(){ showSub("purchases", currentView); openPurchaseForm(); });
+$("qaExpense").addEventListener("click", function(){ showSub("expenses", currentView); openExpenseForm(); });
 $("qaCustomer").addEventListener("click", function(){ go("khata"); openPartyForm("customer", null); });
-$("qaCalc").addEventListener("click", function(){ go("more"); showSub("calc"); });
+$("qaCalc").addEventListener("click", function(){ showSub("calc", currentView); });
 $("dashViewAll").addEventListener("click", function(){ go("daybook"); });
 function openKhataTab(tab){ khataTab = tab; document.querySelectorAll("#khataSeg button").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-tab")===tab); }); go("khata"); }
 function openStat(k){
   if(k==="sales" || k==="cash" || k==="bank") go("daybook");
-  else if(k==="purchases"){ go("more"); showSub("purchases"); }
-  else if(k==="expenses"){ go("more"); showSub("expenses"); }
-  else if(k==="profit"){ go("more"); showSub("profit"); }
+  else if(k==="purchases"){ showSub("purchases", currentView); }
+  else if(k==="expenses"){ showSub("expenses", currentView); }
+  else if(k==="profit"){ showSub("profit", currentView); }
   else if(k==="recv") openKhataTab("customers");
   else if(k==="paya") openKhataTab("suppliers");
 }
@@ -3544,7 +3602,7 @@ function sbAllBalances(){
   DB.purchases.forEach(function(x){ var sp = supById[x.supplierId]; if(sp){ bal[sp.id] += toParty(num(x.total)-num(x.paid), x.currency, x.rate, sp, x.partyRateAt); see(sp.id, x.date, x.ts); } });
   DB.entries.forEach(function(e){
     if(!bal.hasOwnProperty(e.partyId)) return;
-    if(e.type==="udhaar") bal[e.partyId] += num(e.amount);
+    if(e.type==="udhaar" || (e.type==="sale" && e.partyType==="customer")) bal[e.partyId] += num(e.amount);
     if(e.type==="payment") bal[e.partyId] -= num(e.amount);
     see(e.partyId, e.date, e.ts);
   });
@@ -3734,14 +3792,18 @@ function openPartyForm(type, existing, onDone){
     "<label class='fl'>"+t("emirate")+"</label><select class='f' id='pfEmirate'>"+emirateOptions(existing?existing.emirate:"")+"</select>"+
     "<label class='fl'>"+t("partyCurrency")+"</label><select class='f' id='pfCur'>"+curOptions(existing?partyCur(existing):shopCur())+"</select>"+
     "<div id='pfRateWrap'><label class='fl' id='pfRateLbl'></label><input class='f' id='pfRate' type='number' inputmode='decimal' value='"+(existing&&num(existing.rate)>0?num(existing.rate):"")+"' placeholder='e.g. 70' /></div>"+
-    (existing ? "" : "<label class='fl'>"+t("opening")+"</label><input class='f' id='pfOpening' type='number' inputmode='decimal' value='0' /><div class='sub' style='margin:-4px 0 10px'>"+(isC?t("openingHelpC"):t("openingHelpS"))+"</div>")+
+    (existing ? "" : "<label class='fl'>"+t("openingAmt")+"</label><div class='btnrow' style='margin-bottom:8px'><button class='btn ghost grow1' id='pfDirGet' type='button'>"+t(isC?"openingDirGetC":"openingDirGetS")+"</button><button class='btn ghost grow1' id='pfDirGive' type='button'>"+t(isC?"openingDirGiveC":"openingDirGiveS")+"</button></div><input class='f' id='pfOpening' type='number' inputmode='decimal' min='0' value='0' /><div class='sub' style='margin:-4px 0 10px'>"+(isC?t("openingHelpC"):t("openingHelpS"))+"</div>")+
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='pfCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='pfSave' type='button'>"+t("save")+"</button></div>"+
+    (onDone ? "" : "<button class='btn block' id='pfSaveNext' type='button' style='margin-top:10px'>"+t(isC?"pfSaveBill":"pfSavePurchase")+"</button>")+
     (existing ? "<button class='btn red block' id='pfDel' type='button' style='margin-top:10px'>"+t("del")+"</button>" : "")+"</div>"
   );
   function syncPfRate(){ var c=$("pfCur").value; $("pfRateWrap").style.display = c!==shopCur() ? "block":"none"; $("pfRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur()); }
   $("pfCur").addEventListener("change", syncPfRate); syncPfRate();
+  var pfDirSel = isC ? "get" : "give";
+  function pfDirPaint(){ if($("pfDirGet")){ $("pfDirGet").className = "btn grow1" + (pfDirSel==="get" ? "" : " ghost"); $("pfDirGive").className = "btn grow1" + (pfDirSel==="give" ? "" : " ghost"); } }
+  if($("pfDirGet")){ $("pfDirGet").onclick = function(){ pfDirSel = "get"; pfDirPaint(); }; $("pfDirGive").onclick = function(){ pfDirSel = "give"; pfDirPaint(); }; pfDirPaint(); }
   $("pfCancel").onclick = function(){ if(onDone) onDone(null); else closeSheet(); };
-  $("pfSave").onclick = function(){
+  function pfDoSave(next){
     var name = $("pfName").value.trim();
     if(!name){ toast(t("name")+" *", true); return; }
     var pfDigits = $("pfPhone").value.replace(/\D/g, "");
@@ -3753,16 +3815,24 @@ function openPartyForm(type, existing, onDone){
     if(existing){
       existing.name = name; existing.phone = $("pfPhone").value.trim(); existing.currency = pcur; existing.rate = prate; existing.trn = $("pfTrn").value.replace(/\s/g,""); existing.address = $("pfAddr").value.trim(); existing.emirate = $("pfEmirate").value;
     } else {
-      var p = { id: uid("p"), name:name, phone:$("pfPhone").value.trim(), opening:num($("pfOpening").value), created: todayStr(), currency:pcur, rate:prate, trn:$("pfTrn").value.replace(/\s/g,""), address:$("pfAddr").value.trim(), emirate:$("pfEmirate").value };
+      var p = { id: uid("p"), name:name, phone:$("pfPhone").value.trim(), opening:(function(){ var amt=Math.abs(num($("pfOpening").value)); var dir=pfDirSel; return (isC ? dir==="get" : dir==="give") ? amt : -amt; })(), created: todayStr(), currency:pcur, rate:prate, trn:$("pfTrn").value.replace(/\s/g,""), address:$("pfAddr").value.trim(), emirate:$("pfEmirate").value };
       (isC?DB.customers:DB.suppliers).push(p);
     }
     save(); toast(t("saved")); render();
     if(onDone){ onDone(existing || p); return; }
+    if(next){
+      var _party = existing || p;
+      if(isC) openBillForm("normal", _party.id);
+      else openPurchaseForm({ supplierId:_party.id });
+      return;
+    }
     closeSheet();
     /* Stay exactly where the user was — detail page or Suppliers/Customers screen (never bounce home) */
     if(existing && currentView==="party"){ renderParty(); }
     else if(currentView!=="khata"){ go("khata"); }
-  };
+  }
+  $("pfSave").onclick = function(){ pfDoSave(false); };
+  if($("pfSaveNext")) $("pfSaveNext").onclick = function(){ pfDoSave(true); };
   if(existing){ $("pfDel").onclick = function(){ confirmDeleteParty(type, existing); }; }
 }
 
@@ -3785,11 +3855,12 @@ function partyHistory(type, id){
   DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){
     var _acc = (e.method==="bank" ? "Bank" : "Cash") + " A/c";
     var _vt, _part;
-    if(type==="customer" && e.type==="udhaar"){ _vt = "Journal"; _part = "To Credit Given"; }
+    if(type==="customer" && e.type==="sale"){ _vt = "Sales"; _part = "To Sales A/c"; }
+    else if(type==="customer" && e.type==="udhaar"){ _vt = "Journal"; _part = "To Credit Given"; }
     else if(type==="customer"){ _vt = "Receipt"; _part = "By " + _acc; }
     else if(e.type==="udhaar"){ _vt = "Journal"; _part = "By Credit Taken"; }
     else { _vt = "Payment"; _part = "To " + _acc; }
-    rows.push({ date:e.date, label:(e.note?e.note:(e.type==="udhaar"?(type==="customer"?t("udhaarDiya"):t("tookUdhar")):(type==="customer"?t("paisaMila"):t("tPaid")))) + (typeof efEntryMarks==="function" ? efEntryMarks(e) : ""), amount: e.type==="udhaar"? num(e.amount) : -num(e.amount), ts:e.ts||0, entryId:e.id, entryType:e.type, kind:"entry", part:_part, note:(e.note||""), vchType:_vt, vchNo:String(e.billNo||"") });
+    rows.push({ date:e.date, label:(e.type==="sale" ? t("sale")+(e.note?" — "+e.note:"") : (e.note?e.note:(e.type==="udhaar"?(type==="customer"?t("udhaarDiya"):t("tookUdhar")):(type==="customer"?t("paisaMila"):t("tPaid"))))) + (typeof efEntryMarks==="function" ? efEntryMarks(e) : ""), amount: (e.type==="udhaar"||e.type==="sale")? num(e.amount) : -num(e.amount), ts:e.ts||0, entryId:e.id, entryType:e.type, kind:"entry", part:_part, note:(e.note||""), vchType:_vt, vchNo:String(e.billNo||"") });
   } });
   DB.returns.forEach(function(r){ if(r.partyId===id && ((type==="customer"&&r.kind==="sale")||(type==="supplier"&&r.kind==="purchase"))){ var _rd = retDoc(r); rows.push({ date:r.date, label:(r.kind==="sale"?t("saleRet"):t("purRet")), amount:-toParty(Math.max(0,num(r.amount)-num(r.refund)), r.currency || (_rd && _rd.currency), r.rate || (_rd && _rd.rate), p, r.partyRateAt || (_rd && _rd.partyRateAt)), ts:r.ts||0, kind:"return", part:(r.kind==="sale"?"By Sales Return A/c":"To Purchase Return A/c"), vchType:(r.kind==="sale"?"Credit Note":"Debit Note"), vchNo:String(r.no==null?"":r.no) }); } });
   rows.sort(function(a,b){ return (a.date||"").localeCompare(b.date||"") || (a.ts-b.ts); });
@@ -3849,6 +3920,7 @@ function pdEditEntry(entryId){
   openSheet(
     "<h3>" + esc(t("pdEditEntry")) + "</h3>" +
     "<label class='fl'>" + esc(t("entryType")) + "</label><select class='f' id='peType'>" +
+      (isC ? "<option value='sale'" + (e.type==="sale"?" selected":"") + ">" + esc(t("dbSaleKhata")) + "</option>" : "") +
       "<option value='udhaar'" + (e.type==="udhaar"?" selected":"") + ">" + esc(isC?t("udhaarDiya"):t("tookUdhar")) + "</option>" +
       "<option value='payment'" + (e.type==="payment"?" selected":"") + ">" + esc(isC?t("paisaMila"):t("tPaid")) + "</option></select>" +
     "<label class='fl'>" + esc(t("amount")) + " (" + esc(e.currency||partyCur(e)) + ") *</label><input class='f' id='peAmount' type='number' inputmode='decimal' value='" + esc(num(e.amount)) + "' />" +
@@ -4624,11 +4696,13 @@ $("dbAdd").addEventListener("click", function(){
   openSheet(
     "<h3>"+t("dayAdd")+"</h3>"+
     "<label class='fl'>"+t("entryType")+"</label><select class='f' id='dbType'>"+
-      "<option value='sale'>"+t("sale")+"</option><option value='income'>"+t("income")+"</option>"+
+      "<option value='c:sale'>"+t("dbSaleKhata")+"</option>"+
       "<option value='c:udhaar'>"+t("gaveUdhar")+" (Customer)</option><option value='c:payment'>"+t("gotPayment")+" (Customer)</option>"+
-      "<option value='s:payment'>"+t("paidSupplier")+" (Supplier)</option><option value='s:udhaar'>"+t("tookUdhar")+" (Supplier)</option>"+
+      "<option value='s:udhaar'>"+t("tookUdhar")+" (Supplier)</option><option value='s:payment'>"+t("paidSupplier")+" (Supplier)</option>"+
+      "<option value='sale'>"+t("dbSaleCash")+"</option><option value='income'>"+t("dbIncomeCash")+"</option>"+
       "<option value='expense'>"+t("expense")+"</option></select>"+
     "<div id='dbPartyWrap'><label class='fl'>"+t("partyPick")+"</label><select class='f' id='dbParty'></select></div>"+
+    "<div class='sub' id='dbPartyHelp' style='margin:-4px 0 10px'></div>"+
     "<div id='dbCatWrap' style='display:none'><label class='fl'>"+t("expCat")+"</label><select class='f' id='dbCat'>"+expCats().map(function(c){ return "<option>"+esc(c)+"</option>"; }).join("")+"</select></div>"+
     "<label class='fl'>"+t("amount")+" *</label><input class='f' id='dbAmount' type='number' inputmode='decimal' />"+
     "<label class='fl'>"+t("method")+"</label><select class='f' id='dbMethod'><option value='cash'>"+t("cash")+"</option><option value='bank'>"+t("bank")+"</option></select>"+
@@ -4641,9 +4715,12 @@ $("dbAdd").addEventListener("click", function(){
     var needParty = v.indexOf(":")>-1;
     $("dbPartyWrap").style.display = needParty ? "block":"none";
     $("dbCatWrap").style.display = v==="expense" ? "block":"none";
+    $("dbPartyHelp").textContent = needParty ? t("dbKhataHelp") : t("dbCashOnlyHelp");
     if(needParty){
       var arr = v.charAt(0)==="c" ? DB.customers : DB.suppliers;
-      $("dbParty").innerHTML = arr.map(function(p){ return "<option value='"+esc(p.id)+"'>"+esc(p.name)+"</option>"; }).join("");
+      $("dbParty").innerHTML = arr.length
+        ? arr.map(function(p){ return "<option value='"+esc(p.id)+"'>"+esc(p.name)+"</option>"; }).join("")
+        : "<option value=''>"+esc(t("partyPick"))+"</option>";
     }
   }
   $("dbType").addEventListener("change", syncParty); syncParty();
@@ -4652,17 +4729,20 @@ $("dbAdd").addEventListener("click", function(){
     var v = $("dbType").value, amt = num($("dbAmount").value);
     if(amt<=0){ toast(t("amount")+" *", true); return; }
     var date = $("dbDate").value||todayStr(), note = $("dbNote").value.trim(), method = $("dbMethod").value;
+    var postedMsg = null;
     if(v==="expense"){
       DB.expenses.push({ id: uid("x"), ts: Date.now(), date: date, category: $("dbCat").value, amount: amt, method: method, note: note });
     } else if(v.indexOf(":")>-1){
       var parts = v.split(":");
       if(!$("dbParty").value){ toast(t("partyPick"), true); return; }
       var darr = parts[0]==="c"?DB.customers:DB.suppliers; var dp = darr.filter(function(x){ return x.id===$("dbParty").value; })[0];
+      if(!dp){ toast(t("partyPick"), true); return; }
       DB.entries.push({ id: uid("e"), ts: Date.now(), date: date, type: parts[1], partyType: parts[0]==="c"?"customer":"supplier", partyId: $("dbParty").value, amount: amt, currency: partyCur(dp), rate: partyRate(dp), method: method, note: note });
+      postedMsg = t("dbPostedKhata").replace("{name}", dp.name).replace("{bal}", money(parts[0]==="c"?customerBalance(dp):supplierBalance(dp), partyCur(dp)));
     } else {
       DB.entries.push({ id: uid("e"), ts: Date.now(), date: date, type: v, partyType: "", partyId: "", amount: amt, method: method, note: note });
     }
-    save(); closeSheet(); toast(t("saved")); render();
+    save(); closeSheet(); toast(postedMsg || t("saved")); render();
   };
 });
 function expCats(){ return [t("expRent"),t("expSal"),t("expElec"),t("expWater"),t("expTrans"),t("expNet"),t("expMaint"),t("expMkt"),t("expOther")]; }
@@ -4772,7 +4852,7 @@ function renderBills(){
   $("billsList").innerHTML = (billTotal>200 ? "<div class='note'>"+billTotal+" — pehle 200 dikha rahe hain, search karein</div>" : "") + arr.map(function(b){
     var st = billStatus(b);
     return "<div class='card'><div class='listrow' style='padding-top:0'><div class='grow'><div class='nm'>"+t("billNo")+" "+esc(b.no)+" — "+esc(b.customerName||t("walkin"))+"</div><div class='sub'>"+esc(b.date)+" · "+b.lines.length+" "+t("items")+(b.billType==="einvoice"?" · <span class='badge b-part'>"+esc(t("eInvoiceBill"))+"</span><br>"+esc(t("eInvPending")):" · "+esc(t("normalBill")))+"</div></div><div class='bal'>"+money(b.total, b.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div>"+
-    billAttachHtml(b)+"<div class='btnrow'><button class='btn ghost' data-bdel='"+esc(b.id)+"' type='button'>🗑</button><button class='btn ghost' data-bpdf='"+esc(b.id)+"' type='button'>📄 PDF</button><button class='btn wa' data-bwa='"+esc(b.id)+"' type='button'>"+t("waBtn")+"</button></div></div>";
+    billAttachHtml(b)+"<div class='btnrow'><button class='btn ghost' data-bdel='"+esc(b.id)+"' type='button'>🗑 "+t("del")+"</button><button class='btn ghost' data-bpdf='"+esc(b.id)+"' type='button'>📄 PDF</button><button class='btn wa' data-bwa='"+esc(b.id)+"' type='button'>"+t("waBtn")+"</button></div></div>";
   }).join("");
   $("billsList").querySelectorAll("[data-bpdf]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bpdf"); })[0]; if(b) billPDF(b); }); });
   $("billsList").querySelectorAll("[data-bdel]").forEach(function(x){ x.addEventListener("click", function(){ confirmBox(t("confDelBin"), function(){ deleteToBin("bills", x.getAttribute("data-bdel")); render(); }); }); });
@@ -4782,14 +4862,14 @@ function renderBills(){
 function itemOptions(selId, allowNew){
   return "<option value=''>"+t("itemSearchPh")+"</option>" + (allowNew?"<option value='__new'>"+t("newItem")+"</option>":"") + DB.items.map(function(it){ return "<option value='"+esc(it.id)+"'"+(it.id===selId?" selected":"")+">"+esc(it.name)+" ("+itemQty(it)+")</option>"; }).join("");
 }
-function openBillForm(presetType){
+function openBillForm(presetType, presetCustId){
   var lineId = 0;
   openSheet(
     "<h3>🧾 "+t("newBill")+"</h3>"+
     "<label class='fl'>"+t("billFor")+"</label><select class='f' id='blCust'><option value=''>"+t("walkin")+"</option><option value='__new'>"+t("newCustomer")+"</option>"+ DB.customers.map(function(c){ return "<option value='"+esc(c.id)+"'>"+esc(c.name)+"</option>"; }).join("") +"</select>"+
      "<div id='blNewCust' style='display:none'><label class='fl'>"+t("newCustName")+"</label><input class='f' id='blNewName' type='text' placeholder='"+t("name")+"' /><label class='fl'>"+t("phone")+"</label><input class='f' id='blNewPhone' type='tel' placeholder='03xx xxxxxxx' /><label class='fl'>"+t("partyCurrency")+"</label><select class='f' id='blNewCur'>"+curOptions(shopCur())+"</select></div>"+
     "<label class='fl'>"+t("currency")+"</label><select class='f' id='blCur'>"+curOptions(shopCur())+"</select>"+
-    "<div id='blRateWrap'><label class='fl' id='blRateLbl'></label><input class='f' id='blRate' type='number' inputmode='decimal' placeholder='e.g. 70' /></div>"+
+    "<div id='blRateWrap'><label class='fl' id='blRateLbl'></label><input class='f' id='blRate' type='number' inputmode='decimal' placeholder='e.g. 70' /><div class='sub' id='blRateHelp' style='margin:-4px 0 10px'></div></div>"+
     "<label class='fl'>"+t("date")+"</label><input class='f' id='blDate' type='date' value='"+todayStr()+"' />"+
     "<label class='fl'>"+t("dueDateLbl")+"</label><input class='f' id='blDue' type='date' value='' />"+
     "<label class='fl'>"+t("billTypeLbl")+"</label>"+bfBillTypeHtml("blType", presetType==="einvoice"?"einvoice":"normal")+
@@ -4823,6 +4903,7 @@ function openBillForm(presetType){
     });
     div.querySelector(".blQty").addEventListener("input", calc);
     div.querySelector(".blRate").addEventListener("input", calc);
+    div.querySelector(".blNewName").addEventListener("input", calc);
     $("blLines").appendChild(div);
   }
   function readLines(){
@@ -4841,6 +4922,9 @@ function openBillForm(presetType){
   }
   function calc(){
     $("blLines").querySelectorAll(".billline").forEach(function(div){
+      var iid = div.querySelector(".blItem").value;
+      var named = iid && (iid !== "__new" || div.querySelector(".blNewName").value.trim());
+      if(!named){ div.querySelector(".blTotal").textContent = ""; return; }
       var q = num(div.querySelector(".blQty").value), r = num(div.querySelector(".blRate").value);
       div.querySelector(".blTotal").textContent = q + " × " + money(r, $("blCur").value) + " = " + money(q*r, $("blCur").value);
     });
@@ -4856,7 +4940,27 @@ function openBillForm(presetType){
     $("blTotals").innerHTML = "Subtotal: <b>"+money(tt.sub,bc)+"</b> · "+t("discount")+": <b>-"+money(tt.disc,bc)+"</b> · "+esc(DB.settings.taxName||t("taxLbl"))+": <b>+"+money(tt.taxAmt,bc)+"</b><br>"+t("total")+": <b style='font-size:18px'>"+money(tt.total,bc)+"</b>";
     return { lines:lines, sub:tt.sub, disc:tt.disc, taxAmt:tt.taxAmt, total:tt.total };
   }
-  function syncBlRate(){ var c=$("blCur").value; $("blRateWrap").style.display = c!==shopCur() ? "block":"none"; $("blRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur()); calc(); }
+  function blPartyInfo(){
+    var cid = $("blCust").value;
+    if(cid==="__new") return { cur:$("blNewCur").value, rate:0, isNew:true };
+    var cc = DB.customers.filter(function(x){ return x.id===cid; })[0];
+    return cc ? { cur:partyCur(cc), rate:num(cc.rate), isNew:false } : { cur:shopCur(), rate:1, isNew:false };
+  }
+  function syncBlRate(){
+    var c=$("blCur").value, pi=blPartyInfo();
+    /* Rate sirf tab chahiye jab conversion lazmi ho:
+       (a) bill currency dukaan se alag — bill ko dukaan/khata mein badalna hai;
+       (b) bill dukaan ki currency mein hai lekin customer khata alag currency
+           mein hai aur us ka rate save nahi — warna hisaab 1:1 ghalat lagega.
+       Warna field chhupa rehta hai; save shuda customer rate istemaal hota hai. */
+    var needBill = c!==shopCur();
+    var needParty = !needBill && pi.cur!==shopCur() && !(pi.rate>0);
+    $("blRateWrap").style.display = (needBill||needParty) ? "block":"none";
+    var from = needParty ? pi.cur : c;
+    $("blRateLbl").textContent = t("rateLbl").replace("{cur}",from).replace("{shop}",shopCur());
+    $("blRateHelp").textContent = t("rateHelpKhata").replace(/\{cur\}/g,c).replace(/\{party\}/g,pi.cur);
+    calc();
+  }
   $("blCur").addEventListener("change", syncBlRate);
   $("blNewCur").addEventListener("change", function(){ $("blCur").value = this.value; syncBlRate(); });
   $("blCust").addEventListener("change", function(){
@@ -4873,6 +4977,10 @@ function openBillForm(presetType){
   $("blPaid").addEventListener("input", function(){ blPaidTouched=true; calc(); });
   document.querySelectorAll("input[name='blPay']").forEach(function(r){ r.addEventListener("change", function(){ if(this.value==="unpaid"){ blPaidTouched=true; $("blPaid").value=0; } else if(num($("blPaid").value)===0){ blPaidTouched=false; } calc(); }); });
   addLine(); calc(); bfWireBillType("blType");
+  if(presetCustId && DB.customers.some(function(x){ return x.id===presetCustId; })){
+    $("blCust").value = presetCustId;
+    $("blCust").dispatchEvent(new Event("change", { bubbles:true }));
+  }
   var _blPhotos=[], _blPdfs=[]; wireBillAttachments("blp",_blPhotos,_blPdfs);
   $("blCancel").onclick = closeSheet;
   var _blSaving = false;
@@ -4920,6 +5028,11 @@ function openBillForm(presetType){
     var brate = bcur===shopCur() ? 1 : (num($("blRate").value)>0 ? num($("blRate").value) : (cust && bcur===partyCur(cust) ? num(cust.rate) : 0));
     if(bcur!==shopCur() && brate<=0){ toast(t("rateLbl").replace("{cur}",bcur).replace("{shop}",shopCur()), true); $("blRate").focus(); return; }
     if(cust && bcur!==shopCur() && bcur===partyCur(cust)) cust.rate = brate;
+    if(cust && bcur===shopCur() && partyCur(cust)!==shopCur() && !(num(cust.rate)>0)){
+      var _pr = num($("blRate").value);
+      if(_pr<=0){ toast(t("rateLbl").replace("{cur}",partyCur(cust)).replace("{shop}",shopCur()), true); $("blRate").focus(); return; }
+      cust.rate = _pr;
+    }
     var _bt = bfBillTypeSel("blType");
     if(_bt==="einvoice"){
       if(!sbEinvoiceOn()){ toast(t("eInvEnableMsg"), true); return; }
@@ -4942,7 +5055,7 @@ function openBillForm(presetType){
 $("purchaseNew").addEventListener("click", function(){ openPurchaseForm(); });
 function openPurchaseForm(draft){ draft = draft || {};
   openSheet(
-    "<h3>📦 "+t("purchase")+"</h3>"+
+    "<h3>📦 "+(draft.editId ? "✏️ "+t("puEditTitle")+" #"+esc(draft.no) : t("purchase"))+"</h3>"+
     "<label class='fl'>"+t("supplierPick")+"</label><select class='f' id='puSup'><option value=''>"+t("supplierPick")+"</option><option value='__new'>"+t("newSupplier")+"</option>"+ DB.suppliers.map(function(s){ return "<option value='"+esc(s.id)+"'"+(s.id===draft.supplierId?" selected":"")+">"+esc(s.name)+"</option>"; }).join("") +"</select>"+
     "<label class='fl'>"+t("currency")+"</label><select class='f' id='puCur'>"+curOptions(draft.cur||shopCur())+"</select>"+
     "<div id='puRateWrap'><label class='fl' id='puRateLbl'></label><input class='f' id='puRate' type='number' inputmode='decimal' placeholder='e.g. 70' /></div>"+
@@ -4971,6 +5084,7 @@ function openPurchaseForm(draft){ draft = draft || {};
     });
     div.querySelector(".puQty").addEventListener("input", calc);
     div.querySelector(".puRate").addEventListener("input", calc);
+    div.querySelector(".puNewName").addEventListener("input", calc);
     $("puLines").appendChild(div);
   }
   function readLines(){
@@ -4989,8 +5103,11 @@ function openPurchaseForm(draft){ draft = draft || {};
   }
   function calc(){
     $("puLines").querySelectorAll(".billline").forEach(function(div){
+      var iid = div.querySelector(".puItem").value;
+      var named = iid && (iid !== "__new" || div.querySelector(".puNewName").value.trim());
+      if(!named){ div.querySelector(".blTotal").textContent = ""; return; }
       var q = num(div.querySelector(".puQty").value), r = num(div.querySelector(".puRate").value);
-      div.querySelector(".blTotal").textContent = q + " × " + money(r) + " = " + money(q*r);
+      div.querySelector(".blTotal").textContent = q + " × " + money(r, $("puCur").value) + " = " + money(q*r, $("puCur").value);
     });
     var lines=readLines(); var tot=lines.reduce(function(s,l){ return s+l.qty*l.rate; },0); $("puTotals").innerHTML = t("total")+": <b style='font-size:18px'>"+money(tot)+"</b>"; return { lines:lines, total:tot };
   }
@@ -5003,10 +5120,10 @@ function openPurchaseForm(draft){ draft = draft || {};
   if(draft.rate) $("puRate").value = draft.rate;
   if(draft.method) $("puMethod").value = draft.method;
   if(!draft.supplierId && DB.suppliers.length) $("puSup").value = DB.suppliers[0].id;
-  calc(); syncPuSup();
+  calc(); if(draft.editId) syncPuRate(); else syncPuSup();
   $("puSup").addEventListener("change", function(){
     if(this.value !== "__new") return;
-    var d = { lines: readLines(), paid: $("puPaid").value, date: $("puDate").value, cur: $("puCur").value, rate: $("puRate").value, method: $("puMethod").value };
+    var d = { lines: readLines(), paid: $("puPaid").value, date: $("puDate").value, cur: $("puCur").value, rate: $("puRate").value, method: $("puMethod").value, editId: draft.editId, no: draft.no };
     openPartyForm("supplier", null, function(created){
       d.supplierId = created ? created.id : (DB.suppliers[0] ? DB.suppliers[0].id : "");
       openPurchaseForm(d);
@@ -5024,6 +5141,23 @@ function openPurchaseForm(draft){ draft = draft || {};
     var supId = $("puSup").value; if(!supId || supId==="__new"){ toast(t("supplierPick"), true); return; }
     var sup = DB.suppliers.filter(function(x){ return x.id===supId; })[0];
     if(c.lines.some(function(l){ return !(l.qty>0) || l.rate<0 || num(l.sell)<0; }) || c.total<0 || num($("puPaid").value)<0){ toast(t("invalidAmt"), true); return; }
+    var editPur = draft.editId ? DB.purchases.filter(function(x){ return x.id===draft.editId; })[0] : null;
+    if(draft.editId && !editPur){ toast(t("errRetry"), true); return; }
+    if(editPur){
+      var _rets = DB.returns.filter(function(r){ return r.kind==="purchase" && r.refId===editPur.id; });
+      var _retAmt = _rets.reduce(function(s2,r){ return s2+num(r.amount); },0);
+      if(c.total + 0.001 < _retAmt){ toast(t("puReturnBlock"), true); return; }
+      var _retQty = {}, _needQty = {}, _oldQty = {};
+      _rets.forEach(function(r){ if(r.itemId) _retQty[r.itemId] = (_retQty[r.itemId]||0) + num(r.qty); });
+      c.lines.forEach(function(l){ if(l.itemId) _needQty[l.itemId] = (_needQty[l.itemId]||0) + l.qty; });
+      (editPur.lines||[]).forEach(function(l){ if(l.itemId) _oldQty[l.itemId] = (_oldQty[l.itemId]||0) + num(l.qty); });
+      for(var _ri in _retQty){ if((_needQty[_ri]||0) + 0.001 < _retQty[_ri]){ toast(t("puReturnBlock"), true); return; } }
+      var _allIds = {}; Object.keys(_needQty).concat(Object.keys(_oldQty)).forEach(function(k){ _allIds[k]=1; });
+      for(var _id in _allIds){
+        var _it = DB.items.filter(function(x){ return x.id===_id; })[0];
+        if(_it && itemQty(_it) - (_oldQty[_id]||0) + (_needQty[_id]||0) < -0.001){ toast(t("blockNeg")+" ("+_it.name+")", true); return; }
+      }
+    }
     for(var ni=0;ni<c.lines.length;ni++){
       var nl = c.lines[ni]; if(!nl.newName) continue;
       var ex = DB.items.filter(function(x){ return x.name.trim().toLowerCase()===nl.newName.toLowerCase(); })[0];
@@ -5040,8 +5174,30 @@ function openPurchaseForm(draft){ draft = draft || {};
     if(pcur!==shopCur() && prate<=0){ toast(t("rateLbl").replace("{cur}",pcur).replace("{shop}",shopCur()), true); return; }
     if(sup && pcur!==shopCur() && pcur===partyCur(sup)) sup.rate = prate;
     var paid = Math.min(Math.max(num($("puPaid").value),0), c.total);
-    var pur = { id: uid("pu"), ts: Date.now(), no: DB.seq.purchase++, date: $("puDate").value||todayStr(), supplierId: supId, supplierName: sup?sup.name:"", lines: c.lines, total: Math.round(c.total*100)/100, paid: paid, method: $("puMethod").value, currency: pcur, rate: prate, partyRateAt: sup ? partyRate(sup) : 1 };
     _puSaving = true; $("puSave").disabled = true;
+    if(editPur){
+      var _oldSummary = money(editPur.total, editPur.currency) + " → " + money(Math.round(c.total*100)/100, pcur) +
+        " · paid " + money(editPur.paid, editPur.currency) + " → " + money(paid, pcur);
+      var _oldMovs = sbMovementsFor("purchases", editPur);
+      var _oldMovIds = {}; _oldMovs.forEach(function(m){ _oldMovIds[m.id]=1; });
+      DB.movements = DB.movements.filter(function(m){ return !_oldMovIds[m.id]; });
+      editPur.date = $("puDate").value||editPur.date;
+      editPur.supplierId = supId; editPur.supplierName = sup?sup.name:"";
+      editPur.lines = c.lines; editPur.total = Math.round(c.total*100)/100; editPur.paid = paid;
+      editPur.method = $("puMethod").value; editPur.currency = pcur; editPur.rate = prate;
+      editPur.partyRateAt = sup ? partyRate(sup) : 1; editPur.updatedAt = Date.now();
+      c.lines.forEach(function(l){
+        DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: editPur.date, delta: +l.qty, note: "📦 Purchase #"+editPur.no+" (edited)", who: editPur.supplierName, ref: "Purchase #"+editPur.no, refId: editPur.id });
+        var it2 = DB.items.filter(function(x){ return x.id===l.itemId; })[0];
+        if(it2 && l.rate>0) it2.purchasePrice = toShop(l.rate, editPur.currency, editPur.rate);
+      });
+      if(!Array.isArray(editPur.editHistory)) editPur.editHistory = [];
+      editPur.editHistory.push({ ts:Date.now(), who:(DB.settings.shopName||"owner") + " (this phone)", summary:_oldSummary });
+      if(typeof sb2Queue === "function") sb2Queue("purchases", editPur.id, "upsert");
+      save(); closeSheet(); toast(t("puEditSaved")); render();
+      return;
+    }
+    var pur = { id: uid("pu"), ts: Date.now(), no: DB.seq.purchase++, date: $("puDate").value||todayStr(), supplierId: supId, supplierName: sup?sup.name:"", lines: c.lines, total: Math.round(c.total*100)/100, paid: paid, method: $("puMethod").value, currency: pcur, rate: prate, partyRateAt: sup ? partyRate(sup) : 1 };
     DB.purchases.push(pur);
     c.lines.forEach(function(l){
       DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: pur.date, delta: +l.qty, note: "📦 Purchase #"+pur.no, who: pur.supplierName, ref: "Purchase #"+pur.no, refId: pur.id });
@@ -5051,12 +5207,30 @@ function openPurchaseForm(draft){ draft = draft || {};
     save(); closeSheet(); toast(t("purchaseSaved")); render();
   };
 }
+function openPurchaseEdit(p){
+  if(!p) return;
+  openPurchaseForm({ editId:p.id, no:p.no, supplierId:p.supplierId, cur:p.currency||shopCur(),
+    rate:p.rate, date:p.date, paid:p.paid, method:p.method,
+    lines:(p.lines||[]).map(function(l){ return { itemId:l.itemId, qty:l.qty, rate:l.rate }; }) });
+}
 function renderPurchases(){
   var arr = DB.purchases.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
   $("purchaseList").innerHTML = arr.length ? arr.map(function(p){
     var st = num(p.paid)>=num(p.total) ? "paid" : num(p.paid)>0 ? "part" : "unpaid";
-    return "<div class='card'><div class='listrow' style='padding:0'><div class='grow'><div class='nm'>Purchase #"+esc(p.no)+" — "+esc(p.supplierName||"")+"</div><div class='sub'>"+esc(p.date)+" · "+p.lines.length+" "+t("items")+"</div></div><div class='bal'>"+money(p.total,p.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div></div>";
+    return "<div class='card'><div class='listrow' data-popen='"+esc(p.id)+"' style='padding:0;cursor:pointer'><div class='grow'><div class='nm'>Purchase #"+esc(p.no)+" — "+esc(p.supplierName||"")+"</div><div class='sub'>"+esc(p.date)+" · "+p.lines.length+" "+t("items")+"</div></div><div class='bal'>"+money(p.total,p.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div>"+
+    "<div class='btnrow'><button class='btn ghost' data-pedit='"+esc(p.id)+"' type='button'>✏️ "+t("edit")+"</button><button class='btn ghost' data-pdel='"+esc(p.id)+"' type='button'>🗑 "+t("del")+"</button></div></div>";
   }).join("") : "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>";
+  $("purchaseList").querySelectorAll("[data-pedit],[data-popen]").forEach(function(x){
+    x.addEventListener("click", function(){
+      var p = DB.purchases.filter(function(y){ return y.id===(x.getAttribute("data-pedit")||x.getAttribute("data-popen")); })[0];
+      if(p) openPurchaseEdit(p);
+    });
+  });
+  $("purchaseList").querySelectorAll("[data-pdel]").forEach(function(x){
+    x.addEventListener("click", function(){
+      confirmBox(t("confDelBin"), function(){ deleteToBin("purchases", x.getAttribute("data-pdel")); render(); });
+    });
+  });
 }
 
 /* ================= EXPENSES ================= */
@@ -5192,13 +5366,37 @@ function trialActiveOn(settings, today){
   if(!settings || !settings.trialStart || !today) return false;
   return settings.trialStart <= today && today < addDaysStr(settings.trialStart, 7);
 }
+/* v48 PREMIUM SECURITY: paid plan sirf server-issued entitlement se.
+   SB_SERVER_ENTITLEMENT memory-only hai — kabhi localStorage/backup/
+   settings mein save nahi hota, aur sirf sbFetchEntitlement() (Supabase
+   sb_entitlements, RLS: apni row hi) ya test seam sbSetServerEntitlement
+   isay set karta hai. settings.plan / planExpiry / trialStart (local ya
+   backup se aaye) ab unlock NAHI karte — woh sirf purani display maloomat
+   hain. Trial bhi server entitlement (source="trial") se hi milega. */
+var SB_SERVER_ENTITLEMENT = null;
+function sbEntitlementPlan(ent, nowMs){
+  if(!ent || typeof ent!=="object") return "free";
+  var p = ent.plan;
+  if(p!=="business" && p!=="premium") return "free";
+  if(ent.status!=="active") return "free"; /* cancelled/expired/revoked reject */
+  if(ent.cancelled_at || ent.revoked_at) return "free";
+  var now = nowMs || Date.now();
+  var exp = Date.parse(ent.expires_at || "");
+  if(!isFinite(exp) || exp <= now) return "free";
+  var start = ent.starts_at ? Date.parse(ent.starts_at) : 0;
+  if(start && start > now) return "free";
+  return p;
+}
+function sbSetServerEntitlement(ent){
+  SB_SERVER_ENTITLEMENT = (ent && sbEntitlementPlan(ent)!=="free")
+    ? { plan:ent.plan, status:ent.status, source:String(ent.source||""),
+        starts_at:ent.starts_at||null, expires_at:ent.expires_at }
+    : null;
+  return sbEntitlementPlan(SB_SERVER_ENTITLEMENT);
+}
 function planOf(settings, today){
-  if(typeof sbStoreMode==="function" && sbStoreMode()) return "free"; /* store: paid abhi nahi, backup/trial se unlock nahi */
-  if(!settings) return "free";
-  var p = settings.plan;
-  if((p==="business" || p==="premium") && settings.planExpiry && (!today || settings.planExpiry >= today)) return p;
-  if(trialActiveOn(settings, today)) return "premium"; /* 7 din trial = Premium limits, data kabhi band nahi */
-  return "free";
+  if(typeof sbStoreMode==="function" && sbStoreMode()) return "free"; /* store: IAP abhi nahi, free-only barqarar */
+  return sbEntitlementPlan(SB_SERVER_ENTITLEMENT);
 }
 function planLimit(plan, kind){ var l = PLAN_LIMITS[plan] || PLAN_LIMITS.free; return l[kind]; }
 function canAddPlan(plan, kind, count){ return count < planLimit(plan, kind); }
@@ -5260,30 +5458,77 @@ function showUpgrade(kind){
     "<button class='btn ghost block' id='upgClose' type='button' style='margin-top:10px'>"+esc(t("cancel"))+"</button></div>"
   );
   $("upgClose").onclick = closeSheet;
-  $("upgGo").onclick = function(){ closeSheet(); go("more"); showSub("plans"); };
+  $("upgGo").onclick = function(){ closeSheet(); showSub("plans", currentView); };
 }
 function planName(p){ return p==="premium" ? t("planPremium") : (p==="business" ? t("planBusiness") : t("planFree")); }
 var ACT_LOCK_KEY = "smartbook_act_lockout_v1";
+function sbEntitlementEndpoint(){
+  return (typeof sb2CloudConfigured==="function" && sb2CloudConfigured())
+    ? SB2_CLOUD.supabaseUrl.replace(/\/$/,"") + "/functions/v1/verify-entitlement" : "";
+}
+function sbFetchEntitlement(){
+  if(typeof sb2CloudConfigured!=="function" || !sb2CloudConfigured() ||
+     typeof sb2EnsureFreshToken!=="function") return Promise.resolve("free");
+  return sb2EnsureFreshToken().then(function(tok){
+    if(!tok){ sbSetServerEntitlement(null); return "free"; }
+    return fetch(SB2_CLOUD.supabaseUrl.replace(/\/$/,"") +
+      "/rest/v1/sb_entitlements?select=plan,status,source,starts_at,expires_at,cancelled_at,revoked_at" +
+      "&order=expires_at.desc&limit=5",
+      { headers:{ "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + tok } })
+    .then(function(r){
+      if(r.status===401 || r.status===403){ sbSetServerEntitlement(null); return "free"; }
+      if(!r.ok) return sbEntitlementPlan(SB_SERVER_ENTITLEMENT); /* table abhi deploy nahi: koi naya unlock nahi */
+      return r.json();
+    })
+    .then(function(rows){
+      if(!Array.isArray(rows)) return sbEntitlementPlan(SB_SERVER_ENTITLEMENT);
+      var best = null;
+      rows.forEach(function(row){
+        if(sbEntitlementPlan(row)!=="free" &&
+           (!best || Date.parse(row.expires_at) > Date.parse(best.expires_at))) best = row;
+      });
+      sbSetServerEntitlement(best);
+      if(typeof renderPlans==="function") renderPlans();
+      if(typeof render==="function") render();
+      return curPlan();
+    });
+  }).catch(function(){ return sbEntitlementPlan(SB_SERVER_ENTITLEMENT); });
+}
+function sbEntitlementAction(body){
+  var url = sbEntitlementEndpoint();
+  if(!url || typeof sb2EnsureFreshToken!=="function") return Promise.resolve({ ok:false, reason:"not-configured" });
+  return sb2EnsureFreshToken().then(function(tok){
+    if(!tok) return { ok:false, reason:"not-signed-in" };
+    return fetch(url, { method:"POST",
+      headers:{ "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + tok,
+                "Content-Type":"application/json" },
+      body: JSON.stringify(body) })
+    .then(function(r){ return r.json().catch(function(){ return {}; })
+      .then(function(d){ return { ok:r.ok && d && d.ok!==false, status:r.status, data:d }; }); });
+  }).catch(function(e){ return { ok:false, reason:String(e && e.message || e) }; });
+}
 function applyActivationCode(){
   var inp = $("actCodeInp"); if(!inp) return;
   var wait = sbLockWait(ACT_LOCK_KEY);
   if(wait > 0){ toast("⏳ " + wait + "s intezaar karein / Too many wrong codes — wait " + wait + "s", true); return; }
-  var res = parseActivationCode(inp.value, DB.settings.phone);
-  if(!res){ sbLockFail(ACT_LOCK_KEY, 60000, 900000); toast(t("actBad"), true); return; }
-  sbLockReset(ACT_LOCK_KEY);
-  var used = DB.settings.usedCodes || [];
-  if(used.indexOf(res.code) > -1){ toast(t("actUsed"), true); return; }
-  var now = curPlan();
-  var paidNow = (DB.settings.plan==="premium"||DB.settings.plan==="business") && DB.settings.planExpiry && DB.settings.planExpiry >= todayStr() ? DB.settings.plan : "free";
-  if(paidNow==="premium" && res.plan==="business"){ toast(t("actAlready"), true); return; }
-  var base = todayStr();
-  if(paidNow!=="free" && DB.settings.planExpiry && DB.settings.planExpiry >= base) base = DB.settings.planExpiry; /* renewal/upgrade: baqi waqt zaya nahi */
-  DB.settings.plan = res.plan;
-  DB.settings.planExpiry = addMonthsStr(base, res.months);
-  DB.settings.usedCodes = used.concat([res.code]);
-  save();
-  toast(t("actOk").replace("{plan}", planName(res.plan)).replace("{date}", DB.settings.planExpiry));
-  renderPlans(); render();
+  /* v48: code akela kabhi plan nahi kholta. Server (Edge Function) code ka
+     hash, single-use aur phone binding check karke entitlement deta hai. */
+  sbEntitlementAction({ action:"redeem_activation_code",
+                        code:String(inp.value||"").trim(), phone:DB.settings.phone||"" })
+  .then(function(res){
+    if(!res.ok){
+      sbLockFail(ACT_LOCK_KEY, 60000, 900000);
+      toast(res.reason==="not-signed-in" || res.status===401 ? t("sb2SyncNotReady") : t("actBad"), true);
+      return;
+    }
+    sbLockReset(ACT_LOCK_KEY);
+    return sbFetchEntitlement().then(function(plan){
+      if(plan==="free"){ toast(t("actBad"), true); return; }
+      toast(t("actOk").replace("{plan}", planName(plan))
+        .replace("{date}", String((SB_SERVER_ENTITLEMENT||{}).expires_at||"").slice(0,10)));
+      renderPlans(); render();
+    });
+  });
 }
 
 /* ================= CSV / EXCEL EXPORT ================= */
@@ -5351,16 +5596,23 @@ var PLAN_PRICES = {
 };
 function fmtPrice(cur, amt){ return cur+" "+amt.toLocaleString("en-US"); }
 function trialDaysLeft(){
-  if(!trialActiveOn(DB.settings, todayStr())) return 0;
-  var end = addDaysStr(DB.settings.trialStart, 7);
-  return Math.round((new Date(end) - new Date(todayStr())) / 86400000);
+  var e = SB_SERVER_ENTITLEMENT;
+  if(!e || e.source!=="trial" || sbEntitlementPlan(e)==="free") return 0;
+  return Math.max(0, Math.ceil((Date.parse(e.expires_at) - Date.now()) / 86400000));
 }
 function startTrial(){
-  if(DB.settings.trialStart) return; /* ek dafa hi */
-  DB.settings.trialStart = todayStr();
-  save();
-  toast(t("trialOk"));
-  renderPlans(); render();
+  /* v48: trial bhi server entitlement hai (source="trial", ek dafa per
+     account, Edge Function deta hai). Local trialStart ab unlock nahi karta. */
+  sbEntitlementAction({ action:"start_trial" }).then(function(res){
+    if(!res.ok){
+      toast(res.reason==="not-signed-in" || res.status===401 ? t("sb2SyncNotReady") : t("trialDone"), true);
+      return;
+    }
+    return sbFetchEntitlement().then(function(plan){
+      if(plan!=="free") toast(t("trialOk"));
+      renderPlans(); render();
+    });
+  });
 }
 function renderPlans(){
   var storeMode = sbStoreMode();
@@ -5374,11 +5626,11 @@ function renderPlans(){
     var lim = planLimit(now, kind);
     return label+" "+planCount(kind)+"/"+(isFinite(lim)?lim:t("unlimited"));
   }
-  var trialOn = trialActiveOn(DB.settings, todayStr());
+  var trialOn = !!(SB_SERVER_ENTITLEMENT && SB_SERVER_ENTITLEMENT.source==="trial" && sbEntitlementPlan(SB_SERVER_ENTITLEMENT)!=="free");
   var head =
     "<div class='card' style='border:2px solid var(--sky,#38bdf8)'><div class='nm'>⭐ "+esc(t("curPlan"))+": "+esc(planName(now))+(trialOn && DB.settings.plan!=="premium" ? " (Trial)" : "")+"</div>"+
-    (now!=="free" && !trialOn && DB.settings.planExpiry ? "<div class='sub'>"+esc(t("planExpiryLbl"))+": <b>"+esc(DB.settings.planExpiry)+"</b></div>" : "")+
-    (trialOn ? "<div class='sub'>"+esc(t("trialActive").replace("{d}", trialDaysLeft()).replace("{date}", addDaysStr(DB.settings.trialStart,6)))+"</div>" : "")+
+    (now!=="free" && !trialOn && SB_SERVER_ENTITLEMENT ? "<div class='sub'>"+esc(t("planExpiryLbl"))+": <b>"+esc(String(SB_SERVER_ENTITLEMENT.expires_at).slice(0,10))+"</b></div>" : "") +
+    (trialOn ? "<div class='sub'>"+esc(t("trialActive").replace("{d}", trialDaysLeft()).replace("{date}", String(SB_SERVER_ENTITLEMENT.expires_at).slice(0,10)))+"</div>" : "")+
     "<div class='sub'>"+esc(t("planUsage"))+": "+esc(usageLine("customers", t("custWord")))+" · "+esc(usageLine("items", t("itemWord")))+"</div>"+
     "<p class='sub' style='margin-top:8px'>"+esc(t(storeMode ? "manualActStore" : "manualAct"))+"</p></div>";
 
@@ -5406,7 +5658,7 @@ function renderPlans(){
   ].map(function(b){ return "<div class='ben-row'><span class='bic'>"+b[0]+"</span><span>"+esc(b[1])+"</span></div>"; }).join("")+
     "<div class='ben-row free-line'><span class='bic'>☁️</span><span>"+esc(t("benBackupFree"))+"</span></div>";
 
-  var trialHtml = ((typeof sbStoreMode==="function" && sbStoreMode()) ? false : !DB.settings.trialStart)
+  var trialHtml = ((typeof sbStoreMode==="function" && sbStoreMode()) ? false : now==="free")
     ? "<button class='trial-link' id='trialBtn' type='button'>"+esc(t("trialCta"))+"</button><p class='sub' style='text-align:center'>"+esc(t("trialNote"))+"</p>"
     : (trialOn ? "" : "<p class='sub' style='text-align:center;margin-top:10px'>"+esc(t("trialDone"))+"</p>");
 
@@ -7023,7 +7275,7 @@ var SB2_REC_FIELDS = {
   bills:["id","ts","no","date","dueDate","billType","einvoiceStatus","buyerTrn","buyerAddress","buyerEmirate",
          "customerId","customerName","lines","subtotal","discount","discMode","discVal","tax","taxMode","taxVal",
          "total","paid","currency","rate","partyRateAt","method","payType","photos","attachments","editHistory","updatedAt"],
-  purchases:["id","ts","no","date","supplierId","supplierName","lines","subtotal","discount","tax","total","paid","currency","rate","partyRateAt","method","payType","updatedAt"],
+  purchases:["id","ts","no","date","supplierId","supplierName","lines","subtotal","discount","tax","total","paid","currency","rate","partyRateAt","method","payType","editHistory","updatedAt"],
   expenses:["id","ts","date","category","note","amount","method","photos","attachments","updatedAt"],
   entries:["id","ts","date","partyType","partyId","type","amount","method","note","currency","rate","photos","attachments","updatedAt"],
   returns:["id","ts","no","date","kind","partyId","partyName","refId","itemId","qty","cost","amount","refund","currency","rate","partyRateAt","updatedAt"],
@@ -9390,11 +9642,11 @@ function aiDispatch(cmd){
   }
   if(cmd.intent==="navigate"){
     closeSheet();
-    if(cmd.screen==="collection"){ go("more"); showSub("collection"); }
-    else if(cmd.screen==="expenses"){ go("more"); showSub("expenses"); }
-    else if(cmd.screen==="purchases"){ go("more"); showSub("purchases"); }
-    else if(cmd.screen==="settings"){ go("more"); showSub("settings"); }
-    else if(cmd.screen==="plans"){ go("more"); showSub("plans"); }
+    if(cmd.screen==="collection"){ showSub("collection", currentView); }
+    else if(cmd.screen==="expenses"){ showSub("expenses", currentView); }
+    else if(cmd.screen==="purchases"){ showSub("purchases", currentView); }
+    else if(cmd.screen==="settings"){ showSub("settings", currentView); }
+    else if(cmd.screen==="plans"){ showSub("plans", currentView); }
     else go(cmd.screen);
     return;
   }
@@ -9590,7 +9842,7 @@ function aiDispatch(cmd){
     }).join("<br>");
     aiSay("💰 "+t("collectionTotal")+": <b>"+money(total)+"</b><br>"+lines,
       { actions: [aiT("aiOpenColl")],
-        actionHandlers: [function(){ closeSheet(); go("more"); showSub("collection"); }],
+        actionHandlers: [function(){ closeSheet(); showSub("collection", currentView); }],
         speakText: t("collectionTotal")+" "+Math.round(total) });
     return;
   }
@@ -10171,8 +10423,8 @@ function toggleHideBal(){
 $("eyeToggle").addEventListener("click", toggleHideBal);
 $("dashHideBtn").addEventListener("click", toggleHideBal);
 $("khataHideBtn").addEventListener("click", toggleHideBal);
-$("khataCollection").addEventListener("click", function(){ go("more"); showSub("collection"); });
-$("khataImport").addEventListener("click", function(){ go("more"); showSub("importcust"); });
+$("khataCollection").addEventListener("click", function(){ showSub("collection", currentView); });
+$("khataImport").addEventListener("click", function(){ showSub("importcust", currentView); });
 $("eyeToggle").style.opacity = hideBal ? ".55" : "1";
 $("hdrLock").addEventListener("click", function(){ lockApp(); });
 $("lockBtn").addEventListener("click", tryUnlock);
@@ -10249,28 +10501,271 @@ function sb2Confirm(msg, yesLabel, cb){
 }
 
 /* ================= BARCODE ================= */
+/* Zabi 2026-12-17 "Barcode sahi nahi ha" — audit findings fixed in v48:
+   (1) iPhone Safari/WKWebView mein BarcodeDetector nahi hota, is liye
+       camera scan khulta hi nahi tha (sirf manual message). Ab: native
+       ML Kit plugin (Capacitor app) pehle, phir BarcodeDetector
+       (Android Chrome), phir apna JS decoder (EAN/UPC/Code128/Code39)
+       camera frames + photo par — iPhone Safari par bhi camera chalega.
+   (2) Photo scan button bhi BarcodeDetector ke baghair chhupa tha.
+   (3) Purchase form mein scan button tha hi nahi.
+   (4) Naye item par barcode lagana setTimeout race tha (naam se dhoondhna).
+   (5) Camera permission denied par generic ghalat message aata tha. */
+(function(){
+  var X = {
+    ru:{ sb2ScanDenied:"Camera ki ijazat nahi mili. Phone Settings mein is app/browser ke liye Camera Allow karein, phir dobara scan karein — ya barcode haath se likh dein.",
+         sb2ScanHint:"Barcode ko camera ke saamne seedha rakhein, roshni achi ho.",
+         sb2ScanNativeFail:"Camera scan nahi chala — barcode haath se likh dein ya photo se scan karein." },
+    en:{ sb2ScanDenied:"Camera permission was denied. Allow Camera for this app/browser in phone Settings, then scan again — or type the barcode manually.",
+         sb2ScanHint:"Hold the barcode straight in front of the camera, in good light.",
+         sb2ScanNativeFail:"Camera scanning did not work — type the barcode manually or scan from a photo." },
+    ur:{ sb2ScanDenied:"کیمرے کی اجازت نہیں ملی۔ فون سیٹنگز میں اس ایپ/براؤزر کے لیے کیمرہ Allow کریں، پھر دوبارہ اسکین کریں — یا بارکوڈ ہاتھ سے لکھ دیں۔",
+         sb2ScanHint:"بارکوڈ کیمرے کے سامنے سیدھا رکھیں، روشنی اچھی ہو۔",
+         sb2ScanNativeFail:"کیمرہ اسکین نہیں چلا — بارکوڈ ہاتھ سے لکھ دیں یا تصویر سے اسکین کریں۔" },
+    ar:{ sb2ScanDenied:"تم رفض إذن الكاميرا. اسمح بالكاميرا لهذا التطبيق/المتصفح في إعدادات الهاتف ثم امسح مجددًا — أو اكتب الباركود يدويًا.",
+         sb2ScanHint:"ضع الباركود مستقيمًا أمام الكاميرا في إضاءة جيدة.",
+         sb2ScanNativeFail:"لم يعمل مسح الكاميرا — اكتب الباركود يدويًا أو امسح من صورة." }
+  };
+  ["ru","en","ur","ar"].forEach(function(l){ if(L[l]) Object.assign(L[l], X[l]); });
+})();
 function sb2NormCode(c){ return String(c||"").trim().replace(/[\s-]/g,"").toUpperCase(); }
 function sb2ValidCode(c){ var v=String(c||"").trim(); return v.length>=4 && v.length<=128 && !/[<>"'`\\\u0000-\u001F\u007F]/.test(v); }
+/* EAN-13 (0 se shuru) aur UPC-A (12 digit) aik hi code hai — dono taraf match */
+function sb2CodeVariants(n){
+  var v = [n];
+  if(/^\d{12}$/.test(n)) v.push("0" + n);
+  if(/^0\d{12}$/.test(n)) v.push(n.slice(1));
+  return v;
+}
 function sb2FindByBarcode(code){
-  var n = sb2NormCode(code); if(!n) return null;
-  return DB.items.filter(function(it){ return sb2NormCode(it.barcode)===n || sb2NormCode(it.sku)===n; })[0] || null;
+  var vs = sb2CodeVariants(sb2NormCode(code)); if(!vs[0]) return null;
+  return DB.items.filter(function(it){
+    return vs.indexOf(sb2NormCode(it.barcode)) > -1 || vs.indexOf(sb2NormCode(it.sku)) > -1;
+  })[0] || null;
 }
 function sb2BarcodeTaken(code, exceptId){
-  var n = sb2NormCode(code); if(!n) return null;
-  return DB.items.filter(function(it){ return it.id!==exceptId && (sb2NormCode(it.barcode)===n || sb2NormCode(it.sku)===n); })[0] || null;
+  var vs = sb2CodeVariants(sb2NormCode(code)); if(!vs[0]) return null;
+  return DB.items.filter(function(it){
+    return it.id!==exceptId && (vs.indexOf(sb2NormCode(it.barcode)) > -1 || vs.indexOf(sb2NormCode(it.sku)) > -1);
+  })[0] || null;
+}
+
+/* ---------- apna JS barcode decoder (BarcodeDetector na ho to) ----------
+   Aik scanline (1=kaala,0=safed) se EAN-13/UPC-A/EAN-8, Code 128 aur
+   Code 39 parhta hai, checksum verify karke. QR is se nahi parha jata —
+   QR ke liye native ML Kit / BarcodeDetector hi hai. */
+var SB2_EAN_L = ["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"];
+var SB2_EAN_G = ["0100111","0110011","0011011","0100001","0011101","0111001","0000101","0010001","0001001","0010111"];
+var SB2_EAN_R = ["1110010","1100110","1101100","1000010","1011100","1001110","1010000","1000100","1001000","1110100"];
+var SB2_EAN_PAR = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+var SB2_C128 = "212222,222122,222221,121223,121322,131222,122213,122312,132212,221213,221312,231212,112232,122132,122231,113222,123122,123221,223211,221132,221231,213212,223112,312131,311222,321122,321221,312212,322112,322211,212123,212321,232121,111323,131123,131321,112313,132113,132311,211313,231113,231311,112133,112331,132131,113123,113321,133121,313121,211331,231131,213113,213311,213131,311123,311321,331121,312113,312311,332111,314111,221411,431111,111224,111422,121124,121421,141122,141221,112214,112412,122114,122411,142112,142211,241211,221114,413111,241112,134111,111242,121142,121241,114212,124112,124211,411212,421112,421211,212141,214121,412121,111143,111341,131141,114113,114311,411113,411311,113141,114131,311141,411131,211412,211214,211232,2331112".split(",");
+var SB2_C39 = { "0":"bsbSBsBsb","1":"BsbSbsbsB","2":"bsBSbsbsB","3":"BsBSbsbsb","4":"bsbSBsbsB","5":"BsbSBsbsb","6":"bsBSBsbsb","7":"bsbSbsBsB","8":"BsbSbsBsb","9":"bsBSbsBsb","A":"BsbsbSbsB","B":"bsBsbSbsB","C":"BsBsbSbsb","D":"bsbsBSbsB","E":"BsbsBSbsb","F":"bsBsBSbsb","G":"bsbsbSBsB","H":"BsbsbSBsb","I":"bsBsbSBsb","J":"bsbsBSBsb","K":"BsbsbsbSB","L":"bsBsbsbSB","M":"BsBsbsbSb","N":"bsbsBsbSB","O":"BsbsBsbSb","P":"bsBsBsbSb","Q":"bsbsbsBSB","R":"BsbsbsBSb","S":"bsBsbsBSb","T":"bsbsBsBSb","U":"BSbsbsbsB","V":"bSBsbsbsB","W":"BSBsbsbsb","X":"bSbsBsbsB","Y":"BSbsbsbsb","Z":"bSBsbsbsb","-":"bSbsbsBsB",".":"BSbsbsBsb"," ":"bSBsbsBsb","*":"bSbsBsBsb","$":"bSbSbSbsb","/":"bSbSbsbSb","+":"bSbsbSbSb","%":"bsbSbSbSb" };
+function sb2Runs(bits){
+  var runs = [], cur = bits[0], n = 0;
+  for(var i=0;i<bits.length;i++){ if(bits[i]===cur) n++; else { runs.push({b:cur,n:n}); cur=bits[i]; n=1; } }
+  runs.push({b:cur,n:n});
+  while(runs.length && !runs[0].b) runs.shift();
+  while(runs.length && !runs[runs.length-1].b) runs.pop();
+  return runs;
+}
+function sb2EanChecksumOk(digits){
+  var sum = 0;
+  for(var i=digits.length-2;i>=0;i--){ var pos = digits.length-1-i; sum += (+digits[i]) * (pos%2 ? 3 : 1); }
+  return (10 - (sum % 10)) % 10 === +digits[digits.length-1];
+}
+function sb2DecodeEan(bits, modules, leftCount){
+  var first = bits.indexOf(1), last = bits.lastIndexOf(1);
+  if(first < 0 || last - first < modules) return null;
+  var w = (last - first + 1) / modules, mod = "";
+  for(var i=0;i<modules;i++) mod += bits[Math.min(bits.length-1, Math.floor(first + (i+0.5)*w))] ? "1" : "0";
+  if(mod.slice(0,3) !== "101" || mod.slice(-3) !== "101") return null;
+  var mid = 3 + leftCount*7;
+  if(mod.slice(mid, mid+5) !== "01010") return null;
+  var left = "", par = "", right = "", j, chunk, d;
+  for(j=0;j<leftCount;j++){
+    chunk = mod.slice(3 + j*7, 10 + j*7);
+    d = SB2_EAN_L.indexOf(chunk);
+    if(d > -1){ left += d; par += "L"; continue; }
+    d = SB2_EAN_G.indexOf(chunk);
+    if(d > -1){ left += d; par += "G"; continue; }
+    return null;
+  }
+  for(j=0;j<leftCount;j++){
+    chunk = mod.slice(mid + 5 + j*7, mid + 12 + j*7);
+    d = SB2_EAN_R.indexOf(chunk);
+    if(d < 0) return null;
+    right += d;
+  }
+  var digits;
+  if(modules === 95){
+    var firstDigit = SB2_EAN_PAR.indexOf(par);
+    if(firstDigit < 0) return null;
+    digits = String(firstDigit) + left + right;
+  } else {
+    if(par !== "LLLL") return null;
+    digits = left + right;
+  }
+  return sb2EanChecksumOk(digits) ? digits : null;
+}
+function sb2C128Char(set, v){
+  if(set === "C") return (v < 10 ? "0" : "") + v;
+  if(set === "B") return v < 95 ? String.fromCharCode(v + 32) : null;
+  /* set A */
+  if(v < 64) return String.fromCharCode(v + 32);
+  if(v < 96) return String.fromCharCode(v - 64);
+  return null;
+}
+function sb2DecodeC128(runs){
+  if(runs.length < 19 || runs.length % 6 !== 1) return null; /* symbols*6 + stop 7 => %6==1 */
+  var symbols = (runs.length - 7) / 6;
+  if(symbols < 2) return null;
+  var vals = [], i, j;
+  for(i=0;i<symbols;i++){
+    var grp = runs.slice(i*6, i*6+6), tot = 0;
+    grp.forEach(function(r){ tot += r.n; });
+    var best = -1, bestErr = 1e9;
+    for(j=0;j<106;j++){
+      var pat = SB2_C128[j], err = 0;
+      for(var k=0;k<6;k++) err += Math.abs(grp[k].n / tot * 11 - (+pat[k]));
+      if(err < bestErr){ bestErr = err; best = j; }
+    }
+    if(bestErr > 1.6) return null;
+    vals.push(best);
+  }
+  var stop = runs.slice(symbols*6), stopTot = 0;
+  stop.forEach(function(r){ stopTot += r.n; });
+  var stopErr = 0, stopPat = SB2_C128[106];
+  for(i=0;i<7;i++) stopErr += Math.abs(stop[i].n / stopTot * 13 - (+stopPat[i]));
+  if(stopErr > 1.8) return null;
+  var start = vals[0];
+  if(start < 103 || start > 105) return null;
+  var check = vals[vals.length-1], sum = start;
+  for(i=1;i<vals.length-1;i++) sum += vals[i] * i;
+  if(sum % 103 !== check) return null;
+  var set = start === 103 ? "A" : (start === 104 ? "B" : "C"), out = "", shift = null;
+  for(i=1;i<vals.length-1;i++){
+    var v = vals[i], useSet = shift || set; shift = null;
+    if(v === 98 && useSet !== "C"){ shift = useSet === "A" ? "B" : "A"; continue; }
+    if(v === 99){ set = "C"; continue; }
+    if(v === 100){ set = "B"; continue; }
+    if(v === 101){ set = "A"; continue; }
+    if(v >= 96) return null; /* FNC codes: item barcode nahi */
+    var ch = sb2C128Char(useSet, v);
+    if(ch === null) return null;
+    out += ch;
+  }
+  return out.length >= 4 ? out : null;
+}
+function sb2DecodeC39(runs){
+  /* har char: 9 runs + 1 gap run (aakhri ke baad gap nahi) */
+  if(runs.length < 29 || (runs.length + 1) % 10 !== 0) return null;
+  var chars = (runs.length + 1) / 10, out = "";
+  var rev = {};
+  Object.keys(SB2_C39).forEach(function(k){ rev[SB2_C39[k]] = k; });
+  for(var i=0;i<chars;i++){
+    var grp = runs.slice(i*10, i*10+9);
+    var widths = grp.map(function(r){ return r.n; }).sort(function(a,b){ return a-b; });
+    var narrow = widths[2], wide = widths[6];
+    if(wide < narrow * 1.5) return null;
+    var pat = "";
+    for(var j=0;j<9;j++){
+      var isWide = grp[j].n > (narrow + wide) / 2;
+      pat += grp[j].b ? (isWide ? "B" : "b") : (isWide ? "S" : "s");
+    }
+    var ch = rev[pat];
+    if(!ch) return null;
+    out += ch;
+  }
+  if(out[0] !== "*" || out[out.length-1] !== "*") return null;
+  out = out.slice(1, -1);
+  return out.length >= 4 ? out : null;
+}
+function sb2DecodeBits(bits){
+  if(!bits || bits.length < 40) return null;
+  var tries = [bits, bits.slice().reverse()];
+  for(var tI=0;tI<2;tI++){
+    var b = tries[tI];
+    var code = sb2DecodeEan(b, 95, 6) || sb2DecodeEan(b, 67, 4);
+    if(code) return code;
+    var runs = sb2Runs(b);
+    code = sb2DecodeC128(runs) || sb2DecodeC39(runs);
+    if(code) return code;
+  }
+  return null;
+}
+/* canvas/image se kai scanlines parh kar decode */
+function sb2DecodeCanvas(canvas){
+  try{
+    var ctx = canvas.getContext("2d", { willReadFrequently:true });
+    if(!ctx) return null;
+    var W = canvas.width, H = canvas.height;
+    if(W < 40 || H < 10) return null;
+    var img = ctx.getImageData(0, 0, W, H).data;
+    var fracs = [0.5,0.42,0.58,0.35,0.65,0.28,0.72,0.2,0.8];
+    for(var f=0;f<fracs.length;f++){
+      var y = Math.min(H-1, Math.floor(H * fracs[f])), gray = [], mn = 255, mx = 0, x, g;
+      for(x=0;x<W;x++){
+        var o = (y*W + x) * 4;
+        g = (img[o]*3 + img[o+1]*6 + img[o+2]) / 10;
+        gray.push(g); if(g<mn) mn=g; if(g>mx) mx=g;
+      }
+      if(mx - mn < 40) continue;
+      var th = (mn + mx) / 2, bits = gray.map(function(v){ return v < th ? 1 : 0; });
+      var code = sb2DecodeBits(bits);
+      if(code) return code;
+    }
+  }catch(e){}
+  return null;
+}
+function sb2NativeScanner(){
+  try{
+    var Cap = window.Capacitor;
+    if(Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.BarcodeScanner && Cap.Plugins.BarcodeScanner.scan)
+      return Cap.Plugins.BarcodeScanner;
+  }catch(e){}
+  return null;
 }
 function sb2OpenScanner(onCode){
-  var canCam = !!(window.BarcodeDetector && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  /* Native app (iPhone/Android shell): ML Kit scanner sab se pakka hai */
+  var ML = sb2NativeScanner();
+  if(ML){
+    (async function(){
+      try{
+        var perm = ML.checkPermissions ? await ML.checkPermissions() : null;
+        if(!perm || (perm.camera !== "granted" && perm.camera !== "limited"))
+          perm = await ML.requestPermissions();
+        if(perm && perm.camera !== "granted" && perm.camera !== "limited"){
+          toast(t("sb2ScanDenied"), true);
+          sb2OpenWebScanner(onCode, true);
+          return;
+        }
+        var res = await ML.scan();
+        var codes = (res && res.barcodes) || [];
+        var raw = codes.length ? String(codes[0].rawValue || codes[0].displayValue || "").trim() : "";
+        if(raw && sb2ValidCode(raw)){ sbBuzz(30); onCode(raw); return; }
+        /* cancel / kuch nahi parha: manual + photo wala sheet */
+        sb2OpenWebScanner(onCode, true);
+      }catch(e){
+        sb2OpenWebScanner(onCode, true);
+      }
+    })();
+    return;
+  }
+  sb2OpenWebScanner(onCode, false);
+}
+function sb2OpenWebScanner(onCode, manualOnly){
+  var hasCam = !manualOnly && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   var d = sb2Overlay(
     "<h3 style='margin:2px 0 10px'>📷 " + t("sb2ScanTitle") + "</h3>" +
-    (canCam ? "<video id='sb2Video' playsinline muted style='width:100%;border-radius:14px;background:#000;max-height:46vh'></video>" : "<div class='note'>" + t("sb2ScanNoCam") + "</div>") +
-    "<label class='fl'>" + t("sb2ScanManual") + "</label><input class='f' id='sb2Manual' autocomplete='off' />" +
+    (hasCam ? "<video id='sb2Video' playsinline muted autoplay style='width:100%;border-radius:14px;background:#000;max-height:46vh'></video><div class='note' style='margin-top:8px'>" + t("sb2ScanHint") + "</div>"
+            : "<div class='note'>" + t("sb2ScanNoCam") + "</div>") +
+    "<label class='fl'>" + t("sb2ScanManual") + "</label><input class='f' id='sb2Manual' autocomplete='off' autocapitalize='characters' autocorrect='off' spellcheck='false' enterkeyhint='search' />" +
     "<div class='btnrow'><button class='btn ghost' id='sb2ScanCancel' type='button'>" + t("cancel") + "</button><button class='btn' id='sb2ScanGo' type='button'>" + t("sb2ScanGo") + "</button></div>" +
-    (window.BarcodeDetector ? "<button class='btn ghost block' id='sb2ScanPhotoBtn' type='button' style='margin-top:8px'>" + t("sb2ScanPhoto") + "</button><input type='file' id='sb2ScanPhoto' accept='image/*' capture='environment' style='display:none' />" : "")
+    "<button class='btn ghost block' id='sb2ScanPhotoBtn' type='button' style='margin-top:8px'>" + t("sb2ScanPhoto") + "</button><input type='file' id='sb2ScanPhoto' accept='image/*' capture='environment' style='display:none' />"
   );
-  var stream = null, timer = null, done = false, wakeLock = null;
+  var stream = null, timer = null, done = false, wakeLock = null, canvas = document.createElement("canvas");
   try{ if(navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then(function(w){ wakeLock = w; }).catch(function(){}); }catch(e){}
-  function stop(){ if(timer) clearInterval(timer); if(stream) stream.getTracks().forEach(function(tr){ tr.stop(); }); if(wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock = null; } }
+  function stop(){ if(timer) clearInterval(timer); timer = null; if(stream) stream.getTracks().forEach(function(tr){ tr.stop(); }); stream = null; if(wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock = null; } }
   d._sb2Stop = stop;
   function finish(code){
     code = String(code||"").trim();
@@ -10281,36 +10776,85 @@ function sb2OpenScanner(onCode){
   d.querySelector("#sb2ScanCancel").onclick = function(){ stop(); sb2CloseOverlay(); };
   d.querySelector("#sb2ScanGo").onclick = function(){ finish(d.querySelector("#sb2Manual").value); };
   d.querySelector("#sb2Manual").addEventListener("keydown", function(e){ if(e.key==="Enter") finish(this.value); });
-  var pb = d.querySelector("#sb2ScanPhotoBtn");
-  if(pb){
-    pb.onclick = function(){ d.querySelector("#sb2ScanPhoto").click(); };
-    d.querySelector("#sb2ScanPhoto").addEventListener("change", function(){
-      var f = this.files && this.files[0]; if(!f) return;
-      if(!sbFileOk(f, 15, /\.(png|jpe?g|webp|gif|bmp)$/i)){ toast(t("sb2ScanNoCam"), true); return; }
-      var det = new BarcodeDetector();
-      var imgP = window.createImageBitmap ? createImageBitmap(f) : Promise.reject(new Error("no-bitmap"));
-      imgP.then(function(bmp){ return det.detect(bmp); }).then(function(codes){
-        if(codes && codes.length){ sbBuzz(30); finish(codes[0].rawValue); }
-        else toast(t("sb2ScanNotFound") + "📸", true);
-      }).catch(function(){ toast(t("sb2ScanNoCam"), true); });
-    });
+  function decodeImageSource(src, w, h){
+    if(!w || !h) return null;
+    var scale = Math.min(1, 1200 / w);
+    canvas.width = Math.max(40, Math.round(w * scale));
+    canvas.height = Math.max(10, Math.round(h * scale));
+    var ctx = canvas.getContext("2d", { willReadFrequently:true });
+    if(!ctx) return null;
+    ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+    return sb2DecodeCanvas(canvas);
   }
-  if(canCam){
-    navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false }).then(function(s){
+  var pb = d.querySelector("#sb2ScanPhotoBtn");
+  pb.onclick = function(){ d.querySelector("#sb2ScanPhoto").click(); };
+  d.querySelector("#sb2ScanPhoto").addEventListener("change", function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    function fail(){ toast(t("sb2ScanNotFound") + "📸", true); }
+    function tryBitmap(bmp){
+      var code = decodeImageSource(bmp, bmp.width, bmp.height);
+      if(code){ sbBuzz(30); finish(code); return true; }
+      return false;
+    }
+    function viaImg(){
+      var url = URL.createObjectURL(f), img = new Image();
+      img.onload = function(){
+        var ok = false;
+        try{ ok = tryBitmap(img); }catch(e){}
+        URL.revokeObjectURL(url);
+        if(!ok) fail();
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); fail(); };
+      img.src = url;
+    }
+    /* BarcodeDetector ho to pehle woh (QR bhi), warna apna decoder */
+    if(window.BarcodeDetector && window.createImageBitmap){
+      createImageBitmap(f).then(function(bmp){
+        var det;
+        try{ det = new BarcodeDetector(); }catch(e){ if(!tryBitmap(bmp)) fail(); return; }
+        det.detect(bmp).then(function(codes){
+          if(codes && codes.length){ sbBuzz(30); finish(codes[0].rawValue); }
+          else if(!tryBitmap(bmp)) fail();
+        }).catch(function(){ if(!tryBitmap(bmp)) fail(); });
+      }).catch(viaImg);
+    } else if(window.createImageBitmap){
+      createImageBitmap(f).then(function(bmp){ if(!tryBitmap(bmp)) fail(); }).catch(viaImg);
+    } else viaImg();
+  });
+  if(hasCam){
+    navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:"environment" }, width:{ ideal:1280 }, height:{ ideal:720 } }, audio:false }).then(function(s){
+      if(done){ s.getTracks().forEach(function(tr){ tr.stop(); }); return; }
       stream = s;
       var v = d.querySelector("#sb2Video"); if(!v){ stop(); return; }
-      v.srcObject = s; v.play().catch(function(){});
-      var det = new BarcodeDetector();
+      v.srcObject = s;
+      var pr = v.play(); if(pr && pr.catch) pr.catch(function(){});
+      var det = null;
+      if(window.BarcodeDetector){
+        try{ det = new BarcodeDetector({ formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","code_93","qr_code","itf","codabar","data_matrix","pdf417","aztec"] }); }
+        catch(e){ try{ det = new BarcodeDetector(); }catch(e2){ det = null; } }
+      }
+      var busy = false;
       timer = setInterval(function(){
-        if(done || !v.videoWidth) return;
-        det.detect(v).then(function(codes){ if(codes && codes.length) finish(codes[0].rawValue); }).catch(function(){});
-      }, 350);
-    }).catch(function(){
+        if(done || busy || !v.videoWidth) return;
+        if(det){
+          busy = true;
+          det.detect(v).then(function(codes){
+            busy = false;
+            if(codes && codes.length) finish(codes[0].rawValue);
+            else { var c2 = decodeImageSource(v, v.videoWidth, v.videoHeight); if(c2) finish(c2); }
+          }).catch(function(){ busy = false; var c3 = decodeImageSource(v, v.videoWidth, v.videoHeight); if(c3) finish(c3); });
+        } else {
+          var c = decodeImageSource(v, v.videoWidth, v.videoHeight);
+          if(c) finish(c);
+        }
+      }, 300);
+    }).catch(function(err){
       var v = d.querySelector("#sb2Video");
-      if(v) v.outerHTML = "<div class='note'>" + t("sb2ScanNoCam") + "</div>";
+      var denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
+      if(v) v.outerHTML = "<div class='note'>" + t(denied ? "sb2ScanDenied" : "sb2ScanNoCam") + "</div>";
     });
   }
-  setTimeout(function(){ var m = d.querySelector("#sb2Manual"); if(m && !canCam) m.focus(); }, 80);
+  setTimeout(function(){ var m = d.querySelector("#sb2Manual"); if(m && !hasCam) m.focus(); }, 80);
 }
 /* scan par item na mile: naya item banane ka rasta (Zabi Dec 15).
    Bill ke andar onCreated mile to chhota quick-create khulta hai taake
@@ -10381,13 +10925,18 @@ openItemForm = function(existing){
     if(code && !sb2ValidCode(code)){ ev.stopImmediatePropagation(); ev.preventDefault(); toast(t("sb2BarcodeBad"), true); return; }
     var dup = code ? sb2BarcodeTaken(code, existing ? existing.id : null) : null;
     if(dup){ ev.stopImmediatePropagation(); ev.preventDefault(); toast(t("sb2BarcodeDup") + dup.name, true); return; }
-    if(existing) existing.barcode = code;
-    else setTimeout(function(){
-      var nm = ($("itName") ? $("itName").value.trim() : "");
-      var it = DB.items.slice().reverse().filter(function(x){ return x.name===nm && !x.barcode; })[0];
-      if(it && code){ it.barcode = code; sb2Queue("items", it.id, "upsert"); save(); render(); }
-    }, 0);
-    if(existing) sb2Queue("items", existing.id, "upsert");
+    if(existing){ existing.barcode = code; sb2Queue("items", existing.id, "upsert"); }
+    else if(code){
+      /* Capture-phase: asal save handler ke baad sirf tab barcode lagao
+         jab waqai naya item bana ho (pehle naam se dhoondhna race tha —
+         save fail ho ya duplicate naam ho to ghalat item par lag sakta tha) */
+      var beforeIds = {};
+      DB.items.forEach(function(x){ beforeIds[x.id] = 1; });
+      setTimeout(function(){
+        var it = DB.items.filter(function(x){ return !beforeIds[x.id]; })[0];
+        if(it){ it.barcode = code; sb2Queue("items", it.id, "upsert"); save(); render(); }
+      }, 0);
+    }
   }, true);
 };
 /* stock: search by barcode + scan button + barcode on item page */
@@ -10429,9 +10978,17 @@ renderItem = function(){
 };
 /* bill form: scan-to-add line */
 function sb2AddScannedToBill(it, qty){
-    if($("blAddLine")) $("blAddLine").click();
-    var lines = $("blLines").querySelectorAll(".billline");
-    var div = lines[lines.length-1]; if(!div) return;
+    var lines = $("blLines").querySelectorAll(".billline"), div = null;
+    for(var i=0;i<lines.length;i++){
+      var s0 = lines[i].querySelector(".blItem");
+      if(s0 && !s0.value){ div = lines[i]; break; }
+    }
+    if(!div){
+      if($("blAddLine")) $("blAddLine").click();
+      lines = $("blLines").querySelectorAll(".billline");
+      div = lines[lines.length-1];
+    }
+    if(!div) return;
     var sel = div.querySelector(".blItem");
     if(!sel.querySelector('option[value="' + it.id + '"]')){
       var opt = document.createElement("option"); opt.value = it.id; opt.textContent = it.name; sel.appendChild(opt);
@@ -10449,9 +11006,49 @@ function sb2ScanIntoBill(){
     sb2AskQty(it, function(qty){ sb2AddScannedToBill(it, qty); });
   });
 }
+/* purchase form: scan-to-add line (pehle yahan scan tha hi nahi) */
+function sb2AddScannedToPurchase(it, qty){
+  var lines = $("puLines").querySelectorAll(".billline"), div = null;
+  for(var i=0;i<lines.length;i++){
+    var s0 = lines[i].querySelector(".puItem");
+    if(s0 && !s0.value){ div = lines[i]; break; }
+  }
+  if(!div){
+    if($("puAddLine")) $("puAddLine").click();
+    lines = $("puLines").querySelectorAll(".billline");
+    div = lines[lines.length-1];
+  }
+  if(!div) return;
+  var sel = div.querySelector(".puItem");
+  if(!sel.querySelector('option[value="' + it.id + '"]')){
+    var opt = document.createElement("option"); opt.value = it.id; opt.textContent = it.name; sel.appendChild(opt);
+  }
+  sel.value = it.id;
+  sel.dispatchEvent(new Event("change", { bubbles:true }));
+  var qEl = div.querySelector(".puQty"); qEl.value = qty;
+  qEl.dispatchEvent(new Event("input", { bubbles:true }));
+  toast(it.name + " × " + qty + " ✓");
+}
+function sb2ScanIntoPurchase(){
+  sb2OpenScanner(function(code){
+    var it = sb2FindByBarcode(code);
+    if(!it){ sb2ScanNotFoundOffer(code, function(newIt, qty){ sb2AddScannedToPurchase(newIt, qty); }); return; }
+    sb2AskQty(it, function(qty){ sb2AddScannedToPurchase(it, qty); });
+  });
+}
+var _sb2OpenPurchaseForm = openPurchaseForm;
+openPurchaseForm = function(draft){
+  _sb2OpenPurchaseForm(draft);
+  var add = $("puAddLine"); if(!add || $("puScan")) return;
+  var b = document.createElement("button");
+  b.id = "puScan"; b.type = "button"; b.className = "btn block"; b.style.cssText = "margin-bottom:8px;padding:14px;font-size:16px;font-weight:700";
+  b.textContent = t("sb2Scan");
+  b.onclick = sb2ScanIntoPurchase;
+  add.parentNode.insertBefore(b, add);
+};
 var _sb2OpenBillForm = openBillForm;
-openBillForm = function(presetType){
-  _sb2OpenBillForm(presetType);
+openBillForm = function(presetType, presetCustId){
+  _sb2OpenBillForm(presetType, presetCustId);
   var add = $("blAddLine"); if(!add || $("blScan")) return;
   var b = document.createElement("button");
   b.id = "blScan"; b.type = "button"; b.className = "btn block"; b.style.cssText = "margin-bottom:8px;padding:14px;font-size:16px;font-weight:700";
@@ -10483,7 +11080,7 @@ function sb2EditBill(b){
     "<label class='fl'>" + t("billFor") + "</label><select class='f' id='beCust'><option value=''>" + t("walkin") + "</option>" +
       DB.customers.map(function(c){ return "<option value='" + esc(c.id) + "'" + (c.id===b.customerId?" selected":"") + ">" + esc(c.name) + "</option>"; }).join("") + "</select>" +
     "<label class='fl'>" + t("currency") + "</label><select class='f' id='beCur'>" + curOptions(b.currency||shopCur()) + "</select>" +
-    "<div id='beRateWrap'><label class='fl' id='beRateLbl'></label><input class='f' id='beRate' type='number' inputmode='decimal' value='" + num(b.rate||1) + "' /></div>" +
+    "<div id='beRateWrap'><label class='fl' id='beRateLbl'></label><input class='f' id='beRate' type='number' inputmode='decimal' value='" + num(b.rate||1) + "' /><div class='sub' id='beRateHelp' style='margin:-4px 0 10px'></div></div>" +
     "<label class='fl'>" + t("date") + "</label><input class='f' id='beDate' type='date' value='" + esc(b.date||todayStr()) + "' />" +
     "<label class='fl'>" + t("billTypeLbl") + "</label>" + bfBillTypeHtml("beType", b.billType==="einvoice"?"einvoice":"normal") +
     "<div id='beLines'></div>" +
@@ -10540,6 +11137,7 @@ function sb2EditBill(b){
   function calc(){
     var bc = $("beCur").value;
     $("beLines").querySelectorAll(".billline").forEach(function(div){
+      if(!div.querySelector(".beItem").value){ div.querySelector(".blTotal").textContent = ""; return; }
       var q = num(div.querySelector(".beQty").value), r = num(div.querySelector(".beRate").value);
       div.querySelector(".blTotal").textContent = q + " × " + money(r,bc) + " = " + money(q*r,bc);
     });
@@ -10558,6 +11156,8 @@ function sb2EditBill(b){
     var c = $("beCur").value;
     $("beRateWrap").style.display = c!==shopCur() ? "block" : "none";
     $("beRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur());
+    var _bc = DB.customers.filter(function(x){ return x.id===$("beCust").value; })[0];
+    $("beRateHelp").textContent = t("rateHelpKhata").replace(/\{cur\}/g,c).replace(/\{party\}/g,_bc?partyCur(_bc):shopCur());
     calc();
   }
   (b.lines||[]).forEach(addLine);
@@ -10706,8 +11306,8 @@ go = function(view){
   _sb2Go(view);
   if(changed && !sb2SuppressPop){ try{ history.pushState({ sb2:"view", view:view }, ""); }catch(e){} }
 };
-showSub = function(name){
-  _sb2ShowSub(name);
+showSub = function(name, origin){
+  _sb2ShowSub(name, origin);
   if(!sb2SuppressPop){ try{ history.pushState({ sb2:"sub", sub:name }, ""); }catch(e){} }
 };
 function sb2VisibleSub(){
@@ -10730,9 +11330,13 @@ window.addEventListener("popstate", function(){
     return;
   }
   sb2SuppressPop = true;
-  if(sb2VisibleSub()){ _sb2ShowSub(null); }
+  if(sb2VisibleSub()){ subBackGo(true); }
   else if(currentView==="party"){ _sb2Go("khata"); }
   else if(currentView==="item"){ _sb2Go("stock"); }
+  else if(currentView==="reports"){
+    if(reportsOrigin==="more"){ _sb2ShowSub(null); _sb2Go("more"); }
+    else _sb2Go(reportsOrigin && reportsOrigin!=="reports" ? reportsOrigin : "dash");
+  }
   else if(currentView!=="dash"){ _sb2Go("dash"); }
   else {
     sb2SuppressPop = false;
@@ -11043,7 +11647,7 @@ function sb2FetchEmail(){
 }
 function sb2GoogleSignOut(){
   var tok = sb2CloudToken();
-  var done = function(){ sb2SaveSession(null); sb2RenderCloud(); };
+  var done = function(){ sb2SaveSession(null); if(typeof sbSetServerEntitlement==="function") sbSetServerEntitlement(null); sb2RenderCloud(); if(typeof render==="function") render(); };
   if(tok && sb2CloudConfigured()){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, 3000) : null;
@@ -11347,10 +11951,10 @@ function sb2RenderCloud(){
     sv.className = "subview"; sv.id = "sub-cloud"; sv.style.display = "none";
     sv.innerHTML = "<button class='btn ghost subBack' type='button' aria-label='Back'>←</button><div id='cloudBody' style='margin-top:12px'></div>";
     more.appendChild(sv);
-    sv.querySelector(".subBack").addEventListener("click", function(){ showSub(null); });
+    sv.querySelector(".subBack").addEventListener("click", function(){ subBackGo(); });
   }
   var _showSub = showSub;
-  showSub = function(name){ _showSub(name); if(name==="cloud") sb2RenderCloud(); };
+  showSub = function(name, origin){ _showSub(name, origin); if(name==="cloud") sb2RenderCloud(); };
   /* OAuth return: save the full session (access + refresh) so sign-in
      survives closing the app; then sync right away. */
   if(sb2CloudConfigured() && location.hash && location.hash.indexOf("access_token=") >= 0){
@@ -11365,11 +11969,13 @@ function sb2RenderCloud(){
         setTimeout(function(){
           toast(t("sb2SignInOk"));
           sb2FetchEmail();
+          if(typeof sbFetchEntitlement==="function") sbFetchEntitlement();
           sb2SyncNow().then(function(){ if($("cloudBody")) sb2RenderCloud(); });
         }, 600);
       }
     }catch(e){}
   }
+  if(typeof sbFetchEntitlement==="function" && sb2CloudSession()) sbFetchEntitlement();
   /* daily auto local snapshot (unlocked only; encrypted when PIN is on) */
   setTimeout(function(){
     if(isLocked || !DB.settings.setupDone || !hasAnyData()) return;
@@ -11377,7 +11983,7 @@ function sb2RenderCloud(){
     if(!snap || Date.now() - tsNum(snap.ts) > 86400000) sb2Snapshot("auto-daily");
   }, 1500);
 })();
-window.SB2 = { normCode:sb2NormCode, validCode:sb2ValidCode, findByBarcode:sb2FindByBarcode, barcodeTaken:sb2BarcodeTaken,
+window.SB2 = { normCode:sb2NormCode, validCode:sb2ValidCode, findByBarcode:sb2FindByBarcode, barcodeTaken:sb2BarcodeTaken, decodeBits:sb2DecodeBits, decodeCanvas:sb2DecodeCanvas, nativeScanner:sb2NativeScanner, codeVariants:sb2CodeVariants,
   editBill:sb2EditBill, openScanner:sb2OpenScanner, snapshot:sb2Snapshot, getSnapshot:sb2GetSnapshot,
   pwEncrypt:sb2PwEncrypt, pwDecrypt:sb2PwDecrypt, mergeDB:sb2MergeDB, queue:sb2Queue,
   resolveConflict:sb2ResolveConflict, syncNow:sb2SyncNow, cloudConfigured:sb2CloudConfigured,
