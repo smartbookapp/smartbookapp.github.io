@@ -858,7 +858,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 56 — 18 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 57 — 18 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -11899,7 +11899,7 @@ function sbTaxInvoiceHtml(b){
       "<div style='flex:1 1 230px;min-width:0;font-size:12px'>"+
       "<div><b>Amount in words:</b> "+esc(sbAmountWords(b.total,b.currency))+"</div>"+
       (b.note?"<div style='margin-top:6px'>"+esc(b.note)+"</div>":"")+
-      ((bankHtml||qrHtml)?"<div style='margin-top:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start'><div style='flex:1 1 180px;min-width:0'><b style='color:"+ACC+"'>Bank / Payment Details</b>"+bankHtml+"</div>"+(qrHtml?"<div style='display:flex;gap:10px;flex-wrap:wrap'>"+qrHtml+"</div>":"")+"</div>":"")+
+      (bankHtml?"<div style='margin-top:12px'><b style='color:"+ACC+"'>Bank / Payment Details</b>"+bankHtml+"</div>":"")+
       "<div style='margin-top:12px;color:"+MUT+";white-space:pre-wrap'>"+esc(terms)+"</div>"+
       "<div style='margin-top:8px;color:"+MUT+"'>E. &amp; O. E.</div></div>"+
       "<div style='flex:1 1 230px;min-width:0;font-size:13px'>"+
@@ -11916,7 +11916,9 @@ function sbTaxInvoiceHtml(b){
       "<div style='text-align:center;flex:1 1 130px;min-width:0'>"+
       (c.sigManager?"<img alt='' src='"+esc(c.sigManager)+"' style='height:52px;max-width:190px;object-fit:contain;display:block;margin:0 auto' />":"<div style='height:52px'></div>")+
       "<div style='border-top:1.5px solid "+INK+";padding-top:5px'>"+(c.sigManagerName?"<b>"+esc(c.sigManagerName)+"</b><br>":"")+"<b>Director / Manager</b></div>"+
-    "</div></div></div>";
+    "</div></div>"+
+    (qrHtml?"<div style='margin-top:20px;text-align:center;border-top:1px solid "+LINE+";padding-top:14px'><div style='font-size:11px;letter-spacing:1px;color:"+MUT+";font-weight:800;margin-bottom:8px'>SCAN TO PAY</div><div style='display:flex;gap:16px;flex-wrap:wrap;justify-content:center'>"+qrHtml+"</div></div>":"")+
+    "</div>";
 }
 
 function sbPrintBill(b){
