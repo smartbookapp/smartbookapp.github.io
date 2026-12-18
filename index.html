@@ -858,7 +858,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 57 — 18 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 58 — 18 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -3437,7 +3437,7 @@ function toast(msg, err){
   var el=$("toast"); el.textContent=msg; el.className="toast show"+(err?" err":"");
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.className="toast"; }, err?6000:2600); /* M16: error zyada dair */
 }
-function openSheet(html){ $("sheet").innerHTML=html; $("sheet").classList.add("open"); $("scrim").classList.add("open"); window.scrollTo(0,0); }
+function openSheet(html){ $("sheet").innerHTML=html; $("sheet").classList.add("open"); $("scrim").classList.add("open"); } /* v58: page scroll wahi rahe jahan tha */
 function closeSheet(){ $("sheet").classList.remove("open"); $("sheet").classList.remove("aiSheet"); $("scrim").classList.remove("open"); if(typeof aiStopVoice==="function") aiStopVoice(); }
 $("scrim").addEventListener("click", function(){ closeSheet(); });
 function confirmBox(msg, cb){
@@ -3796,6 +3796,8 @@ function subBackGo(raw){
     else if(o.view && o.view!=="more"){ resetSubState(); _go(o.view); }
     else { _showSub(null); if(currentView!=="more") _go("more"); }
   } finally { navBacking = false; }
+  if(typeof sbRestoreScroll==="function" && typeof sbSavedScrollFor==="function")
+    sbRestoreScroll(sbSavedScrollFor(currentView, currentSub));
 }
 document.querySelectorAll("#moreMenu .menuitem").forEach(function(b){
   b.addEventListener("click", function(){ var g=b.getAttribute("data-go"); if(g) showSub(g); });
@@ -3808,8 +3810,9 @@ if($("moreKhata")) $("moreKhata").addEventListener("click", function(){ go("khat
 if($("moreDaybook")) $("moreDaybook").addEventListener("click", function(){ go("daybook"); });
 if($("moreReports")) $("moreReports").addEventListener("click", function(){ go("reports"); }); if($("moreBillCust")) $("moreBillCust").addEventListener("click", function(){ openBillCustomize(); }); if($("moreVat")) $("moreVat").addEventListener("click", function(){ openVatSummary(); }); if($("moreBank")) $("moreBank").addEventListener("click", function(){ openBankManage(); });
 if($("reportsBack")) $("reportsBack").addEventListener("click", function(){
-  if(reportsOrigin==="more"){ go("more"); showSub(null); }
-  else go(reportsOrigin && reportsOrigin!=="reports" ? reportsOrigin : "dash");
+  if(typeof sbNavStack!=="undefined" && sbNavStack.length){ sbNavBackOne(); sb2SuppressPop = true; try{ history.back(); }catch(e){ sb2SuppressPop = false; } }
+  else if(reportsOrigin==="more"){ sbBackTo("more"); }
+  else sbBackTo(reportsOrigin && reportsOrigin!=="reports" ? reportsOrigin : "dash");
 });
 document.querySelectorAll(".subBack,#itemBack,#reportsBack").forEach(function(b){ if(!b.getAttribute("aria-label")) b.setAttribute("aria-label","Back"); });
 
@@ -5422,7 +5425,7 @@ function renderParty(){
       "<button class='pd-gave-btn' id='pdUdhar' type='button'>" + esc(t("pdGaveBtn")) + " " + esc(cur) + "</button>" +
       "<button class='pd-got-btn' id='pdPay' type='button'>" + esc(t("pdGotBtn")) + " " + esc(cur) + "</button>" +
     "</div></div>";
-  $("pdBack").onclick = function(){ pdSearchQ = ""; go("khata"); };
+  $("pdBack").onclick = function(){ pdSearchQ = ""; sbBackTo("khata"); };
   $("pdSettings").onclick = function(){ openPartyForm(curParty.type, p); };
   $("pdAva").onclick = function(){ var _src = sanitizePartyPhoto(p.photo); if(_src) openBillPhoto({src:_src}); else openPartyForm(curParty.type, p); };
   var _pdCard = $("pdCardThumb"); if(_pdCard) _pdCard.onclick = function(){ openBillPhoto({src:sanitizePartyPhoto(p.cardPhoto, true)}); };
@@ -6436,7 +6439,7 @@ function renderStock(){
   $("stockList").querySelectorAll("[data-item]").forEach(function(row){ row.addEventListener("click", function(){ curItem = row.getAttribute("data-item"); go("item"); }); });
 }
 var curItem = null;
-$("itemBack").addEventListener("click", function(){ go("stock"); });
+$("itemBack").addEventListener("click", function(){ sbBackTo("stock"); });
 function renderItem(){
   var it = DB.items.filter(function(x){ return x.id===curItem; })[0];
   if(!it){ go("stock"); return; }
@@ -7937,7 +7940,10 @@ function renderPlans(){
     ["🔔", t("benRemind")],
     ["📊", t("benReports")],
     ["🔒", t("benPin")]
-  ].concat(tier==="premium" ? [["💬", t("waSoon")]] : []).map(function(b){ return "<div class='ben-row'><span class='bic'>"+b[0]+"</span><span>"+esc(b[1])+"</span></div>"; }).join("")+
+  ].concat(tier==="premium" ? [["💬", t("waSoon")]] : []).map(function(b){
+    var wa = b[1]===t("waSoon");
+    return "<div class='ben-row'"+(wa?" style='background:#e7f8ee;border:1.5px dashed #25d366;border-radius:12px;padding:10px;font-weight:800;color:#075e54'":"")+"><span class='bic'>"+b[0]+"</span><span>"+esc(b[1])+"</span></div>";
+  }).join("")+
     "<div class='ben-row free-line'><span class='bic'>☁️</span><span>"+esc(t("benBackupFree"))+"</span></div>";
 
   var trialHtml = ((typeof sbStoreMode==="function" && sbStoreMode()) ? false : now==="free")
@@ -16522,7 +16528,56 @@ var sb2SheetClean = true, sb2SheetSnap = "", sb2SheetHist = 0, sb2SuppressPop = 
 var sbNavStack = [];        /* {view, sub, scroll} — back ek step peeche */
 var sbSheetStack = [];      /* {reopen, html, sheetScroll} — sheet ke andar sheet */
 var sbPendingReopen = null, sbRestoringSheet = false, sbSheetPageScroll = 0;
-function sbRestoreScroll(y){ requestAnimationFrame(function(){ window.scrollTo(0, y || 0); }); }
+try{ if("scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
+var sbScrollByScreen = {};  /* "view/sub" -> scrollY, har screen ki apni jagah */
+function sbScreenKey(view, sub){ return (view || currentView) + "/" + (sub || ""); }
+function sbSavedScrollFor(view, sub){
+  var v = sbScrollByScreen[sbScreenKey(view, sub)];
+  return typeof v === "number" ? v : 0;
+}
+var sbRestoreToken = 0;
+function sbRestoreScroll(y){
+  y = Math.max(0, y || 0);
+  var token = ++sbRestoreToken;
+  function attempt(){
+    if(token !== sbRestoreToken) return;
+    try{ window.scrollTo({ top: y, left: 0, behavior: "instant" }); }
+    catch(e){ window.scrollTo(0, y); }
+  }
+  attempt();
+  requestAnimationFrame(function(){ attempt(); requestAnimationFrame(attempt); });
+  [60, 180, 400].forEach(function(ms){ setTimeout(attempt, ms); });
+}
+/* user khud scroll/touch kare to pending restore cancel */
+["touchstart", "wheel"].forEach(function(ev){
+  window.addEventListener(ev, function(){ sbRestoreToken++; }, { passive: true });
+});
+/* har screen ka scroll lagataar save (sheet khuli ho to page ka nahi) */
+var sbScrollSaveQueued = false;
+window.addEventListener("scroll", function(){
+  if(sbScrollSaveQueued) return;
+  sbScrollSaveQueued = true;
+  requestAnimationFrame(function(){
+    sbScrollSaveQueued = false;
+    var sh = $("sheet");
+    if(sh && sh.classList.contains("open")) return;
+    sbScrollByScreen[sbScreenKey()] = window.scrollY || 0;
+  });
+}, { passive: true });
+/* in-app back: stack ka top wahi screen ho to wahi entry (scroll samet),
+   warna seedha us screen par us ki saved jagah ke saath. */
+function sbBackTo(view){
+  var top = sbNavStack[sbNavStack.length - 1];
+  if(top && top.view === view && !top.sub){
+    sbNavBackOne();
+    sb2SuppressPop = true;
+    try{ history.back(); }catch(e){ sb2SuppressPop = false; }
+    return;
+  }
+  navBacking = true;
+  try{ resetSubState(); _sb2Go(view); } finally { navBacking = false; }
+  sbRestoreScroll(sbSavedScrollFor(view, null));
+}
 function sb2SheetSnapshot(){
   var s = $("sheet"); if(!s) return "";
   var parts = [];
@@ -16588,6 +16643,7 @@ closeSheet = function(){
 var _sb2Go = go, _sb2ShowSub = showSub;
 go = function(view){
   var changed = view !== currentView;
+  if(changed) sbScrollByScreen[sbScreenKey()] = window.scrollY || 0;
   var prev = { view: currentView, sub: currentSub, scroll: window.scrollY || 0 };
   _sb2Go(view);
   if(changed && !sb2SuppressPop){
@@ -16597,6 +16653,7 @@ go = function(view){
 };
 showSub = function(name, origin){
   var changed = !!name && name !== currentSub;
+  if(changed) sbScrollByScreen[sbScreenKey()] = window.scrollY || 0;
   var prev = { view: currentView, sub: currentSub, scroll: window.scrollY || 0 };
   _sb2ShowSub(name, origin);
   if(changed && !sb2SuppressPop){
@@ -17291,7 +17348,7 @@ function sb2RenderCloud(){
     sv.className = "subview"; sv.id = "sub-cloud"; sv.style.display = "none";
     sv.innerHTML = "<button class='btn ghost subBack' type='button' aria-label='Back'>←</button><div id='cloudBody' style='margin-top:12px'></div>";
     more.appendChild(sv);
-    sv.querySelector(".subBack").addEventListener("click", function(){ subBackGo(); });
+    sv.querySelector(".subBack").addEventListener("click", function(){ if(typeof sbNavStack!=="undefined" && sbNavStack.length){ sbNavBackOne(); sb2SuppressPop = true; try{ history.back(); }catch(e){ sb2SuppressPop = false; } } else subBackGo(); });
   }
   var _showSub = showSub;
   showSub = function(name, origin){ _showSub(name, origin); if(name==="cloud") sb2RenderCloud(); };
