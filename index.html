@@ -786,6 +786,12 @@
       <button data-range="month" type="button"></button>
       <button data-range="all" type="button"></button>
     </div>
+    <div id="dbDateBar" style="display:flex;gap:8px;align-items:center;margin:0 0 12px">
+      <button class="btn ghost" id="dbPrevDay" type="button" aria-label="Previous day" style="flex:0 0 auto;padding:10px 14px">‹</button>
+      <input class="f" id="dbDatePick" type="date" style="flex:1;margin:0" />
+      <button class="btn ghost" id="dbNextDay" type="button" aria-label="Next day" style="flex:0 0 auto;padding:10px 14px">›</button>
+      <button class="btn ghost" id="dbTodayBtn" type="button" style="flex:0 0 auto"></button>
+    </div>
     <div id="dbSummary"></div>
     <button class="btn block" id="dbAdd" type="button" style="margin-bottom:12px"></button>
     <div class="card" id="dbList"></div>
@@ -839,7 +845,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 53 — 17 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 54 — 18 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -1065,6 +1071,7 @@ var L = {
     expCat:"Category", expSaved:"Kharcha save ho gaya ✓",
     retType:"Return ki type", saleRet:"Sale Return (customer wapsi)", purRet:"Purchase Return (supplier wapsi)", billPick:"Sale Invoice / Purchase Bill chunein", retSaved:"Return save ho gaya ✓", retWhoCust:"Kis customer ne return kiya", retWhoSup:"Kis supplier ko return kiya", retRemaining:"Baqi return", retAlready:"Ye bill pehle hi poora return ho chuka hai",
     plTitle:"Profit & Loss (munafa)", salesRev:"Sales (bills se)", cogs:"COGS (bechi hui cheezon ki lagat)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Kharchay category ke hisab se", stockReport:"Stock Valuation",
+    bsTitle:"Balance Sheet", bsAssets:"Assets (jo dukaan ke paas hai)", bsStock:"Stock (lagat par)", bsTotalAssets:"Total Assets", bsLiab:"Liabilities (jo dena hai)", bsEquity:"Owner Equity (munafa mila kar)", bsTotalLE:"Total Liabilities + Equity", bsAsOf:"Is tareekh tak ka hisaab", bsNote:"Fixed assets aur loan Smart Book mein nahi hote, is liye woh yahan nahi hain. Equity = Assets − Liabilities.", cfTitle:"Cash Flow Statement", cfOpen:"Shuru mein cash + bank", cfIn:"Cash aaya", cfOut:"Cash gaya", cfNet:"Net cash flow", cfClose:"Aakhir mein cash + bank", cfReceipts:"Customers se wasooli", cfOtherIn:"Dusri aamdani / cash in", cfPurchases:"Suppliers ko payment", cfExpenses:"Kharchay aur tankhwah", cfOtherOut:"Dusra cash out", cfNote:"Bank jama / nikala cash flow mein nahi gina — paisa cash se bank gaya, dukaan se bahar nahi.", repPeriod:"Report ka period",
     planBusiness:"Business", planPremium:"Premium", activate:"WhatsApp par Activate karein",
     bizF:["1000 customer","1500 stock item","Staff login (profit sirf owner)","Sab khata, bill, stock, munafa, reminder, QR","Free cloud sync + backup file","Support (coming soon)"],
     premF:["Unlimited customer","Unlimited stock item","Staff login (profit sirf owner)","Sab Business features","Free cloud sync + backup file","Priority support (coming soon)"],
@@ -1255,6 +1262,7 @@ var L = {
     expCat:"Category", expSaved:"Expense saved ✓",
     retType:"Return type", saleRet:"Sale return (from customer)", purRet:"Purchase return (to supplier)", billPick:"Choose Sale Invoice / Purchase Bill", retSaved:"Return saved ✓", retWhoCust:"Which customer returned it", retWhoSup:"Which supplier was it returned to", retRemaining:"Return left", retAlready:"This bill is already fully returned",
     plTitle:"Profit & Loss", salesRev:"Sales (from bills)", cogs:"COGS (cost of goods sold)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Expenses by category", stockReport:"Stock Valuation",
+    bsTitle:"Balance Sheet", bsAssets:"Assets", bsStock:"Stock (at cost)", bsTotalAssets:"Total Assets", bsLiab:"Liabilities", bsEquity:"Owner Equity (including profit)", bsTotalLE:"Total Liabilities + Equity", bsAsOf:"Position as of", bsNote:"Fixed assets and loans are not kept in Smart Book, so they are not included. Equity = Assets − Liabilities.", cfTitle:"Cash Flow Statement", cfOpen:"Opening cash + bank", cfIn:"Cash received", cfOut:"Cash paid", cfNet:"Net cash flow", cfClose:"Closing cash + bank", cfReceipts:"Receipts from customers", cfOtherIn:"Other income / cash in", cfPurchases:"Payments to suppliers", cfExpenses:"Expenses and salaries", cfOtherOut:"Other cash out", cfNote:"Bank deposits and withdrawals are not counted as cash flow — money moved between cash and bank, not out of the business.", repPeriod:"Report period",
     planBusiness:"Business", planPremium:"Premium", activate:"Activate on WhatsApp",
     bizF:["1000 customers","1500 stock items","Staff login (profit owner only)","All ledger, bills, stock, profit, reminders, QR","Cloud backup (coming soon)","Support (coming soon)"],
     premF:["Unlimited customers","Unlimited stock items","Staff login (profit owner only)","Everything in Business","Cloud backup (coming soon)","Priority support (coming soon)"],
@@ -1580,6 +1588,7 @@ var L = {
       "billPick": "سیل انوائس / خریداری بل منتخب کریں",
       "retSaved": "واپسی محفوظ ہو گئی ✓", "retWhoCust": "کس کسٹمر نے واپس کیا", "retWhoSup": "کس سپلائر کو واپس کیا", "retRemaining": "باقی واپسی", "retAlready": "یہ بل پہلے ہی پوری واپسی ہو چکا ہے",
       "plTitle": "منافع و نقصان",
+      "bsTitle": "بیلنس شیٹ", "bsAssets": "اثاثے", "bsStock": "اسٹاک (لاگت پر)", "bsTotalAssets": "کل اثاثے", "bsLiab": "واجبات", "bsEquity": "مالک کی ایکویٹی (منافع سمیت)", "bsTotalLE": "کل واجبات + ایکویٹی", "bsAsOf": "اس تاریخ تک کی صورتحال", "bsNote": "مقررہ اثاثے اور قرضے اسمارٹ بک میں نہیں ہوتے، اس لیے شامل نہیں۔ ایکویٹی = اثاثے − واجبات۔", "cfTitle": "کیش فلو اسٹیٹمنٹ", "cfOpen": "شروع میں نقد + بینک", "cfIn": "نقد آیا", "cfOut": "نقد گیا", "cfNet": "خالص کیش فلو", "cfClose": "آخر میں نقد + بینک", "cfReceipts": "گاہکوں سے وصولی", "cfOtherIn": "دیگر آمدنی / نقد اندر", "cfPurchases": "سپلائرز کو ادائیگی", "cfExpenses": "اخراجات اور تنخواہیں", "cfOtherOut": "دیگر نقد باہر", "cfNote": "بینک جمع اور نکاسی کیش فلو میں نہیں گنی جاتی — پیسہ نقد سے بینک گیا، کاروبار سے باہر نہیں۔", "repPeriod": "رپورٹ کی مدت",
       "salesRev": "فروخت (بلوں سے)",
       "cogs": "COGS (بچی ہوئی چیزوں کی لاگت)",
       "gross": "مجموعی منافع",
@@ -2143,6 +2152,7 @@ var L = {
       "billPick": "اختر فاتورة البيع / فاتورة الشراء",
       "retSaved": "تم حفظ المرتجع ✓", "retWhoCust": "أي عميل أرجعه", "retWhoSup": "لأي مورد تم الإرجاع", "retRemaining": "المتبقي للإرجاع", "retAlready": "تم إرجاع هذه الفاتورة بالكامل من قبل",
       "plTitle": "الأرباح والخسائر",
+      "bsTitle": "الميزانية العمومية", "bsAssets": "الأصول", "bsStock": "المخزون (بالتكلفة)", "bsTotalAssets": "إجمالي الأصول", "bsLiab": "الالتزامات", "bsEquity": "حقوق المالك (شاملة الربح)", "bsTotalLE": "إجمالي الالتزامات + حقوق المالك", "bsAsOf": "الوضع حتى تاريخ", "bsNote": "الأصول الثابتة والقروض غير مسجلة في سمارت بوك، لذلك غير مشمولة. حقوق المالك = الأصول − الالتزامات.", "cfTitle": "قائمة التدفقات النقدية", "cfOpen": "النقد + البنك في البداية", "cfIn": "نقد مستلم", "cfOut": "نقد مدفوع", "cfNet": "صافي التدفق النقدي", "cfClose": "النقد + البنك في النهاية", "cfReceipts": "مقبوضات من العملاء", "cfOtherIn": "دخل آخر / نقد داخل", "cfPurchases": "مدفوعات للموردين", "cfExpenses": "المصروفات والرواتب", "cfOtherOut": "نقد خارج آخر", "cfNote": "إيداعات وسحوبات البنك لا تُحسب تدفقًا نقديًا — المال انتقل بين النقد والبنك ولم يخرج من النشاط.", "repPeriod": "فترة التقرير",
       "salesRev": "المبيعات (من الفواتير)",
       "cogs": "COGS (تكلفة البضاعة المباعة)",
       "gross": "الربح الإجمالي",
@@ -2572,11 +2582,22 @@ Object.assign(L.ru,{pinOnOff:"PIN ON / OFF",pinOnOffHelp:"PIN rakhna hai to ON r
 Object.assign(L.ur,{pinOnOff:"PIN آن / بند",pinOnOffHelp:"PIN رکھنا ہے تو آن رکھیں۔ PIN نہیں رکھنا تو بند کر دیں۔",pinSetBelow:"آن کرنے کے لیے نیچے PIN لگائیں۔",pinEnterBelow:"بند کرنے کے لیے نیچے موجودہ PIN لکھیں۔",staffPinOnOff:"اسٹاف PIN آن / بند"});
 Object.assign(L.ar,{pinOnOff:"PIN تشغيل / إيقاف",pinOnOffHelp:"أبقِه مشغّلًا إذا أردت رمز PIN. أوقفه إذا لم ترد رمز PIN.",pinSetBelow:"عيّن رمز PIN بالأسفل لتشغيله.",pinEnterBelow:"أدخل رمز PIN الحالي بالأسفل ثم أوقفه.",staffPinOnOff:"PIN الموظف تشغيل / إيقاف"});
 
+/* Staff Payroll preview 2026-12-18: advanced staff/payroll labels, pure per mode */
+Object.assign(L.en,{prTitle:"Staff Payroll",prStaffId:"Staff ID",prDesignation:"Designation / Role",prDepartment:"Department (optional)",prAddress:"Address (optional)",prIdNo:"ID / CNIC No. (optional)",prBasic:"Basic Salary (monthly)",prAllowances:"Allowances (monthly)",prDeductions:"Fixed Deductions (monthly)",prOtRate:"Overtime Rate / hour (optional)",prNetStruct:"Net Salary Structure",prDupId:"This Staff ID is already used. Use a different ID.",prAttendanceMonth:"Monthly Attendance",prMonth:"Month",prHalfDay:"Half Day",prLeave:"Leave (paid)",prMarkAtt:"Mark Attendance",prPresentDays:"Present",prAbsentDays:"Absent",prHalfDays:"Half Days",prLeaveDays:"Leave",prPayroll:"Monthly Payroll",prGenerate:"Generate Payroll",prPay:"Pay",prPayAll:"Pay All",prPaid:"Paid ✓",prPayslip:"Payslip",prGross:"Gross Pay",prAbsentDed:"Absent Deduction (Basic ÷ 30 per absent day, half day = half)",prAdvanceRec:"Advance Recovered",prAlreadyPaid:"Already Paid (salary/overtime/bonus this month)",prNetPay:"Net Pay",prFormula:"Net = Basic + Allowances + Overtime + Bonus − Absent Deduction − Fixed Deductions − Advance Recovered − Already Paid",prDoublePay:"Payroll for this staff and month is already paid.",prPayrollSaved:"Payroll paid ✓ — cash, Day Book and reports updated automatically",prEarnings:"Earnings",prDedTitle:"Deductions",prSignature:"Signature",prPrint:"Print",prShare:"Share",prPdf:"PDF",prEditPayroll:"Edit Payroll",prDelPayroll:"Delete Payroll",prActiveStaff:"Active staff for this month",prNoStaffMonth:"No active staff for this month.",prAttSaved:"Attendance saved ✓",prPayDate:"Pay Date"});
+Object.assign(L.ru,{prTitle:"Staff Payroll",prStaffId:"Staff ID",prDesignation:"Designation / Kaam",prDepartment:"Department (optional)",prAddress:"Address (optional)",prIdNo:"ID / CNIC No. (optional)",prBasic:"Basic Salary (mahina)",prAllowances:"Allowances (mahina)",prDeductions:"Fixed Deductions (mahina)",prOtRate:"Overtime Rate / ghanta (optional)",prNetStruct:"Net Salary Structure",prDupId:"Ye Staff ID pehle se istemal ho rahi hai. Doosri ID likhein.",prAttendanceMonth:"Mahine ki Hazri",prMonth:"Mahina",prHalfDay:"Aadha Din",prLeave:"Chhutti (paid)",prMarkAtt:"Hazri Lagayein",prPresentDays:"Hazir",prAbsentDays:"Ghair Hazir",prHalfDays:"Aadhe Din",prLeaveDays:"Chhutti",prPayroll:"Mahina Payroll",prGenerate:"Payroll Banayein",prPay:"Pay Karein",prPayAll:"Sab ko Pay Karein",prPaid:"Paid ✓",prPayslip:"Payslip",prGross:"Gross Pay",prAbsentDed:"Ghair Hazri Katauti (Basic ÷ 30 har ghair hazir din, aadha din = aadhi)",prAdvanceRec:"Advance Wapas Kata",prAlreadyPaid:"Pehle Diya Hua (is mahine salary/overtime/bonus)",prNetPay:"Net Pay",prFormula:"Net = Basic + Allowances + Overtime + Bonus − Ghair Hazri Katauti − Fixed Deductions − Advance Wapas − Pehle Diya Hua",prDoublePay:"Is staff ki is mahine ki payroll pehle hi paid hai.",prPayrollSaved:"Payroll paid ✓ — cash, Day Book aur reports automatic update ho gaye",prEarnings:"Kamayi",prDedTitle:"Katautiyan",prSignature:"Signature",prPrint:"Print",prShare:"Share",prPdf:"PDF",prEditPayroll:"Payroll Edit Karein",prDelPayroll:"Payroll Delete Karein",prActiveStaff:"Is mahine ke active staff",prNoStaffMonth:"Is mahine koi active staff nahi.",prAttSaved:"Hazri save ho gayi ✓",prPayDate:"Pay Date"});
+Object.assign(L.ur,{prTitle:"اسٹاف پے رول",prStaffId:"اسٹاف آئی ڈی",prDesignation:"عہدہ / کام",prDepartment:"شعبہ (اختیاری)",prAddress:"پتہ (اختیاری)",prIdNo:"شناختی کارڈ نمبر (اختیاری)",prBasic:"بنیادی تنخواہ (ماہانہ)",prAllowances:"الاؤنسز (ماہانہ)",prDeductions:"مقررہ کٹوتیاں (ماہانہ)",prOtRate:"اوور ٹائم ریٹ / گھنٹہ (اختیاری)",prNetStruct:"خالص تنخواہ کا ڈھانچہ",prDupId:"یہ اسٹاف آئی ڈی پہلے سے استعمال ہو رہی ہے۔ دوسری آئی ڈی لکھیں۔",prAttendanceMonth:"ماہانہ حاضری",prMonth:"مہینہ",prHalfDay:"آدھا دن",prLeave:"چھٹی (تنخواہ کے ساتھ)",prMarkAtt:"حاضری لگائیں",prPresentDays:"حاضر",prAbsentDays:"غیر حاضر",prHalfDays:"آدھے دن",prLeaveDays:"چھٹی",prPayroll:"ماہانہ پے رول",prGenerate:"پے رول بنائیں",prPay:"ادا کریں",prPayAll:"سب کو ادا کریں",prPaid:"ادا شدہ ✓",prPayslip:"پے سلپ",prGross:"مجموعی تنخواہ",prAbsentDed:"غیر حاضری کٹوتی (بنیادی ÷ 30 ہر غیر حاضر دن، آدھا دن = آدھی)",prAdvanceRec:"ایڈوانس واپس کٹا",prAlreadyPaid:"پہلے دیا ہوا (اس مہینے تنخواہ/اوور ٹائم/بونس)",prNetPay:"خالص ادائیگی",prFormula:"خالص = بنیادی + الاؤنسز + اوور ٹائم + بونس − غیر حاضری کٹوتی − مقررہ کٹوتیاں − ایڈوانس واپس − پہلے دیا ہوا",prDoublePay:"اس اسٹاف کی اس مہینے کی پے رول پہلے ہی ادا ہے۔",prPayrollSaved:"پے رول ادا ✓ — کیش، ڈے بک اور رپورٹس خود بخود اپڈیٹ ہو گئے",prEarnings:"کمائی",prDedTitle:"کٹوتیاں",prSignature:"دستخط",prPrint:"پرنٹ",prShare:"شیئر",prPdf:"پی ڈی ایف",prEditPayroll:"پے رول تبدیل کریں",prDelPayroll:"پے رول حذف کریں",prActiveStaff:"اس مہینے کے فعال اسٹاف",prNoStaffMonth:"اس مہینے کوئی فعال اسٹاف نہیں۔",prAttSaved:"حاضری محفوظ ✓",prPayDate:"ادائیگی کی تاریخ"});
+Object.assign(L.ar,{prTitle:"رواتب الموظفين",prStaffId:"رقم الموظف",prDesignation:"المسمى / العمل",prDepartment:"القسم (اختياري)",prAddress:"العنوان (اختياري)",prIdNo:"رقم الهوية (اختياري)",prBasic:"الراتب الأساسي (شهري)",prAllowances:"البدلات (شهرية)",prDeductions:"الخصومات الثابتة (شهرية)",prOtRate:"سعر العمل الإضافي / ساعة (اختياري)",prNetStruct:"هيكل صافي الراتب",prDupId:"رقم الموظف هذا مستخدم من قبل. استخدم رقمًا آخر.",prAttendanceMonth:"الحضور الشهري",prMonth:"الشهر",prHalfDay:"نصف يوم",prLeave:"إجازة (مدفوعة)",prMarkAtt:"تسجيل الحضور",prPresentDays:"حاضر",prAbsentDays:"غائب",prHalfDays:"أنصاف الأيام",prLeaveDays:"إجازة",prPayroll:"الرواتب الشهرية",prGenerate:"إنشاء الرواتب",prPay:"دفع",prPayAll:"دفع للجميع",prPaid:"مدفوع ✓",prPayslip:"قسيمة الراتب",prGross:"إجمالي الراتب",prAbsentDed:"خصم الغياب (الأساسي ÷ 30 لكل يوم غياب، نصف اليوم = النصف)",prAdvanceRec:"استرداد السلفة",prAlreadyPaid:"مدفوع مسبقًا (راتب/إضافي/مكافأة هذا الشهر)",prNetPay:"صافي الدفع",prFormula:"الصافي = الأساسي + البدلات + الإضافي + المكافأة − خصم الغياب − الخصومات الثابتة − استرداد السلفة − المدفوع مسبقًا",prDoublePay:"راتب هذا الموظف لهذا الشهر مدفوع من قبل.",prPayrollSaved:"تم دفع الراتب ✓ — تحدّث النقد ودفتر اليوم والتقارير تلقائيًا",prEarnings:"الأرباح",prDedTitle:"الخصومات",prSignature:"التوقيع",prPrint:"طباعة",prShare:"مشاركة",prPdf:"PDF",prEditPayroll:"تعديل الراتب",prDelPayroll:"حذف الراتب",prActiveStaff:"الموظفون النشطون لهذا الشهر",prNoStaffMonth:"لا يوجد موظفون نشطون لهذا الشهر.",prAttSaved:"تم حفظ الحضور ✓",prPayDate:"تاريخ الدفع"});
+
 /* Day Book pura system (Zabi 2026-12-17): Cash/Bank pada hua, bank jama, opening set */
 Object.assign(L.en,{dbTotalPaas:"Total with Me (Cash + Bank)",dbOpeningSet:"Set Opening Cash / Bank",dbBankDeposit:"Bank Deposit — Cash to Bank",dbBankWithdraw:"Bank Withdraw — Bank to Cash",dbSalesTot:"Sales",dbPurchaseTot:"Purchase",dbReceiveTot:"Receive",dbGiveTot:"Give",dbBankTot:"Bank",dbCashTot:"Cash",dbOpeningCashRow:"Opening Cash in Hand",dbOpeningBankRow:"Opening Bank Balance",dbTransferHelp:"Cash will decrease and Bank will increase by the same amount. No customer/supplier ledger.",dbWithdrawHelp:"Bank will decrease and Cash will increase by the same amount. No customer/supplier ledger."});
 Object.assign(L.ru,{dbTotalPaas:"Total Mere Paas (Cash + Bank)",dbOpeningSet:"Opening Cash / Bank Set Karein",dbBankDeposit:"Bank Jama — Cash se Bank",dbBankWithdraw:"Bank se Nikala — Bank se Cash",dbSalesTot:"Sales",dbPurchaseTot:"Purchase",dbReceiveTot:"Receive",dbGiveTot:"Give",dbBankTot:"Bank",dbCashTot:"Cash",dbOpeningCashRow:"Opening Cash in Hand",dbOpeningBankRow:"Opening Bank Balance",dbTransferHelp:"Cash utna kam hoga, Bank utna badhega. Kisi customer/supplier ke khate mein nahi jayega.",dbWithdrawHelp:"Bank utna kam hoga, Cash utna badhega. Kisi customer/supplier ke khate mein nahi jayega."});
 if(L.ur)Object.assign(L.ur,{dbTotalPaas:"کل میرے پاس (نقدی + بینک)",dbOpeningSet:"ابتدائی نقدی / بینک مقرر کریں",dbBankDeposit:"بینک جمع — نقدی سے بینک",dbBankWithdraw:"بینک سے نکالا — بینک سے نقدی",dbSalesTot:"فروخت",dbPurchaseTot:"خریداری",dbReceiveTot:"وصولی",dbGiveTot:"ادائیگی",dbBankTot:"بینک",dbCashTot:"نقدی",dbOpeningCashRow:"ابتدائی نقدی",dbOpeningBankRow:"ابتدائی بینک بیلنس",dbTransferHelp:"نقدی اتنی کم ہوگی، بینک اتنا بڑھے گا۔ کسی گاہک/سپلائر کے کھاتے میں نہیں جائے گا۔",dbWithdrawHelp:"بینک اتنا کم ہوگا، نقدی اتنی بڑھے گی۔ کسی گاہک/سپلائر کے کھاتے میں نہیں جائے گا۔"});
 if(L.ar)Object.assign(L.ar,{dbTotalPaas:"الإجمالي معي (نقد + بنك)",dbOpeningSet:"تعيين النقد / البنك الافتتاحي",dbBankDeposit:"إيداع بنكي — من النقد إلى البنك",dbBankWithdraw:"سحب بنكي — من البنك إلى النقد",dbSalesTot:"المبيعات",dbPurchaseTot:"المشتريات",dbReceiveTot:"المقبوضات",dbGiveTot:"المدفوعات",dbBankTot:"البنك",dbCashTot:"النقد",dbOpeningCashRow:"النقد الافتتاحي المتوفر",dbOpeningBankRow:"رصيد البنك الافتتاحي",dbTransferHelp:"سينقص النقد ويزيد البنك بنفس المبلغ. لن يدخل حساب عميل/مورد.",dbWithdrawHelp:"سينقص البنك ويزيد النقد بنفس المبلغ. لن يدخل حساب عميل/مورد."});
+/* Day Book date change (Zabi 2026-12-18: date badalne ka option nahi mil raha) */
+Object.assign(L.en,{dbPickDate:"Change date",dbPrevDay:"Previous day",dbNextDay:"Next day"});
+Object.assign(L.ru,{dbPickDate:"Date badlein",dbPrevDay:"Pichla din",dbNextDay:"Agla din"});
+if(L.ur)Object.assign(L.ur,{dbPickDate:"تاریخ بدلیں",dbPrevDay:"پچھلا دن",dbNextDay:"اگلا دن"});
+if(L.ar)Object.assign(L.ar,{dbPickDate:"تغيير التاريخ",dbPrevDay:"اليوم السابق",dbNextDay:"اليوم التالي"});
 function t(k){ var lang = DB.settings.lang || "ru"; return (L[lang] && L[lang][k]) || (L.en && L.en[k]) || L.ru[k] || k; }
 function isEn(){ return DB.settings.lang === "en"; }
 
@@ -3658,6 +3679,10 @@ function applyI18n(){
   $("khataSearch").setAttribute("aria-label", t("searchParty"));
   $("stockSearch").placeholder = t("searchStock");
   $("dbAdd").textContent = t("dayAdd");
+  if($("dbDatePick")){ $("dbDatePick").setAttribute("aria-label", t("dbPickDate")); $("dbDatePick").title = t("dbPickDate"); }
+  if($("dbPrevDay")) $("dbPrevDay").setAttribute("aria-label", t("dbPrevDay"));
+  if($("dbNextDay")) $("dbNextDay").setAttribute("aria-label", t("dbNextDay"));
+  if($("dbTodayBtn")) $("dbTodayBtn").textContent = t("today");
   $("billNewNormal").textContent = "＋ " + t("newNormalBill");
   $("billNewEInvoice").textContent = "＋ " + t("newEInvoiceBill");
   $("billNewEInvoice").style.display = ""; /* v47: hamesha dikhe — off ho to form mein enable ka tareeqa bataya jata hai */
@@ -3875,6 +3900,20 @@ function periodTotals(range){
   DB.purchases.forEach(function(p){ if(inRange(p.date, range)){ pur += shop(p.total, p.currency, p.rate); paid += shop(p.paid, p.currency, p.rate); } });
   DB.expenses.forEach(function(x){ if(inRange(x.date, range)){ exp += num(x.amount); paid += num(x.amount);
     if(["Salaries","Tankhwah","تنخواہیں","الرواتب"].indexOf(x.category)>-1) salaries += num(x.amount); } });
+  /* Payroll P&L integration (2026-12-18): manual salary/overtime/bonus =
+     expense when paid; advance is NOT expense (prepayment, recovered in
+     payroll); payroll expense = grossExpense (gross minus manual amounts
+     already counted this month) so nothing double-counts. Cash paid for
+     payroll is amount (net) — cash/DayBook/CF use that via staffEntries. */
+  (DB.staffEntries||[]).forEach(function(x){
+    /* payroll expense usi mahine ki hai jis ki salary hai (pay date agle
+       mahine ho sakti hai); cash paid asal pay date par gina jata hai */
+    var _prIn = x.kind==="payroll" && x.month ? inRange(x.month+"-15", range) : inRange(x.date, range);
+    if(_prIn){
+    if(x.kind==="salary"||x.kind==="overtime"||x.kind==="bonus"){ exp += num(x.amount); salaries += num(x.amount); paid += num(x.amount); }
+    else if(x.kind==="payroll"){ exp += num(x.grossExpense!=null?x.grossExpense:x.amount); salaries += num(x.grossExpense!=null?x.grossExpense:x.amount); if(inRange(x.date, range)) paid += num(x.amount); }
+    else if(x.kind==="advance"){ paid += num(x.amount); }
+  } });
   DB.entries.forEach(function(e){ if(inRange(e.date, range)){
     if(e.type==="payment" && e.partyType==="customer") rec += shop(e.amount, e.currency, e.rate);
     if(e.type==="payment" && e.partyType==="supplier") paid += shop(e.amount, e.currency, e.rate);
@@ -3930,7 +3969,7 @@ function allTransactions(){
       kind:_tr?"bankTransfer":"cash", method:x.kind==="bankDeposit"?"bank":x.kind==="bankWithdraw"?"cash":(x.method||"cash"),
       ts:x.ts||0, coll:"cashEntries", refId:x.id });
   });
-  (DB.staffEntries||[]).forEach(function(x){ if(num(x.amount)>0&&x.kind!=="attendance"){ var st=(DB.staff||[]).filter(function(y){return y.id===x.staffId;})[0]; tx.push({ date:x.date, label:"🧑‍🤝‍🧑 "+t("staffBook")+" — "+(st?st.name:""), amount:-num(x.amount), dispAmount:num(x.amount), inAmt:0, outAmt:num(x.amount), kind:"staff", ts:x.ts||0, coll:"staffEntries", refId:x.id }); } });
+  (DB.staffEntries||[]).forEach(function(x){ if(num(x.amount)>0&&x.kind!=="attendance"){ var st=(DB.staff||[]).filter(function(y){return y.id===x.staffId;})[0]; tx.push({ date:x.date, label:"🧑‍🤝‍🧑 "+(x.kind==="payroll"?t("prPayroll")+" "+(x.month||""):t("staffBook"))+" — "+(st?st.name:""), amount:-num(x.amount), dispAmount:num(x.amount), inAmt:0, outAmt:num(x.amount), kind:"staff", ts:x.ts||0, coll:"staffEntries", refId:x.id }); } });
   tx.sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || (b.ts-a.ts); });
   return tx;
 }
@@ -4208,7 +4247,7 @@ function cashMovements(){
     if(e.type==="sale"&&!e.partyId) push(e.date,e.ts,"🧾 "+t("sale")+(e.note?" — "+e.note:""), e.amount, e.method);
   });
   DB.returns.forEach(function(r){ if(num(r.refund)>0) push(r.date,r.ts,"↩️ "+(r.kind==="sale"?t("saleRet"):t("purRet"))+" — "+(r.partyName||""), r.kind==="sale"?-retShopAmt(r,r.refund):retShopAmt(r,r.refund), r.method); });
-  (DB.staffEntries||[]).forEach(function(x){ if(num(x.amount)>0&&x.kind!=="attendance"){ var st=(DB.staff||[]).filter(function(y){return y.id===x.staffId;})[0]; push(x.date,x.ts,"🧑‍🤝‍🧑 "+t("staffBook")+" — "+(st?st.name:""), -num(x.amount), x.method); } });
+  (DB.staffEntries||[]).forEach(function(x){ if(num(x.amount)>0&&x.kind!=="attendance"){ var st=(DB.staff||[]).filter(function(y){return y.id===x.staffId;})[0]; push(x.date,x.ts,"🧑‍🤝‍🧑 "+(x.kind==="payroll"?t("prPayroll")+" "+(x.month||""):t("staffBook"))+" — "+(st?st.name:""), -num(x.amount), x.method); } });
   (DB.cashEntries||[]).forEach(function(x){
     if(x.kind==="bankDeposit"){ push(x.date,x.ts,"🏦 "+t("dbBankDeposit")+(x.note?" — "+x.note:""), -num(x.amount), "cash", "cashEntries", x.id); push(x.date,x.ts,"🏦 "+t("dbBankDeposit")+(x.note?" — "+x.note:""), num(x.amount), "bank", "cashEntries", x.id); }
     else if(x.kind==="bankWithdraw"){ push(x.date,x.ts,"🏦 "+t("dbBankWithdraw")+(x.note?" — "+x.note:""), -num(x.amount), "bank", "cashEntries", x.id); push(x.date,x.ts,"🏦 "+t("dbBankWithdraw")+(x.note?" — "+x.note:""), num(x.amount), "cash", "cashEntries", x.id); }
@@ -4317,8 +4356,278 @@ function openCashForm(kind, editId, draft){ draft = draft || null;
   };
 }
 function staffPaidTotal(id){ return DB.staffEntries.filter(function(x){ return x.staffId===id && x.kind!=="attendance"; }).reduce(function(s,x){ return s+num(x.amount); },0); }
+/* ===== Staff Payroll preview 2026-12-18 (add-only) =====
+   Employee details + unique Staff ID, monthly attendance, salary
+   structure, monthly payroll + payslip. Payroll payment is a
+   staffEntries record kind="payroll": amount = NET cash paid (cash/bank,
+   Day Book, Cash Book, Cash Flow, Balance Sheet all read staffEntries,
+   so posting is automatic), grossExpense = P&L expense (gross minus
+   manual salary/overtime/bonus already counted that month). Advance is
+   recovered in payroll, never expensed twice. Double-pay same
+   staff+month blocked; delete/edit reverses automatically because every
+   total is derived from the record. */
+function sbStaffEnsureCodes(){
+  sbHomeEnsure(); var changed=false, used={};
+  DB.staff.forEach(function(st){ if(st.staffCode) used[String(st.staffCode).toUpperCase()]=1; });
+  DB.staff.forEach(function(st){
+    if(!st.staffCode){ var n=1; while(used["STF-"+String(n).padStart(3,"0")]) n++;
+      st.staffCode="STF-"+String(n).padStart(3,"0"); used[st.staffCode]=1; changed=true; }
+  });
+  if(changed) save();
+}
+function sbNextStaffCode(){
+  var used={}; (DB.staff||[]).forEach(function(st){ if(st.staffCode) used[String(st.staffCode).toUpperCase()]=1; });
+  var n=1; while(used["STF-"+String(n).padStart(3,"0")]) n++;
+  return "STF-"+String(n).padStart(3,"0");
+}
+function sbAttStatus(x){ return x.attStatus || (x.present ? "present" : "absent"); }
+function sbAttCounts(staffId, month){
+  var c={present:0,absent:0,half:0,leave:0};
+  (DB.staffEntries||[]).forEach(function(x){
+    if(x.staffId===staffId && x.kind==="attendance" && String(x.date||"").slice(0,7)===month){
+      var st=sbAttStatus(x); if(c[st]!=null) c[st]++;
+    }
+  });
+  return c;
+}
+function sbPayrollRecord(staffId, month){
+  return (DB.staffEntries||[]).filter(function(x){ return x.staffId===staffId && x.kind==="payroll" && x.month===month; })[0] || null;
+}
+function sbStaffActiveInMonth(st, month){
+  var start=month+"-01", y=+month.slice(0,4), m=+month.slice(5,7);
+  var end=month+"-"+String(new Date(y,m,0).getDate()).padStart(2,"0");
+  if(st.joiningDate && st.joiningDate>end) return false;
+  if(st.exitDate && st.exitDate<start) return false;
+  return true;
+}
+function sbPayrollCalc(st, month){
+  function r2(v){ return Math.round(num(v)*100)/100; }
+  var att=sbAttCounts(st.id, month);
+  var basic=r2(st.salary), allowances=r2(st.allowances), fixedDed=r2(st.deductions);
+  var overtime=0, bonus=0, manualSalary=0, advances=0, recoveredBefore=0;
+  var y=+month.slice(0,4), m=+month.slice(5,7);
+  var monthEnd=month+"-"+String(new Date(y,m,0).getDate()).padStart(2,"0");
+  (DB.staffEntries||[]).forEach(function(x){
+    if(x.staffId!==st.id) return;
+    var xm=String(x.date||"").slice(0,7);
+    if(xm===month && x.kind==="overtime") overtime+=num(x.amount);
+    if(xm===month && x.kind==="bonus") bonus+=num(x.amount);
+    if(xm===month && x.kind==="salary") manualSalary+=num(x.amount);
+    if(x.kind==="advance" && String(x.date||"")<=monthEnd) advances+=num(x.amount);
+    if(x.kind==="payroll" && x.month && x.month!==month && x.month<month) recoveredBefore+=num(x.advanceRecovered);
+  });
+  overtime=r2(overtime); bonus=r2(bonus);
+  var absentDays=att.absent + att.half*0.5;
+  var absentDed=r2(basic/30*absentDays);
+  var gross=r2(basic+allowances+overtime+bonus-absentDed-fixedDed);
+  var alreadyPaid=r2(manualSalary+overtime+bonus);
+  var advanceDue=r2(Math.max(0, advances-recoveredBefore));
+  var advanceRecovered=r2(Math.min(advanceDue, Math.max(0, gross-alreadyPaid)));
+  var net=r2(Math.max(0, gross-alreadyPaid-advanceRecovered));
+  var grossExpense=r2(Math.max(0, gross-alreadyPaid));
+  return { staffId:st.id, month:month, basic:basic, allowances:allowances,
+    overtime:overtime, bonus:bonus, fixedDed:fixedDed,
+    presentDays:att.present, absentDays:att.absent, halfDays:att.half, leaveDays:att.leave,
+    absentDed:absentDed, gross:gross, alreadyPaid:alreadyPaid,
+    advanceDue:advanceDue, advanceRecovered:advanceRecovered,
+    net:net, grossExpense:grossExpense,
+    paid:!!sbPayrollRecord(st.id, month) };
+}
+function sbPayPayroll(staffId, month, method, date){
+  var st=(DB.staff||[]).filter(function(x){ return x.id===staffId; })[0];
+  if(!st) return null;
+  if(sbPayrollRecord(staffId, month)) return false; /* double-pay blocked */
+  var c=sbPayrollCalc(st, month);
+  var rec={ id:uid("se"), ts:Date.now(), staffId:staffId, kind:"payroll",
+    present:true, amount:c.net, method:method==="bank"?"bank":"cash",
+    date:date||todayStr(), month:month, note:t("prPayroll")+" "+month,
+    basic:c.basic, allowances:c.allowances, overtime:c.overtime, bonus:c.bonus,
+    presentDays:c.presentDays, absentDays:c.absentDays, halfDays:c.halfDays, leaveDays:c.leaveDays,
+    absentDed:c.absentDed, fixedDed:c.fixedDed, gross:c.gross,
+    alreadyPaid:c.alreadyPaid, advanceRecovered:c.advanceRecovered,
+    grossExpense:c.grossExpense, updatedAt:Date.now() };
+  DB.staffEntries.push(rec); save(); return rec;
+}
+var sbPayrollMonth = null;
+function sbOpenPayroll(month){
+  if(sbIsStaff()){ toast(t("muProfitHidden"),true); return; }
+  sbStaffEnsureCodes();
+  month = month || sbPayrollMonth || todayStr().slice(0,7);
+  sbPayrollMonth = month;
+  var staff=(DB.staff||[]).filter(function(st){ return sbStaffActiveInMonth(st, month); });
+  function row(st){
+    var c=sbPayrollCalc(st, month), rec=sbPayrollRecord(st.id, month);
+    var net=rec?num(rec.amount):c.net;
+    return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(st.name)+" <span class='sub'>"+esc(st.staffCode||"")+(st.designation?" · "+esc(st.designation):"")+"</span></div>"+
+      "<div class='sub'>"+esc(t("prBasic"))+": "+esc(money(c.basic))+" · "+esc(t("prAllowances"))+": "+esc(money(c.allowances))+
+      " · "+esc(t("overtime"))+": "+esc(money(c.overtime))+" · "+esc(t("bonus"))+": "+esc(money(c.bonus))+
+      "<br>"+esc(t("prPresentDays"))+" "+c.presentDays+" · "+esc(t("prAbsentDays"))+" "+c.absentDays+" · "+esc(t("prHalfDays"))+" "+c.halfDays+" · "+esc(t("prLeaveDays"))+" "+c.leaveDays+
+      "<br>"+esc(t("prAbsentDed"))+": −"+esc(money(c.absentDed))+" · "+esc(t("prDeductions"))+": −"+esc(money(c.fixedDed))+
+      " · "+esc(t("prAdvanceRec"))+": −"+esc(money(rec?rec.advanceRecovered:c.advanceRecovered))+
+      " · "+esc(t("prAlreadyPaid"))+": −"+esc(money(c.alreadyPaid))+
+      "<br><b>"+esc(t("prGross"))+": "+esc(money(c.gross))+" · "+esc(t("prNetPay"))+": "+esc(money(net))+"</b>"+(rec?" · "+esc(t("prPaid")):"")+"</div></div>"+
+      (rec
+        ? "<button class='btn ghost' type='button' data-prslip='"+esc(rec.id)+"'>🧾 "+esc(t("prPayslip"))+"</button>"+
+          "<button class='btn ghost' type='button' data-predit='"+esc(rec.id)+"'>"+esc(t("edit"))+"</button>"+
+          "<button class='btn ghost' type='button' data-prdel='"+esc(rec.id)+"'>"+esc(t("del"))+"</button>"
+        : "<button class='btn' type='button' data-prpay='"+esc(st.id)+"'>"+esc(t("prPay"))+"</button>")+
+      "</div>";
+  }
+  openSheet(
+    "<h3>🧾 "+esc(t("prPayroll"))+"</h3>"+
+    "<p class='sub'>"+esc(t("prFormula"))+"</p>"+
+    "<label class='fl'>"+esc(t("prMonth"))+"</label><input class='f' id='prMonthIn' type='month' value='"+esc(month)+"' />"+
+    "<label class='fl'>"+esc(t("prPayDate"))+"</label><input class='f' id='prDateIn' type='date' value='"+todayStr()+"' />"+
+    "<label class='fl'>"+esc(t("method"))+"</label><select class='f' id='prMethodIn'><option value='cash'>"+esc(t("cash"))+"</option><option value='bank'>"+esc(t("bank"))+"</option></select>"+
+    "<h4 style='margin:14px 0 6px'>"+esc(t("prActiveStaff"))+"</h4>"+
+    (staff.length ? "<div class='card'>"+staff.map(row).join("")+"</div>" : "<div class='card empty'>"+esc(t("prNoStaffMonth"))+"</div>")+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='prClose' type='button'>"+esc(t("cancel"))+"</button>"+
+    "<button class='btn' id='prPayAll' type='button'>"+esc(t("prPayAll"))+"</button></div></div>"
+  );
+  $("prClose").onclick=function(){ closeSheet(); render(); };
+  $("prMonthIn").addEventListener("change", function(){ sbOpenPayroll(this.value); });
+  document.querySelectorAll("[data-prpay]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var r=sbPayPayroll(b.getAttribute("data-prpay"), month, $("prMethodIn").value, $("prDateIn").value);
+      if(r===false){ toast(t("prDoublePay"),true); return; }
+      toast(t("prPayrollSaved")); sbOpenPayroll(month); render();
+    });
+  });
+  $("prPayAll").onclick=function(){
+    var n=0;
+    staff.forEach(function(st){ var r=sbPayPayroll(st.id, month, $("prMethodIn").value, $("prDateIn").value); if(r) n++; });
+    toast(n?t("prPayrollSaved"):t("prDoublePay"), !n); sbOpenPayroll(month); render();
+  };
+  document.querySelectorAll("[data-prslip]").forEach(function(b){
+    b.addEventListener("click", function(){ sbOpenPayslip(b.getAttribute("data-prslip")); });
+  });
+  document.querySelectorAll("[data-predit]").forEach(function(b){
+    b.addEventListener("click", function(){ sbEditPayroll(b.getAttribute("data-predit")); });
+  });
+  document.querySelectorAll("[data-prdel]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id=b.getAttribute("data-prdel");
+      confirmBox(t("confDelBin"), function(){
+        DB.staffEntries=DB.staffEntries.filter(function(x){ return x.id!==id; });
+        save(); toast(t("prPayrollSaved")); sbOpenPayroll(month); render();
+      });
+    });
+  });
+}
+function sbEditPayroll(recId){
+  var rec=(DB.staffEntries||[]).filter(function(x){ return x.id===recId; })[0]; if(!rec) return;
+  var st=(DB.staff||[]).filter(function(x){ return x.id===rec.staffId; })[0];
+  openSheet("<h3>🧾 "+esc(t("prEditPayroll"))+" — "+esc(st?st.name:"")+" "+esc(rec.month||"")+"</h3>"+
+    "<label class='fl'>"+esc(t("prNetPay"))+"</label><input class='f' id='peAmt' type='number' inputmode='decimal' value='"+num(rec.amount)+"' />"+
+    "<label class='fl'>"+esc(t("prPayDate"))+"</label><input class='f' id='peDate' type='date' value='"+esc(rec.date||todayStr())+"' />"+
+    "<label class='fl'>"+esc(t("method"))+"</label><select class='f' id='peMethod'><option value='cash'>"+esc(t("cash"))+"</option><option value='bank'>"+esc(t("bank"))+"</option></select>"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='peCancel' type='button'>"+esc(t("cancel"))+"</button><button class='btn' id='peSave' type='button'>"+esc(t("save"))+"</button></div></div>");
+  $("peMethod").value=rec.method||"cash";
+  $("peCancel").onclick=function(){ sbOpenPayroll(rec.month); };
+  $("peSave").onclick=function(){
+    var amt=num($("peAmt").value); if(amt<0){ toast(t("amount")+" *",true); return; }
+    rec.grossExpense=Math.max(0, num(rec.grossExpense)+(amt-num(rec.amount)));
+    rec.amount=amt; rec.date=$("peDate").value||todayStr(); rec.method=$("peMethod").value; rec.updatedAt=Date.now();
+    save(); toast(t("prPayrollSaved")); sbOpenPayroll(rec.month); render();
+  };
+}
+function sbPayslipHtml(rec){
+  var st=(DB.staff||[]).filter(function(x){ return x.id===rec.staffId; })[0]||{};
+  var shop=DB.settings.shopName||"Smart Book";
+  function r(l,v,bold){ return "<tr><td"+(bold?" style='font-weight:800'":"")+">"+esc(l)+"</td><td style='text-align:right"+(bold?";font-weight:800":"")+"'>"+esc(money(v))+"</td></tr>"; }
+  return "<div id='sbPayslipDoc' style='font-family:Arial,sans-serif;color:#111;border:2px solid #111;padding:18px;background:#fff'>"+
+    "<div style='text-align:center'><div style='font-size:22px;font-weight:900'>"+esc(shop)+"</div>"+
+    "<div style='font-size:17px;font-weight:800;margin-top:4px'>"+esc(t("prPayslip"))+" — "+esc(rec.month||"")+"</div></div>"+
+    "<table style='width:100%;border-collapse:collapse;font-size:13px;margin-top:12px'>"+
+    "<tr><td><b>"+esc(t("staffName"))+":</b> "+esc(st.name||"")+"</td><td style='text-align:right'><b>"+esc(t("prStaffId"))+":</b> "+esc(st.staffCode||"")+"</td></tr>"+
+    "<tr><td><b>"+esc(t("prDesignation"))+":</b> "+esc(st.designation||"")+"</td><td style='text-align:right'><b>"+esc(t("prDepartment"))+":</b> "+esc(st.department||"")+"</td></tr>"+
+    "<tr><td><b>"+esc(t("attendance"))+":</b> "+esc(t("prPresentDays"))+" "+num(rec.presentDays)+" · "+esc(t("prAbsentDays"))+" "+num(rec.absentDays)+" · "+esc(t("prHalfDays"))+" "+num(rec.halfDays)+" · "+esc(t("prLeaveDays"))+" "+num(rec.leaveDays)+"</td>"+
+    "<td style='text-align:right'><b>"+esc(t("prPayDate"))+":</b> "+esc(rec.date||"")+"</td></tr></table>"+
+    "<h4 style='margin:14px 0 4px'>"+esc(t("prEarnings"))+"</h4><table style='width:100%;border-collapse:collapse;font-size:13px'>"+
+    r(t("prBasic"),rec.basic)+r(t("prAllowances"),rec.allowances)+r(t("overtime"),rec.overtime)+r(t("bonus"),rec.bonus)+r(t("prGross"),rec.gross,true)+"</table>"+
+    "<h4 style='margin:14px 0 4px'>"+esc(t("prDedTitle"))+"</h4><table style='width:100%;border-collapse:collapse;font-size:13px'>"+
+    r(t("prAbsentDed"),-num(rec.absentDed))+r(t("prDeductions"),-num(rec.fixedDed))+r(t("prAdvanceRec"),-num(rec.advanceRecovered))+r(t("prAlreadyPaid"),-num(rec.alreadyPaid))+"</table>"+
+    "<table style='width:100%;border-collapse:collapse;font-size:15px;margin-top:10px;border-top:2px solid #111'>"+r(t("prNetPay"),rec.amount,true)+"</table>"+
+    "<div style='display:flex;justify-content:space-between;margin-top:34px;font-size:13px'><div>"+esc(t("prSignature"))+"<br><br>___________________</div>"+
+    "<div style='text-align:right'>"+esc(shop)+"<br><br>___________________</div></div></div>";
+}
+function sbOpenPayslip(recId){
+  var rec=(DB.staffEntries||[]).filter(function(x){ return x.id===recId; })[0]; if(!rec) return;
+  if(sbIsStaff() && sbRole().staffId!==rec.staffId){ toast(t("muProfitHidden"),true); return; }
+  openSheet(sbPayslipHtml(rec)+
+    "<div class='btnrow' style='margin-top:12px'><button class='btn ghost' id='psPrint' type='button'>🖨️ "+esc(t("prPrint"))+"</button>"+
+    "<button class='btn ghost' id='psPdf' type='button'>📄 "+esc(t("prPdf"))+"</button>"+
+    "<button class='btn ghost' id='psShare' type='button'>"+esc(t("prShare"))+"</button></div>"+
+    "<div class='savezone'><button class='btn block' id='psClose' type='button'>"+esc(t("cancel"))+"</button></div>");
+  $("psClose").onclick=function(){ if(sbIsStaff()){ closeSheet(); render(); } else sbOpenPayroll(rec.month); };
+  $("psPrint").onclick=function(){
+    var pa=$("sbPrintArea"); if(pa) pa.innerHTML=sbPayslipHtml(rec);
+    setTimeout(function(){ try{ window.print(); }catch(e){} },60);
+  };
+  $("psShare").onclick=function(){
+    var st=(DB.staff||[]).filter(function(x){ return x.id===rec.staffId; })[0]||{};
+    var txt=(DB.settings.shopName||"Smart Book")+" — "+t("prPayslip")+" "+(rec.month||"")+"\n"+
+      (st.name||"")+" ("+(st.staffCode||"")+")\n"+t("prGross")+": "+money(rec.gross)+"\n"+t("prNetPay")+": "+money(rec.amount);
+    if(navigator.share) navigator.share({title:t("prPayslip"),text:txt}).catch(function(){});
+    else toast(txt);
+  };
+  $("psPdf").onclick=function(){
+    sbEnsurePdf().then(function(ok){
+      if(!ok || !window.jspdf){ $("psPrint").click(); return; }
+      var st=(DB.staff||[]).filter(function(x){ return x.id===rec.staffId; })[0]||{};
+      var doc=new window.jspdf.jsPDF(), y=18;
+      function line(txt,bold){ doc.setFont("helvetica",bold?"bold":"normal"); doc.setFontSize(bold?14:11); doc.text(String(txt),14,y); y+=bold?9:7; }
+      line(DB.settings.shopName||"Smart Book",true);
+      line(t("prPayslip")+" — "+(rec.month||""),true);
+      line(t("staffName")+": "+(st.name||"")+"  "+t("prStaffId")+": "+(st.staffCode||""));
+      line(t("prDesignation")+": "+(st.designation||""));
+      line(t("attendance")+": "+t("prPresentDays")+" "+num(rec.presentDays)+"  "+t("prAbsentDays")+" "+num(rec.absentDays));
+      line(t("prBasic")+": "+money(rec.basic)); line(t("prAllowances")+": "+money(rec.allowances));
+      line(t("overtime")+": "+money(rec.overtime)); line(t("bonus")+": "+money(rec.bonus));
+      line(t("prGross")+": "+money(rec.gross),true);
+      line(t("prAbsentDed")+": -"+money(rec.absentDed));
+      line(t("prDeductions")+": -"+money(rec.fixedDed));
+      line(t("prAdvanceRec")+": -"+money(rec.advanceRecovered));
+      line(t("prAlreadyPaid")+": -"+money(rec.alreadyPaid));
+      line(t("prNetPay")+": "+money(rec.amount),true);
+      y+=14; line(t("prSignature")+": ___________________");
+      doc.save("payslip-"+(st.staffCode||"staff")+"-"+(rec.month||"")+".pdf");
+    });
+  };
+}
+function sbOpenAttendance(staffId, month){
+  var st=(DB.staff||[]).filter(function(x){ return x.id===staffId; })[0]; if(!st) return;
+  month=month||todayStr().slice(0,7);
+  var c=sbAttCounts(staffId, month);
+  var rows=(DB.staffEntries||[]).filter(function(x){ return x.staffId===staffId && x.kind==="attendance" && String(x.date||"").slice(0,7)===month; })
+    .sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+  function statusLbl(s){ return s==="present"?t("present"):s==="absent"?t("absent"):s==="half"?t("prHalfDay"):t("prLeave"); }
+  openSheet("<h3>🗓️ "+esc(t("prAttendanceMonth"))+" — "+esc(st.name)+" <span class='sub'>"+esc(st.staffCode||"")+"</span></h3>"+
+    "<label class='fl'>"+esc(t("prMonth"))+"</label><input class='f' id='atMonth' type='month' value='"+esc(month)+"' />"+
+    "<div class='card' style='margin-top:12px'><div class='nm'>"+esc(t("prPresentDays"))+": "+c.present+" · "+esc(t("prAbsentDays"))+": "+c.absent+" · "+esc(t("prHalfDays"))+": "+c.half+" · "+esc(t("prLeaveDays"))+": "+c.leave+"</div>"+
+    (rows.length?rows.map(function(x){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14px'>"+esc(x.date)+"</div></div><div>"+esc(statusLbl(sbAttStatus(x)))+"</div></div>"; }).join(""):"<p class='sub'>"+esc(t("noneYet"))+"</p>")+"</div>"+
+    "<h4 style='margin:14px 0 6px'>"+esc(t("prMarkAtt"))+"</h4>"+
+    "<label class='fl'>"+esc(t("date"))+"</label><input class='f' id='atDate' type='date' value='"+todayStr()+"' />"+
+    "<label class='fl'>"+esc(t("attendance"))+"</label><select class='f' id='atStatus'>"+
+    "<option value='present'>"+esc(t("present"))+"</option><option value='absent'>"+esc(t("absent"))+"</option>"+
+    "<option value='half'>"+esc(t("prHalfDay"))+"</option><option value='leave'>"+esc(t("prLeave"))+"</option></select>"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='atClose' type='button'>"+esc(t("cancel"))+"</button>"+
+    "<button class='btn' id='atSave' type='button'>"+esc(t("save"))+"</button></div></div>");
+  $("atMonth").addEventListener("change", function(){ sbOpenAttendance(staffId, this.value); });
+  $("atClose").onclick=function(){ closeSheet(); render(); };
+  $("atSave").onclick=function(){
+    var date=$("atDate").value||todayStr(), status=$("atStatus").value;
+    var ex=(DB.staffEntries||[]).filter(function(x){ return x.staffId===staffId && x.kind==="attendance" && x.date===date; })[0];
+    if(ex){ ex.attStatus=status; ex.present=(status==="present"||status==="half"||status==="leave"); ex.updatedAt=Date.now(); }
+    else DB.staffEntries.push({ id:uid("se"), ts:Date.now(), staffId:staffId, kind:"attendance",
+      attStatus:status, present:(status==="present"||status==="half"||status==="leave"),
+      amount:0, method:"cash", date:date, note:"" });
+    save(); toast(t("prAttSaved")); sbOpenAttendance(staffId, date.slice(0,7)); render();
+  };
+}
+
 function renderStaffBook(){
-  sbHomeEnsure();
+  sbHomeEnsure(); sbStaffEnsureCodes();
   var today = todayStr();
   var _staffMode = sbIsStaff();
   var _muCard = "<div class='card' style='margin-bottom:12px'><div class='nm'>👥 "+esc(t("muTitle"))+"</div>"+
@@ -4326,22 +4635,37 @@ function renderStaffBook(){
     "<div class='btnrow'>"+(_staffMode ? "" :
       "<button class='btn ghost' type='button' id='muOwnerPinBtn'>👑 "+esc(DB.settings.ownerPinHash?t("muChangeOwnerPin"):t("muSetOwnerPin"))+"</button>")+
     "<button class='btn' type='button' id='muStaffLoginBtn'>🧑‍🤝‍🧑 "+esc(t("muStaffLogin"))+"</button></div></div>";
-  $("staffBody").innerHTML = "<h3 style='margin:0 0 12px'>🧑‍🤝‍🧑 "+esc(t("staffBook"))+"</h3>" + _muCard +
+  var _prCard = _staffMode ? "" : "<div class='card' style='margin-bottom:12px'><div class='nm'>🧾 "+esc(t("prPayroll"))+"</div>"+
+    "<div class='sub' style='margin:4px 0 10px'>"+esc(t("prFormula"))+"</div>"+
+    "<button class='btn block' type='button' id='prOpenBtn'>🧾 "+esc(t("prGenerate"))+"</button></div>";
+  $("staffBody").innerHTML = "<h3 style='margin:0 0 12px'>🧑‍🤝‍🧑 "+esc(t("staffBook"))+"</h3>" + _muCard + _prCard +
     (DB.staff.length ? "<div class='card'>" + DB.staff.map(function(st){
       var att = DB.staffEntries.filter(function(x){ return x.staffId===st.id && x.kind==="attendance" && x.date===today; })[0];
       var _join = (st.joiningDate ? " · "+esc(t("staffJoined"))+": "+esc(st.joiningDate) : "") + (st.exitDate ? " · "+esc(t("staffExited"))+": "+esc(st.exitDate) : "");
       var _phone = st.phone ? " · "+esc(st.phone) : "";
+      var _attLbl = att ? (sbAttStatus(att)==="present"?t("present"):sbAttStatus(att)==="absent"?t("absent"):sbAttStatus(att)==="half"?t("prHalfDay"):t("prLeave")) : "";
+      var _code = esc(st.staffCode||"")+(st.designation?" · "+esc(st.designation):"")+(st.department?" · "+esc(st.department):"");
+      var _netStruct = num(st.salary)+num(st.allowances)-num(st.deductions);
       var _sub = _staffMode
-        ? ((att?esc(att.present?t("present"):t("absent")):"")+(st.canLogin&&st.pinHash?" · "+esc(t("muLoginOn")):"")+_join)
-        : (esc(t("staffSalary"))+": "+esc(money(st.salary))+" · "+esc(t("salaryPay"))+": "+esc(money(staffPaidTotal(st.id)))+(att?" · "+esc(att.present?t("present"):t("absent")):"")+" · "+esc(st.canLogin&&st.pinHash?t("muLoginOn"):t("muLoginOff"))+_phone+_join);
-      return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(st.name)+"</div><div class='sub'>"+_sub+"</div></div>" +
-        "<button class='btn ghost' type='button' data-staffentry='"+esc(st.id)+"'>"+esc(t("staffEntry"))+" +</button>"+
+        ? (_code+(_attLbl?" · "+esc(_attLbl):"")+(st.canLogin&&st.pinHash?" · "+esc(t("muLoginOn")):"")+_join)
+        : (_code+"<br>"+esc(t("prBasic"))+": "+esc(money(st.salary))+" · "+esc(t("prAllowances"))+": "+esc(money(st.allowances))+" · "+esc(t("prDeductions"))+": "+esc(money(st.deductions))+" · "+esc(t("prNetStruct"))+": "+esc(money(_netStruct))+" · "+esc(t("salaryPay"))+": "+esc(money(staffPaidTotal(st.id)))+(_attLbl?" · "+esc(_attLbl):"")+" · "+esc(st.canLogin&&st.pinHash?t("muLoginOn"):t("muLoginOff"))+_phone+_join);
+      var _ownSlip = "";
+      if(_staffMode && sbRole().staffId===st.id){
+        var _lastPay=(DB.staffEntries||[]).filter(function(x){ return x.staffId===st.id && x.kind==="payroll"; }).sort(function(a,b){ return String(b.month||"").localeCompare(String(a.month||"")); })[0];
+        if(_lastPay) _ownSlip="<button class='btn ghost' type='button' data-ownslip='"+esc(_lastPay.id)+"'>🧾 "+esc(t("prPayslip"))+"</button>";
+      }
+      return "<div class='listrow' style='flex-wrap:wrap'><div class='grow' style='min-width:62%'><div class='nm'>"+esc(st.name)+"</div><div class='sub'>"+_sub+"</div></div>" +
+        "<button class='btn ghost' type='button' data-staffatt='"+esc(st.id)+"'>🗓️ "+esc(t("attendance"))+"</button>"+
+        "<button class='btn ghost' type='button' data-staffentry='"+esc(st.id)+"'>"+esc(t("staffEntry"))+" +</button>"+_ownSlip+
         (_staffMode ? "" : "<button class='btn ghost' type='button' data-staffinvite='"+esc(st.id)+"'>👥 "+esc(t("muInvite"))+"</button><button class='btn ghost' type='button' data-staffedit='"+esc(st.id)+"'>"+esc(t("edit"))+"</button><button class='btn ghost' type='button' data-staffdel='"+esc(st.id)+"'>"+esc(t("del"))+"</button>")+"</div>";
     }).join("") + "</div>" : "<div class='card empty'>"+esc(t("noneYet"))+"</div>");
   $("staffAddBtn").textContent = t("staffAdd");
   $("staffAddBtn").style.display = _staffMode ? "none" : "";
   if($("muOwnerPinBtn")) $("muOwnerPinBtn").onclick = function(){ sbOpenOwnerPin(); };
   if($("muStaffLoginBtn")) $("muStaffLoginBtn").onclick = function(){ sbOpenStaffLogin(); };
+  if($("prOpenBtn")) $("prOpenBtn").onclick = function(){ sbOpenPayroll(); };
+  $("staffBody").querySelectorAll("[data-staffatt]").forEach(function(b){ b.addEventListener("click", function(){ sbOpenAttendance(b.getAttribute("data-staffatt")); }); });
+  $("staffBody").querySelectorAll("[data-ownslip]").forEach(function(b){ b.addEventListener("click", function(){ sbOpenPayslip(b.getAttribute("data-ownslip")); }); });
   $("staffBody").querySelectorAll("[data-staffinvite]").forEach(function(b){ b.addEventListener("click", function(){ sbOpenStaffInvite(b.getAttribute("data-staffinvite")); }); });
   $("staffBody").querySelectorAll("[data-staffentry]").forEach(function(b){
     b.addEventListener("click", function(){ openStaffEntryForm(b.getAttribute("data-staffentry")); });
@@ -4357,17 +4681,35 @@ function openStaffForm(editId){
     "<h3>🧑‍🤝‍🧑 "+esc(t("staffAdd"))+"</h3>" +
     "<label class='fl'>"+esc(t("staffName"))+" *</label><input class='f' id='stName' />" +
     "<label class='fl'>"+esc(t("phone"))+"</label><input class='f' id='stPhone' />" +
-    "<label class='fl'>"+esc(t("staffSalary"))+"</label><input class='f' id='stSalary' type='number' inputmode='decimal' />" +
+    "<label class='fl'>"+esc(t("prStaffId"))+" *</label><input class='f' id='stCode' />" +
+    "<label class='fl'>"+esc(t("prDesignation"))+"</label><input class='f' id='stDesignation' />" +
+    "<label class='fl'>"+esc(t("prDepartment"))+"</label><input class='f' id='stDepartment' />" +
+    "<label class='fl'>"+esc(t("prAddress"))+"</label><input class='f' id='stAddress' />" +
+    "<label class='fl'>"+esc(t("prIdNo"))+"</label><input class='f' id='stIdNo' />" +
+    "<label class='fl'>"+esc(t("prBasic"))+"</label><input class='f' id='stSalary' type='number' inputmode='decimal' />" +
+    "<label class='fl'>"+esc(t("prAllowances"))+"</label><input class='f' id='stAllowances' type='number' inputmode='decimal' />" +
+    "<label class='fl'>"+esc(t("prDeductions"))+"</label><input class='f' id='stDeductions' type='number' inputmode='decimal' />" +
+    "<label class='fl'>"+esc(t("prOtRate"))+"</label><input class='f' id='stOtRate' type='number' inputmode='decimal' />" +
     "<label class='fl'>"+esc(t("staffJoining"))+"</label><input class='f' id='stJoining' type='date' />" +
     "<label class='fl'>"+esc(t("staffExit"))+"</label><input class='f' id='stExit' type='date' />" +
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='stCancel' type='button'>"+esc(t("cancel"))+"</button><button class='btn' id='stSave' type='button'>"+esc(t("save"))+"</button></div></div>"
   );
-  if(stEdit){ $("stName").value=stEdit.name||""; $("stPhone").value=stEdit.phone||""; $("stSalary").value=stEdit.salary||""; $("stJoining").value=stEdit.joiningDate||""; $("stExit").value=stEdit.exitDate||""; } else { $("stJoining").value=todayStr(); }
+  if(stEdit){ $("stName").value=stEdit.name||""; $("stPhone").value=stEdit.phone||""; $("stSalary").value=stEdit.salary||""; $("stJoining").value=stEdit.joiningDate||""; $("stExit").value=stEdit.exitDate||"";
+    $("stCode").value=stEdit.staffCode||sbNextStaffCode(); $("stDesignation").value=stEdit.designation||""; $("stDepartment").value=stEdit.department||"";
+    $("stAddress").value=stEdit.address||""; $("stIdNo").value=stEdit.idNo||""; $("stAllowances").value=stEdit.allowances||"";
+    $("stDeductions").value=stEdit.deductions||""; $("stOtRate").value=stEdit.overtimeRate||"";
+  } else { $("stJoining").value=todayStr(); $("stCode").value=sbNextStaffCode(); }
   $("stCancel").onclick = closeSheet;
   $("stSave").onclick = function(){
     var name = $("stName").value.trim(); if(!name){ toast(t("staffName")+" *", true); return; }
-    if(stEdit){ stEdit.name=name; stEdit.phone=$("stPhone").value.trim(); stEdit.salary=num($("stSalary").value); stEdit.joiningDate=$("stJoining").value||""; stEdit.exitDate=$("stExit").value||""; }
-    else DB.staff.push({ id:uid("st"), ts:Date.now(), name:name, phone:$("stPhone").value.trim(), salary:num($("stSalary").value), joiningDate:$("stJoining").value||todayStr(), exitDate:$("stExit").value||"" });
+    var code = $("stCode").value.trim().toUpperCase() || sbNextStaffCode();
+    var dupCode = (DB.staff||[]).some(function(x){ return String(x.staffCode||"").toUpperCase()===code && (!stEdit || x.id!==stEdit.id); });
+    if(dupCode){ toast(t("prDupId"), true); return; }
+    var _extra = { staffCode:code, designation:$("stDesignation").value.trim(), department:$("stDepartment").value.trim(),
+      address:$("stAddress").value.trim(), idNo:$("stIdNo").value.trim(),
+      allowances:num($("stAllowances").value), deductions:num($("stDeductions").value), overtimeRate:num($("stOtRate").value) };
+    if(stEdit){ stEdit.name=name; stEdit.phone=$("stPhone").value.trim(); stEdit.salary=num($("stSalary").value); stEdit.joiningDate=$("stJoining").value||""; stEdit.exitDate=$("stExit").value||""; Object.assign(stEdit,_extra); stEdit.updatedAt=Date.now(); }
+    else DB.staff.push(Object.assign({ id:uid("st"), ts:Date.now(), name:name, phone:$("stPhone").value.trim(), salary:num($("stSalary").value), joiningDate:$("stJoining").value||todayStr(), exitDate:$("stExit").value||"" }, _extra));
     save(); closeSheet(); toast(t("staffSaved")); render();
   };
 }
@@ -4380,7 +4722,7 @@ function openStaffEntryForm(staffId, editId){
     "<label class='fl'>"+esc(t("staffEntry"))+"</label><select class='f' id='seKind'>" +
       "<option value='attendance'>"+esc(t("attendance"))+"</option><option value='salary'>"+esc(t("salaryPay"))+"</option>" +
       "<option value='overtime'>"+esc(t("overtime"))+"</option><option value='bonus'>"+esc(t("bonus"))+"</option><option value='advance'>"+esc(t("advancePay"))+"</option></select>" +
-    "<div id='sePresentWrap'><label class='fl'>"+esc(t("attendance"))+"</label><select class='f' id='sePresent'><option value='1'>"+esc(t("present"))+"</option><option value='0'>"+esc(t("absent"))+"</option></select></div>" +
+    "<div id='sePresentWrap'><label class='fl'>"+esc(t("attendance"))+"</label><select class='f' id='sePresent'><option value='present'>"+esc(t("present"))+"</option><option value='absent'>"+esc(t("absent"))+"</option><option value='half'>"+esc(t("prHalfDay"))+"</option><option value='leave'>"+esc(t("prLeave"))+"</option></select></div>" +
     "<div id='seAmtWrap' style='display:none'><label class='fl'>"+esc(t("amount"))+" *</label><input class='f' id='seAmt' type='number' inputmode='decimal' value='"+esc(st.salary||"")+"' />" +
     "<label class='fl'>"+esc(t("method"))+"</label><select class='f' id='seMethod'><option value='cash'>"+esc(t("cash"))+"</option><option value='bank'>"+esc(t("bank"))+"</option></select></div>" +
     "<label class='fl'>"+esc(t("date"))+"</label><input class='f' id='seDate' type='date' value='"+todayStr()+"' />" +
@@ -4388,14 +4730,15 @@ function openStaffEntryForm(staffId, editId){
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='seCancel' type='button'>"+esc(t("cancel"))+"</button><button class='btn' id='seSave' type='button'>"+esc(t("save"))+"</button></div></div>"
   );
   function sync(){ var att = $("seKind").value==="attendance"; $("sePresentWrap").style.display = att?"block":"none"; $("seAmtWrap").style.display = att?"none":"block"; }
-  if(seEdit){ $("seKind").value=seEdit.kind||"salary"; $("sePresent").value=seEdit.present?"1":"0"; $("seAmt").value=seEdit.amount||""; $("seMethod").value=seEdit.method||"cash"; $("seDate").value=seEdit.date||todayStr(); $("seNote").value=seEdit.note||""; }
+  if(seEdit){ $("seKind").value=seEdit.kind||"salary"; $("sePresent").value=sbAttStatus(seEdit); $("seAmt").value=seEdit.amount||""; $("seMethod").value=seEdit.method||"cash"; $("seDate").value=seEdit.date||todayStr(); $("seNote").value=seEdit.note||""; }
   $("seKind").addEventListener("change", sync); sync();
   $("seCancel").onclick = closeSheet;
   $("seSave").onclick = function(){
     var kind = $("seKind").value, amt = kind==="attendance" ? 0 : num($("seAmt").value);
     if(kind!=="attendance" && amt<=0){ toast(t("amount")+" *", true); return; }
-    if(seEdit){ seEdit.kind=kind; seEdit.present=$("sePresent").value==="1"; seEdit.amount=amt; seEdit.method=kind==="attendance"?"cash":$("seMethod").value; seEdit.date=$("seDate").value||todayStr(); seEdit.note=$("seNote").value.trim(); }
-    else DB.staffEntries.push({ id:uid("se"), ts:Date.now(), staffId:staffId, kind:kind, present:$("sePresent").value==="1", amount:amt, method:kind==="attendance"?"cash":$("seMethod").value, date:$("seDate").value||todayStr(), note:$("seNote").value.trim() });
+    var _attSt = $("sePresent").value;
+    if(seEdit){ seEdit.kind=kind; seEdit.attStatus=_attSt; seEdit.present=(_attSt!=="absent"); seEdit.amount=amt; seEdit.method=kind==="attendance"?"cash":$("seMethod").value; seEdit.date=$("seDate").value||todayStr(); seEdit.note=$("seNote").value.trim(); seEdit.updatedAt=Date.now(); }
+    else DB.staffEntries.push({ id:uid("se"), ts:Date.now(), staffId:staffId, kind:kind, attStatus:_attSt, present:(_attSt!=="absent"), amount:amt, method:kind==="attendance"?"cash":$("seMethod").value, date:$("seDate").value||todayStr(), note:$("seNote").value.trim() });
     save(); closeSheet(); toast(t("staffSaved")); render();
   };
 }
@@ -5642,9 +5985,27 @@ function openMoneyForm(kind, preset, partyFilter){
 }
 
 /* ================= DAY BOOK ================= */
+var dbSelDate = null; /* null = Today/Week/Month/All range; date = sirf wohi din */
+function dbShiftDate(base, days){
+  var d = new Date((base||todayStr())+"T00:00:00"); if(isNaN(d.getTime())) d = new Date();
+  d.setDate(d.getDate()+days);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dbSetDate(dateStr){
+  dbSelDate = dateStr || null;
+  document.querySelectorAll("#dbSeg button").forEach(function(x){
+    x.classList.toggle("on", !dbSelDate && x.getAttribute("data-range")===dbRange);
+  });
+  if($("dbDatePick")) $("dbDatePick").value = dbSelDate || todayStr();
+  renderDaybook();
+}
 document.querySelectorAll("#dbSeg button").forEach(function(b){
-  b.addEventListener("click", function(){ dbRange=b.getAttribute("data-range"); document.querySelectorAll("#dbSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderDaybook(); });
+  b.addEventListener("click", function(){ dbRange=b.getAttribute("data-range"); dbSelDate=null; document.querySelectorAll("#dbSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); if($("dbDatePick")) $("dbDatePick").value=todayStr(); renderDaybook(); });
 });
+if($("dbDatePick")) $("dbDatePick").addEventListener("change", function(){ if(this.value) dbSetDate(this.value); });
+if($("dbPrevDay")) $("dbPrevDay").addEventListener("click", function(){ dbSetDate(dbShiftDate(dbSelDate||todayStr(), -1)); });
+if($("dbNextDay")) $("dbNextDay").addEventListener("click", function(){ dbSetDate(dbShiftDate(dbSelDate||todayStr(), 1)); });
+if($("dbTodayBtn")) $("dbTodayBtn").addEventListener("click", function(){ dbRange="today"; dbSetDate(null); document.querySelectorAll("#dbSeg button").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-range")==="today"); }); });
 $("dbAdd").addEventListener("click", function(){ openDayBookAdd(null); });
 function openDayBookAdd(draft){
   draft = draft || null;
@@ -5664,7 +6025,7 @@ function openDayBookAdd(draft){
     "<div id='dbCatWrap' style='display:none'><label class='fl'>"+t("expCat")+"</label><select class='f' id='dbCat'>"+expCats().map(function(c){ return "<option>"+esc(c)+"</option>"; }).join("")+"</select></div>"+
     "<label class='fl'>"+t("amount")+" *</label><input class='f' id='dbAmount' type='number' inputmode='decimal' />"+
     "<div id='dbMethodWrap'><label class='fl'>"+t("method")+"</label><select class='f' id='dbMethod'><option value='cash'>"+t("cash")+"</option><option value='bank'>"+t("bank")+"</option></select></div>"+
-    "<label class='fl'>"+t("date")+"</label><input class='f' id='dbDate' type='date' value='"+todayStr()+"' />"+
+    "<label class='fl'>"+t("date")+"</label><input class='f' id='dbDate' type='date' value='"+((typeof dbSelDate!=="undefined"&&dbSelDate)?dbSelDate:todayStr())+"' />"+
     "<label class='fl'>"+t("note")+"</label><input class='f' id='dbNote' />"+
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='dbCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='dbSave' type='button'>"+t("save")+"</button></div></div>"
   );
@@ -5742,12 +6103,37 @@ function openOpeningCashBank(){
     save(); closeSheet(); toast(t("saved")); render();
   };
 }
+function cashBankAsOf(dateStr){
+  /* Us din ke aakhir tak cash/bank: opening + us date tak ki har harkat.
+     cashBank() wali hi definition, sirf date ki hadd lagi hai. */
+  var cash = num(DB.settings.openingCash), bank = num(DB.settings.openingBank);
+  function upto(d){ return d && String(d) <= dateStr; }
+  function add(amount, method, sign){ if(method==="bank") bank += sign*num(amount); else cash += sign*num(amount); }
+  DB.bills.forEach(function(b){ if(upto(b.date) && num(b.paid)>0) add(toShop(b.paid, b.currency, b.rate), b.method||"cash", +1); });
+  DB.purchases.forEach(function(p){ if(upto(p.date) && num(p.paid)>0) add(toShop(p.paid, p.currency, p.rate), p.method||"cash", -1); });
+  DB.expenses.forEach(function(x){ if(upto(x.date)) add(x.amount, x.method||"cash", -1); });
+  DB.entries.forEach(function(e){ if(!upto(e.date)) return;
+    if(e.type==="payment" && e.partyType==="customer") add(toShop(e.amount, e.currency, e.rate), e.method, +1);
+    if(e.type==="payment" && e.partyType==="supplier") add(toShop(e.amount, e.currency, e.rate), e.method, -1);
+    if(e.type==="income") add(e.amount, e.method, +1);
+    if(e.type==="sale" && !e.partyId) add(e.amount, e.method, +1);
+  });
+  DB.returns.forEach(function(r){ if(upto(r.date) && num(r.refund)>0){ if(r.kind==="sale") add(retShopAmt(r, r.refund), r.method||"cash", -1); else add(retShopAmt(r, r.refund), r.method||"cash", +1); } });
+  (DB.cashEntries||[]).forEach(function(x){ if(!upto(x.date)) return;
+    if(x.kind==="bankDeposit"){ cash -= num(x.amount); bank += num(x.amount); }
+    else if(x.kind==="bankWithdraw"){ bank -= num(x.amount); cash += num(x.amount); }
+    else add(x.amount, x.method||"cash", x.kind==="out" ? -1 : +1);
+  });
+  (DB.staffEntries||[]).forEach(function(x){ if(upto(x.date) && num(x.amount)>0 && x.kind!=="attendance") add(x.amount, x.method||"cash", -1); });
+  return { cash: Math.round(cash*100)/100, bank: Math.round(bank*100)/100 };
+}
 function renderDaybook(){
-  var txAll = allTransactions().filter(function(x){ return inRange(x.date, dbRange); });
+  if($("dbDatePick") && !$("dbDatePick").value) $("dbDatePick").value = dbSelDate || todayStr();
+  var txAll = allTransactions().filter(function(x){ return dbSelDate ? x.date===dbSelDate : inRange(x.date, dbRange); });
   var tx = txAll.slice(0,300);
   var inn=0, out=0;
   txAll.forEach(function(x){ inn+=num(x.inAmt); out+=num(x.outAmt); });
-  var cb = cashBank();
+  var cb = dbSelDate ? cashBankAsOf(dbSelDate) : cashBank();
   var cat = { sales:0, purchase:0, receive:0, give:0, bank:0, cash:0 };
   txAll.forEach(function(x){
     var amt = num(x.dispAmount!=null?x.dispAmount:x.amount);
@@ -6812,20 +7198,130 @@ function renderCorpTax(){
     save(); toast(t("ctSaved")); renderCorpTax();
   };
 }
+/* Financial reports preview (2026-12-18): Balance Sheet + Cash Flow added
+   inside Reports, add-only. Period = Lifetime ya mahina (profitMonth jaisa).
+   Balance Sheet period ke aakhir tak ki position hai; Cash Flow usi period
+   ke asal cash/bank movements se banta hai. */
+var reportPeriod = "all";
+function sbPeriodBounds(sel){
+  var today = todayStr();
+  if(sel==="all" || !/^\d{4}-\d{2}$/.test(String(sel||""))) return { from:"0000-01-01", to:today };
+  var y=+sel.slice(0,4), m=+sel.slice(5,7);
+  var last = new Date(y, m, 0).getDate();
+  var to = sel+"-"+String(last).padStart(2,"0");
+  if(to>today) to=today;
+  return { from: sel+"-01", to: to };
+}
+function sbDateLe(d, to){ d=String(d||""); return !d || d<=to; }
+function sbPartyBalAsOf(party, isCust, to){
+  var openDate = party.openingDate || party.created || "";
+  var bal = sbDateLe(openDate, to) ? num(party.opening) : 0;
+  if(isCust){
+    DB.bills.forEach(function(b){ if(b.customerId===party.id && sbDateLe(b.date,to)) bal += toParty(num(b.total)-num(b.paid), b.currency, b.rate, party, b.partyRateAt); });
+    DB.entries.forEach(function(e){ if(e.partyType==="customer" && e.partyId===party.id && sbDateLe(e.date,to)){ if(e.type==="udhaar"||e.type==="sale") bal+=num(e.amount); if(e.type==="payment") bal-=num(e.amount); } });
+    DB.returns.forEach(function(r){ if(r.kind==="sale" && r.partyId===party.id && sbDateLe(r.date,to)) bal -= toParty(Math.max(0,num(r.amount)-num(r.refund)), r.currency||((retDoc(r)||{}).currency), r.rate||((retDoc(r)||{}).rate), party); });
+  } else {
+    DB.purchases.forEach(function(x){ if(x.supplierId===party.id && sbDateLe(x.date,to)) bal += toParty(num(x.total)-num(x.paid), x.currency, x.rate, party, x.partyRateAt); });
+    DB.entries.forEach(function(e){ if(e.partyType==="supplier" && e.partyId===party.id && sbDateLe(e.date,to)){ if(e.type==="udhaar") bal+=num(e.amount); if(e.type==="payment") bal-=num(e.amount); } });
+    DB.returns.forEach(function(r){ if(r.kind==="purchase" && r.partyId===party.id && sbDateLe(r.date,to)) bal -= toParty(Math.max(0,num(r.amount)-num(r.refund)), r.currency||((retDoc(r)||{}).currency), r.rate||((retDoc(r)||{}).rate), party); });
+  }
+  return Math.round(bal*100)/100;
+}
+function sbCashFlow(sel){
+  var b = sbPeriodBounds(sel);
+  function inP(d){ d=String(d||""); return d>=b.from && d<=b.to; }
+  function beforeP(d){ d=String(d||""); return !!d && d<b.from; }
+  var opening = num(DB.settings.openingCash)+num(DB.settings.openingBank);
+  var receipts=0, otherIn=0, supPay=0, expPay=0, otherOut=0;
+  function move(date, amt, bucket){
+    if(beforeP(date)){ opening += amt; return; }
+    if(!inP(date)) return;
+    if(bucket==="receipts") receipts+=amt; else if(bucket==="otherIn") otherIn+=amt;
+    else if(bucket==="supPay") supPay+=-amt; else if(bucket==="expPay") expPay+=-amt;
+    else if(amt>=0) otherIn+=amt; else otherOut+=-amt;
+  }
+  DB.bills.forEach(function(x){ if(num(x.paid)>0) move(x.date, toShop(x.paid,x.currency,x.rate), "receipts"); });
+  DB.purchases.forEach(function(x){ if(num(x.paid)>0) move(x.date, -toShop(x.paid,x.currency,x.rate), "supPay"); });
+  DB.expenses.forEach(function(x){ move(x.date, -num(x.amount), "expPay"); });
+  DB.entries.forEach(function(e){
+    if(e.type==="payment" && e.partyType==="customer") move(e.date, toShop(e.amount,e.currency,e.rate), "receipts");
+    if(e.type==="payment" && e.partyType==="supplier") move(e.date, -toShop(e.amount,e.currency,e.rate), "supPay");
+    if(e.type==="income") move(e.date, num(e.amount), "otherIn");
+    if(e.type==="sale" && !e.partyId) move(e.date, num(e.amount), "receipts");
+  });
+  DB.returns.forEach(function(r){ if(num(r.refund)>0) move(r.date, r.kind==="sale" ? -retShopAmt(r,r.refund) : retShopAmt(r,r.refund), r.kind==="sale" ? "other" : "otherIn"); });
+  (DB.staffEntries||[]).forEach(function(x){ if(num(x.amount)>0 && x.kind!=="attendance") move(x.date, -num(x.amount), "expPay"); });
+  (DB.cashEntries||[]).forEach(function(x){
+    if(x.kind==="bankDeposit" || x.kind==="bankWithdraw") return; /* cash<->bank, bahar nahi */
+    move(x.date, x.kind==="out" ? -num(x.amount) : num(x.amount), "other");
+  });
+  function r2(v){ return Math.round(v*100)/100; }
+  var cashIn = receipts+otherIn, cashOut = supPay+expPay+otherOut;
+  return { from:b.from, to:b.to, opening:r2(opening), receipts:r2(receipts), otherIn:r2(otherIn),
+           supPay:r2(supPay), expPay:r2(expPay), otherOut:r2(otherOut),
+           cashIn:r2(cashIn), cashOut:r2(cashOut), net:r2(cashIn-cashOut), closing:r2(opening+cashIn-cashOut) };
+}
+function sbBalanceSheet(sel){
+  var b = sbPeriodBounds(sel), to=b.to;
+  var cf = sbCashFlow(sel);
+  /* cash/bank alag: opening settings + movements <= to (transfer samet) */
+  var cash=num(DB.settings.openingCash), bank=num(DB.settings.openingBank);
+  cashMovements().forEach(function(m){ if(sbDateLe(m.date,to)){ if(m.method==="bank") bank+=num(m.amount); else cash+=num(m.amount); } });
+  var recv=0, paya=0;
+  DB.customers.forEach(function(c){ if(partyCur(c)!==shopCur() && !(num(c.rate)>0)) return;
+    var v=sbPartyBalAsOf(c,true,to)*partyRate(c); if(v>0) recv+=v; else paya+=-v; });
+  DB.suppliers.forEach(function(x){ if(partyCur(x)!==shopCur() && !(num(x.rate)>0)) return;
+    var v=sbPartyBalAsOf(x,false,to)*partyRate(x); if(v>0) paya+=v; else recv+=-v; });
+  var stockVal=0;
+  DB.items.forEach(function(it){
+    var q=num(it.openingQty);
+    DB.movements.forEach(function(m){ if(m.itemId===it.id && sbDateLe(m.date,to)) q+=num(m.delta); });
+    stockVal += q*num(it.purchasePrice);
+  });
+  function r2(v){ return Math.round(v*100)/100; }
+  cash=r2(cash); bank=r2(bank); recv=r2(recv); paya=r2(paya); stockVal=r2(stockVal);
+  var assets=r2(cash+bank+recv+stockVal), equity=r2(assets-paya);
+  return { to:to, cash:cash, bank:bank, recv:recv, stock:stockVal, assets:assets,
+           paya:paya, equity:equity, totalLE:r2(paya+equity), cfClosing:cf.closing };
+}
 function renderReports(){
   if(sbIsStaff()){ var _rb=$("reportBody"); if(_rb) _rb.innerHTML="<div class='card empty'>"+esc(t("muProfitHidden"))+"</div>"; return; }
-  var P = periodTotals("all");
+  var sel = reportPeriod;
+  var P = periodTotals(sel);
   var gross = P.sales - P.cogs;
   var net = P.profit;
   var byCat = {};
-  DB.expenses.forEach(function(x){ byCat[x.category] = (byCat[x.category]||0) + num(x.amount); });
+  DB.expenses.forEach(function(x){ if(inRange(x.date, sel)) byCat[x.category] = (byCat[x.category]||0) + num(x.amount); });
   var _rp = sbRecvPaya(), recv = _rp.recv, paya = _rp.paya;
   var stockVal = DB.items.reduce(function(s,it){ return s + itemQty(it)*num(it.purchasePrice); },0);
+  var BS = sbBalanceSheet(sel), CF = sbCashFlow(sel);
+  var now = new Date(), monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var opts = ["<option value='all'"+(sel==="all"?" selected":"")+">"+t("lifetime")+"</option>"];
+  for(var i=0;i<12;i++){
+    var d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    var key = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    opts.push("<option value='"+key+"'"+(sel===key?" selected":"")+">"+monthNames[d.getMonth()]+" "+d.getFullYear()+"</option>");
+  }
   function row(l, v, bold){ return "<tr><td"+(bold?" style='font-weight:800'":"")+">"+esc(l)+"</td><td class='r'"+(bold?" style='font-weight:800'":"")+">"+money(v)+"</td></tr>"; }
   $("reportBody").innerHTML =
-    "<div class='card'><h3 style='margin-top:0'>📊 "+t("plTitle")+"</h3><table class='mini'>"+
+    "<label class='fl'>"+esc(t("repPeriod"))+"</label><select class='f' id='repPeriodSel'>"+opts.join("")+"</select>"+
+    "<div class='card' style='margin-top:12px'><h3 style='margin-top:0'>📊 "+t("plTitle")+"</h3><table class='mini'>"+
     row(t("salesRev"), P.sales) + row(t("cogs"), P.cogs) + row(t("gross"), gross, true) + row(t("tExpenses"), P.exp) + row(t("netProfit"), net, true) +
     "</table><p class='sub'>"+t("cogsNote")+"</p></div>"+
+    "<div class='card'><h3 style='margin-top:0'>⚖️ "+esc(t("bsTitle"))+"</h3><p class='sub' style='margin:-6px 0 10px'>"+esc(t("bsAsOf"))+": "+esc(BS.to)+"</p><table class='mini'>"+
+    "<tr><td colspan='2' style='font-weight:800'>"+esc(t("bsAssets"))+"</td></tr>"+
+    row(t("cashHand"), BS.cash) + row(t("bankBal"), BS.bank) + row(t("receivables"), BS.recv) + row(t("bsStock"), BS.stock) +
+    row(t("bsTotalAssets"), BS.assets, true) +
+    "<tr><td colspan='2' style='font-weight:800'>"+esc(t("bsLiab"))+"</td></tr>"+
+    row(t("payables"), BS.paya) + row(t("bsEquity"), BS.equity) +
+    row(t("bsTotalLE"), BS.totalLE, true) +
+    "</table><p class='sub'>"+esc(t("bsNote"))+"</p></div>"+
+    "<div class='card'><h3 style='margin-top:0'>💵 "+esc(t("cfTitle"))+"</h3><table class='mini'>"+
+    row(t("cfOpen"), CF.opening) +
+    row(t("cfReceipts"), CF.receipts) + row(t("cfOtherIn"), CF.otherIn) + row(t("cfIn"), CF.cashIn, true) +
+    row(t("cfPurchases"), -CF.supPay) + row(t("cfExpenses"), -CF.expPay) + row(t("cfOtherOut"), -CF.otherOut) + row(t("cfOut"), -CF.cashOut, true) +
+    row(t("cfNet"), CF.net, true) + row(t("cfClose"), CF.closing, true) +
+    "</table><p class='sub'>"+esc(t("cfNote"))+"</p></div>"+
     "<div class='grid2'><div class='stat'><div class='lbl'>"+t("receivables")+"</div><div class='val red'>"+money(recv)+"</div></div><div class='stat'><div class='lbl'>"+t("payables")+"</div><div class='val green'>"+money(paya)+"</div></div></div>"+
     "<div class='card' style='margin-top:12px'><h3 style='margin-top:0'>📦 "+t("stockReport")+"</h3><table class='mini'>"+
     DB.items.map(function(it){ return "<tr><td>"+esc(it.name)+"</td><td class='r'>"+itemQty(it)+" × "+money(it.purchasePrice)+"</td><td class='r'>"+money(itemQty(it)*num(it.purchasePrice))+"</td></tr>"; }).join("") +
@@ -6838,6 +7334,7 @@ function renderReports(){
     "<button class='btn ghost block' id='csvStockBtn' type='button' style='margin-top:8px'>⬇ "+esc(t("csvStock"))+"</button>"+
     "<button class='btn ghost block' id='csvSalesBtn' type='button' style='margin-top:8px'>⬇ "+esc(t("csvSales"))+"</button></div>" +
     "<div class='card'><button class='btn block' id='repCorpTaxBtn' type='button'>"+esc(t("ctOpen"))+"</button></div>";
+  $("repPeriodSel").addEventListener("change", function(){ reportPeriod = this.value; renderReports(); });
   $("csvCustBtn").onclick = exportCustomersCsv;
   $("csvStockBtn").onclick = exportStockCsv;
   $("csvSalesBtn").onclick = exportSalesCsv;
@@ -9110,11 +9607,11 @@ var SB2_REC_FIELDS = {
   entries:["id","ts","date","partyType","partyId","type","amount","method","note","currency","rate","items","billNo","photos","attachments","audio","updatedAt"],
   returns:["id","ts","no","date","kind","partyId","partyName","refId","itemId","qty","cost","amount","refund","method","currency","rate","partyRateAt","updatedAt"],
   movements:["id","ts","itemId","date","delta","note","who","ref","refId","updatedAt"],
-  staff:["id","ts","name","phone","salary","joiningDate","exitDate","canLogin","pinHash","pinSalt","inviteCode","updatedAt"],
-  staffEntries:["id","ts","staffId","kind","present","amount","method","date","note","updatedAt"],
+  staff:["id","ts","name","phone","salary","joiningDate","exitDate","canLogin","pinHash","pinSalt","inviteCode","updatedAt","staffCode","designation","department","address","idNo","allowances","deductions","overtimeRate"],
+  staffEntries:["id","ts","staffId","kind","present","amount","method","date","note","updatedAt","attStatus","month","grossExpense","basic","allowances","overtime","bonus","absentDays","halfDays","presentDays","leaveDays","absentDed","fixedDed","advanceRecovered","alreadyPaid","gross"],
   cashEntries:["id","ts","date","kind","amount","method","note","updatedAt"]
 };
-var SB2_NUM_NONNEG = { salary:1, subtotal:1, discount:1, discVal:1, tax:1, taxVal:1, total:1, paid:1,
+var SB2_NUM_NONNEG = { salary:1, allowances:1, deductions:1, overtimeRate:1, grossExpense:1, basic:1, overtime:1, bonus:1, absentDays:1, halfDays:1, presentDays:1, leaveDays:1, absentDed:1, fixedDed:1, advanceRecovered:1, alreadyPaid:1, gross:1, subtotal:1, discount:1, discVal:1, tax:1, taxVal:1, total:1, paid:1,
   amount:1, refund:1, qty:1, cost:1, purchasePrice:1, sellingPrice:1, minLevel:1, openingQty:1, rate:1, partyRateAt:1 };
 function sb2CleanRecord(coll, o){
   if(!o || typeof o!=="object" || Array.isArray(o)) return null;
@@ -13311,7 +13808,7 @@ function sb2PasswordBackup(){
 }
 function sb2MergeDB(cur, inc){
   var out = JSON.parse(JSON.stringify(cur));
-  ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","bin"].forEach(function(k){
+  ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","bin","staff","staffEntries","cashEntries"].forEach(function(k){
     if(!Array.isArray(out[k])) out[k] = [];
     var ids = {};
     out[k].forEach(function(o){ if(o && o.id) ids[o.id] = 1; });
