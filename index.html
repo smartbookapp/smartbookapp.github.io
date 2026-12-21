@@ -202,11 +202,13 @@
   .plan-hero h2{ margin:6px 0 2px; font-size:27px; font-weight:900; letter-spacing:.2px; }
   .plan-hero .choose{ font-weight:900; letter-spacing:.6px; margin:14px 0 10px; font-size:15px; }
   .cycle-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
-  .cycle-card{ position:relative; border:2px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); padding:14px 8px 34px; text-align:left; overflow:hidden; width:100%; }
+  .cycle-card{ position:relative; border:2px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); padding:14px 8px 46px; text-align:left; overflow:hidden; width:100%; }
   .cycle-card.sel{ border-color:var(--sky); background:var(--sky-soft); box-shadow:0 6px 18px rgba(2,132,199,.22); }
   .cycle-card .old{ color:var(--muted); text-decoration:line-through; font-size:13.5px; font-weight:700; min-height:19px; }
   .cycle-card .amt{ font-size:19px; font-weight:900; line-height:1.25; word-break:break-word; }
   .cycle-card .save{ color:var(--green); font-size:12px; font-weight:800; min-height:16px; }
+  .cycle-card .perday{ color:var(--sky); font-size:12px; font-weight:900; line-height:1.35; margin-top:4px; }
+  .cycle-card .perday span{ color:var(--muted); font-weight:700; font-size:11.5px; }
   .cycle-card .badge-c{ position:absolute; left:0; bottom:0; background:var(--line); color:var(--muted); font-size:12.5px; font-weight:800; padding:5px 12px; border-radius:0 12px 0 0; }
   .cycle-card.sel .badge-c{ background:var(--sky); color:#fff; }
   .ben-card{ border:1.5px solid var(--sky); border-radius:18px; padding:8px 16px; margin-bottom:14px; background:var(--card); }
@@ -498,6 +500,8 @@
   .pd-menu{ position:absolute; inset-inline-end:0; top:48px; z-index:60; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 16px 40px rgba(2,20,40,.22); min-width:238px; padding:6px; }
   .pd-menu button{ display:flex; align-items:center; gap:10px; width:100%; background:none; border:0; color:var(--ink); font-weight:700; font-size:15px; padding:12px 12px; border-radius:11px; text-align:start; min-height:48px; }
   .pd-menu button:active{ background:var(--sky-soft); }
+  .pd-lastvisit{ background:var(--sky-soft); border:1px solid var(--line); border-radius:18px; padding:13px 16px; margin-bottom:12px; font-size:15px; line-height:1.55; color:var(--ink); }
+  .pd-lastvisit b{ font-weight:900; }
   .pd-balcard{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px 18px; margin-bottom:12px; box-shadow:0 8px 22px rgba(3,105,161,.08); }
   .pd-bal-amt{ font-size:31px; font-weight:900; line-height:1.15; overflow-wrap:anywhere; }
   .pd-bal-lbl{ color:var(--muted); font-weight:600; font-size:15px; margin-top:2px; }
@@ -710,6 +714,7 @@
   <!-- ============ DASHBOARD ============ -->
   <section class="view active" id="view-dash">
     <button class="viewdash" id="viewDashBtn" type="button"><span data-t="viewDashboard"></span><small id="viewDashSub"></small><span aria-hidden="true">›</span></button>
+    <div id="remDueHome"></div>
     <div class="home-flow" id="homeFlow">
     <div class="khata-sec" data-t="khataSec"></div>
     <div class="tiles" id="homeTiles">
@@ -824,6 +829,8 @@
       </div>
       <button class="btn block" id="billNewNormal" type="button"></button>
       <button class="btn block" id="billNewEInvoice" type="button" style="margin-top:10px"></button>
+      <button class="btn ghost block" id="billQuotesBtn" type="button" style="margin-top:10px"></button>
+      <button class="btn ghost block" id="billContractsBtn" type="button" style="margin-top:10px"></button>
     </div>
     <div id="billsList"></div>
   </section>
@@ -858,7 +865,7 @@
       <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 58 — 18 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 59 — 21 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -882,6 +889,24 @@
       <button class="btn ghost subBack" type="button">←</button>
       <div id="cashBody" style="margin-top:12px"></div>
       <div class="btnrow"><button class="btn" id="cashInBtn" type="button"></button><button class="btn ghost" id="cashOutBtn" type="button"></button></div>
+    </div>
+
+    <div class="subview" id="sub-cheques" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="chequesBody" style="margin-top:12px"></div>
+      <button class="btn block" id="chequeAddBtn" type="button" style="margin-top:12px"></button>
+    </div>
+
+    <div class="subview" id="sub-quotes" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="quotesBody" style="margin-top:12px"></div>
+      <button class="btn block" id="quoteAddBtn" type="button" style="margin-top:12px"></button>
+    </div>
+
+    <div class="subview" id="sub-contracts" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="contractsBody" style="margin-top:12px"></div>
+      <button class="btn block" id="contractAddBtn" type="button" style="margin-top:12px"></button>
     </div>
 
     <div class="subview" id="sub-staff" style="display:none">
@@ -1134,7 +1159,7 @@ var L = {
     stockReturnNote:"Stock auto wapas ho jayega jab aap neeche item + qty chunein (optional):",
     errRetry:"Error — dobara koshish karein", pdfLibFail:"PDF library load nahi hui — internet check karein", sbErrTitle:"Kuch masla aa gaya", sbErrBody:"App mein kharabi aa gayi hai. Aap ka hisaab mehfooz hai — dobara kholein.", sbErrReload:"Dobara kholein", sbPdfPrint:"PDF library offline nahi mili — print wala bill khol raha hoon", sbOfflineFeat:"Ye kaam internet maangta hai — internet on karke dobara karein", sbRecovered:"Purana hisaab kharab mila tha — mehfooz copy se wapas la diya gaya hai", sbInstallApp:"📲 App install karein", sbInstallHow:"Browser menu (⋮) → Install app / Add to Home screen dabayein",
     snoozeSuffix:" (7 din / days)", balRecv:"lena hai", balPay:"dena hai", balClear:"clear",
-    stmtWaThanks:"\nMeherbani karke adaigi kar dein. Shukriya!", brandWa:"Ye hisaab Smart Book App se bheja gaya — muft hisaab app, aap bhi download karke use karein", brandPdf:"Ye hisaab Smart Book App se bheja gaya - muft download karein",
+    stmtWaThanks:"\nMeherbani karke adaigi kar dein. Shukriya!", thanksBill:"\n\nBohat bohat shukriya! \🙏 Aap ka aana hamare liye khushi ki baat hai \u2014 phir zaroor aaiye ga.", thanksSettled:"\n\nBohat bohat shukriya! \🙏 Aap ka hisaab bilkul clear ho gaya hai \u2014 aap ke bharose ka dil se shukriya. Phir zaroor aaiye ga.", brandWa:"Ye hisaab Smart Book App se bheja gaya — muft hisaab app, aap bhi download karke use karein", brandPdf:"Ye hisaab Smart Book App se bheja gaya - muft download karein",
     billCust:"🧾 Bill Customize — Bill ki Shakal", billCustHint:"Apni company ka naam (Urdu mein bhi likh sakte hain), address, phone, logo aur rang chunein — bill, PDF, print aur WhatsApp par yahi shakal aayegi. Neeche preview live dikhta hai.",
     billTagline:"Tagline / slogan (optional)", billPhone2:"Doosra phone (optional)", billEmail:"Email / website (optional)", billTrn:"TRN / Tax number (optional)", uaeTaxTitle:"🇦🇪 UAE E-Invoicing (government tax bill) — tayyari", uaeTaxHelp:"Ye fields sirf UAE dukaanon ke liye hain, baqi sab ke liye optional. Government ko bill bhejna abhi on nahi hai — company (ASP) judne ke baad hoga.", legalName:"Legal / licence wala naam", tradeLicence:"Trade licence number", licenceType:"Licence type", emirate:"Emirate", vatReg:"VAT registered hai", uaeEinvoiceOn:"UAE e-invoicing on karein", partyTrn:"Customer/Supplier TRN (UAE, 15 digits)", partyAddr:"Address (UAE e-invoice ke liye)", trnBad:"TRN 15 digits ka hona chahiye", vatCat:"VAT type", unitLbl:"Unit", dueDateLbl:"Due date (adaigi ki aakhri tareekh)", billTypeLbl:"Sale Invoice ki type", normalBill:"Normal Sale Invoice", newNormalBill:"Naya Normal Sale Invoice", newEInvoiceBill:"Naya E-Invoice", eInvoiceBill:"E-Invoice (government tax invoice)", eInvPending:"E-Invoice: ASP judne par bheja jayega — abhi nahi bheja", eInvNote:"Company/dukaan wale customer ke liye E-Invoice, aam customer ke liye Normal Sale Invoice. E-Invoice abhi government ko nahi jayega — manzoor-shuda company (ASP) judne ke baad bheja jayega.", eInvEnableMsg:"E-Invoice abhi on nahi hai. On karne ke liye More → VAT → E-Invoice Setup mein ja kar 'UAE e-invoicing on karein' on karein aur country UAE rakhein. Normal Sale Invoice abhi bhi ban sakta hai.",
     billLogo:"Company logo (tasveer)", billLogoRemove:"Logo hatayein", billLogoBig:"Logo ki tasveer bohat bari hai — chhoti tasveer chunein",
@@ -1325,7 +1350,7 @@ var L = {
     stockReturnNote:"Stock will be returned automatically when you choose an item + qty below (optional):",
     errRetry:"Error — please try again", pdfLibFail:"PDF library did not load — check your internet", sbErrTitle:"Something went wrong", sbErrBody:"The app hit a problem. Your accounts are safe — please reopen.", sbErrReload:"Reopen app", sbPdfPrint:"PDF library unavailable offline — opening printable sale invoice", sbOfflineFeat:"This needs internet — turn it on and try again", sbRecovered:"Saved data was damaged — restored from the safe copy", sbInstallApp:"📲 Install app", sbInstallHow:"Browser menu (⋮) → Install app / Add to Home screen",
     snoozeSuffix:" (7 days)", balRecv:"You'll Get", balPay:"You'll Give", balClear:"settled",
-    stmtWaThanks:"\nPlease make the payment when convenient. Thank you!", brandWa:"Sent with Smart Book App — free accounting app, download and use it too", brandPdf:"Sent with Smart Book App - download free",
+    stmtWaThanks:"\nPlease make the payment when convenient. Thank you!", thanksBill:"\n\nThank you so much for your business! \🙏 We truly appreciate you \u2014 please visit us again.", thanksSettled:"\n\nThank you so much! \🙏 Your account is fully settled \u2014 we truly appreciate your trust. Please visit us again.", brandWa:"Sent with Smart Book App — free accounting app, download and use it too", brandPdf:"Sent with Smart Book App - download free",
     billCust:"🧾 Bill Customize — Bill Look", billCustHint:"Set your company name (Urdu script works too), address, phone, logo and colour — the bill, PDF, print and WhatsApp will all use this look. The preview below updates live.",
     billTagline:"Tagline / slogan (optional)", billPhone2:"Second phone (optional)", billEmail:"Email / website (optional)", billTrn:"TRN / Tax number (optional)", uaeTaxTitle:"🇦🇪 UAE E-Invoicing (government tax bill) — preparation", uaeTaxHelp:"These fields are only for UAE shops, optional for everyone else. Sending bills to the government is not on yet — it will start after the accredited company (ASP) is connected.", legalName:"Legal / licence name", tradeLicence:"Trade licence number", licenceType:"Licence type", emirate:"Emirate", vatReg:"VAT registered", uaeEinvoiceOn:"Turn on UAE e-invoicing", partyTrn:"Customer/Supplier TRN (UAE, 15 digits)", partyAddr:"Address (for UAE e-invoice)", trnBad:"TRN must be 15 digits", vatCat:"VAT type", unitLbl:"Unit", dueDateLbl:"Due date (last payment date)", billTypeLbl:"Sale Invoice type", normalBill:"Normal Sale Invoice", newNormalBill:"New Normal Sale Invoice", newEInvoiceBill:"New E-Invoice", eInvoiceBill:"E-Invoice (government tax invoice)", eInvPending:"E-Invoice: will be sent once the ASP is connected — not sent yet", eInvNote:"E-Invoice for a company/shop customer, Normal Sale Invoice for a regular customer. The e-invoice is not sent to the government yet — it will be sent after the accredited company (ASP) is connected.", eInvEnableMsg:"E-Invoice is not turned on yet. To enable it, go to More → VAT → E-Invoice Setup, turn on 'Turn on UAE e-invoicing', and set the country to UAE. You can still make a Normal Sale Invoice.",
     billLogo:"Company logo (image)", billLogoRemove:"Remove logo", billLogoBig:"Logo image is too large — choose a smaller image",
@@ -1784,7 +1809,7 @@ var L = {
       "balRecv": "لینا ہے",
       "balPay": "دینا ہے",
       "balClear": "صاف",
-      "stmtWaThanks": "\nمہربانی کر کے ادائیگی کر دیں۔ شکریہ!", "brandWa": "یہ حساب Smart Book App سے بھیجا گیا — مفت حساب ایپ، آپ بھی ڈاؤن لوڈ کر کے استعمال کریں", "brandPdf": "یہ حساب Smart Book سے بھیجا گیا — مفت ڈاؤن لوڈ کریں",
+      "stmtWaThanks": "\nمہربانی کر کے ادائیگی کر دیں۔ شکریہ!", "thanksBill": "\n\nبہت بہت شکریہ! \🙏 آپ کا آنا ہمارے لیے خوشی کی بات ہے — پھر ضرور تشریف لائیے گا۔", "thanksSettled": "\n\nبہت بہت شکریہ! \🙏 آپ کا حساب بالکل صاف ہو گیا ہے — آپ کے اعتماد کا دل سے شکریہ۔ پھر ضرور تشریف لائیے گا۔", "brandWa": "یہ حساب Smart Book App سے بھیجا گیا — مفت حساب ایپ، آپ بھی ڈاؤن لوڈ کر کے استعمال کریں", "brandPdf": "یہ حساب Smart Book سے بھیجا گیا — مفت ڈاؤن لوڈ کریں",
       "billCust": "🧾 بل کسٹمائز — بل کی شکل", "billCustHint": "اپنی کمپنی کا نام (اردو میں بھی لکھ سکتے ہیں)، پتہ، فون، لوگو اور رنگ چنیں — بل، PDF، پرنٹ اور واٹس ایپ پر یہی شکل آئے گی۔ نیچے پیش نظارہ لائیو دکھتا ہے۔",
       "billTagline": "ٹیگ لائن / نعرہ (اختیاری)", "billPhone2": "دوسرا فون (اختیاری)", "billEmail": "ای میل / ویب سائٹ (اختیاری)", "billTrn": "TRN / ٹیکس نمبر (اختیاری)", "uaeTaxTitle": "🇦🇪 UAE ای-انوائسنگ (حکومتی ٹیکس بل) — تیاری", "uaeTaxHelp": "یہ خانے صرف UAE دکانوں کے لیے ہیں، باقی سب کے لیے اختیاری۔ حکومت کو بل بھیجنا ابھی آن نہیں ہے — منظور شدہ کمپنی جڑنے کے بعد ہوگا۔", "legalName": "قانونی / لائسنس والا نام", "tradeLicence": "ٹریڈ لائسنس نمبر", "licenceType": "لائسنس کی قسم", "emirate": "امارت", "vatReg": "VAT رجسٹرڈ ہے", "uaeEinvoiceOn": "UAE ای-انوائسنگ آن کریں", "partyTrn": "گاہک/سپلائر TRN (UAE، 15 ہندسے)", "partyAddr": "پتہ (UAE ای-انوائس کے لیے)", "trnBad": "TRN 15 ہندسوں کا ہونا چاہیے", "vatCat": "VAT کی قسم", "unitLbl": "یونٹ", "dueDateLbl": "آخری تاریخ (ادائیگی کی آخری تاریخ)", "billTypeLbl": "سیل انوائس کی قسم", "normalBill": "عام سیل انوائس", "newNormalBill": "نیا عام سیل انوائس", "newEInvoiceBill": "نیا ای انوائس", "eInvoiceBill": "ای انوائس (حکومتی ٹیکس انوائس)", "eInvPending": "ای-انوائس: منظور شدہ کمپنی جڑنے پر بھیجا جائے گا — ابھی نہیں بھیجا", "eInvNote": "کمپنی/دکان والے گاہک کے لیے ای-انوائس، عام گاہک کے لیے عام سیل انوائس۔ ای-انوائس ابھی حکومت کو نہیں جائے گا — منظور شدہ کمپنی جڑنے کے بعد بھیجا جائے گا۔", "eInvEnableMsg": "ای-انوائس ابھی آن نہیں ہے۔ آن کرنے کے لیے More ← VAT ← E-Invoice Setup میں جا کر 'UAE ای-انوائسنگ آن کریں' آن کریں اور ملک UAE رکھیں۔ عام سیل انوائس ابھی بھی بن سکتا ہے۔",
       "billLogo": "کمپنی لوگو (تصویر)", "billLogoRemove": "لوگو ہٹائیں", "billLogoBig": "لوگو کی تصویر بہت بڑی ہے — چھوٹی تصویر چنیں",
@@ -2348,7 +2373,7 @@ var L = {
       "balRecv": "لنا",
       "balPay": "علينا",
       "balClear": "مسدّد",
-      "stmtWaThanks": "\nيرجى السداد عندما يكون ذلك مناسبًا. شكرًا لك!", "brandWa": "أُرسل هذا الحساب عبر Smart Book App — تطبيق حسابات مجاني، حمّله واستخدمه أنت أيضًا", "brandPdf": "Sent with Smart Book App - download free",
+      "stmtWaThanks": "\nيرجى السداد عندما يكون ذلك مناسبًا. شكرًا لك!", "thanksBill": "\n\nشكرًا جزيلًا لكم! \🙏 سعدنا كثيرًا بزيارتكم — نرجو أن تزورونا مرة أخرى.", "thanksSettled": "\n\nشكرًا جزيلًا لكم! \🙏 تمت تسوية حسابكم بالكامل — نقدّر ثقتكم كثيرًا. نرجو أن تزورونا مرة أخرى.", "brandWa": "أُرسل هذا الحساب عبر Smart Book App — تطبيق حسابات مجاني، حمّله واستخدمه أنت أيضًا", "brandPdf": "Sent with Smart Book App - download free",
       "billCust": "🧾 تخصيص الفاتورة — شكل الفاتورة", "billCustHint": "ضع اسم شركتك (الكتابة بالأردية تعمل أيضًا) والعنوان والهاتف والشعار واللون — ستظهر الفاتورة وPDF والطباعة وواتساب بهذا الشكل. المعاينة بالأسفل مباشرة.",
       "billTagline": "الشعار النصي (اختياري)", "billPhone2": "هاتف ثانٍ (اختياري)", "billEmail": "البريد / الموقع (اختياري)", "billTrn": "TRN / الرقم الضريبي (اختياري)", "uaeTaxTitle": "🇦🇪 الفوترة الإلكترونية الإماراتية — تجهيز", "uaeTaxHelp": "هذه الحقول لمحلات الإمارات فقط، اختيارية للجميع. إرسال الفواتير للحكومة غير مفعّل بعد — سيبدأ بعد ربط الشركة المعتمدة.", "legalName": "الاسم القانوني / اسم الرخصة", "tradeLicence": "رقم الرخصة التجارية", "licenceType": "نوع الرخصة", "emirate": "الإمارة", "vatReg": "مسجل في ضريبة القيمة المضافة", "uaeEinvoiceOn": "تفعيل الفوترة الإلكترونية الإماراتية", "partyTrn": "الرقم الضريبي للعميل/المورد (15 رقماً)", "partyAddr": "العنوان (للفاتورة الإلكترونية)", "trnBad": "يجب أن يكون الرقم الضريبي 15 رقماً", "vatCat": "نوع الضريبة", "unitLbl": "الوحدة", "dueDateLbl": "تاريخ الاستحقاق", "billTypeLbl": "نوع فاتورة البيع", "normalBill": "فاتورة بيع عادية", "newNormalBill": "فاتورة بيع عادية جديدة", "newEInvoiceBill": "فاتورة إلكترونية جديدة", "eInvoiceBill": "فاتورة إلكترونية (ضريبية حكومية)", "eInvPending": "الفاتورة الإلكترونية: ستُرسل بعد ربط الشركة المعتمدة — لم تُرسل بعد", "eInvNote": "الفاتورة الإلكترونية لعميل شركة/محل، وفاتورة البيع العادية للعميل العادي. لن تُرسل الفاتورة الإلكترونية للحكومة بعد — ستُرسل بعد ربط الشركة المعتمدة.", "eInvEnableMsg": "الفاتورة الإلكترونية غير مفعّلة بعد. لتفعيلها: More ← VAT ← E-Invoice Setup، فعّل 'تفعيل الفوترة الإلكترونية الإماراتية' واجعل الدولة UAE. يمكنك إنشاء فاتورة بيع عادية الآن.",
       "billLogo": "شعار الشركة (صورة)", "billLogoRemove": "إزالة الشعار", "billLogoBig": "صورة الشعار كبيرة جدًا — اختر صورة أصغر",
@@ -2625,8 +2650,8 @@ var DB = load();
 function blankDB(){
   return {
     settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, openingDate:"", lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[], trialStart:"", billTagline:"", billPhone2:"", billEmail:"", billTrn:"", billLogo:"", billTheme:"sky", billHeaderStyle:"center", billFooterNote:"", billTerms:"", billShowLogo:true, billShowContact:true, billShowQr:true, industry:"textile",  sigManager:"", sigCheckedName:"", sigManagerName:"", sigManagerTitle:"Director / Manager", legalName:"", tradeLicence:"", licenceType:"", emirate:"", vatRegistered:false, uaeEinvoice:false, shopNameAr:"", poBox:"", fax:"", corpTaxTrn:"", taxId:"", taxId2:"", taxRegistered:false, ownerPinHash:"", ownerPinSalt:"" },
-    customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[], bin:[], voiceLog:[], staff:[], staffEntries:[], cashEntries:[], vatDeposits:[] ,
-    seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1 }
+    customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[], bin:[], voiceLog:[], staff:[], staffEntries:[], cashEntries:[], vatDeposits:[], cheques:[], quotes:[], contracts:[] ,
+    seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1, quote:1, contract:1 }
   };
 }
 var SB_RECOVERED = (typeof SB_RECOVERED !== 'undefined' && SB_RECOVERED) || false;
@@ -2946,6 +2971,14 @@ Object.assign(L.en,{pdSettings:"Click here to view settings",pdReport:"Report",p
 Object.assign(L.ur,{pdSettings:"سیٹنگ دیکھنے کے لیے یہاں دبائیں",pdReport:"رپورٹ",pdSetDate:"تاریخ لگائیں",pdReminder:"یاد دہانی",pdSms:"SMS",pdSearch:"اندراج تلاش کریں\u2026",pdEntries:"اندراج",pdYouGave:"آپ نے دیا",pdYouGot:"آپ کو ملا",pdBal:"بیلنس",pdGaveBtn:"آپ نے دیا",pdGotBtn:"آپ کو ملا",pdDue:"یاد دہانی کی تاریخ",pdDueSet:"تاریخ لگ گئی \u2713",pdDueClear:"تاریخ ہٹائیں",pdDueNone:"ابھی کوئی تاریخ نہیں لگی",pdDueHelp:"یہ تاریخ کھاتے پر یاد دہانی کے طور پر نظر آئے گی۔ WhatsApp یاد دہانی آپ خود بھیجتے ہیں \u2014 ایپ خود پیغام نہیں بھیجتی۔",pdCustomer:"گاہک",pdSupplier:"سپلائر",pdEditParty:"نام / فون بدلیں",pdWaStatement:"WhatsApp پر حساب بھیجیں",pdCall:"کال کریں",pdNoPhone:"فون نمبر نہیں ہے \u2014 پہلے سیٹنگ میں نمبر لکھیں",pdTapEdit:"اندراج بدلنے کے لیے اس پر دبائیں",pdEditEntry:"اندراج بدلیں",pdDelEntry:"اندراج حذف کریں (Recycle Bin)"});
 Object.assign(L.ar,{pdSettings:"اضغط هنا لعرض الإعدادات",pdReport:"تقرير",pdSetDate:"تعيين تاريخ",pdReminder:"تذكير",pdSms:"SMS",pdSearch:"ابحث في القيود\u2026",pdEntries:"القيود",pdYouGave:"أعطيت",pdYouGot:"استلمت",pdBal:"الرصيد",pdGaveBtn:"أعطيت",pdGotBtn:"استلمت",pdDue:"تاريخ التذكير",pdDueSet:"تم تعيين التاريخ \u2713",pdDueClear:"إزالة التاريخ",pdDueNone:"لا يوجد تاريخ بعد",pdDueHelp:"يظهر هذا التاريخ كتذكير في الدفتر. أنت ترسل تذكير WhatsApp بنفسك \u2014 التطبيق لا يرسل رسائل من تلقاء نفسه.",pdCustomer:"عميل",pdSupplier:"مورّد",pdEditParty:"تعديل الاسم / الهاتف",pdWaStatement:"إرسال الحساب عبر WhatsApp",pdCall:"اتصال",pdNoPhone:"لا يوجد رقم هاتف \u2014 أضفه في الإعدادات أولًا",pdTapEdit:"اضغط على قيد لتعديله",pdEditEntry:"تعديل القيد",pdDelEntry:"حذف القيد (سلة المحذوفات)"});
 
+Object.assign(L.ru,{lvTitle:"Pichhli dafa",lvGoods:"Samaan liya",lvBal:"Baqi balance",lvToday:"aaj",lvYesterday:"kal",lvDaysAgo:"{n} din pehle"});
+Object.assign(L.en,{lvTitle:"Last time",lvGoods:"Goods taken",lvBal:"Balance remaining",lvToday:"today",lvYesterday:"yesterday",lvDaysAgo:"{n} days ago"});
+Object.assign(L.ur,{lvTitle:"پچھلی دفعہ",lvGoods:"سامان لیا",lvBal:"باقی بیلنس",lvToday:"آج",lvYesterday:"کل",lvDaysAgo:"{n} دن پہلے"});
+Object.assign(L.ar,{lvTitle:"آخر مرة",lvGoods:"البضاعة المأخوذة",lvBal:"الرصيد المتبقي",lvToday:"اليوم",lvYesterday:"أمس",lvDaysAgo:"منذ {n} يوم"});
+Object.assign(L.ru,{perDayLess:"rozana {amt} se bhi kam",perDayExact:"\u2248 rozana {amt}"});
+Object.assign(L.en,{perDayLess:"less than {amt} a day",perDayExact:"\u2248 {amt} a day"});
+Object.assign(L.ur,{perDayLess:"روزانہ {amt} سے بھی کم",perDayExact:"\u2248 روزانہ {amt}"});
+Object.assign(L.ar,{perDayLess:"أقل من {amt} في اليوم",perDayExact:"\u2248 {amt} في اليوم"});
 Object.assign(L.ru,{themeLbl:"Day / Night Mode",themeLight:"☀️ Light",themeDark:"🌙 Dark",themeSystem:"📱 Phone jaisa",themeHelp:"Light mein background safed rahega. Dark raat ke liye hai. Phone jaisa matlab phone ki setting follow hogi. Ye setting sirf is phone par save hoti hai.",pdDeleteParty:"🗑️ Delete karein (Recycle Bin)",delPartyWarn:"{name} delete karein? Balance: {bal}. Is ke {n} hisaab (entries / bills) bhi Recycle Bin mein chale jayenge — wahan se wapas (restore) ho sakta hai.",delTypeHint:"Balance baqi hai, is liye pehle neeche DELETE likhein, phir delete wala button dabayein.",lpOpen:"Khata kholein",lpHint:"Kisi customer ko delete karna ho to naam par ungli daba kar rakhein (long press), ya khata khol kar ⋮ menu se Delete karein."});
 Object.assign(L.en,{themeLbl:"Day / Night Mode",themeLight:"☀️ Light",themeDark:"🌙 Dark",themeSystem:"📱 System",themeHelp:"Light keeps a white background. Dark is for night. System follows your phone setting. This setting is saved on this phone only.",pdDeleteParty:"🗑️ Delete (Recycle Bin)",delPartyWarn:"Delete {name}? Balance: {bal}. Their {n} records (entries / bills) will also go to the Recycle Bin — you can restore them from there.",delTypeHint:"A balance is still due, so type DELETE below first, then press the delete button.",lpOpen:"Open ledger",lpHint:"To delete a customer, press and hold their name (long press), or open the ledger and use Delete in the ⋮ menu."});
 Object.assign(L.ur,{themeLbl:"دن / رات موڈ",themeLight:"☀️ لائٹ",themeDark:"🌙 ڈارک",themeSystem:"📱 فون جیسا",themeHelp:"لائٹ میں پس منظر سفید رہے گا۔ ڈارک رات کے لیے ہے۔ فون جیسا مطلب فون کی سیٹنگ چلے گی۔ یہ سیٹنگ صرف اس فون پر محفوظ ہوتی ہے۔",pdDeleteParty:"🗑️ حذف کریں (Recycle Bin)",delPartyWarn:"{name} حذف کریں؟ بیلنس: {bal}۔ اس کے {n} حساب (اندراج / بل) بھی Recycle Bin میں چلے جائیں گے — وہاں سے واپس (restore) ہو سکتا ہے۔",delTypeHint:"بیلنس باقی ہے، اس لیے پہلے نیچے DELETE لکھیں، پھر حذف والا بٹن دبائیں۔",lpOpen:"کھاتہ کھولیں",lpHint:"کسی گاہک کو حذف کرنا ہو تو نام پر انگلی دبا کر رکھیں (long press)، یا کھاتہ کھول کر ⋮ مینیو سے Delete کریں۔"});
@@ -3709,6 +3742,8 @@ function applyI18n(){
   if($("dbNextDay")) $("dbNextDay").setAttribute("aria-label", t("dbNextDay"));
   if($("dbTodayBtn")) $("dbTodayBtn").textContent = t("today");
   $("billNewNormal").textContent = "＋ " + t("newNormalBill");
+  if($("billQuotesBtn")){ $("billQuotesBtn").textContent = "📝 " + t("qTitle") + " ›"; $("billQuotesBtn").onclick = function(){ showSub("quotes", currentView); }; }
+  if($("billContractsBtn")){ $("billContractsBtn").textContent = "🤝 " + t("conTitle") + " ›"; $("billContractsBtn").onclick = function(){ showSub("contracts", currentView); }; }
   $("billNewEInvoice").textContent = "＋ " + t("newEInvoiceBill");
   $("billNewEInvoice").style.display = ""; /* v47: hamesha dikhe — off ho to form mein enable ka tareeqa bataya jata hai */
   $("stockAdd").textContent = "＋ " + t("itemName");
@@ -4092,7 +4127,9 @@ function payDetailsText(){
 function reminderWhatsApp(p, bal){
   var _hb = hideBal; hideBal = false; /* explicit tap: message shows real amount */
   var s = DB.settings;
-  var txt = isEn()
+  var txt = !bal
+    ? p.name + "," + t("thanksSettled") + (s.shopName ? "\n— " + s.shopName : "")
+    : isEn()
     ? "Hello " + p.name + ",\n" + (s.shopName ? "A friendly reminder from " + s.shopName + ": " : "A friendly reminder: ") + "your balance of *" + money(Math.abs(bal), partyCur(p)) + "* is due." +
       "\nPlease pay whenever it is convenient. Thank you very much." + payDetailsText() +
       (s.shopName ? "\n— " + s.shopName : "")
@@ -4176,6 +4213,7 @@ function renderDash(){
   var low = DB.items.filter(function(it){ return num(it.minLevel)>0 && itemQty(it) <= num(it.minLevel); });
   var soon = new Date(); soon.setDate(soon.getDate()+30);
   var expSoon = DB.items.filter(function(it){ return it.expiry && new Date(it.expiry+"T00:00:00") <= soon; });
+  if($("remDueHome")) $("remDueHome").innerHTML = sbReminderAlertsHtml();
   var alerts = planWarnHtml("customers") + planWarnHtml("items");
   if(low.length) alerts += "<div class='card'><div class='nm'>"+t("lowStock")+"</div>"+ low.map(function(it){ return "<div class='listrow' data-alertitem='"+esc(it.id)+"' role='button' style='cursor:pointer'><div class='grow'><div class='nm'>"+esc(it.name)+"</div></div><span class='badge b-low'>"+itemQty(it)+" "+t("qty")+"</span></div>"; }).join("") +"</div>";
   if(expSoon.length) alerts += "<div class='card'><div class='nm'>"+t("expirySoon")+"</div>"+ expSoon.map(function(it){ return "<div class='listrow' data-alertitem='"+esc(it.id)+"' role='button' style='cursor:pointer'><div class='grow'><div class='nm'>"+esc(it.name)+"</div><div class='sub'>"+esc(it.expiry)+"</div></div></div>"; }).join("") +"</div>";
@@ -4191,6 +4229,15 @@ function renderDash(){
   $("dashAlerts").innerHTML = alerts;
   $("dashAlerts").querySelectorAll("[data-alertitem]").forEach(function(row){
     row.addEventListener("click", function(){ curItem = row.getAttribute("data-alertitem"); go("item"); });
+  });
+  $("remDueHome").querySelectorAll("[data-remdue]").forEach(function(row){
+    row.addEventListener("click", function(){ openParty(row.getAttribute("data-remdue"), "customer"); });
+  });
+  $("remDueHome").querySelectorAll("[data-remoff]").forEach(function(b){
+    b.addEventListener("click", function(ev){ ev.stopPropagation();
+      var c = DB.customers.filter(function(x){ return x.id===b.getAttribute("data-remoff"); })[0];
+      if(c && c.reminder){ c.reminder.on = false; c.updatedAt = Date.now(); save(); toast(t("remOffDone")); renderDash(); }
+    });
   });
   $("dashAlerts").querySelectorAll("[data-aging]").forEach(function(row){
     row.addEventListener("click", function(){ openParty(row.getAttribute("data-aging"), "customer"); });
@@ -4347,6 +4394,12 @@ function sbHomeEnsure(){
   if(!Array.isArray(DB.staff)) DB.staff = [];
   if(!Array.isArray(DB.staffEntries)) DB.staffEntries = [];
   if(!Array.isArray(DB.cashEntries)) DB.cashEntries = [];
+  if(!Array.isArray(DB.cheques)) DB.cheques = [];
+  if(!Array.isArray(DB.quotes)) DB.quotes = [];
+  if(!Array.isArray(DB.contracts)) DB.contracts = [];
+  if(!DB.seq) DB.seq = { bill:1001, purchase:501, entry:1, party:1, item:1, ret:1, quote:1 };
+  if(!DB.seq.quote) DB.seq.quote = 1;
+  if(!DB.seq.contract) DB.seq.contract = 1;
 }
 function cashMovements(){
   /* Zabi rule: Cash Book mein HAR paisa automatic dikhe — bill received,
@@ -4414,6 +4467,12 @@ function renderCashBook(){
       return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+(out?"− ":"＋ ")+esc(x.label)+"</div><div class='sub'>"+esc(x.date)+" · "+esc(x.method==="bank"?t("bank"):t("cash"))+"</div></div><div class='bal' style='color:"+(out?"var(--red)":"var(--green)")+"'>"+esc(money(Math.abs(x.amount)))+"</div>"+(x.coll==="cashEntries"&&x.refId?"<button class='btn ghost' type='button' data-cashedit='"+esc(x.refId)+"'>"+esc(t("edit"))+"</button><button class='btn ghost' type='button' data-cashdel='"+esc(x.refId)+"'>"+esc(t("del"))+"</button>":"")+"</div>";
     }).join("") + "</div>" : "<div class='card empty'>"+esc(t("noneYet"))+"</div>");
   $("cashInBtn").textContent = t("cashIn"); $("cashOutBtn").textContent = t("cashOut");
+  /* Cheques preview: Cash & Bank area ke neeche ek hi entry point */
+  var _chDue = sbChequesDueSoon().length;
+  $("cashBody").insertAdjacentHTML("beforeend",
+    "<button class='btn ghost block' id='cashChequesBtn' type='button' style='margin-top:12px'>🧾 "+esc(t("chTitle"))+
+    (_chDue ? " · 🔔 "+_chDue+" "+esc(t("chDueSoon")) : "")+" ›</button>");
+  $("cashChequesBtn").addEventListener("click", function(){ showSub("cheques"); });
   $("cashBody").querySelectorAll("[data-cashedit]").forEach(function(b){ b.addEventListener("click", function(){ var ce=(DB.cashEntries||[]).filter(function(x){return x.id===b.getAttribute("data-cashedit");})[0]; if(ce) openCashForm(ce.kind, ce.id); }); });
   $("cashBody").querySelectorAll("[data-cashdel]").forEach(function(b){ b.addEventListener("click", function(){ var id=b.getAttribute("data-cashdel"); confirmBox(t("confDelBin"), function(){ deleteToBin("cashEntries", id); render(); }); }); });
 }
@@ -4473,6 +4532,748 @@ function openCashForm(kind, editId, draft){ draft = draft || null;
     save(); closeSheet(); toast(t("cashSaved")); render();
   };
 }
+
+/* ===== Cheques hisaab PREVIEW (Zabi 2026-12-19 night, add-only) =====
+   ~50 cheques, mahina-wise (3rd/4th/5th month), kis ne diya, raqam,
+   cheque number, date, date se pehle reminder (in-app banner/badge),
+   clear/bounce status, month total. Data DB.cheques (smartbook_public_v1
+   ke andar hi, key waisa hi). Cash/Bank balance NAHI badalta — cheque
+   clear hone par paisa Cash Book/Day Book se aata hai, yahan sirf hisaab
+   aur yaad-dihani hai, double counting nahi. */
+Object.assign(L.ru,{chTitle:"Cheques",chAdd:"Cheque Add Karein +",chEdit:"Cheque Edit",chWho:"Kis ne diya (naam)",chNo:"Cheque Number",chBank:"Bank ka naam",chDate:"Cheque ki Date",chRemind:"Date se pehle yaad dilayein",chDaysBefore:"din pehle",chStatus:"Status",chPending:"Pending (aana baqi)",chCleared:"Clear ho gaya",chBounced:"Bounce ho gaya",chClearBtn:"✓ Clear",chBounceBtn:"✗ Bounce",chReopenBtn:"↩ Pending karein",chPendingTot:"Pending Cheques Total",chDueSoon:"date qareeb hai",chOverdue:"date guzar gayi, pending hai",chMonthTot:"Is mahine pending",chEmpty:"Abhi koi cheque nahi hai. Neeche button se pehla cheque add karein.",chSaved:"Cheque save ho gaya ✓",chNeedWho:"Naam likhein — kis ne cheque diya",chNeedAmt:"Raqam likhein",chNeedDate:"Cheque ki date chunein",chReminderOn:"Yaad-dihani",chNote:"Note (optional)",chCount:"cheque"});
+Object.assign(L.en,{chTitle:"Cheques",chAdd:"Add Cheque +",chEdit:"Edit Cheque",chWho:"Who gave it (name)",chNo:"Cheque Number",chBank:"Bank name",chDate:"Cheque Date",chRemind:"Remind me before the date",chDaysBefore:"days before",chStatus:"Status",chPending:"Pending (to come)",chCleared:"Cleared",chBounced:"Bounced",chClearBtn:"✓ Clear",chBounceBtn:"✗ Bounce",chReopenBtn:"↩ Back to Pending",chPendingTot:"Pending Cheques Total",chDueSoon:"date is near",chOverdue:"date passed, still pending",chMonthTot:"Pending this month",chEmpty:"No cheques yet. Add the first cheque with the button below.",chSaved:"Cheque saved ✓",chNeedWho:"Write the name — who gave the cheque",chNeedAmt:"Write the amount",chNeedDate:"Choose the cheque date",chReminderOn:"Reminder",chNote:"Note (optional)",chCount:"cheques"});
+if(L.ur)Object.assign(L.ur,{chTitle:"چیکس",chAdd:"چیک شامل کریں +",chEdit:"چیک بدلیں",chWho:"کس نے دیا (نام)",chNo:"چیک نمبر",chBank:"بینک کا نام",chDate:"چیک کی تاریخ",chRemind:"تاریخ سے پہلے یاد دلائیں",chDaysBefore:"دن پہلے",chStatus:"حالت",chPending:"باقی ہے (آنا ہے)",chCleared:"کلیئر ہو گیا",chBounced:"باؤنس ہو گیا",chClearBtn:"✓ کلیئر",chBounceBtn:"✗ باؤنس",chReopenBtn:"↩ واپس باقی کریں",chPendingTot:"باقی چیکس کا ٹوٹل",chDueSoon:"تاریخ قریب ہے",chOverdue:"تاریخ گزر گئی، باقی ہے",chMonthTot:"اس مہینے باقی",chEmpty:"ابھی کوئی چیک نہیں ہے۔ نیچے بٹن سے پہلا چیک شامل کریں۔",chSaved:"چیک محفوظ ہو گیا ✓",chNeedWho:"نام لکھیں — کس نے چیک دیا",chNeedAmt:"رقم لکھیں",chNeedDate:"چیک کی تاریخ چنیں",chReminderOn:"یاد دہانی",chNote:"نوٹ (اختیاری)",chCount:"چیک"});
+if(L.ar)Object.assign(L.ar,{chTitle:"الشيكات",chAdd:"إضافة شيك +",chEdit:"تعديل الشيك",chWho:"من أعطاه (الاسم)",chNo:"رقم الشيك",chBank:"اسم البنك",chDate:"تاريخ الشيك",chRemind:"ذكّرني قبل التاريخ",chDaysBefore:"أيام قبل",chStatus:"الحالة",chPending:"قيد الانتظار",chCleared:"تم الصرف",chBounced:"مرتجع",chClearBtn:"✓ تم الصرف",chBounceBtn:"✗ مرتجع",chReopenBtn:"↩ إعادة للانتظار",chPendingTot:"إجمالي الشيكات المعلقة",chDueSoon:"التاريخ قريب",chOverdue:"مرّ التاريخ وما زال معلقًا",chMonthTot:"المعلق هذا الشهر",chEmpty:"لا توجد شيكات بعد. أضف أول شيك بالزر بالأسفل.",chSaved:"تم حفظ الشيك ✓",chNeedWho:"اكتب الاسم — من أعطى الشيك",chNeedAmt:"اكتب المبلغ",chNeedDate:"اختر تاريخ الشيك",chReminderOn:"تذكير",chNote:"ملاحظة (اختياري)",chCount:"شيكات"});
+Object.assign(L.ru,{chReceived:"Mujhe mila",chIssued:"Maine diya",chDirection:"Cheque kis taraf ka hai",chAddReceived:"Mila Cheque Add Karein +",chAddIssued:"Diya Cheque Add Karein +",chWhoIssued:"Kis ko diya (naam)",chNeedWhoIssued:"Naam likhein — kis ko cheque diya",chPendingIssued:"Pending (dena baqi)",chEmptyIssued:"Abhi koi diya hua cheque nahi hai. Neeche button se pehla cheque add karein.",chBankMoney:"bank mein paisa hona chahiye"});
+Object.assign(L.en,{chReceived:"I received",chIssued:"I gave",chDirection:"Cheque direction",chAddReceived:"Add Received Cheque +",chAddIssued:"Add Given Cheque +",chWhoIssued:"Who did you give it to (name)",chNeedWhoIssued:"Write the name — who you gave the cheque to",chPendingIssued:"Pending (to give)",chEmptyIssued:"No given cheques yet. Add the first cheque with the button below.",chBankMoney:"money must be in the bank"});
+if(L.ur)Object.assign(L.ur,{chReceived:"مجھے ملا",chIssued:"میں نے دیا",chDirection:"چیک کس طرف کا ہے",chAddReceived:"ملا ہوا چیک شامل کریں +",chAddIssued:"دیا ہوا چیک شامل کریں +",chWhoIssued:"کس کو دیا (نام)",chNeedWhoIssued:"نام لکھیں — کس کو چیک دیا",chPendingIssued:"باقی ہے (دینا ہے)",chEmptyIssued:"ابھی کوئی دیا ہوا چیک نہیں ہے۔ نیچے بٹن سے پہلا چیک شامل کریں۔",chBankMoney:"بینک میں پیسہ ہونا چاہیے"});
+if(L.ar)Object.assign(L.ar,{chReceived:"استلمت",chIssued:"أعطيت",chDirection:"اتجاه الشيك",chAddReceived:"إضافة شيك مستلم +",chAddIssued:"إضافة شيك معطى +",chWhoIssued:"لمن أعطيته (الاسم)",chNeedWhoIssued:"اكتب الاسم — لمن أعطيت الشيك",chPendingIssued:"قيد الانتظار (للدفع)",chEmptyIssued:"لا توجد شيكات معطاة بعد. أضف أول شيك بالزر بالأسفل.",chBankMoney:"يجب أن يكون المال في البنك"});
+var sbChequeTab = "received";
+function sbChequeDirection(c){ return (c && c.direction==="issued") ? "issued" : "received"; }
+function sbCheques(){ sbHomeEnsure(); return DB.cheques; }
+function sbChequeRemindDate(c){
+  if(!c || !/^\d{4}-\d{2}-\d{2}$/.test(c.date||"")) return "";
+  var d = new Date(c.date+"T00:00:00"); d.setDate(d.getDate() - Math.max(0, Math.min(30, num(c.remindDays)||0)));
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function sbChequesDueSoon(dir){
+  var today = todayStr();
+  return sbCheques().filter(function(c){ return (!dir || sbChequeDirection(c)===dir) && (c.status||"pending")==="pending" && sbChequeRemindDate(c) && sbChequeRemindDate(c) <= today; });
+}
+function sbChequeMonthLabel(ym){
+  var names = {en:["January","February","March","April","May","June","July","August","September","October","November","December"],
+    ru:["January","February","March","April","May","June","July","August","September","October","November","December"],
+    ur:["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"],
+    ar:["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]};
+  var lang = DB.settings.lang||"ru", m = parseInt(ym.slice(5,7),10)-1;
+  return ((names[lang]||names.en)[m]||ym) + " " + ym.slice(0,4);
+}
+function renderCheques(){
+  var el = $("chequesBody"); if(!el) return;
+  var arr = sbCheques().filter(function(c){ return sbChequeDirection(c)===sbChequeTab; }).slice().sort(function(a,b){ return String(a.date||"").localeCompare(String(b.date||"")) || (num(a.ts)-num(b.ts)); });
+  var today = todayStr();
+  var pend = arr.filter(function(c){ return (c.status||"pending")==="pending"; });
+  var pendTot = pend.reduce(function(s,c){ return s+num(c.amount); },0);
+  var due = sbChequesDueSoon(sbChequeTab);
+  var clearedTot = arr.filter(function(c){ return c.status==="cleared"; }).reduce(function(s,c){ return s+num(c.amount); },0);
+  var bouncedTot = arr.filter(function(c){ return c.status==="bounced"; }).reduce(function(s,c){ return s+num(c.amount); },0);
+  var html = "<h3 style='margin:0 0 12px'>🧾 "+esc(t("chTitle"))+"</h3>";
+  html += "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px'>"
+    + "<button class='btn"+(sbChequeTab==="received"?"":" ghost")+"' type='button' data-chtab='received'>"+esc(t("chReceived"))+"</button>"
+    + "<button class='btn"+(sbChequeTab==="issued"?"":" ghost")+"' type='button' data-chtab='issued'>"+esc(t("chIssued"))+"</button></div>";
+  html += "<div class='grid2' style='margin-bottom:12px'>"
+    + "<div class='stat'><div class='lbl'>"+esc(t("chPendingTot"))+" ("+pend.length+" "+esc(t("chCount"))+")</div><div class='val'>"+esc(money(pendTot))+"</div></div>"
+    + "<div class='stat'><div class='lbl'>"+esc(t("chCleared"))+" / "+esc(t("chBounced"))+"</div><div class='val' style='font-size:16px'>"+esc(money(clearedTot))+" / "+esc(money(bouncedTot))+"</div></div></div>";
+  if(due.length){
+    html += "<div class='note' style='border:2px solid var(--red,#dc2626)'>🔔 "+due.map(function(c){
+      var over = String(c.date||"") < today;
+      return "<b>"+esc(c.partyName||"")+"</b> — "+esc(money(c.amount))+" · "+esc(c.date||"")+" ("+esc(over?t("chOverdue"):t("chDueSoon"))+")"+(sbChequeTab==="issued" ? " — "+esc(t("chBankMoney")) : "");
+    }).join("<br/>")+"</div>";
+  }
+  if(!arr.length){
+    html += "<div class='card empty'>"+esc(t(sbChequeTab==="issued"?"chEmptyIssued":"chEmpty"))+"</div>";
+  } else {
+    var months = {};
+    arr.forEach(function(c){ var ym = String(c.date||"").slice(0,7) || "—"; (months[ym]=months[ym]||[]).push(c); });
+    Object.keys(months).sort().forEach(function(ym){
+      var list = months[ym];
+      var mPend = list.filter(function(c){ return (c.status||"pending")==="pending"; });
+      var mTot = mPend.reduce(function(s,c){ return s+num(c.amount); },0);
+      html += "<div class='card' style='margin-bottom:12px'><div style='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px'>"
+        + "<b>"+esc(sbChequeMonthLabel(ym))+"</b><span class='sub'>"+esc(t("chMonthTot"))+": <b>"+esc(money(mTot))+"</b> ("+mPend.length+"/"+list.length+" "+esc(t("chCount"))+")</span></div>";
+      list.forEach(function(c){
+        var st = c.status||"pending";
+        var stLbl = st==="cleared" ? t("chCleared") : st==="bounced" ? t("chBounced") : t(sbChequeTab==="issued"?"chPendingIssued":"chPending");
+        var stCol = st==="cleared" ? "var(--green)" : st==="bounced" ? "var(--red)" : "var(--sky,#0369a1)";
+        var rem = sbChequeRemindDate(c);
+        html += "<div style='padding:12px 4px;border-bottom:1px solid var(--line)' data-cheque-row='"+esc(c.id)+"'>"
+          + "<div style='display:flex;justify-content:space-between;gap:10px'><div class='nm' style='font-size:15px'>"+esc(c.partyName||"")+"</div><div class='bal'>"+esc(money(c.amount))+"</div></div>"
+          + "<div class='sub'>"+esc(c.date||"")+(c.chequeNo?" · #"+esc(c.chequeNo):"")+(c.bank?" · "+esc(c.bank):"")+"</div>"
+          + "<div class='sub'>🔔 "+esc(t("chReminderOn"))+": "+esc(rem)+" ("+esc(String(Math.max(0,Math.min(30,num(c.remindDays)||0))))+" "+esc(t("chDaysBefore"))+")"+(c.note?" · "+esc(c.note):"")+"</div>"
+          + "<div class='sub' style='color:"+stCol+";font-weight:800'>"+esc(stLbl)+"</div>"
+          + "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px'>"
+          + (st!=="cleared" ? "<button class='btn ghost' type='button' data-chclear='"+esc(c.id)+"'>"+esc(t("chClearBtn"))+"</button>" : "")
+          + (st!=="bounced" ? "<button class='btn ghost' type='button' data-chbounce='"+esc(c.id)+"'>"+esc(t("chBounceBtn"))+"</button>" : "")
+          + (st!=="pending" ? "<button class='btn ghost' type='button' data-chreopen='"+esc(c.id)+"'>"+esc(t("chReopenBtn"))+"</button>" : "")
+          + "<button class='btn ghost' type='button' data-chedit='"+esc(c.id)+"'>✏️</button>"
+          + "<button class='btn ghost' type='button' data-chdel='"+esc(c.id)+"'>🗑️</button>"
+          + "</div></div>";
+      });
+      html += "</div>";
+    });
+  }
+  el.innerHTML = html;
+  el.querySelectorAll("[data-chtab]").forEach(function(b){ b.addEventListener("click", function(){ sbChequeTab = b.getAttribute("data-chtab"); renderCheques(); }); });
+  if($("chequeAddBtn")){ $("chequeAddBtn").textContent = t(sbChequeTab==="issued"?"chAddIssued":"chAddReceived"); $("chequeAddBtn").onclick = function(){ openChequeForm(null, sbChequeTab); }; }
+  function setStatus(id, st){
+    var c = sbCheques().filter(function(x){ return x.id===id; })[0]; if(!c) return;
+    c.status = st; c.updatedAt = Date.now(); save(); render();
+  }
+  el.querySelectorAll("[data-chclear]").forEach(function(b){ b.addEventListener("click", function(){ setStatus(b.getAttribute("data-chclear"), "cleared"); }); });
+  el.querySelectorAll("[data-chbounce]").forEach(function(b){ b.addEventListener("click", function(){ setStatus(b.getAttribute("data-chbounce"), "bounced"); }); });
+  el.querySelectorAll("[data-chreopen]").forEach(function(b){ b.addEventListener("click", function(){ setStatus(b.getAttribute("data-chreopen"), "pending"); }); });
+  el.querySelectorAll("[data-chedit]").forEach(function(b){ b.addEventListener("click", function(){ openChequeForm(b.getAttribute("data-chedit")); }); });
+  el.querySelectorAll("[data-chdel]").forEach(function(b){ b.addEventListener("click", function(){
+    var id = b.getAttribute("data-chdel");
+    confirmBox(t("confDelBin"), function(){ deleteToBin("cheques", id); render(); });
+  }); });
+}
+function openChequeForm(editId, dirArg){
+  var c = editId ? sbCheques().filter(function(x){ return x.id===editId; })[0] : null;
+  var dir0 = c ? sbChequeDirection(c) : (dirArg==="issued" ? "issued" : "received");
+  var names = {};
+  (DB.customers||[]).concat(DB.suppliers||[]).forEach(function(p){ if(p && p.name) names[p.name]=1; });
+  openSheet(
+    "<h3 id='chFormTitle'>🧾 "+esc(c?t("chEdit"):t(dir0==="issued"?"chAddIssued":"chAddReceived"))+"</h3>" +
+    "<label class='fl'>"+esc(t("chDirection"))+"</label><select class='f' id='chDirection'>"+
+      "<option value='received'>"+esc(t("chReceived"))+"</option><option value='issued'>"+esc(t("chIssued"))+"</option></select>" +
+    "<label class='fl' id='chWhoLbl'>"+esc(t(dir0==="issued"?"chWhoIssued":"chWho"))+" *</label><input class='f' id='chWho' list='chNames' autocomplete='off' /><datalist id='chNames'>"+
+      Object.keys(names).map(function(n){ return "<option value='"+esc(n)+"'></option>"; }).join("")+"</datalist>" +
+    "<label class='fl'>"+esc(t("amount"))+" *</label><input class='f' id='chAmt' type='number' inputmode='decimal' />" +
+    "<label class='fl'>"+esc(t("chNo"))+"</label><input class='f' id='chNo' inputmode='numeric' autocomplete='off' />" +
+    "<label class='fl'>"+esc(t("chBank"))+"</label><input class='f' id='chBank' autocomplete='off' />" +
+    "<label class='fl'>"+esc(t("chDate"))+" *</label><input class='f' id='chDate' type='date' />" +
+    "<label class='fl'>"+esc(t("chRemind"))+"</label><select class='f' id='chRemind'>"+
+      [1,3,7].map(function(d){ return "<option value='"+d+"'>"+d+" "+esc(t("chDaysBefore"))+"</option>"; }).join("")+"</select>" +
+    "<label class='fl'>"+esc(t("chStatus"))+"</label><select class='f' id='chStatus'>"+
+      "<option value='pending' id='chPendingOpt'>"+esc(t(dir0==="issued"?"chPendingIssued":"chPending"))+"</option><option value='cleared'>"+esc(t("chCleared"))+"</option><option value='bounced'>"+esc(t("chBounced"))+"</option></select>" +
+    "<label class='fl'>"+esc(t("chNote"))+"</label><input class='f' id='chNote' />" +
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='chCancel' type='button'>"+esc(t("cancel"))+"</button><button class='btn' id='chSave' type='button'>"+esc(t("save"))+"</button></div></div>"
+  );
+  $("chDirection").value = dir0;
+  $("chDirection").onchange = function(){
+    var d = $("chDirection").value;
+    $("chWhoLbl").textContent = t(d==="issued"?"chWhoIssued":"chWho")+" *";
+    $("chPendingOpt").textContent = t(d==="issued"?"chPendingIssued":"chPending");
+    if(!c) $("chFormTitle").textContent = "🧾 "+t(d==="issued"?"chAddIssued":"chAddReceived");
+  };
+  $("chWho").value = c ? (c.partyName||"") : "";
+  $("chAmt").value = c ? c.amount : "";
+  $("chNo").value = c ? (c.chequeNo||"") : "";
+  $("chBank").value = c ? (c.bank||"") : "";
+  $("chDate").value = c ? (c.date||todayStr()) : todayStr();
+  $("chRemind").value = String(c && [1,3,7].indexOf(num(c.remindDays))>-1 ? num(c.remindDays) : 3);
+  $("chStatus").value = c ? (c.status||"pending") : "pending";
+  $("chNote").value = c ? (c.note||"") : "";
+  $("chCancel").onclick = closeSheet;
+  $("chSave").onclick = function(){
+    var who = $("chWho").value.trim(), amt = num($("chAmt").value), date = $("chDate").value;
+    if(!who){ toast(t($("chDirection").value==="issued"?"chNeedWhoIssued":"chNeedWho"), true); return; }
+    if(amt<=0){ toast(t("chNeedAmt"), true); return; }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date||"")){ toast(t("chNeedDate"), true); return; }
+    var rec = c || { id: uid("ch"), ts: Date.now() };
+    rec.direction = $("chDirection").value==="issued" ? "issued" : "received";
+    rec.partyName = who.slice(0,300); rec.amount = amt;
+    rec.chequeNo = $("chNo").value.trim().slice(0,60);
+    rec.bank = $("chBank").value.trim().slice(0,120);
+    rec.date = date; rec.remindDays = num($("chRemind").value);
+    rec.status = $("chStatus").value; rec.note = $("chNote").value.trim().slice(0,300);
+    rec.updatedAt = Date.now();
+    if(!c) sbCheques().push(rec);
+    sbChequeTab = rec.direction;
+    save(); closeSheet(); toast(t("chSaved")); render();
+  };
+}
+
+
+/* ===== Quotes (rate quote -> Sale Invoice) PREVIEW, add-only =====
+   Quote akela khata/stock/cash NAHI badalta. Convert ek tap: normal
+   Sale Invoice banta hai (stock minus movement + customer khata bill
+   se automatic), quote converted mark, dobara convert band. */
+Object.assign(L.ru,{qTitle:"Quotes (Rate)",qAdd:"Naya Quote +",qEdit:"Quote Edit",qCust:"Customer (jis ko rate bhejna hai)",qValid:"Rate kab tak valid hai",qItem:"Item ka naam",qQty:"Qty",qRate:"Rate",qAddLine:"＋ Line Add Karein",qDisc:"Discount %",qTax:"Tax %",qTotal:"Quote Total",qSendWa:"💬 WhatsApp par Bhejein",qCopy:"📋 Rate Copy Karein",qCopied:"Rate copy ho gaya ✓",qConvert:"🧾 Sale Invoice Banayein",qConverted:"✓ Sale Invoice ban gaya",qOpen:"Open (rate bheja)",qSaved:"Quote save ho gaya ✓",qNeedCust:"Customer chunein",qNeedLine:"Kam se kam ek item, qty aur rate likhein",qStockKam:"Stock kam hai",qBillBanGaya:"Sale Invoice ban gaya ✓",qEmpty:"Abhi koi quote nahi hai. Neeche button se pehla rate quote banayein.",qNote:"Note (optional)",qNo:"Quote",usTitle:"Usage (Istemaal)",usUsed:"istemaal",usLeft:"baqi",usOf:"mein se"});
+Object.assign(L.en,{qTitle:"Quotes (Rate)",qAdd:"New Quote +",qEdit:"Edit Quote",qCust:"Customer (send rate to)",qValid:"Rate valid till",qItem:"Item name",qQty:"Qty",qRate:"Rate",qAddLine:"＋ Add Line",qDisc:"Discount %",qTax:"Tax %",qTotal:"Quote Total",qSendWa:"💬 Send on WhatsApp",qCopy:"📋 Copy Rate",qCopied:"Rate copied ✓",qConvert:"🧾 Make Sale Invoice",qConverted:"✓ Sale Invoice made",qOpen:"Open (rate sent)",qSaved:"Quote saved ✓",qNeedCust:"Choose a customer",qNeedLine:"Add at least one item with qty and rate",qStockKam:"Not enough stock",qBillBanGaya:"Sale Invoice made ✓",qEmpty:"No quotes yet. Make the first rate quote with the button below.",qNote:"Note (optional)",qNo:"Quote",usTitle:"Usage",usUsed:"used",usLeft:"left",usOf:"of"});
+if(L.ur)Object.assign(L.ur,{qTitle:"کوٹس (ریٹ)",qAdd:"نیا کوٹ +",qEdit:"کوٹ بدلیں",qCust:"گاہک (جس کو ریٹ بھیجنا ہے)",qValid:"ریٹ کب تک درست ہے",qItem:"آئٹم کا نام",qQty:"تعداد",qRate:"ریٹ",qAddLine:"＋ لائن شامل کریں",qDisc:"رعایت %",qTax:"ٹیکس %",qTotal:"کوٹ ٹوٹل",qSendWa:"💬 واٹس ایپ پر بھیجیں",qCopy:"📋 ریٹ کاپی کریں",qCopied:"ریٹ کاپی ہو گیا ✓",qConvert:"🧾 سیل انوائس بنائیں",qConverted:"✓ سیل انوائس بن گیا",qOpen:"کھلا (ریٹ بھیجا)",qSaved:"کوٹ محفوظ ہو گیا ✓",qNeedCust:"گاہک چنیں",qNeedLine:"کم سے کم ایک آئٹم، تعداد اور ریٹ لکھیں",qStockKam:"اسٹاک کم ہے",qBillBanGaya:"سیل انوائس بن گیا ✓",qEmpty:"ابھی کوئی کوٹ نہیں ہے۔ نیچے بٹن سے پہلا ریٹ کوٹ بنائیں۔",qNote:"نوٹ (اختیاری)",qNo:"کوٹ",usTitle:"استعمال",usUsed:"استعمال",usLeft:"باقی",usOf:"میں سے"});
+if(L.ar)Object.assign(L.ar,{qTitle:"عروض الأسعار",qAdd:"عرض جديد +",qEdit:"تعديل العرض",qCust:"العميل (إرسال السعر إليه)",qValid:"السعر صالح حتى",qItem:"اسم الصنف",qQty:"الكمية",qRate:"السعر",qAddLine:"＋ إضافة سطر",qDisc:"خصم %",qTax:"ضريبة %",qTotal:"إجمالي العرض",qSendWa:"💬 إرسال عبر واتساب",qCopy:"📋 نسخ السعر",qCopied:"تم نسخ السعر ✓",qConvert:"🧾 إنشاء فاتورة بيع",qConverted:"✓ تم إنشاء فاتورة البيع",qOpen:"مفتوح (تم إرسال السعر)",qSaved:"تم حفظ العرض ✓",qNeedCust:"اختر عميلًا",qNeedLine:"أضف صنفًا واحدًا على الأقل مع الكمية والسعر",qStockKam:"المخزون غير كافٍ",qBillBanGaya:"تم إنشاء فاتورة البيع ✓",qEmpty:"لا توجد عروض بعد. أنشئ أول عرض بالزر بالأسفل.",qNote:"ملاحظة (اختياري)",qNo:"عرض",usTitle:"الاستخدام",usUsed:"مستخدم",usLeft:"متبقٍ",usOf:"من"});
+function sbQuotes(){ sbHomeEnsure(); return DB.quotes; }
+function sbQuoteCalc(lines, discPct, taxPct){
+  var sub = lines.reduce(function(s,l){ return s + num(l.qty)*num(l.rate); },0);
+  var disc = Math.round(sub * Math.max(0,Math.min(100,num(discPct))) ) / 100;
+  var tax = Math.round((sub-disc) * Math.max(0,Math.min(100,num(taxPct))) ) / 100;
+  return { subtotal: Math.round(sub*100)/100, discount: disc, tax: tax,
+           total: Math.round((sub-disc+tax)*100)/100 };
+}
+function sbQuoteText(q){
+  var lines = (q.lines||[]).map(function(l,i){
+    return (i+1)+". "+l.name+" — "+l.qty+" x "+money(l.rate,q.currency)+" = "+money(num(l.qty)*num(l.rate),q.currency);
+  }).join("\n");
+  return t("qNo")+" #"+q.no+" — "+(DB.settings.shopName||"Smart Book")+"\n"+lines+
+    "\n"+t("qTotal")+": "+money(q.total,q.currency)+
+    (q.validTill ? "\n"+t("qValid")+": "+q.validTill : "")+
+    (q.note ? "\n"+q.note : "");
+}
+function renderQuotes(){
+  var el = $("quotesBody"); if(!el) return;
+  var arr = sbQuotes().slice().sort(function(a,b){ return (num(b.no)-num(a.no)) || (num(b.ts)-num(a.ts)); });
+  var html = "<h3 style='margin:0 0 12px'>📝 "+esc(t("qTitle"))+"</h3>";
+  if(!arr.length) html += "<div class='card empty'>"+esc(t("qEmpty"))+"</div>";
+  arr.forEach(function(q){
+    var conv = q.status==="converted";
+    html += "<div class='card' style='margin-bottom:12px' data-quote-row='"+esc(q.id)+"'>"
+      + "<div style='display:flex;justify-content:space-between;gap:10px'><div class='nm' style='white-space:normal;overflow:visible;text-overflow:clip'>"+esc(t("qNo"))+" #"+esc(q.no)+" — "+esc(q.customerName||"")+"</div><div class='bal'>"+esc(money(q.total,q.currency))+"</div></div>"
+      + "<div class='sub'>"+esc(q.date||"")+(q.validTill?" · "+esc(t("qValid"))+": "+esc(q.validTill):"")+"</div>"
+      + (q.lines||[]).map(function(l){ return "<div class='sub'>• "+esc(l.name)+" — "+esc(String(l.qty))+" x "+esc(money(l.rate,q.currency))+" = "+esc(money(num(l.qty)*num(l.rate),q.currency))+"</div>"; }).join("")
+      + "<div class='sub' style='font-weight:800;color:"+(conv?"var(--green)":"var(--sky,#0369a1)")+"'>"+esc(conv ? t("qConverted")+" #"+(q.convertedBillNo||"") : t("qOpen"))+"</div>"
+      + "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'>"
+      + "<button class='btn ghost' type='button' data-qwa='"+esc(q.id)+"'>"+esc(t("qSendWa"))+"</button>"
+      + "<button class='btn ghost' type='button' data-qcopy='"+esc(q.id)+"'>"+esc(t("qCopy"))+"</button>"
+      + (conv ? "" : "<button class='btn' type='button' data-qconvert='"+esc(q.id)+"' style='grid-column:span 2'>"+esc(t("qConvert"))+"</button>")
+      + (conv ? "" : "<button class='btn ghost' type='button' data-qedit='"+esc(q.id)+"'>✏️ "+esc(t("qEdit"))+"</button>")
+      + "<button class='btn ghost' type='button' data-qdel='"+esc(q.id)+"'>🗑️</button>"
+      + "</div></div>";
+  });
+  el.innerHTML = html;
+  if($("quoteAddBtn")){ $("quoteAddBtn").textContent = t("qAdd"); $("quoteAddBtn").onclick = function(){ openQuoteForm(null); }; }
+  function find(id){ return sbQuotes().filter(function(x){ return x.id===id; })[0]; }
+  el.querySelectorAll("[data-qwa]").forEach(function(b){ b.addEventListener("click", function(){
+    var q = find(b.getAttribute("data-qwa")); if(!q) return;
+    var cust = DB.customers.filter(function(c){ return c.id===q.customerId; })[0];
+    var ph = cust ? waPhone(cust.phone) : "";
+    var url = "https://wa.me/" + ph + "?text=" + encodeURIComponent(sbQuoteText(q));
+    window.open(url, "_blank", "noopener");
+  }); });
+  el.querySelectorAll("[data-qcopy]").forEach(function(b){ b.addEventListener("click", function(){
+    var q = find(b.getAttribute("data-qcopy")); if(!q) return;
+    if(navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(sbQuoteText(q)).then(function(){ toast(t("qCopied")); });
+    else toast(sbQuoteText(q));
+  }); });
+  el.querySelectorAll("[data-qconvert]").forEach(function(b){ b.addEventListener("click", function(){ sbQuoteConvert(b.getAttribute("data-qconvert")); }); });
+  el.querySelectorAll("[data-qedit]").forEach(function(b){ b.addEventListener("click", function(){ openQuoteForm(b.getAttribute("data-qedit")); }); });
+  el.querySelectorAll("[data-qdel]").forEach(function(b){ b.addEventListener("click", function(){
+    var id = b.getAttribute("data-qdel");
+    confirmBox(t("confDelBin"), function(){ deleteToBin("quotes", id); render(); });
+  }); });
+}
+function sbQuoteConvert(id){
+  var q = sbQuotes().filter(function(x){ return x.id===id; })[0];
+  if(!q || q.status==="converted") return null;
+  var cust = DB.customers.filter(function(c){ return c.id===q.customerId; })[0];
+  if(!cust){ toast(t("qNeedCust"), true); return null; }
+  /* stock check pehle — kam ho to bill nahi banta, quote open rehta hai */
+  var need = {};
+  (q.lines||[]).forEach(function(l){ if(l.itemId) need[l.itemId] = (need[l.itemId]||0) + num(l.qty); });
+  for(var itemId in need){
+    var it = DB.items.filter(function(x){ return x.id===itemId; })[0];
+    if(it && itemQty(it) < need[itemId]){ toast(t("qStockKam")+" ("+it.name+")", true); return null; }
+  }
+  var no = DB.seq.bill; DB.seq.bill = no + 1;
+  var bill = { id: uid("b"), ts: Date.now(), no: no, date: todayStr(), dueDate: "",
+    billType: "normal", einvoiceStatus: "", buyerTrn: cust.trn||"", challanNo: "", broker: "",
+    termsPayment: "", transport: "", buyerAddress: cust.address||"", buyerEmirate: cust.emirate||"",
+    industry: DB.settings.industry || "textile", measureUnit: "Mts",
+    customerId: cust.id, customerName: cust.name,
+    lines: (q.lines||[]).map(function(l){ return { itemId:l.itemId||"", name:l.name, qty:num(l.qty),
+      rate:num(l.rate), rateType:l.rateType||"", cost:num(l.cost), unit:l.unit||"piece", vatCat:l.vatCat||"S" }; }),
+    subtotal: num(q.subtotal), discount: num(q.discount), discMode: "pct",
+    discVal: num(q.subtotal)>0 ? Math.round(num(q.discount)/num(q.subtotal)*10000)/100 : 0,
+    tax: num(q.tax), taxMode: "pct",
+    taxVal: (num(q.subtotal)-num(q.discount))>0 ? Math.round(num(q.tax)/(num(q.subtotal)-num(q.discount))*10000)/100 : 0,
+    total: num(q.total), paid: 0, currency: q.currency||shopCur(), rate: num(q.rate)||1,
+    method: "cash", payType: "credit", partyRateAt: (typeof partyRate==="function" ? partyRate(cust) : 1),
+    checkedSign: false, note: t("qNo")+" #"+q.no, photos: [], attachments: [] };
+  DB.bills.push(bill);
+  bill.lines.forEach(function(l){
+    if(l.itemId) DB.movements.push({ id: uid("m"), ts: Date.now(), itemId: l.itemId, date: bill.date,
+      delta: -num(l.qty), note: "🧾 Sale — Bill #"+bill.no, who: bill.customerName,
+      ref: "Bill #"+bill.no, refId: bill.id });
+  });
+  q.status = "converted"; q.convertedBillId = bill.id; q.convertedBillNo = bill.no; q.updatedAt = Date.now();
+  save(); toast(t("qBillBanGaya")); go("bills"); openBillView(bill);
+  return bill;
+}
+function openQuoteForm(editId){
+  var q = editId ? sbQuotes().filter(function(x){ return x.id===editId; })[0] : null;
+  if(q && q.status==="converted") return;
+  var itemNames = {}; DB.items.forEach(function(it){ if(it.name) itemNames[it.name]=it; });
+  openSheet(
+    "<h3>📝 "+esc(q?t("qEdit"):t("qAdd"))+"</h3>" +
+    "<label class='fl'>"+esc(t("qCust"))+" *</label><select class='f' id='qCust'><option value=''>"+esc(t("qCust"))+"</option><option value='__new'>"+esc(t("newCustomer"))+"</option>"+
+      DB.customers.map(function(c){ return "<option value='"+esc(c.id)+"'"+(q&&q.customerId===c.id?" selected":"")+">"+esc(c.name)+"</option>"; }).join("")+"</select>" +
+    "<div id='qNewCust' style='display:none'><label class='fl'>"+esc(t("newCustName"))+"</label><input class='f' id='qNewName' /><label class='fl'>"+esc(t("phone"))+"</label><input class='f' id='qNewPhone' type='tel' /></div>" +
+    "<label class='fl'>"+esc(t("date"))+"</label><input class='f' id='qDate' type='date' />" +
+    "<label class='fl'>"+esc(t("qValid"))+"</label><input class='f' id='qValid' type='date' />" +
+    "<div id='qLines'></div>" +
+    "<button class='btn ghost block' id='qAddLine' type='button'>"+esc(t("qAddLine"))+"</button>" +
+    "<datalist id='qItemNames'>"+Object.keys(itemNames).map(function(n){ return "<option value='"+esc(n)+"'></option>"; }).join("")+"</datalist>" +
+    "<div class='grid2' style='margin-top:12px'><div><label class='fl'>"+esc(t("qDisc"))+"</label><input class='f' id='qDisc' type='number' inputmode='decimal' value='0' /></div>"+
+    "<div><label class='fl'>"+esc(t("qTax"))+"</label><input class='f' id='qTax' type='number' inputmode='decimal' /></div></div>" +
+    "<label class='fl'>"+esc(t("qNote"))+"</label><input class='f' id='qNote' />" +
+    "<div class='card' style='margin-top:12px'><div class='sub' id='qCalc'></div><div class='nm' id='qTotalLbl' style='font-size:18px'></div></div>" +
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='qCancel' type='button'>"+esc(t("cancel"))+"</button><button class='btn' id='qSave' type='button'>"+esc(t("save"))+"</button></div></div>"
+  );
+  function lineRow(l){
+    l = l || {};
+    return "<div class='qline' style='display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px'>"+
+      "<input class='f qlName' list='qItemNames' placeholder='"+esc(t("qItem"))+"' value='"+esc(l.name||"")+"' style='margin:0' />"+
+      "<input class='f qlQty' type='number' inputmode='decimal' placeholder='"+esc(t("qQty"))+"' value='"+esc(l.qty==null?"":l.qty)+"' style='margin:0' />"+
+      "<input class='f qlRate' type='number' inputmode='decimal' placeholder='"+esc(t("qRate"))+"' value='"+esc(l.rate==null?"":l.rate)+"' style='margin:0' />"+
+      "<button class='btn ghost qlDel' type='button'>✕</button>"+
+      "<div class='qlRateType' style='display:none;grid-column:1/-1;gap:8px'><button class='btn ghost grow1 qlShopRate' type='button'></button><button class='btn ghost grow1 qlWholesaleRate' type='button'></button></div></div>";
+  }
+  function readLines(){
+    return [].map.call(document.querySelectorAll("#qLines .qline"), function(r){
+      var name = r.querySelector(".qlName").value.trim();
+      var it = itemNames[name];
+      return { itemId: it?it.id:"", name: name, qty: num(r.querySelector(".qlQty").value),
+        rate: num(r.querySelector(".qlRate").value), rateType: r.dataset.rateType||"", cost: it?num(it.purchasePrice):0,
+        unit: it?(it.unit||"piece"):"piece", vatCat: it?(it.vatCat||"S"):"S" };
+    }).filter(function(l){ return l.name && l.qty>0 && l.rate>0; });
+  }
+  function calcShow(){
+    var c = sbQuoteCalc(readLines(), $("qDisc").value, $("qTax").value);
+    $("qCalc").textContent = money(c.subtotal) + " − " + money(c.discount) + " + " + money(c.tax);
+    $("qTotalLbl").textContent = t("qTotal") + ": " + money(c.total);
+    return c;
+  }
+  function wire(){
+    document.querySelectorAll("#qLines .qlDel").forEach(function(b){ b.onclick = function(){ b.parentElement.remove(); calcShow(); }; });
+    document.querySelectorAll("#qLines input, #qDisc, #qTax").forEach(function(i){ i.oninput = calcShow; });
+    document.querySelectorAll("#qLines .qline").forEach(function(row){
+      sbPaintQuoteRow(row);
+      row.querySelector(".qlName").addEventListener("input", function(){ sbPaintQuoteRow(row); });
+      row.querySelector(".qlName").addEventListener("change", function(){
+        var it = DB.items.filter(function(x){ return x.name===row.querySelector(".qlName").value.trim(); })[0];
+        if(it && !num(row.querySelector(".qlRate").value)){ row.querySelector(".qlRate").value=num(it.sellingPrice); row.dataset.rateType="shop"; }
+        sbPaintQuoteRow(row); calcShow();
+      });
+      row.querySelector(".qlShopRate").onclick = function(){ var it=DB.items.filter(function(x){return x.name===row.querySelector(".qlName").value.trim();})[0]; if(it){ row.querySelector(".qlRate").value=num(it.sellingPrice); row.dataset.rateType="shop"; sbPaintQuoteRow(row); calcShow(); } };
+      row.querySelector(".qlWholesaleRate").onclick = function(){ var it=DB.items.filter(function(x){return x.name===row.querySelector(".qlName").value.trim();})[0]; if(it && num(it.wholesalePrice)>0){ row.querySelector(".qlRate").value=num(it.wholesalePrice); row.dataset.rateType="wholesale"; sbPaintQuoteRow(row); calcShow(); } };
+      row.querySelector(".qlRate").addEventListener("input", function(){ row.dataset.rateType="custom"; sbPaintQuoteRow(row); });
+    });
+  }
+  $("qLines").innerHTML = (q && q.lines && q.lines.length ? q.lines : [{}]).map(lineRow).join("");
+  $("qDate").value = q ? (q.date||todayStr()) : todayStr();
+  $("qValid").value = q ? (q.validTill||"") : "";
+  $("qDisc").value = q && num(q.subtotal)>0 ? Math.round(num(q.discount)/num(q.subtotal)*10000)/100 : 0;
+  $("qTax").value = q && (num(q.subtotal)-num(q.discount))>0
+    ? Math.round(num(q.tax)/(num(q.subtotal)-num(q.discount))*10000)/100
+    : num(DB.settings.taxRate);
+  $("qNote").value = q ? (q.note||"") : "";
+  wire(); calcShow();
+  $("qCust").onchange = function(){ $("qNewCust").style.display = this.value==="__new" ? "block" : "none"; };
+  $("qAddLine").onclick = function(){ $("qLines").insertAdjacentHTML("beforeend", lineRow({})); wire(); };
+  $("qCancel").onclick = closeSheet;
+  $("qSave").onclick = function(){
+    var custId = $("qCust").value, cust = null;
+    if(custId==="__new"){
+      var nn = $("qNewName").value.trim(); if(!nn){ toast(t("newCustName")+" *", true); return; }
+      if(limitReached("customers")){ toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers")), true); return; }
+      cust = { id: uid("p"), name: nn, phone: $("qNewPhone").value.trim(), opening: 0,
+        created: todayStr(), currency: shopCur(), rate: 1 };
+      DB.customers.push(cust); custId = cust.id;
+    } else cust = DB.customers.filter(function(c){ return c.id===custId; })[0];
+    if(!cust){ toast(t("qNeedCust"), true); return; }
+    var lines = readLines();
+    if(!lines.length){ toast(t("qNeedLine"), true); return; }
+    var c = calcShow();
+    var rec = q || { id: uid("q"), ts: Date.now(), no: DB.seq.quote++, status: "open" };
+    rec.date = $("qDate").value || todayStr(); rec.validTill = $("qValid").value || "";
+    rec.customerId = cust.id; rec.customerName = cust.name; rec.lines = lines;
+    rec.subtotal = c.subtotal; rec.discount = c.discount; rec.tax = c.tax; rec.total = c.total;
+    rec.currency = shopCur(); rec.rate = 1; rec.note = $("qNote").value.trim().slice(0,300);
+    rec.updatedAt = Date.now();
+    if(!q) sbQuotes().push(rec);
+    save(); closeSheet(); toast(t("qSaved")); render();
+  };
+}
+
+
+/* ===== Contracts PREVIEW 2026-12-21 (add-only, NOT live) =====
+   Supplier contract = supplier jo contract deta hai (deposit supplier
+   le gaya). Customer contract = hum jo customer ko dete hain (deposit
+   mila). Total = qty x price auto, baqi = total - deposit auto.
+   Contract sirf record hai: khata/stock/cash NAHI badalta. */
+Object.assign(L.ru,{conTitle:"Contracts",conSupplier:"Supplier Contract",conCustomer:"Customer Contract",conAddSupplier:"Naya Supplier Contract +",conAddCustomer:"Naya Customer Contract +",conEdit:"Contract Edit Karein",conSupName:"Supplier (jis ne contract diya)",conCustName:"Customer (jis ko contract diya)",conItem:"Item ka naam",conItemHint:"Naya item likhein ge to stock mein 0 quantity ke saath ban jayega",conQty:"Quantity",conSupPrice:"Supplier Price",conCustPrice:"Customer Price",conTotal:"Total Amount",conDepSup:"Deposit (supplier kitna le gaya)",conDepCust:"Deposit (kitna mila)",conBaqi:"Baqi Amount",conShipDate:"Shipment Date",conShipTime:"Shipment Time",conNote:"Note (optional)",conSaved:"Contract save ho gaya ✓",conNeedPartySup:"Supplier chunein ya naya banayein",conNeedPartyCust:"Customer chunein ya naya banayein",conNeedItem:"Item ka naam likhein",conNeedQtyPrice:"Quantity aur price likhein",conDepBig:"Deposit total se zyada nahi ho sakta",conEmptySup:"Abhi koi supplier contract nahi hai. Neeche button se pehla contract banayein.",conEmptyCust:"Abhi koi customer contract nahi hai. Neeche button se pehla contract banayein.",conRecordOnly:"Ye sirf contract ka record hai — khata, stock aur cash is se nahi badalta.",conShip:"Shipment",conNo:"Contract",conNewSupName:"Naye supplier ka naam"});
+Object.assign(L.en,{conTitle:"Contracts",conSupplier:"Supplier Contract",conCustomer:"Customer Contract",conAddSupplier:"New Supplier Contract +",conAddCustomer:"New Customer Contract +",conEdit:"Edit Contract",conSupName:"Supplier (who gave the contract)",conCustName:"Customer (who got the contract)",conItem:"Item name",conItemHint:"A new item name will be added to stock with 0 quantity",conQty:"Quantity",conSupPrice:"Supplier Price",conCustPrice:"Customer Price",conTotal:"Total Amount",conDepSup:"Deposit (supplier took)",conDepCust:"Deposit (received)",conBaqi:"Balance Amount",conShipDate:"Shipment Date",conShipTime:"Shipment Time",conNote:"Note (optional)",conSaved:"Contract saved ✓",conNeedPartySup:"Choose a supplier or make a new one",conNeedPartyCust:"Choose a customer or make a new one",conNeedItem:"Write the item name",conNeedQtyPrice:"Write quantity and price",conDepBig:"Deposit cannot be more than the total",conEmptySup:"No supplier contracts yet. Make the first contract with the button below.",conEmptyCust:"No customer contracts yet. Make the first contract with the button below.",conRecordOnly:"This is only a contract record — ledger, stock and cash do not change.",conShip:"Shipment",conNo:"Contract",conNewSupName:"New supplier name"});
+if(L.ur)Object.assign(L.ur,{conTitle:"کنٹریکٹس",conSupplier:"سپلائر کنٹریکٹ",conCustomer:"گاہک کنٹریکٹ",conAddSupplier:"نیا سپلائر کنٹریکٹ +",conAddCustomer:"نیا گاہک کنٹریکٹ +",conEdit:"کنٹریکٹ بدلیں",conSupName:"سپلائر (جس نے کنٹریکٹ دیا)",conCustName:"گاہک (جس کو کنٹریکٹ دیا)",conItem:"آئٹم کا نام",conItemHint:"نیا آئٹم لکھیں گے تو اسٹاک میں 0 تعداد کے ساتھ بن جائے گا",conQty:"تعداد",conSupPrice:"سپلائر قیمت",conCustPrice:"گاہک قیمت",conTotal:"کل رقم",conDepSup:"ڈپازٹ (سپلائر کتنا لے گیا)",conDepCust:"ڈپازٹ (کتنا ملا)",conBaqi:"باقی رقم",conShipDate:"شپمنٹ کی تاریخ",conShipTime:"شپمنٹ کا وقت",conNote:"نوٹ (اختیاری)",conSaved:"کنٹریکٹ محفوظ ہو گیا ✓",conNeedPartySup:"سپلائر چنیں یا نیا بنائیں",conNeedPartyCust:"گاہک چنیں یا نیا بنائیں",conNeedItem:"آئٹم کا نام لکھیں",conNeedQtyPrice:"تعداد اور قیمت لکھیں",conDepBig:"ڈپازٹ کل رقم سے زیادہ نہیں ہو سکتا",conEmptySup:"ابھی کوئی سپلائر کنٹریکٹ نہیں ہے۔ نیچے بٹن سے پہلا کنٹریکٹ بنائیں۔",conEmptyCust:"ابھی کوئی گاہک کنٹریکٹ نہیں ہے۔ نیچے بٹن سے پہلا کنٹریکٹ بنائیں۔",conRecordOnly:"یہ صرف کنٹریکٹ کا ریکارڈ ہے — کھاتہ، اسٹاک اور نقدی اس سے نہیں بدلتی۔",conShip:"شپمنٹ",conNo:"کنٹریکٹ",conNewSupName:"نئے سپلائر کا نام"});
+if(L.ar)Object.assign(L.ar,{conTitle:"العقود",conSupplier:"عقد المورد",conCustomer:"عقد العميل",conAddSupplier:"عقد مورد جديد +",conAddCustomer:"عقد عميل جديد +",conEdit:"تعديل العقد",conSupName:"المورد (من أعطى العقد)",conCustName:"العميل (من حصل على العقد)",conItem:"اسم الصنف",conItemHint:"اسم صنف جديد سيُضاف إلى المخزون بكمية 0",conQty:"الكمية",conSupPrice:"سعر المورد",conCustPrice:"سعر العميل",conTotal:"المبلغ الإجمالي",conDepSup:"العربون (أخذه المورد)",conDepCust:"العربون (المستلم)",conBaqi:"المبلغ المتبقي",conShipDate:"تاريخ الشحن",conShipTime:"وقت الشحن",conNote:"ملاحظة (اختياري)",conSaved:"تم حفظ العقد ✓",conNeedPartySup:"اختر موردًا أو أنشئ واحدًا جديدًا",conNeedPartyCust:"اختر عميلًا أو أنشئ واحدًا جديدًا",conNeedItem:"اكتب اسم الصنف",conNeedQtyPrice:"اكتب الكمية والسعر",conDepBig:"لا يمكن أن يكون العربون أكثر من الإجمالي",conEmptySup:"لا توجد عقود موردين بعد. أنشئ أول عقد بالزر بالأسفل.",conEmptyCust:"لا توجد عقود عملاء بعد. أنشئ أول عقد بالزر بالأسفل.",conRecordOnly:"هذا مجرد سجل عقد — لا يتغير الحساب ولا المخزون ولا النقد.",conShip:"الشحن",conNo:"عقد",conNewSupName:"اسم المورد الجديد"});
+var sbContractTab = "supplier";
+function sbContracts(){ sbHomeEnsure(); return DB.contracts; }
+function sbContractCalc(qty, price, deposit){
+  var total = Math.round(Math.max(0,num(qty))*Math.max(0,num(price))*100)/100;
+  var dep = Math.round(Math.max(0,num(deposit))*100)/100;
+  return { total: total, deposit: dep, balance: Math.round((total-dep)*100)/100 };
+}
+function renderContracts(){
+  var el = $("contractsBody"); if(!el) return;
+  var kind = sbContractTab==="customer" ? "customer" : "supplier";
+  var arr = sbContracts().filter(function(c){ return (c.kind==="customer"?"customer":"supplier")===kind; })
+    .slice().sort(function(a,b){ return (num(b.no)-num(a.no)) || (num(b.ts)-num(a.ts)); });
+  var totAll=0, depAll=0, baqiAll=0;
+  arr.forEach(function(c){ totAll+=num(c.total); depAll+=num(c.deposit); baqiAll+=num(c.balance); });
+  var html = "<h3 style='margin:0 0 12px'>🤝 "+esc(t("conTitle"))+"</h3>"
+    + "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px'>"
+    + "<button class='btn"+(kind==="supplier"?"":" ghost")+"' type='button' data-contab='supplier'>"+esc(t("conSupplier"))+"</button>"
+    + "<button class='btn"+(kind==="customer"?"":" ghost")+"' type='button' data-contab='customer'>"+esc(t("conCustomer"))+"</button></div>"
+    + "<div class='card' style='margin-bottom:12px'><div class='sub'>ℹ️ "+esc(t("conRecordOnly"))+"</div>"
+    + "<div class='sub' style='margin-top:6px'>"+esc(t("conTotal"))+": <b>"+esc(money(totAll))+"</b> · "
+    + esc(t(kind==="supplier"?"conDepSup":"conDepCust"))+": <b>"+esc(money(depAll))+"</b> · "
+    + esc(t("conBaqi"))+": <b>"+esc(money(baqiAll))+"</b></div></div>";
+  if(!arr.length) html += "<div class='card empty'>"+esc(t(kind==="supplier"?"conEmptySup":"conEmptyCust"))+"</div>";
+  arr.forEach(function(c){
+    html += "<div class='card' style='margin-bottom:12px' data-contract-row='"+esc(c.id)+"'>"
+      + "<div style='display:flex;justify-content:space-between;gap:10px'><div class='nm' style='white-space:normal;overflow:visible;text-overflow:clip'>"+esc(t("conNo"))+" #"+esc(c.no)+" — "+esc(c.partyName||"")+"</div><div class='bal'>"+esc(money(c.total,c.currency))+"</div></div>"
+      + "<div class='sub'>"+esc(c.itemName||"")+" — "+esc(String(c.qty))+" x "+esc(money(c.price,c.currency))+" = "+esc(money(c.total,c.currency))+"</div>"
+      + "<div class='sub'>"+esc(t(kind==="supplier"?"conDepSup":"conDepCust"))+": "+esc(money(c.deposit,c.currency))+" · "+esc(t("conBaqi"))+": <b>"+esc(money(c.balance,c.currency))+"</b></div>"
+      + (c.shipmentDate ? "<div class='sub'>🚚 "+esc(t("conShip"))+": "+esc(c.shipmentDate)+(c.shipmentTime?" "+esc(c.shipmentTime):"")+"</div>" : "")
+      + (c.note ? "<div class='sub'>"+esc(c.note)+"</div>" : "")
+      + "<div style='display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px'>"
+      + "<button class='btn ghost' type='button' data-conedit='"+esc(c.id)+"'>✏️ "+esc(t("conEdit"))+"</button>"
+      + "<button class='btn ghost' type='button' data-condel='"+esc(c.id)+"'>🗑️</button>"
+      + "</div></div>";
+  });
+  el.innerHTML = html;
+  if($("contractAddBtn")){
+    $("contractAddBtn").textContent = t(kind==="supplier"?"conAddSupplier":"conAddCustomer");
+    $("contractAddBtn").onclick = function(){ openContractForm(null, kind); };
+  }
+  el.querySelectorAll("[data-contab]").forEach(function(b){ b.addEventListener("click", function(){
+    sbContractTab = b.getAttribute("data-contab"); renderContracts();
+  }); });
+  el.querySelectorAll("[data-conedit]").forEach(function(b){ b.addEventListener("click", function(){ openContractForm(b.getAttribute("data-conedit")); }); });
+  el.querySelectorAll("[data-condel]").forEach(function(b){ b.addEventListener("click", function(){
+    var id = b.getAttribute("data-condel");
+    confirmBox(t("confDelBin"), function(){ deleteToBin("contracts", id); render(); });
+  }); });
+}
+function openContractForm(editId, kindArg){
+  var c = editId ? sbContracts().filter(function(x){ return x.id===editId; })[0] : null;
+  var kind = c ? (c.kind==="customer"?"customer":"supplier") : (kindArg==="customer"?"customer":"supplier");
+  var parties = kind==="supplier" ? DB.suppliers : DB.customers;
+  var itemNames = {}; DB.items.forEach(function(it){ if(it.name) itemNames[it.name]=it; });
+  openSheet(
+    "<h3>🤝 "+esc(c?t("conEdit"):t(kind==="supplier"?"conAddSupplier":"conAddCustomer"))+"</h3>" +
+    "<div class='card' style='margin-bottom:12px'><div class='sub'>ℹ️ "+esc(t("conRecordOnly"))+"</div></div>" +
+    "<label class='fl'>"+esc(t(kind==="supplier"?"conSupName":"conCustName"))+" *</label><select class='f' id='conParty'><option value=''>"+esc(t(kind==="supplier"?"conSupName":"conCustName"))+"</option><option value='__new'>"+esc(t(kind==="supplier"?"newSupplier":"newCustomer"))+"</option>"+
+      parties.map(function(x){ return "<option value='"+esc(x.id)+"'"+(c&&c.partyId===x.id?" selected":"")+">"+esc(x.name)+"</option>"; }).join("")+"</select>" +
+    "<div id='conNewParty' style='display:none'><label class='fl'>"+esc(t(kind==="supplier"?"conNewSupName":"newCustName"))+"</label><input class='f' id='conNewName' /><label class='fl'>"+esc(t("phone"))+"</label><input class='f' id='conNewPhone' type='tel' /></div>" +
+    "<label class='fl'>"+esc(t("conItem"))+" *</label><input class='f' id='conItem' list='conItemNames' value='"+esc(c?c.itemName||"":"")+"' />" +
+    "<div class='sub'>"+esc(t("conItemHint"))+"</div>" +
+    "<datalist id='conItemNames'>"+Object.keys(itemNames).map(function(n){ return "<option value='"+esc(n)+"'></option>"; }).join("")+"</datalist>" +
+    "<div class='grid2' style='margin-top:12px'><div><label class='fl'>"+esc(t("conQty"))+" *</label><input class='f' id='conQty' type='number' inputmode='decimal' value='"+esc(c?c.qty:"")+"' /></div>"+
+    "<div><label class='fl'>"+esc(t(kind==="supplier"?"conSupPrice":"conCustPrice"))+" *</label><input class='f' id='conPrice' type='number' inputmode='decimal' value='"+esc(c?c.price:"")+"' /></div></div>" +
+    "<label class='fl'>"+esc(t(kind==="supplier"?"conDepSup":"conDepCust"))+"</label><input class='f' id='conDeposit' type='number' inputmode='decimal' value='"+esc(c?c.deposit:"")+"' />" +
+    "<div class='grid2'><div><label class='fl'>"+esc(t("conShipDate"))+"</label><input class='f' id='conShipDate' type='date' value='"+esc(c?c.shipmentDate||"":"")+"' /></div>"+
+    "<div><label class='fl'>"+esc(t("conShipTime"))+"</label><input class='f' id='conShipTime' type='time' value='"+esc(c?c.shipmentTime||"":"")+"' /></div></div>" +
+    "<label class='fl'>"+esc(t("date"))+"</label><input class='f' id='conDate' type='date' value='"+esc(c?c.date||todayStr():todayStr())+"' />" +
+    "<label class='fl'>"+esc(t("conNote"))+"</label><input class='f' id='conNote' value='"+esc(c?c.note||"":"")+"' />" +
+    "<div class='card' style='margin-top:12px'><div class='sub' id='conCalc'></div><div class='nm' id='conTotalLbl' style='font-size:18px'></div><div class='sub' id='conBaqiLbl' style='font-weight:800'></div></div>" +
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='conCancel' type='button'>"+esc(t("cancel"))+"</button><button class='btn' id='conSave' type='button'>"+esc(t("save"))+"</button></div></div>"
+  );
+  function calcShow(){
+    var r = sbContractCalc($("conQty").value, $("conPrice").value, $("conDeposit").value);
+    $("conCalc").textContent = (num($("conQty").value)||0)+" x "+money(num($("conPrice").value))+" = "+money(r.total);
+    $("conTotalLbl").textContent = t("conTotal")+": "+money(r.total);
+    $("conBaqiLbl").textContent = t("conBaqi")+": "+money(r.balance);
+    return r;
+  }
+  ["conQty","conPrice","conDeposit"].forEach(function(id){ $(id).addEventListener("input", calcShow); });
+  $("conItem").addEventListener("change", function(){
+    var it = itemNames[this.value.trim()];
+    if(it && !num($("conPrice").value)){
+      $("conPrice").value = kind==="supplier" ? num(it.purchasePrice) : num(it.sellingPrice);
+      calcShow();
+    }
+  });
+  calcShow();
+  $("conParty").onchange = function(){ $("conNewParty").style.display = this.value==="__new" ? "block" : "none"; };
+  $("conCancel").onclick = closeSheet;
+  $("conSave").onclick = function(){
+    /* pehle saari validation, phir naya party/item bane — block par duplicate nahi */
+    var itemName = $("conItem").value.trim();
+    if(!itemName){ toast(t("conNeedItem"), true); return; }
+    if(!(num($("conQty").value)>0) || !(num($("conPrice").value)>0)){ toast(t("conNeedQtyPrice"), true); return; }
+    var r = calcShow();
+    if(r.deposit > r.total){ toast(t("conDepBig"), true); return; }
+    var partyId = $("conParty").value, party = null;
+    if(partyId==="__new"){
+      var nn = $("conNewName").value.trim(); if(!nn){ toast(t(kind==="supplier"?"conNewSupName":"newCustName")+" *", true); return; }
+      if(kind==="customer" && limitReached("customers")){ toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers")), true); return; }
+      party = { id: uid("p"), name: nn, phone: $("conNewPhone").value.trim(), opening: 0,
+        created: todayStr(), currency: shopCur(), rate: 1 };
+      parties.push(party); partyId = party.id;
+    } else party = parties.filter(function(x){ return x.id===partyId; })[0];
+    if(!party){ toast(t(kind==="supplier"?"conNeedPartySup":"conNeedPartyCust"), true); return; }
+    var it = itemNames[itemName] || null;
+    if(!it && !limitReached("items")){
+      it = { id: uid("i"), name: itemName, unit: "piece", openingQty: 0,
+        purchasePrice: kind==="supplier" ? num($("conPrice").value) : 0,
+        sellingPrice: kind==="customer" ? num($("conPrice").value) : 0,
+        minLevel: 0, vatCat: "S", updatedAt: Date.now() };
+      DB.items.push(it);
+    }
+    var rec = c || { id: uid("k"), ts: Date.now(), no: DB.seq.contract++ };
+    rec.kind = kind; rec.date = $("conDate").value || todayStr();
+    rec.partyId = party.id; rec.partyName = party.name;
+    rec.itemId = it ? it.id : ""; rec.itemName = itemName;
+    rec.qty = num($("conQty").value); rec.price = num($("conPrice").value);
+    rec.total = r.total; rec.deposit = r.deposit; rec.balance = r.balance;
+    rec.shipmentDate = $("conShipDate").value || "";
+    rec.shipmentTime = $("conShipTime").value || "";
+    rec.currency = shopCur(); rec.rate = 1;
+    rec.note = $("conNote").value.trim().slice(0,300);
+    rec.updatedAt = Date.now();
+    if(!c) sbContracts().push(rec);
+    sbContractTab = kind;
+    save(); closeSheet(); toast(t("conSaved")); render();
+  };
+}
+
+
+/* ===== Admin Reminder PREVIEW 2026-12-21 (add-only, NOT live) =====
+   Sirf dukaan dar/admin ko dikhta hai. Customer ko kuch nahi jata,
+   WhatsApp/SMS nahi. Har customer: din + har hafta/ek dafa + time.
+   List mein bell, home par aaj due. Baqi zero ho to due nahi dikhta. */
+Object.assign(L.ru,{remTitle:"Payment Reminder (sirf aap ke liye)",remSet:"Payment Reminder Lagayein (sirf aap ke liye)",remAdminOnly:"Ye reminder sirf aap ko dikhega. Customer ko kuch nahi jayega, WhatsApp bhi nahi.",remRepeat:"Kitni dafa yaad dilayein",remWeekly:"Har hafta (usi din)",remOnce:"Sirf ek dafa (date par)",remDay:"Kis din paisa lena hai",remDate:"Kis date ko paisa lena hai",remTime:"Time",remSaved:"Reminder lag gaya ✓",remOff:"Reminder Band Karein",remOffDone:"Reminder band ho gaya",remDelete:"Reminder Delete Karein",remDeleted:"Reminder delete ho gaya",remDueToday:"Aaj paisa lena hai",remDueTitle:"🔔 Aaj ke Reminder — paisa lena hai",remBaqi:"Baqi",remNeedDate:"Date chunein",remZeroNote:"Is customer ka baqi abhi zero hai — jab baqi bane ga aur din aaye ga, tab reminder home par dikhega."});
+Object.assign(L.en,{remTitle:"Payment Reminder (only for you)",remSet:"Set Payment Reminder (only for you)",remAdminOnly:"This reminder is only for you. Nothing goes to the customer, no WhatsApp.",remRepeat:"How often to remind",remWeekly:"Every week (same day)",remOnce:"Only once (on a date)",remDay:"Which day to take payment",remDate:"Which date to take payment",remTime:"Time",remSaved:"Reminder set ✓",remOff:"Turn Reminder Off",remOffDone:"Reminder turned off",remDelete:"Delete Reminder",remDeleted:"Reminder deleted",remDueToday:"Take payment today",remDueTitle:"🔔 Today's Reminders — take payment",remBaqi:"Balance",remNeedDate:"Choose a date",remZeroNote:"This customer's balance is zero now — the reminder will show on home when a balance is due on that day."});
+if(L.ur)Object.assign(L.ur,{remTitle:"ادائیگی یاد دہانی (صرف آپ کے لیے)",remSet:"ادائیگی یاد دہانی لگائیں (صرف آپ کے لیے)",remAdminOnly:"یہ یاد دہانی صرف آپ کو دکھے گی۔ گاہک کو کچھ نہیں جائے گا، واٹس ایپ بھی نہیں۔",remRepeat:"کتنی بار یاد دلائیں",remWeekly:"ہر ہفتہ (اسی دن)",remOnce:"صرف ایک بار (تاریخ پر)",remDay:"کس دن پیسہ لینا ہے",remDate:"کس تاریخ کو پیسہ لینا ہے",remTime:"وقت",remSaved:"یاد دہانی لگ گئی ✓",remOff:"یاد دہانی بند کریں",remOffDone:"یاد دہانی بند ہو گئی",remDelete:"یاد دہانی حذف کریں",remDeleted:"یاد دہانی حذف ہو گئی",remDueToday:"آج پیسہ لینا ہے",remDueTitle:"🔔 آج کی یاد دہانیاں — پیسہ لینا ہے",remBaqi:"باقی",remNeedDate:"تاریخ چنیں",remZeroNote:"اس گاہک کا باقی ابھی صفر ہے — جب باقی بنے گا اور دن آئے گا، تب یاد دہانی ہوم پر دکھے گی۔"});
+if(L.ar)Object.assign(L.ar,{remTitle:"تذكير الدفع (لك فقط)",remSet:"تعيين تذكير الدفع (لك فقط)",remAdminOnly:"هذا التذكير لك فقط. لا يصل شيء إلى العميل، ولا واتساب.",remRepeat:"كم مرة نذكّرك",remWeekly:"كل أسبوع (نفس اليوم)",remOnce:"مرة واحدة فقط (في تاريخ)",remDay:"في أي يوم تأخذ الدفع",remDate:"في أي تاريخ تأخذ الدفع",remTime:"الوقت",remSaved:"تم تعيين التذكير ✓",remOff:"إيقاف التذكير",remOffDone:"تم إيقاف التذكير",remDelete:"حذف التذكير",remDeleted:"تم حذف التذكير",remDueToday:"خذ الدفع اليوم",remDueTitle:"🔔 تذكيرات اليوم — خذ الدفع",remBaqi:"المتبقي",remNeedDate:"اختر تاريخًا",remZeroNote:"رصيد هذا العميل صفر الآن — سيظهر التذكير في الرئيسية عندما يكون هناك رصيد مستحق في ذلك اليوم."});
+function sbRemDays(){
+  var lang = DB.settings.lang || "ru";
+  if(lang==="ur") return ["اتوار","پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ"];
+  if(lang==="ar") return ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  if(lang==="en") return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  return ["Itwaar","Peer","Mangal","Budh","Jumeraat","Jumma","Hafta"];
+}
+function sbCleanReminder(v){
+  if(!v || typeof v!=="object" || Array.isArray(v)) return null;
+  var repeat = v.repeat==="once" ? "once" : "weekly";
+  var day = Math.floor(num(v.day)); if(day<0||day>6) day = 1;
+  var date = /^\d{4}-\d{2}-\d{2}$/.test(String(v.date||"")) ? String(v.date) : "";
+  var time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.time||"")) ? String(v.time) : "10:00";
+  return { repeat:repeat, day:day, date:date, time:time, on: v.on!==false };
+}
+function sbReminderWhen(rem){
+  if(!rem) return "";
+  var when = rem.repeat==="once" ? (rem.date||"") : sbRemDays()[Math.min(6,Math.max(0,Math.floor(num(rem.day))))];
+  return when + (rem.time ? " " + rem.time : "") + (rem.repeat==="weekly" ? " · " + t("remWeekly") : "");
+}
+function sbReminderDue(){
+  var today = todayStr(), wd = new Date(today+"T00:00:00").getDay();
+  return DB.customers.filter(function(c){
+    var rem = c.reminder;
+    if(!rem || !rem.on) return false;
+    if(customerBalance(c) <= 0) return false; /* baqi zero = due nahi */
+    if(rem.repeat==="once") return !!rem.date && rem.date <= today;
+    return Math.floor(num(rem.day)) === wd;
+  });
+}
+function sbReminderAlertsHtml(){
+  var due = sbReminderDue();
+  if(!due.length) return "";
+  return "<div class='card' style='border:1.5px solid var(--amber,#d97706)'><div class='nm'>"+esc(t("remDueTitle"))+"</div>"
+    + due.map(function(c){
+        return "<div data-remdue='"+esc(c.id)+"' role='button' style='cursor:pointer;padding:10px 2px;border-top:1px solid var(--line,#e2e8f0)'>"
+          + "<div style='display:flex;justify-content:space-between;gap:10px;align-items:baseline'><div class='nm' style='white-space:normal;overflow:visible;text-overflow:clip'>🔔 "+esc(c.name)+"</div>"
+          + "<div class='bal' style='color:var(--red);flex:0 0 auto'>"+esc(money(customerBalance(c), partyCur(c)))+"<small>"+esc(t("remBaqi"))+"</small></div></div>"
+          + "<div class='sub'>"+esc(t("remDueToday"))+" · "+esc(sbReminderWhen(c.reminder))+"</div>"
+          + "<div style='text-align:end;margin-top:6px'><button class='btn ghost' type='button' data-remoff='"+esc(c.id)+"' style='padding:6px 12px;font-size:13px'>"+esc(t("remOff"))+"</button></div></div>";
+      }).join("") + "</div>";
+}
+function openReminderForm(p){
+  var rem = p.reminder || null;
+  var bal = customerBalance(p);
+  var days = sbRemDays();
+  openSheet(
+    "<h3>🔔 "+esc(t("remTitle"))+" — "+esc(p.name)+"</h3>" +
+    "<div class='card' style='margin-bottom:12px'><div class='sub'>ℹ️ "+esc(t("remAdminOnly"))+"</div>"
+    + (bal<=0 ? "<div class='sub' style='margin-top:6px'>"+esc(t("remZeroNote"))+"</div>" : "")
+    + "</div>" +
+    "<label class='fl'>"+esc(t("remRepeat"))+"</label><select class='f' id='remRepeat'>"
+    + "<option value='weekly'"+(!rem||rem.repeat!=="once"?" selected":"")+">"+esc(t("remWeekly"))+"</option>"
+    + "<option value='once'"+(rem&&rem.repeat==="once"?" selected":"")+">"+esc(t("remOnce"))+"</option></select>" +
+    "<div id='remDayWrap'><label class='fl'>"+esc(t("remDay"))+"</label><select class='f' id='remDay'>"
+    + days.map(function(d,i){ return "<option value='"+i+"'"+(rem&&Math.floor(num(rem.day))===i?" selected":"")+">"+esc(d)+"</option>"; }).join("")
+    + "</select></div>" +
+    "<div id='remDateWrap' style='display:none'><label class='fl'>"+esc(t("remDate"))+"</label><input class='f' id='remDate' type='date' value='"+esc(rem?rem.date||"":"")+"' /></div>" +
+    "<label class='fl'>"+esc(t("remTime"))+"</label><input class='f' id='remTime' type='time' value='"+esc(rem?rem.time||"10:00":"10:00")+"' />" +
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='remCancel' type='button'>"+esc(t("cancel"))+"</button><button class='btn' id='remSave' type='button'>"+esc(t("save"))+"</button></div>"
+    + (rem && rem.on ? "<button class='btn ghost block' id='remOffBtn' type='button' style='margin-top:10px'>"+esc(t("remOff"))+"</button>" : "")
+    + (rem ? "<button class='btn red block' id='remDelBtn' type='button' style='margin-top:10px'>"+esc(t("remDelete"))+"</button>" : "")
+    + "</div>"
+  );
+  function syncWrap(){
+    var once = $("remRepeat").value==="once";
+    $("remDayWrap").style.display = once ? "none" : "block";
+    $("remDateWrap").style.display = once ? "block" : "none";
+  }
+  $("remRepeat").onchange = syncWrap; syncWrap();
+  $("remCancel").onclick = closeSheet;
+  $("remSave").onclick = function(){
+    var repeat = $("remRepeat").value==="once" ? "once" : "weekly";
+    if(repeat==="once" && !$("remDate").value){ toast(t("remNeedDate"), true); return; }
+    p.reminder = { repeat:repeat, day:Math.floor(num($("remDay").value)),
+      date: repeat==="once" ? $("remDate").value : "",
+      time: $("remTime").value || "10:00", on:true };
+    p.updatedAt = Date.now();
+    save(); closeSheet(); toast(t("remSaved")); render();
+  };
+  if($("remOffBtn")) $("remOffBtn").onclick = function(){
+    p.reminder.on = false; p.updatedAt = Date.now();
+    save(); closeSheet(); toast(t("remOffDone")); render();
+  };
+  if($("remDelBtn")) $("remDelBtn").onclick = function(){
+    delete p.reminder; p.updatedAt = Date.now();
+    save(); closeSheet(); toast(t("remDeleted")); render();
+  };
+}
+
+/* ===== Multiple pricing + bulk rate update PREVIEW 2026-12-20 (add-only) =====
+   Shop/retail rate = purana sellingPrice (purana data waisa hi).
+   Wholesale rate = naya optional wholesalePrice. Bill/Quote par choose.
+   Bulk: selected/all items, percent ya amount, preview pehle, apply par
+   purane rates DB.rateUndo mein backup, Stock se Undo. NOT live. */
+Object.assign(L.ru,{mpShopRate:"Shop Rate (retail)",mpWholesaleRate:"Wholesale Rate",mpWholesaleHint:"Optional — bill banate waqt Shop ya Wholesale rate choose kar sakte hain. Khali chhodein to sirf Shop rate.",mpBulkTitle:"Bulk Rate Update (sab rates ek saath)",mpBulkTarget:"Kaun sa rate badlein",mpBoth:"Dono rates",mpMode:"Tareeqa",mpPercent:"Percent %",mpAmount:"Amount",mpDir:"Badhaein ya kam karein",mpIncrease:"Badhaein +",mpDecrease:"Kam karein −",mpValue:"Kitna",mpSelectAll:"Sab select",mpSelectNone:"Sab unselect",mpPreview:"Preview — apply se pehle dekhein",mpApply:"Apply Karein",mpBulkDone:"Rates update ho gaye ✓",mpUndo:"Last Bulk Update Undo",mpUndoAsk:"Purane rates wapas lagayein?",mpUndoDone:"Purane rates wapas lag gaye ✓",mpNeedSel:"Kam se kam ek item select karein aur value likhein",mpNoWholesale:"wholesale nahi",mpOldNew:"Purana → Naya"});
+Object.assign(L.en,{mpShopRate:"Shop Rate (retail)",mpWholesaleRate:"Wholesale Rate",mpWholesaleHint:"Optional — choose Shop or Wholesale rate when making a bill. Leave empty for Shop rate only.",mpBulkTitle:"Bulk Rate Update (all rates together)",mpBulkTarget:"Which rate to change",mpBoth:"Both rates",mpMode:"Method",mpPercent:"Percent %",mpAmount:"Amount",mpDir:"Increase or decrease",mpIncrease:"Increase +",mpDecrease:"Decrease −",mpValue:"How much",mpSelectAll:"Select all",mpSelectNone:"Select none",mpPreview:"Preview — check before applying",mpApply:"Apply",mpBulkDone:"Rates updated ✓",mpUndo:"Undo Last Bulk Update",mpUndoAsk:"Restore the old rates?",mpUndoDone:"Old rates restored ✓",mpNeedSel:"Select at least one item and enter a value",mpNoWholesale:"no wholesale",mpOldNew:"Old → New"});
+if(L.ur)Object.assign(L.ur,{mpShopRate:"دکان ریٹ (ریٹیل)",mpWholesaleRate:"ہول سیل ریٹ",mpWholesaleHint:"اختیاری — بل بناتے وقت دکان یا ہول سیل ریٹ چنیں۔ خالی چھوڑیں تو صرف دکان ریٹ۔",mpBulkTitle:"بلک ریٹ اپڈیٹ (سب ریٹ ایک ساتھ)",mpBulkTarget:"کون سا ریٹ بدلیں",mpBoth:"دونوں ریٹ",mpMode:"طریقہ",mpPercent:"فیصد %",mpAmount:"رقم",mpDir:"بڑھائیں یا کم کریں",mpIncrease:"بڑھائیں +",mpDecrease:"کم کریں −",mpValue:"کتنا",mpSelectAll:"سب منتخب",mpSelectNone:"سب غیر منتخب",mpPreview:"پیش نظارہ — لاگو کرنے سے پہلے دیکھیں",mpApply:"لاگو کریں",mpBulkDone:"ریٹ اپڈیٹ ہو گئے ✓",mpUndo:"آخری بلک اپڈیٹ واپس",mpUndoAsk:"پرانے ریٹ واپس لگائیں؟",mpUndoDone:"پرانے ریٹ واپس لگ گئے ✓",mpNeedSel:"کم سے کم ایک آئٹم منتخب کریں اور قیمت لکھیں",mpNoWholesale:"ہول سیل نہیں",mpOldNew:"پرانا ← نیا"});
+if(L.ar)Object.assign(L.ar,{mpShopRate:"سعر المحل (تجزئة)",mpWholesaleRate:"سعر الجملة",mpWholesaleHint:"اختياري — اختر سعر المحل أو الجملة عند إنشاء الفاتورة. اتركه فارغًا لسعر المحل فقط.",mpBulkTitle:"تحديث الأسعار بالجملة",mpBulkTarget:"أي سعر يتغير",mpBoth:"كلا السعرين",mpMode:"الطريقة",mpPercent:"نسبة %",mpAmount:"مبلغ",mpDir:"زيادة أو نقصان",mpIncrease:"زيادة +",mpDecrease:"نقصان −",mpValue:"كم",mpSelectAll:"اختيار الكل",mpSelectNone:"إلغاء الكل",mpPreview:"معاينة — تحقق قبل التطبيق",mpApply:"تطبيق",mpBulkDone:"تم تحديث الأسعار ✓",mpUndo:"التراجع عن آخر تحديث",mpUndoAsk:"استعادة الأسعار القديمة؟",mpUndoDone:"تمت استعادة الأسعار القديمة ✓",mpNeedSel:"اختر صنفًا واحدًا على الأقل وأدخل قيمة",mpNoWholesale:"لا سعر جملة",mpOldNew:"القديم ← الجديد"});
+function sbPaintBillRate(div){
+  var wrap = div.querySelector(".blRateType"); if(!wrap) return;
+  var it = DB.items.filter(function(x){ return x.id===div.querySelector(".blItem").value; })[0];
+  if(!it || !(num(it.wholesalePrice)>0)){ wrap.style.display="none"; return; }
+  wrap.style.display="flex";
+  var sb = div.querySelector(".blShopRate"), wb = div.querySelector(".blWholesaleRate");
+  sb.textContent = "🏪 "+t("mpShopRate")+": "+money(it.sellingPrice);
+  wb.textContent = "📦 "+t("mpWholesaleRate")+": "+money(it.wholesalePrice);
+  sb.className = "btn grow1 blShopRate" + (div.dataset.rateType==="shop" ? "" : " ghost");
+  wb.className = "btn grow1 blWholesaleRate" + (div.dataset.rateType==="wholesale" ? "" : " ghost");
+}
+function sbPaintQuoteRow(row){
+  var wrap = row.querySelector(".qlRateType"); if(!wrap) return;
+  var it = DB.items.filter(function(x){ return x.name===row.querySelector(".qlName").value.trim(); })[0];
+  if(!it || !(num(it.wholesalePrice)>0)){ wrap.style.display="none"; return; }
+  wrap.style.display="flex";
+  var sb = row.querySelector(".qlShopRate"), wb = row.querySelector(".qlWholesaleRate");
+  sb.textContent = "🏪 "+t("mpShopRate")+": "+money(it.sellingPrice);
+  wb.textContent = "📦 "+t("mpWholesaleRate")+": "+money(it.wholesalePrice);
+  sb.className = "btn grow1 qlShopRate" + (row.dataset.rateType==="shop" ? "" : " ghost");
+  wb.className = "btn grow1 qlWholesaleRate" + (row.dataset.rateType==="wholesale" ? "" : " ghost");
+}
+function sbBulkNewRate(old, mode, dir, val){
+  var o = num(old), v = Math.abs(num(val));
+  var n = mode==="pct" ? o * (1 + (dir==="dec" ? -v : v)/100) : o + (dir==="dec" ? -v : v);
+  return Math.max(0, Math.round(n*100)/100);
+}
+function sbUndoBulkRates(){
+  var u = DB.rateUndo; if(!u || !u.items || !u.items.length) return false;
+  u.items.forEach(function(r){
+    var it = DB.items.filter(function(x){ return x.id===r.id; })[0];
+    if(it){ it.sellingPrice = num(r.sellingPrice); it.wholesalePrice = num(r.wholesalePrice); it.updatedAt = Date.now(); }
+  });
+  delete DB.rateUndo; save(); toast(t("mpUndoDone")); render(); return true;
+}
+function openBulkRates(){
+  openSheet(
+    "<h3>🏷️ "+esc(t("mpBulkTitle"))+"</h3>"+
+    "<label class='fl'>"+esc(t("mpBulkTarget"))+"</label><select class='f' id='brTarget'>"+
+      "<option value='both'>"+esc(t("mpBoth"))+"</option>"+
+      "<option value='shop'>"+esc(t("mpShopRate"))+"</option>"+
+      "<option value='wholesale'>"+esc(t("mpWholesaleRate"))+"</option></select>"+
+    "<div class='grid2'><div><label class='fl'>"+esc(t("mpMode"))+"</label><select class='f' id='brMode'>"+
+      "<option value='pct'>"+esc(t("mpPercent"))+"</option><option value='amt'>"+esc(t("mpAmount"))+"</option></select></div>"+
+    "<div><label class='fl'>"+esc(t("mpDir"))+"</label><select class='f' id='brDir'>"+
+      "<option value='inc'>"+esc(t("mpIncrease"))+"</option><option value='dec'>"+esc(t("mpDecrease"))+"</option></select></div></div>"+
+    "<label class='fl'>"+esc(t("mpValue"))+" *</label><input class='f' id='brVal' type='number' inputmode='decimal' placeholder='10' />"+
+    "<input class='f' id='brSearch' type='search' placeholder='🔎 "+esc(t("searchStock"))+"' />"+
+    "<div class='btnrow' style='margin:8px 0'><button class='btn ghost grow1' id='brAll' type='button'>"+esc(t("mpSelectAll"))+"</button>"+
+    "<button class='btn ghost grow1' id='brNone' type='button'>"+esc(t("mpSelectNone"))+"</button></div>"+
+    "<div id='brList' class='card' style='max-height:240px;overflow:auto'></div>"+
+    "<h3 style='margin:14px 0 8px'>"+esc(t("mpPreview"))+"</h3><div id='brPreview' class='card'></div>"+
+    "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='brCancel' type='button'>"+esc(t("cancel"))+"</button>"+
+    "<button class='btn' id='brApply' type='button'>"+esc(t("mpApply"))+"</button></div></div>"
+  );
+  function drawList(){
+    var q = ($("brSearch").value||"").toLowerCase();
+    $("brList").innerHTML = DB.items.map(function(it){
+      var show = !q || it.name.toLowerCase().indexOf(q)>-1;
+      return "<label class='listrow' style='cursor:pointer;"+(show?"":"display:none")+"'><input type='checkbox' class='brCheck' data-id='"+esc(it.id)+"' checked style='width:22px;height:22px;margin-right:10px' />"+
+        "<span class='grow'><span class='nm'>"+esc(it.name)+"</span><br><span class='sub'>"+esc(t("mpShopRate"))+": "+esc(money(it.sellingPrice))+
+        (num(it.wholesalePrice)>0 ? " · "+esc(t("mpWholesaleRate"))+": "+esc(money(it.wholesalePrice)) : " · "+esc(t("mpNoWholesale")))+"</span></span></label>";
+    }).join("") || "<div class='empty'>"+esc(t("noneYet"))+"</div>";
+    $("brList").querySelectorAll(".brCheck").forEach(function(c){ c.addEventListener("change", preview); });
+  }
+  function selected(){
+    return [].map.call(document.querySelectorAll("#brList .brCheck:checked"), function(c){ return c.getAttribute("data-id"); });
+  }
+  function plan(){
+    var target=$("brTarget").value, mode=$("brMode").value, dir=$("brDir").value, val=num($("brVal").value);
+    return selected().map(function(id){
+      var it = DB.items.filter(function(x){ return x.id===id; })[0]; if(!it) return null;
+      return { it:it,
+        shopOld:num(it.sellingPrice), shopNew:(target==="shop"||target==="both") ? sbBulkNewRate(it.sellingPrice,mode,dir,val) : num(it.sellingPrice),
+        wsOld:num(it.wholesalePrice), wsNew:((target==="wholesale"||target==="both") && num(it.wholesalePrice)>0) ? sbBulkNewRate(it.wholesalePrice,mode,dir,val) : num(it.wholesalePrice) };
+    }).filter(Boolean);
+  }
+  function preview(){
+    var rows = plan(), val = num($("brVal").value);
+    $("brPreview").innerHTML = rows.length ? rows.map(function(r){
+      return "<div class='listrow'><div class='grow'><div class='nm'>"+esc(r.it.name)+"</div>"+
+        "<div class='sub'>🏪 "+esc(money(r.shopOld))+" → <b>"+esc(money(r.shopNew))+"</b>"+
+        (r.wsOld>0 ? "<br>📦 "+esc(money(r.wsOld))+" → <b>"+esc(money(r.wsNew))+"</b>" : "")+"</div></div></div>";
+    }).join("") : "<div class='empty'>"+esc(t("mpNeedSel"))+"</div>";
+    $("brApply").disabled = !(rows.length && val>0);
+    $("brApply").style.opacity = $("brApply").disabled ? ".5" : "1";
+  }
+  ["brTarget","brMode","brDir"].forEach(function(id){ $(id).addEventListener("change", preview); });
+  $("brVal").addEventListener("input", preview);
+  $("brSearch").addEventListener("input", drawListKeep);
+  function drawListKeep(){
+    var checked = {}; selected().forEach(function(id){ checked[id]=1; });
+    drawList();
+    document.querySelectorAll("#brList .brCheck").forEach(function(c){ c.checked = !!checked[c.getAttribute("data-id")]; });
+    preview();
+  }
+  $("brAll").onclick = function(){ document.querySelectorAll("#brList .brCheck").forEach(function(c){ if(c.closest(".listrow").style.display!=="none") c.checked=true; }); preview(); };
+  $("brNone").onclick = function(){ document.querySelectorAll("#brList .brCheck").forEach(function(c){ c.checked=false; }); preview(); };
+  $("brCancel").onclick = closeSheet;
+  $("brApply").onclick = function(){
+    var rows = plan(), val = num($("brVal").value);
+    if(!rows.length || !(val>0)){ toast(t("mpNeedSel"), true); return; }
+    /* safety: purane rates backup pehle, phir apply — Stock se Undo */
+    DB.rateUndo = { ts: Date.now(), items: rows.map(function(r){ return { id:r.it.id, sellingPrice:r.shopOld, wholesalePrice:r.wsOld }; }) };
+    rows.forEach(function(r){ r.it.sellingPrice = r.shopNew; r.it.wholesalePrice = r.wsNew; r.it.updatedAt = Date.now(); });
+    save(); closeSheet(); toast(t("mpBulkDone")); render();
+  };
+  drawList(); preview();
+}
+
+/* ===== Usage Stats clear display (Plans, same place as old one-line) ===== */
+function sbUsageStatsHtml(plan){
+  function row(kind, label){
+    var lim = planLimit(plan, kind), used = planCount(kind);
+    var pct = isFinite(lim) && lim>0 ? Math.min(100, Math.round(used/lim*100)) : 0;
+    var right = isFinite(lim)
+      ? used+" "+t("usOf")+" "+lim+" "+t("usUsed")+" · "+Math.max(0,lim-used)+" "+t("usLeft")
+      : used+" "+t("usUsed")+" · "+t("unlimited");
+    return "<div style='margin-top:10px'><div style='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap'>"+
+      "<b>"+esc(label)+"</b><span class='sub'>"+esc(right)+"</span></div>"+
+      (isFinite(lim) ? "<div style='height:10px;border-radius:99px;background:var(--line,#e2e8f0);overflow:hidden;margin-top:6px'>"+
+        "<div style='height:100%;width:"+pct+"%;background:"+(pct>=90?"var(--red,#dc2626)":pct>=80?"#f59e0b":"var(--sky,#0284c7)")+"'></div></div>" : "")+"</div>";
+  }
+  return "<div style='margin-top:12px'><div class='nm'>📊 "+esc(t("usTitle"))+"</div>"+
+    row("customers", t("custWord")) + row("items", t("itemWord")) + "</div>";
+}
+
 function staffPaidTotal(id){ return DB.staffEntries.filter(function(x){ return x.staffId===id && x.kind!=="attendance"; }).reduce(function(s,x){ return s+num(x.amount); },0); }
 /* ===== Staff Payroll preview 2026-12-18 (add-only) =====
    Employee details + unique Staff ID, monthly attendance, salary
@@ -5093,7 +5894,7 @@ function renderKhata(){
     if(partyCur(p) !== shopCur()) sub += " \u00b7 " + partyCur(p) + (num(p.rate) > 0 ? "" : " \u26a0\ufe0f " + t("rateMissing"));
     return "<div class='kh-row' data-party='" + esc(p.id) + "' data-ptype='" + r.type + "' role='button' tabindex='0'>"
       + partyAvaHtml(p)
-      + "<div class='grow'><div class='nm'>" + esc(p.name) + "</div><div class='sub'>" + esc(sub) + "</div></div>"
+      + "<div class='grow'><div class='nm'>" + esc(p.name) + (r.isC && p.reminder && p.reminder.on ? " \uD83D\uDD14" : "") + "</div><div class='sub'>" + esc(sub) + (r.isC && p.reminder && p.reminder.on ? (sub ? " \u00b7 " : "") + "\uD83D\uDD14 " + esc(sbReminderWhen(p.reminder)) : "") + "</div></div>"
       + "<div class='bal' style='color:" + balColor(r.isC, b) + "'>" + money(Math.abs(b), partyCur(p)) + "<small>" + esc(balLabel(r.isC, b)) + "</small></div></div>";
   }).join("") + "</div>"
     + (rows.length > _khCap ? "<div class='sub' style='text-align:center;margin-bottom:8px'>" + _khCap + " / " + rows.length + " — search karein / search to see more</div>" : "")
@@ -5321,7 +6122,9 @@ function pdSms(p, bal, isC){
   var ph = String(p.phone||"").replace(/[^0-9+]/g,"");
   if(!ph){ toast(t("pdNoPhone"), true); return; }
   var _hb = hideBal; hideBal = false;
-  var txt = (isEn()
+  var txt = (!bal
+    ? p.name + "," + t("thanksSettled") + (DB.settings.shopName ? " \u2014 " + DB.settings.shopName : "")
+    : isEn()
     ? "Hello " + p.name + ", your balance is " + money(Math.abs(bal), partyCur(p)) + (bal ? " (" + balLabel(isC, bal) + ")" : "") + "." + (DB.settings.shopName ? " \u2014 " + DB.settings.shopName : "")
     : "Assalam-o-Alaikum " + p.name + ", aap ke khata ka balance " + money(Math.abs(bal), partyCur(p)) + " hai." + (DB.settings.shopName ? " \u2014 " + DB.settings.shopName : ""));
   hideBal = _hb;
@@ -5360,6 +6163,36 @@ function pdEditEntry(entryId){
   var _par = $("peAudRemove");
   if(_par) _par.onclick = function(){ delete e.audio; save(); toast(t("saved")); pdEditEntry(entryId); renderParty(); };
   $("peDel").onclick = function(){ confirmBox(t("confDelBin"), function(){ deleteToBin("entries", e.id); renderParty(); }); };
+}
+/* Last-time line (auto from hisaab): latest goods-taking bill/sale/udhaar
+   for this customer -> when he came, goods amount, balance remaining now.
+   No goods history (new customer) -> empty string, nothing fake shown. */
+function sbLastVisitHtml(p, bal, cur){
+  var ev = null;
+  function consider(date, ts, amt){
+    amt = Math.round(num(amt)*100)/100;
+    if(!date || !(amt > 0)) return;
+    var cand = { date:String(date), ts:tsNum(ts), amt:amt };
+    if(!ev || cand.date > ev.date || (cand.date === ev.date && cand.ts >= ev.ts)) ev = cand;
+  }
+  DB.bills.forEach(function(b){ if(b.customerId===p.id) consider(b.date, b.ts, toParty(num(b.total), b.currency, b.rate, p, b.partyRateAt)); });
+  DB.entries.forEach(function(e){ if(e.partyType==="customer" && e.partyId===p.id && (e.type==="sale" || e.type==="udhaar")) consider(e.date, e.ts, e.amount); });
+  if(!ev) return "";
+  var parts = ev.date.split("-");
+  var when = (parts.length===3 && parts[0].length===4) ? (parts[2]+"/"+parts[1]+"/"+parts[0]) : ev.date;
+  var rel = "";
+  var d0 = new Date(ev.date + "T00:00:00"), d1 = new Date(todayStr() + "T00:00:00");
+  if(!isNaN(d0.getTime()) && !isNaN(d1.getTime())){
+    var days = Math.round((d1 - d0) / 86400000);
+    if(days === 0) rel = t("lvToday");
+    else if(days === 1) rel = t("lvYesterday");
+    else if(days > 1) rel = t("lvDaysAgo").replace("{n}", days);
+  }
+  var balLbl2 = !bal ? t("clear") : (bal > 0 ? t("khYouGet") : t("khYouGive"));
+  return "<div class='pd-lastvisit'>\uD83D\uDD50 <b>" + esc(t("lvTitle")) + ":</b> " + esc(when) +
+    (rel ? " (" + esc(rel) + ")" : "") +
+    "<br>" + esc(t("lvGoods")) + ": <b>" + esc(money(ev.amt, cur)) + "</b>" +
+    " \u00B7 " + esc(t("lvBal")) + ": <b style='color:" + balColor(true, bal) + "'>" + esc(money(Math.abs(bal), cur)) + "</b> (" + esc(balLbl2) + ")</div>";
 }
 function renderParty(){
   if(!curParty) return;
@@ -5406,8 +6239,10 @@ function renderParty(){
         "<button id='pdDelete' class='danger' type='button'>" + esc(t("pdDeleteParty")) + "</button>" +
       "</div></div>" +
     "</div>" +
+    (isC ? sbLastVisitHtml(p, bal, cur) : "") +
     "<div class='pd-balcard'><div class='pd-bal-amt' style='color:" + balColor(isC, bal) + "'>" + esc(money(Math.abs(bal), cur)) + "</div>" +
     "<div class='pd-bal-lbl'>" + esc(balLbl) + "</div>" +
+    (isC && !bal && rows.length ? "<div class='pd-thanks' style='margin-top:8px;font-weight:700;color:#15803d'>" + esc(t("thanksSettled").trim()) + "</div>" : "") +
     (!isC && p.industry ? "<div class='sub' style='margin-top:8px'>" + esc(sbIndustryLabel(p.industry)) + "</div>" : "") +
     (sanitizePartyPhoto(p.cardPhoto, true) ? "<div style='margin-top:10px'><div class='sub'>" + esc(t("ppCard")) + "</div><img class='pf-cardthumb' id='pdCardThumb' alt='' src='" + esc(sanitizePartyPhoto(p.cardPhoto, true)) + "' /></div>" : "") +
     (p.dueDate ? "<span class='pd-duechip'>\uD83D\uDCC5 " + esc(t("pdDue")) + ": " + esc(pdFmtWhen(p.dueDate, 0)) + "</span>" : "") + "</div>" +
@@ -5417,6 +6252,7 @@ function renderParty(){
       "<button class='pd-tile' id='pdRemind' type='button'>" + PD_ICONS.wa + "<span>" + esc(t("pdReminder")) + "</span></button>" +
       "<button class='pd-tile' id='pdSms' type='button'>" + PD_ICONS.sms + "<span>" + esc(t("pdSms")) + "</span></button>" +
     "</div>" +
+    (isC ? "<button class='btn ghost block' id='pdReminderBtn' type='button' style='margin-bottom:12px'>\uD83D\uDD14 " + esc(p.reminder && p.reminder.on ? t("remTitle") + ": " + sbReminderWhen(p.reminder) : t("remSet")) + "</button>" : "") +
     "<label class='kh-searchwrap pd-searchwrap'>" + PD_ICONS.search + "<input id='pdSearch' type='search' placeholder='" + esc(t("pdSearch")) + "' value='" + esc(pdSearchQ) + "' /></label>" +
     "<div class='pd-table'><div class='pd-thead'><span>" + esc(t("pdEntries")) + "</span><span>" + esc(t("pdYouGave")) + "</span><span>" + esc(t("pdYouGot")) + "</span></div>" +
     (histHtml || "<div class='empty'>" + esc(t("noneYet")) + "</div>") + "</div>" +
@@ -5447,6 +6283,7 @@ function renderParty(){
   $("pdReport").onclick = function(){ statementPDF(p, curParty.type, rows, bal); };
   $("pdPdfMenu").onclick = function(){ $("pdMenu").style.display = "none"; statementPDF(p, curParty.type, rows, bal); };
   $("pdDate").onclick = function(){ pdSetDate(p); };
+  if($("pdReminderBtn")) $("pdReminderBtn").onclick = function(){ openReminderForm(p); };
   $("pdRemind").onclick = function(){
     if(!p.phone){ toast(t("pdNoPhone"), true); return; }
     reminderWhatsApp(p, bal);
@@ -6352,7 +7189,8 @@ function openItemForm(existing, draft){ draft = draft || null;
     "<div class='grid2'><div>"+(existing ? "<label class='fl'>"+t("qty")+"</label><input class='f' id='itQtyShow' type='text' readonly value='"+itemQty(existing)+"' />" : "<label class='fl' id='itQtyLbl'>"+t("qty")+" (opening)</label><input class='f' id='itQty' type='number' inputmode='decimal' value='0' />")+"</div>"+
     "<div><label class='fl'>"+t("stockUnit")+"</label><select class='f' id='itUnit'>"+unitOptions(existing?existing.unit:(draft&&draft.unit?draft.unit:sbDefaultUnitForIndustry(draft&&draft.industry||DB.settings.industry)))+"</select></div></div>"+
     "<label class='fl'>"+t("purPrice")+"</label><input class='f' id='itPur' type='number' inputmode='decimal' value='"+(existing?num(existing.purchasePrice):"")+"' />"+
-    "<label class='fl'>"+t("sellPrice")+"</label><input class='f' id='itSell' type='number' inputmode='decimal' value='"+(existing?num(existing.sellingPrice):"")+"' />"+
+    "<label class='fl'>"+t("mpShopRate")+"</label><input class='f' id='itSell' type='number' inputmode='decimal' value='"+(existing?num(existing.sellingPrice):"")+"' />"+
+    "<label class='fl'>"+t("mpWholesaleRate")+"</label><input class='f' id='itWholesale' type='number' inputmode='decimal' value='"+(existing&&num(existing.wholesalePrice)>0?num(existing.wholesalePrice):"")+"' /><div class='sub' style='margin:-4px 0 10px'>"+t("mpWholesaleHint")+"</div>"+
     "<label class='fl'>"+t("minLevel")+"</label><input class='f' id='itMin' type='number' inputmode='decimal' value='"+(existing?num(existing.minLevel):5)+"' />"+
     "<label class='fl'>"+t("expiry")+"</label><input class='f' id='itExp' type='date' value='"+esc(existing?(existing.expiry||""):"")+"' />"+
     "<label class='fl'>"+t("vatCat")+"</label><select class='f' id='itVatCat'>"+vatCatOptions(existing?existing.vatCat:"S")+"</select>"+
@@ -6384,14 +7222,14 @@ function openItemForm(existing, draft){ draft = draft || null;
   if(draft){
     $("itName").value=draft.name||""; $("itSku").value=draft.sku||""; $("itCat").value=draft.cat||"";
     if($("itQty")&&draft.qty!=null) $("itQty").value=draft.qty;
-    $("itPur").value=draft.pur!=null?draft.pur:""; $("itSell").value=draft.sell!=null?draft.sell:"";
+    $("itPur").value=draft.pur!=null?draft.pur:""; $("itSell").value=draft.sell!=null?draft.sell:""; if($("itWholesale")) $("itWholesale").value=draft.wholesale!=null?draft.wholesale:"";
     $("itMin").value=draft.min!=null?draft.min:5; $("itExp").value=draft.exp||"";
     if(draft.vatCat) $("itVatCat").value=draft.vatCat; if(draft.unit) $("itUnit").value=draft.unit;
   }
   if($("itNewSup")) $("itNewSup").onclick = function(){
     var d = { name:$("itName").value, sku:$("itSku").value, cat:$("itCat").value,
       supplierId:$("itSupplier")?$("itSupplier").value:"", qty:$("itQty")?$("itQty").value:null,
-      pur:$("itPur").value, sell:$("itSell").value, min:$("itMin").value, exp:$("itExp").value,
+      pur:$("itPur").value, sell:$("itSell").value, wholesale:$("itWholesale")?$("itWholesale").value:"", min:$("itMin").value, exp:$("itExp").value,
       vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:$("itIndustry").value, indVals:(function(){ var o={}; document.querySelectorAll(".itIndF").forEach(function(el){ o[el.getAttribute("data-k")]=el.value; }); return o; })(), barcode:$("itBarcode")?$("itBarcode").value:"" };
     openPartyForm("supplier", null, function(created){
       if(created) d.supplierId = created.id;
@@ -6402,19 +7240,19 @@ function openItemForm(existing, draft){ draft = draft || null;
   $("itScan").onclick = function(){ if(typeof sb2OpenScanner==="function") sb2OpenScanner(function(code){ var el=$("itSku"); if(el) el.value=code; }); };
   $("itSave").onclick = function(){
     var name = $("itName").value.trim(); if(!name){ toast(t("itemName")+" *", true); return; }
-    if(num($("itPur").value) < 0 || num($("itSell").value) < 0 || num($("itMin").value) < 0 || (!existing && num($("itQty").value) < 0)){ toast(t("invalidAmt"), true); return; }
+    if(num($("itPur").value) < 0 || num($("itSell").value) < 0 || num($("itWholesale")?$("itWholesale").value:0) < 0 || num($("itMin").value) < 0 || (!existing && num($("itQty").value) < 0)){ toast(t("invalidAmt"), true); return; }
     if(!existing && limitReached("items")){ showUpgrade("items"); return; }
     var _supId = $("itSupplier") ? $("itSupplier").value : "";
     var _sup = DB.suppliers.filter(function(x){ return x.id===_supId; })[0];
     var _indExtra = {};
     document.querySelectorAll(".itIndF").forEach(function(el){ var v=el.value.trim(); if(v) _indExtra[el.getAttribute("data-k")] = v; });
     if(existing){
-      existing.name=name; existing.sku=$("itSku").value.trim(); existing.purchasePrice=num($("itPur").value); existing.sellingPrice=num($("itSell").value); existing.minLevel=num($("itMin").value); existing.expiry=$("itExp").value; existing.vatCat=$("itVatCat").value; existing.unit=$("itUnit").value; existing.category=$("itCat").value.trim();
+      existing.name=name; existing.sku=$("itSku").value.trim(); existing.purchasePrice=num($("itPur").value); existing.sellingPrice=num($("itSell").value); existing.wholesalePrice=num($("itWholesale")?$("itWholesale").value:0); existing.minLevel=num($("itMin").value); existing.expiry=$("itExp").value; existing.vatCat=$("itVatCat").value; existing.unit=$("itUnit").value; existing.category=$("itCat").value.trim();
       existing.industry=sbIndustryOf($("itIndustry").value);
       ["width","design","batch","size","colour","serial","warranty","length"].forEach(function(k){ if(_indExtra[k]) existing[k]=_indExtra[k]; else delete existing[k]; });
       existing.supplierId=_sup?_sup.id:""; existing.supplierName=_sup?_sup.name:"";
     } else {
-      DB.items.push(Object.assign({ id: uid("i"), name:name, sku:$("itSku").value.trim(), openingQty:num($("itQty").value), purchasePrice:num($("itPur").value), sellingPrice:num($("itSell").value), minLevel:num($("itMin").value), expiry:$("itExp").value, vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:sbIndustryOf($("itIndustry").value), category:$("itCat").value.trim(), supplierId:_sup?_sup.id:"", supplierName:_sup?_sup.name:"" }, _indExtra));
+      DB.items.push(Object.assign({ id: uid("i"), name:name, sku:$("itSku").value.trim(), openingQty:num($("itQty").value), purchasePrice:num($("itPur").value), sellingPrice:num($("itSell").value), wholesalePrice:num($("itWholesale")?$("itWholesale").value:0), minLevel:num($("itMin").value), expiry:$("itExp").value, vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:sbIndustryOf($("itIndustry").value), category:$("itCat").value.trim(), supplierId:_sup?_sup.id:"", supplierName:_sup?_sup.name:"" }, _indExtra));
     }
     save(); closeSheet(); toast(t("saved")); render();
   };
@@ -6428,13 +7266,17 @@ function renderStock(){
   $("stockSummary").innerHTML = "<div class='stat' style='margin-bottom:12px'><div class='lbl'>"+t("stockVal")+"</div><div class='val sky'>"+money(val)+"</div></div>" +
     "<select class='f' id='stockIndFilter' style='margin-bottom:12px'><option value=''>"+esc(t("allIndustries"))+"</option>" +
     SB_INDUSTRIES.map(function(k){ return "<option value='"+k+"'"+(k===_stockIndFilter?" selected":"")+">"+esc(sbIndustryLabel(k))+"</option>"; }).join("") + "</select>" +
-    planWarnHtml("items");
+    planWarnHtml("items") +
+    "<button class='btn ghost block' id='stockBulkRates' type='button' style='margin-bottom:12px'>🏷️ "+esc(t("mpBulkTitle"))+"</button>" +
+    ((DB.rateUndo && DB.rateUndo.items && DB.rateUndo.items.length) ? "<button class='btn ghost block' id='stockRateUndo' type='button' style='margin-bottom:12px'>↩️ "+esc(t("mpUndo"))+" ("+DB.rateUndo.items.length+")</button>" : "");
   $("stockIndFilter").addEventListener("change", function(){ _stockIndFilter = this.value; renderStock(); });
+  if($("stockBulkRates")) $("stockBulkRates").onclick = function(){ openBulkRates(); };
+  if($("stockRateUndo")) $("stockRateUndo").onclick = function(){ confirmBox(t("mpUndoAsk"), function(){ sbUndoBulkRates(); }); };
   if(!arr.length){ $("stockList").innerHTML = "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>"; return; }
   $("stockList").innerHTML = "<div class='card'>" + arr.map(function(it){
     var qty = itemQty(it), low = num(it.minLevel)>0 && num(it.minLevel)>0 && qty <= num(it.minLevel);
     var margin = num(it.purchasePrice)>0 ? Math.round((num(it.sellingPrice)-num(it.purchasePrice))/num(it.purchasePrice)*100) : 0;
-    return "<div class='listrow' data-item='"+esc(it.id)+"' role='button'><div class='grow'><div class='nm'>"+esc(it.name)+(it.sku?" <span class='sub'>· "+esc(it.sku)+"</span>":"")+(it.category?" <span class='sub'>· "+esc(it.category)+"</span>":"")+"</div><div class='sub'>"+esc(sbIndustryLabel(sbItemIndustry(it)))+" · "+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("sellPrice")+": "+money(it.sellingPrice)+" · Margin "+margin+"%"+(it.expiry?" · Exp "+esc(it.expiry):"")+(itemSupplierName(it)?"<br>🚚 "+t("itemSupplierFrom")+": "+esc(itemSupplierName(it)):"")+"</div></div><div class='bal'>"+qty+" "+esc(it.unit||"piece")+(low?" <span class='badge b-low'>LOW</span>":"")+"<small>"+t("qty")+"</small></div></div>";
+    return "<div class='listrow' data-item='"+esc(it.id)+"' role='button'><div class='grow'><div class='nm'>"+esc(it.name)+(it.sku?" <span class='sub'>· "+esc(it.sku)+"</span>":"")+(it.category?" <span class='sub'>· "+esc(it.category)+"</span>":"")+"</div><div class='sub'>"+esc(sbIndustryLabel(sbItemIndustry(it)))+" · "+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("mpShopRate")+": "+money(it.sellingPrice)+(num(it.wholesalePrice)>0?" · "+t("mpWholesaleRate")+": "+money(it.wholesalePrice):"")+" · Margin "+margin+"%"+(it.expiry?" · Exp "+esc(it.expiry):"")+(itemSupplierName(it)?"<br>🚚 "+t("itemSupplierFrom")+": "+esc(itemSupplierName(it)):"")+"</div></div><div class='bal'>"+qty+" "+esc(it.unit||"piece")+(low?" <span class='badge b-low'>LOW</span>":"")+"<small>"+t("qty")+"</small></div></div>";
   }).join("") + "</div>";
   $("stockList").querySelectorAll("[data-item]").forEach(function(row){ row.addEventListener("click", function(){ curItem = row.getAttribute("data-item"); go("item"); }); });
 }
@@ -6448,7 +7290,7 @@ function renderItem(){
   var rows = "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>Opening</div></div><div class='bal'>"+run+"<small>"+t("runningQty")+": "+run+"</small></div></div>";
   rows += mv.map(function(m){ run += num(m.delta); return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(m.note||"")+"</div><div class='sub'>"+esc(m.date)+(m.who?" · "+t("whoTook")+": "+esc(m.who):"")+(m.ref?" · "+esc(m.ref):"")+"</div></div><div class='bal' style='color:"+(m.delta<0?"var(--red)":"var(--green)")+"'>"+(num(m.delta)>0?"+":"")+num(m.delta)+"<small>"+t("runningQty")+": "+run+"</small></div></div>"; }).join("");
   $("itemBody").innerHTML =
-    "<div class='card'><div class='nm' style='font-size:20px'>"+esc(it.name)+"</div><div class='sub'>"+(itemSupplierName(it)?"🚚 "+t("itemSupplierFrom")+": "+esc(itemSupplierName(it))+" · ":"")+(it.sku?esc(it.sku)+" · ":"")+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("sellPrice")+": "+money(it.sellingPrice)+"</div>"+
+    "<div class='card'><div class='nm' style='font-size:20px'>"+esc(it.name)+"</div><div class='sub'>"+(itemSupplierName(it)?"🚚 "+t("itemSupplierFrom")+": "+esc(itemSupplierName(it))+" · ":"")+(it.sku?esc(it.sku)+" · ":"")+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("mpShopRate")+": "+money(it.sellingPrice)+(num(it.wholesalePrice)>0?" · "+t("mpWholesaleRate")+": "+money(it.wholesalePrice):"")+"</div>"+
     "<div class='stat' style='margin-top:10px'><div class='lbl'>"+t("qty")+" · "+esc(sbIndustryLabel(sbItemIndustry(it)))+"</div><div class='val sky' style='font-size:26px'>"+itemQty(it)+" "+esc(it.unit||"piece")+"</div></div>"+
     "<div class='btnrow' style='margin-top:12px'><button class='btn ghost' id='imEdit' type='button'>"+t("edit")+"</button><button class='btn' id='imAdj' type='button'>"+t("adjust")+"</button><button class='btn ghost' id='imDel' type='button'>"+t("del")+"</button></div></div>"+
     "<h2 class='sec'>"+t("movements")+"</h2><div class='card hist'>"+rows+"</div>";
@@ -6566,20 +7408,23 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
     lineId++;
     var div = document.createElement("div"); div.className="billline"; div.id="bll"+lineId;
     div.innerHTML = "<div class='lf grow2'><label>"+t("lineItem")+"</label><select class='f blItem'>"+itemOptions("", true)+"</select></div><div class='lf grow1'><label class='blQtyLbl'>"+sbIndQtyLabel(_ind)+"</label><input class='f blQty' type='number' inputmode='decimal' placeholder='1' value='1' /></div><div class='lf grow1'><label>"+t("sellPrice")+" *</label><input class='f blRate' type='number' inputmode='decimal' placeholder='0' /></div><button class='del' type='button'>×</button>"+
-      "<div class='blNewItem' style='display:none;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;margin:6px 0'><div class='lf'><label>"+t("itemName")+" *</label><input class='f blNewName' type='text' placeholder='"+t("itemName")+"' /></div><div class='lf'><label>"+t("sellPrice")+" *</label><input class='f blNewSell' type='number' inputmode='decimal' placeholder='0' /></div><div style='display:flex;gap:8px'><div class='lf grow1'><label>"+t("newItemStock")+"</label><input class='f blNewStock' type='number' inputmode='decimal' placeholder='0' /></div><div class='lf grow1'><label>"+t("purPrice")+"</label><input class='f blNewCost' type='number' inputmode='decimal' placeholder='0' /></div></div>"+
+      "<div class='blNewItem' style='display:none;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;margin:6px 0'><div class='lf'><label>"+t("itemName")+" *</label><input class='f blNewName' type='text' placeholder='"+t("itemName")+"' /></div><div class='lf'><label>"+t("mpShopRate")+" *</label><input class='f blNewSell' type='number' inputmode='decimal' placeholder='0' /></div><div class='lf'><label>"+t("mpWholesaleRate")+"</label><input class='f blNewWholesale' type='number' inputmode='decimal' placeholder='0' /></div><div style='display:flex;gap:8px'><div class='lf grow1'><label>"+t("newItemStock")+"</label><input class='f blNewStock' type='number' inputmode='decimal' placeholder='0' /></div><div class='lf grow1'><label>"+t("purPrice")+"</label><input class='f blNewCost' type='number' inputmode='decimal' placeholder='0' /></div></div>"+
       (_ind==="textile" ? "<div style='display:flex;gap:8px'><div class='lf grow1'><label>"+t("stockPcs")+"</label><input class='f blNewPcs' type='number' inputmode='decimal' placeholder='0' /></div><div class='lf grow1'><label>"+t("stockMts")+"</label><input class='f blNewMts' type='number' inputmode='decimal' placeholder='0' /></div></div>" : "<input type='hidden' class='blNewPcs' value='' /><input type='hidden' class='blNewMts' value='' />")+
       "<div class='sub' style='margin:4px 0 8px'>"+t("stockOnlyNote")+"</div><button class='btn block blSaveItem' type='button'>💾 "+t("itemSaveBtn")+"</button></div>"+
       "<div class='blPcsMts' style='display:"+(_ind==="textile"?"flex":"none")+";gap:8px;width:100%'><div class='lf grow1'><label>"+t("salePcs")+"</label><input class='f blPcs' type='number' inputmode='decimal' placeholder='' /></div><div class='lf grow1'><label class='blMtsLbl'>"+(($("blMeasureUnit")&&$("blMeasureUnit").value)||"Mts")+"</label><input class='f blMts' type='number' inputmode='decimal' placeholder='' /></div></div>"+
       "<div class='indExtra' style='display:none;gap:8px;width:100%;flex-wrap:wrap'></div>"+
+      "<div class='blRateType' style='display:none;width:100%;gap:8px;margin:6px 0'><button class='btn ghost grow1 blShopRate' type='button'></button><button class='btn ghost grow1 blWholesaleRate' type='button'></button></div>"+
       "<div class='blTotal'></div>";
     div.querySelector(".del").onclick = function(){ div.remove(); calc(); };
+    div.querySelector(".blShopRate").onclick = function(){ var it=DB.items.filter(function(x){return x.id===div.querySelector(".blItem").value;})[0]; if(it){ div.querySelector(".blRate").value=num(it.sellingPrice); div.dataset.rateType="shop"; sbPaintBillRate(div); calc(); } };
+    div.querySelector(".blWholesaleRate").onclick = function(){ var it=DB.items.filter(function(x){return x.id===div.querySelector(".blItem").value;})[0]; if(it && num(it.wholesalePrice)>0){ div.querySelector(".blRate").value=num(it.wholesalePrice); div.dataset.rateType="wholesale"; sbPaintBillRate(div); calc(); } };
     div.querySelector(".blItem").addEventListener("change", function(){
       var isNew = this.value==="__new";
       div.querySelector(".blNewItem").style.display = isNew ? "block" : "none";
       if(isNew){ div.querySelector(".blNewName").focus(); }
       else { var it = DB.items.filter(function(x){ return x.id===this.value; }.bind(this))[0]; if(it){
         if(it.industry && sbIndustryOf(it.industry)!==_ind && $("blLines").querySelectorAll(".billline .blItem").length<=1){ $("blIndustry").value = sbIndustryOf(it.industry); applyBlIndustry(); }
-        div.querySelector(".blRate").value = it.sellingPrice; div.dataset.unit = it.unit||"piece";
+        div.querySelector(".blRate").value = it.sellingPrice; div.dataset.rateType = "shop"; div.dataset.unit = it.unit||"piece"; sbPaintBillRate(div);
         var ql=div.querySelector(".blQtyLbl"); if(ql) ql.textContent = sbIndQtyLabel(_ind)+" ("+(it.unit||"piece")+")";
         if(_ind==="textile" && sbIsMeterUnit(it.unit) && $("blMeasureUnit") && !$("blMeasureUnit").dataset.manual){ $("blMeasureUnit").value = /yard|yd/i.test(it.unit) ? "Yds" : "Mts"; document.querySelectorAll("#blLines .blMtsLbl").forEach(function(el){ el.textContent = $("blMeasureUnit").value; }); }
         ["width","design","batch","size","colour","serial","warranty","length"].forEach(function(k){ if(it[k] && div._indVals && !div._indVals[k]) div._indVals[k]=it[k]; });
@@ -6588,7 +7433,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
       calc();
     });
     div.querySelector(".blQty").addEventListener("input", calc);
-    div.querySelector(".blRate").addEventListener("input", function(){ var ns=div.querySelector(".blNewSell"); if(ns && div.querySelector(".blItem").value==="__new") ns.value=this.value; calc(); });
+    div.querySelector(".blRate").addEventListener("input", function(){ div.dataset.rateType="custom"; sbPaintBillRate(div); var ns=div.querySelector(".blNewSell"); if(ns && div.querySelector(".blItem").value==="__new") ns.value=this.value; calc(); });
     div.querySelector(".blNewName").addEventListener("input", calc);
     div.querySelector(".blNewSell").addEventListener("input", function(){ div.querySelector(".blRate").value=this.value; calc(); });
     div.querySelector(".blNewStock").addEventListener("input", calc);
@@ -6605,7 +7450,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
       if(!it){
         if(limitReached("items")){ toast(t("limitItemMsg").replace("{n}",planLimit(curPlan(),"items"))+" "+t("limitNote"), true); return; }
         var _exv = sbReadIndExtra(div);
-        it = { id: uid("i"), name: nn, sku:"", openingQty: stockMts>0 ? stockMts : stockQty, pcs: stockPcs || "", purchasePrice: num(div.querySelector(".blNewCost").value), sellingPrice: sell, minLevel: 5, expiry:"", vatCat:"S",
+        it = { id: uid("i"), name: nn, sku:"", openingQty: stockMts>0 ? stockMts : stockQty, pcs: stockPcs || "", purchasePrice: num(div.querySelector(".blNewCost").value), sellingPrice: sell, wholesalePrice: num(div.querySelector(".blNewWholesale")?div.querySelector(".blNewWholesale").value:0), minLevel: 5, expiry:"", vatCat:"S",
           unit: stockMts>0 ? (($("blMeasureUnit") && $("blMeasureUnit").value==="Yds") ? "Yard" : "Meter") : sbDefaultUnitForIndustry(_ind),
           industry:_ind, category:div.dataset.category||"", width:_exv.width||"", design:_exv.design||"" };
         DB.items.push(it); save();
@@ -6615,6 +7460,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
       div.querySelector(".blNewItem").style.display = "none";
       div.dataset.unit = it.unit || "piece";
       if(!num(div.querySelector(".blRate").value)) div.querySelector(".blRate").value = sell;
+      div.dataset.rateType = div.dataset.rateType || "shop"; sbPaintBillRate(div);
       toast(t("itemSavedToast")); calc();
     };
     div.querySelector(".blNewCost").addEventListener("input", calc);
@@ -6632,6 +7478,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
       if(preset.newName){ div.querySelector(".blNewName").value = preset.newName; div.querySelector(".blNewStock").value = preset.newStock!=null?preset.newStock:""; div.querySelector(".blNewCost").value = preset.cost!=null?preset.cost:""; }
       if(preset.qty!=null) div.querySelector(".blQty").value = preset.qty;
       if(preset.rate!=null){ div.querySelector(".blRate").value = preset.rate; div.querySelector(".blNewSell").value = preset.rate; }
+      if(preset.rateType) div.dataset.rateType = preset.rateType; sbPaintBillRate(div);
     }
   }
   function readLines(){
@@ -6644,7 +7491,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
         return;
       }
       var it = DB.items.filter(function(x){ return x.id===iid; })[0]; if(!it) return;
-      lines.push(Object.assign({ itemId:iid, name:it.name, qty:num(div.querySelector(".blQty").value)||num(div.querySelector(".blPcs").value)||1, rate:num(div.querySelector(".blRate").value), cost:num(it.purchasePrice), vatCat:it.vatCat||"S", unit:it.unit||"piece", category:it.category||"", note:div.dataset.note||"", pcs:div.querySelector(".blPcs").value===""?"":num(div.querySelector(".blPcs").value), mts:div.querySelector(".blMts").value===""?"":num(div.querySelector(".blMts").value) }, sbReadIndExtra(div)));
+      lines.push(Object.assign({ itemId:iid, rateType:div.dataset.rateType||"shop", name:it.name, qty:num(div.querySelector(".blQty").value)||num(div.querySelector(".blPcs").value)||1, rate:num(div.querySelector(".blRate").value), cost:num(it.purchasePrice), vatCat:it.vatCat||"S", unit:it.unit||"piece", category:it.category||"", note:div.dataset.note||"", pcs:div.querySelector(".blPcs").value===""?"":num(div.querySelector(".blPcs").value), mts:div.querySelector(".blMts").value===""?"":num(div.querySelector(".blMts").value) }, sbReadIndExtra(div)));
     });
     return lines;
   }
@@ -7880,6 +8727,16 @@ var PLAN_PRICES = {
   "UK":{ cur:"GBP", bizM:7, bizQ:18, bizY:69, premM:12, premQ:30, premY:119 }
 };
 function fmtPrice(cur, amt){ return cur+" "+amt.toLocaleString("en-US"); }
+/* Per-day framing for the annual price: exact = yearly/365 (2 decimals),
+   headline = less than the next whole currency unit a day (always true:
+   floor(perDay)+1 > perDay). Display only — prices themselves unchanged. */
+function sbPerDayHtml(cur, yearly){
+  var perDay = yearly / 365;
+  var less = fmtPrice(cur, Math.floor(perDay) + 1);
+  var exact = cur + " " + perDay.toFixed(2);
+  return "<div class='perday'>" + esc(t("perDayLess").replace("{amt}", less)) +
+    "<br><span>" + esc(t("perDayExact").replace("{amt}", exact)) + "</span></div>";
+}
 function trialDaysLeft(){
   var e = SB_SERVER_ENTITLEMENT;
   if(!e || e.source!=="trial" || sbEntitlementPlan(e)==="free") return 0;
@@ -7916,7 +8773,7 @@ function renderPlans(){
     "<div class='card' style='border:2px solid var(--sky,#38bdf8)'><div class='nm'>⭐ "+esc(t("curPlan"))+": "+esc(planName(now))+(trialOn && DB.settings.plan!=="premium" ? " (Trial)" : "")+"</div>"+
     (now!=="free" && !trialOn && SB_SERVER_ENTITLEMENT ? "<div class='sub'>"+esc(t("planExpiryLbl"))+": <b>"+esc(String(SB_SERVER_ENTITLEMENT.expires_at).slice(0,10))+"</b></div>" : "") +
     (trialOn ? "<div class='sub'>"+esc(t("trialActive").replace("{d}", trialDaysLeft()).replace("{date}", String(SB_SERVER_ENTITLEMENT.expires_at).slice(0,10)))+"</div>" : "")+
-    "<div class='sub'>"+esc(t("planUsage"))+": "+esc(usageLine("customers", t("custWord")))+" · "+esc(usageLine("items", t("itemWord")))+"</div>"+
+    sbUsageStatsHtml(now)+
     "<p class='sub' style='margin-top:8px'>"+esc(t(storeMode ? "manualActStore" : "manualAct"))+"</p></div>";
 
   var cycles = [
@@ -7930,6 +8787,7 @@ function renderPlans(){
     return "<button class='cycle-card"+(sel?" sel":"")+"' data-cycle-card='"+c.key+"' type='button'>"+
       "<div class='old'>"+(c.old>c.amt ? esc(fmtPrice(pp.cur, c.old)) : "")+"</div>"+
       "<div class='amt'>"+esc(fmtPrice(pp.cur, c.amt))+"</div>"+
+      (c.key==="annual" ? sbPerDayHtml(pp.cur, c.amt) : "")+
       "<div class='save'>"+(savePct ? esc(t("saveWord"))+" "+savePct+"%"+(c.key==="annual" ? " · "+esc(t("bestValue")) : "") : "")+"</div>"+
       "<span class='badge-c'>"+esc(c.label)+"</span></button>";
   }).join("");
@@ -8943,6 +9801,9 @@ function renderMore(){
   if($("sub-collection").style.display!=="none") renderCollection();
   if($("sub-importcust").style.display!=="none") renderImport();
   if($("sub-cash").style.display!=="none") renderCashBook();
+  if($("sub-cheques") && $("sub-cheques").style.display!=="none") renderCheques();
+  if($("sub-quotes") && $("sub-quotes").style.display!=="none") renderQuotes();
+  if($("sub-contracts") && $("sub-contracts").style.display!=="none") renderContracts();
   if($("sub-staff").style.display!=="none") renderStaffBook();
   if($("sub-multidevice") && $("sub-multidevice").style.display!=="none") renderMultiDevice();
   if($("sub-corptax") && $("sub-corptax").style.display!=="none") renderCorpTax();
@@ -9163,6 +10024,9 @@ function binLabel(coll, o){
   if(coll==="cashEntries") return t("cashBook")+" — "+money(o.amount)+" · "+(o.date||"");
   if(coll==="staffEntries") return t("staffBook")+" — "+money(o.amount)+" · "+(o.date||"");
   if(coll==="returns") return "Return #"+o.no+" — "+money(o.amount,o.currency);
+  if(coll==="cheques") return t("chTitle")+" ("+t(o.direction==="issued"?"chIssued":"chReceived")+") — "+(o.partyName||"")+" — "+money(o.amount)+" · "+(o.date||"");
+  if(coll==="quotes") return t("qTitle")+" #"+o.no+" — "+(o.customerName||"")+" — "+money(o.total,o.currency);
+  if(coll==="contracts") return t("conTitle")+" ("+t(o.kind==="customer"?"conCustomer":"conSupplier")+") #"+o.no+" — "+(o.partyName||"")+" — "+money(o.total,o.currency);
   return o.name || o.id || "";
 }
 function sbMovementsFor(coll, obj){
@@ -11935,7 +12799,7 @@ function sbPrintBill(b){
     return "<div style='font-size:13px;margin:2px 0'><b>Payment:</b> "+esc(payAccountLines(a).join(" — "))+"</div>";
   }).join("");
   var _qr = ""; /* v56: QR invoice ke andar hi hai (sbTaxInvoiceHtml) */
-  $("sbPrintArea").innerHTML = sbTaxInvoiceHtml(b)+_payTxt+_qr +(billPhotos(b).length?"<p><b>"+esc(t("bpPhotos"))+"</b></p><div>"+billPhotos(b).map(function(ph){return "<img alt='' src='"+esc(ph.src)+"' style='max-width:320px;max-height:320px;border-radius:10px;margin:6px' />";}).join("")+"</div>":"")+(billPdfs(b).length?"<p><b>"+esc(t("bfAttach"))+":</b> "+billPdfs(b).map(function(a){return "📄 "+esc(a.name);}).join(", ")+"</p>":"")+billFooterHtml(_c)+sbBrandFooterHtml();
+  $("sbPrintArea").innerHTML = sbTaxInvoiceHtml(b)+_payTxt+_qr +(billPhotos(b).length?"<p><b>"+esc(t("bpPhotos"))+"</b></p><div>"+billPhotos(b).map(function(ph){return "<img alt='' src='"+esc(ph.src)+"' style='max-width:320px;max-height:320px;border-radius:10px;margin:6px' />";}).join("")+"</div>":"")+(billPdfs(b).length?"<p><b>"+esc(t("bfAttach"))+":</b> "+billPdfs(b).map(function(a){return "📄 "+esc(a.name);}).join(", ")+"</p>":"")+billFooterHtml(_c)+"<div style='text-align:center;font-weight:700;font-size:15px;margin:18px 0 4px'>"+esc(sbThanksForBill(b).trim())+"</div>"+sbBrandFooterHtml();
   hideBal = _hb;
   toast(t("sbPdfPrint"));
   setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
@@ -12173,6 +13037,10 @@ function billPDF(b){
   doc.setFont("helvetica","bold"); doc.text("Director / Manager",R,y,{align:"right"}); doc.setFont("helvetica","normal"); y+=10;
   var _accs=payAccountsList();
   _accs.forEach(function(a){ if(y>250){doc.addPage();y=20;} var _qu=c.showQr?sbPayQrDataUrl(a,b):""; if(_qu){ try{doc.addImage(_qu,_qu.indexOf("data:image/jpeg")===0?"JPEG":"PNG",L,y,30,30);}catch(e){ _qu=""; } } var _pl=doc.splitTextToSize("Payment: "+payAccountLines(a).join(" — "), _qu?150:182); doc.text(_pl,_qu?46:L,y+10); y+=Math.max(_qu?36:12, _pl.length*5+8); });
+  var _thx = sbThanksForBill(b).replace(/^[\s\n]+/, "").replace(/\uD83D\uDE4F\s*/g, "");
+  if(y > 258){ doc.addPage(); y = 24; }
+  y += 4;
+  if(!canvasCenter(_thx, 170, 24)){ doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.text(doc.splitTextToSize(_thx, R-L), 105, y, { align:"center" }); y += 12; }
   billPhotos(b).forEach(function(ph){ var w=85,h=Math.min(110,Math.max(20,w*(ph.h/Math.max(1,ph.w)))); if(y+h>272){doc.addPage();y=20;} try{doc.addImage(ph.src,ph.src.indexOf("data:image/png")===0?"PNG":"JPEG",L,y,w,h);}catch(e){} y+=h+8; });
   sbPdfFooter(doc);
   sharePDF(doc,"bill-"+b.no+".pdf");
@@ -12304,6 +13172,7 @@ function statementPDF(p, type, rows, bal){
   sharePDF(doc, "statement-" + String(p.name||"party").replace(/\s+/g,"-") + ".pdf");
   hideBal = _hb;
 }
+function sbThanksForBill(b){ return (num(b.total) - num(b.paid) <= 0) ? t("thanksSettled") : t("thanksBill"); }
 function billWhatsApp(b){
   var _hb = hideBal; hideBal = false; /* explicit tap: message shows real amounts */
   var s = DB.settings;
@@ -12313,7 +13182,7 @@ function billWhatsApp(b){
     "\n*Total: " + money(b.total, b.currency) + "*\nPaid: " + money(b.paid, b.currency) + " · Balance: " + money(num(b.total)-num(b.paid), b.currency) + payDetailsText() +
     (billPhotos(b).length ? "\n" + t("bpWa") : "") +
     (billPdfs(b).length ? "\n📎 " + t("bfAttach") + ": " + billPdfs(b).map(function(a){ return a.name; }).join(", ") : "") +
-    (billFooterText(_c) ? "\n\n" + billFooterText(_c) : "");
+    (billFooterText(_c) ? "\n\n" + billFooterText(_c) : "") + sbThanksForBill(b);
   var cust = DB.customers.filter(function(c){ return c.id===b.customerId; })[0];
   var ph = cust ? waPhone(cust.phone) : "";
   var _phs = billPhotos(b);
@@ -12331,7 +13200,7 @@ function billWhatsApp(b){
 function statementWhatsApp(p, type, bal){
   var _hb = hideBal; hideBal = false;
   var s = DB.settings;
-  var txt = billWaHeader() + "\n" + p.name + " — Balance: *" + money(Math.abs(bal), partyCur(p)) + "* " + (bal>0 ? (type==="customer"?"("+t("balRecv")+")":"("+t("balPay")+")") : (bal<0?(type==="customer"?"("+t("balPay")+")":"("+t("balRecv")+")"):("("+t("balClear")+")"))) + t("stmtWaThanks");
+  var txt = billWaHeader() + "\n" + p.name + " — Balance: *" + money(Math.abs(bal), partyCur(p)) + "* " + (bal>0 ? (type==="customer"?"("+t("balRecv")+")":"("+t("balPay")+")") : (bal<0?(type==="customer"?"("+t("balPay")+")":"("+t("balRecv")+")"):("("+t("balClear")+")"))) + (bal ? t("stmtWaThanks") : t("thanksSettled"));
   var ph = waPhone(p.phone);
   window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(sbBrandWa(txt)), "_blank", "noopener");
   hideBal = _hb;
@@ -12464,9 +13333,9 @@ function renderBackupStatus(){
    Whitelist fields, numeric coercion, money clamps, id/date checks.
    Crafted backup/cloud record script nahi ban sakta, plan nahi de sakta. */
 var SB2_REC_FIELDS = {
-  customers:["id","name","phone","opening","openingDate","created","currency","rate","trn","address","emirate","photo","cardPhoto","sticker","dueDate","updatedAt"],
+  customers:["id","name","phone","opening","openingDate","created","currency","rate","trn","address","emirate","photo","cardPhoto","sticker","dueDate","reminder","updatedAt"],
   suppliers:["id","name","phone","opening","openingDate","created","currency","rate","trn","address","emirate","photo","cardPhoto","sticker","dueDate","updatedAt"],
-  items:["id","name","sku","barcode","openingQty","purchasePrice","sellingPrice","minLevel","expiry","vatCat","unit","category","supplierId","supplierName","updatedAt"],
+  items:["id","name","sku","barcode","openingQty","purchasePrice","sellingPrice","wholesalePrice","minLevel","expiry","vatCat","unit","category","supplierId","supplierName","updatedAt"],
   bills:["id","ts","no","date","dueDate","billType","einvoiceStatus","buyerTrn","buyerAddress","buyerEmirate",
          "customerId","customerName","challanNo","broker","termsPayment","transport","lines","subtotal","discount","discMode","discVal","tax","taxMode","taxVal",
          "total","paid","currency","rate","partyRateAt","method","payType","note","checkedSign","photos","attachments","editHistory","updatedAt"],
@@ -12477,15 +13346,18 @@ var SB2_REC_FIELDS = {
   movements:["id","ts","itemId","date","delta","note","who","ref","refId","updatedAt"],
   staff:["id","ts","name","phone","salary","joiningDate","exitDate","canLogin","pinHash","pinSalt","inviteCode","updatedAt","staffCode","designation","department","address","idNo","allowances","deductions","overtimeRate"],
   staffEntries:["id","ts","staffId","kind","present","amount","method","date","note","updatedAt","attStatus","month","grossExpense","basic","allowances","overtime","bonus","absentDays","halfDays","presentDays","leaveDays","absentDed","fixedDed","advanceRecovered","alreadyPaid","gross"],
-  cashEntries:["id","ts","date","kind","amount","method","note","updatedAt"]
+  cashEntries:["id","ts","date","kind","amount","method","note","updatedAt"],
+  cheques:["id","ts","direction","partyName","amount","chequeNo","bank","date","remindDays","status","note","updatedAt"],
+  quotes:["id","ts","no","date","validTill","customerId","customerName","lines","subtotal","discount","tax","total","currency","rate","note","status","convertedBillId","convertedBillNo","updatedAt"],
+  contracts:["id","ts","no","kind","date","partyId","partyName","itemId","itemName","qty","price","total","deposit","balance","shipmentDate","shipmentTime","currency","rate","note","updatedAt"]
 };
 var SB2_NUM_NONNEG = { salary:1, allowances:1, deductions:1, overtimeRate:1, grossExpense:1, basic:1, overtime:1, bonus:1, absentDays:1, halfDays:1, presentDays:1, leaveDays:1, absentDed:1, fixedDed:1, advanceRecovered:1, alreadyPaid:1, gross:1, subtotal:1, discount:1, discVal:1, tax:1, taxVal:1, total:1, paid:1,
-  amount:1, refund:1, qty:1, cost:1, purchasePrice:1, sellingPrice:1, minLevel:1, openingQty:1, rate:1, partyRateAt:1 };
+  amount:1, remindDays:1, refund:1, qty:1, price:1, deposit:1, balance:1, cost:1, purchasePrice:1, sellingPrice:1, wholesalePrice:1, minLevel:1, openingQty:1, rate:1, partyRateAt:1 };
 function sb2CleanRecord(coll, o){
   if(!o || typeof o!=="object" || Array.isArray(o)) return null;
   if(coll==="bin"){
     if(!/^[A-Za-z0-9_-]{1,80}$/.test(String(o.binId||""))) return null;
-    if(["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements"].indexOf(o.coll)<0) return null;
+    if(["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","cheques","quotes","contracts"].indexOf(o.coll)<0) return null;
     var inner = sb2CleanRecord(o.coll, o.data); if(!inner) return null;
     var movs = (Array.isArray(o.movements)?o.movements:[]).slice(0,500)
       .map(function(m){ return sb2CleanRecord("movements", m); }).filter(Boolean);
@@ -12518,6 +13390,7 @@ function sb2CleanRecord(coll, o){
       }).filter(Boolean);
       if(out.lines.length!==v.length) out._bad = 1;
     }
+    else if(f==="reminder"){ var _rm = sbCleanReminder(v); if(_rm) out.reminder = _rm; }
     else if(f==="photo"||f==="cardPhoto"){ var _pp = sanitizePartyPhoto(v, f==="cardPhoto"); if(_pp) out[f] = _pp; }
     else if(f==="sticker"){ var _st = sanitizePartySticker(v); if(_st) out.sticker = _st; }
     else if(f==="items") out.items = (typeof efCleanItems==="function") ? efCleanItems(v) : [];
@@ -12527,10 +13400,11 @@ function sb2CleanRecord(coll, o){
     else if(f==="editHistory") out.editHistory = (Array.isArray(v)?v:[]).slice(0,100).map(function(h){
       return { ts:tsNum(h&&h.ts), who:String((h&&h.who)||"").slice(0,120),
                summary:String((h&&h.summary)||"").slice(0,500) }; });
-    else if(f==="date"||f==="dueDate"||f==="created"||f==="expiry"){
+    else if(f==="date"||f==="dueDate"||f==="validTill"||f==="created"||f==="expiry"||f==="shipmentDate"){
       if(v && !/^\d{4}-\d{2}-\d{2}$/.test(String(v))) out._bad = 1; else out[f] = String(v||"");
     }
     else if(f==="ts"||f==="updatedAt") out[f] = tsNum(v);
+    else if(f==="no") out.no = (typeof v==="number"||/^\d+$/.test(String(v||""))) ? Math.floor(num(v)) : String(v||"").slice(0,40);
     else if(SB2_NUM_NONNEG[f] || f==="opening" || f==="delta")
       out[f] = SB2_NUM_NONNEG[f] ? Math.max(0, num(v)) : num(v);
     else if(typeof v==="string") out[f] = v.slice(0, f==="address"||f==="note" ? 1000 : 300);
@@ -12538,19 +13412,25 @@ function sb2CleanRecord(coll, o){
   });
   if(out._bad) return null;
   if(coll==="bills"||coll==="purchases") out.no = (typeof out.no==="number"||/^\d+$/.test(String(out.no||""))) ? Math.floor(num(out.no)) : String(out.no||"").slice(0,40);
-  if(coll==="returns") out.no = Math.floor(num(out.no));
+  if(coll==="returns" || coll==="quotes" || coll==="contracts") out.no = Math.floor(num(out.no));
+  if(coll==="contracts"){ out.kind = out.kind==="customer" ? "customer" : "supplier";
+    out.total = Math.round(num(out.qty)*num(out.price)*100)/100;
+    out.deposit = Math.min(num(out.deposit), out.total);
+    out.balance = Math.round((out.total-num(out.deposit))*100)/100;
+    if(out.shipmentTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(out.shipmentTime))) out.shipmentTime = ""; }
   if(coll==="returns" && num(out.refund) > num(out.amount)) out.refund = num(out.amount);
+  if(coll==="cheques") out.direction = out.direction==="issued" ? "issued" : "received";
   if(out.currency && !/^[A-Z]{3}$/.test(out.currency)) out.currency = "";
   return out;
 }
 function sb2ValidateDB(d){
-  var colls = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","staff","staffEntries","cashEntries"];
+  var colls = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","staff","staffEntries","cashEntries","cheques","quotes","contracts"];
   if(!d || typeof d!=="object" || Array.isArray(d)) return null;
   if(!d.settings || typeof d.settings!=="object" || Array.isArray(d.settings)) return null;
   var total = 0, out = { bin: [] };
   for(var i=0;i<colls.length;i++){
     var k = colls[i];
-    if(d[k]===undefined && (k==="staff"||k==="staffEntries"||k==="cashEntries")) d[k]=[];
+    if(d[k]===undefined && (k==="staff"||k==="staffEntries"||k==="cashEntries"||k==="cheques"||k==="quotes"||k==="contracts")) d[k]=[];
     if(!Array.isArray(d[k]) || d[k].length>100000) return null;
     total += d[k].length; if(total>200000) return null;
     var seen = {}, cleaned = [];
@@ -16892,7 +17772,7 @@ renderBackupStatus = function(){
    Shadow hash per record; deduped queue, NO silent truncation; delete =
    tombstone; settings+seq sync (entitlement/device keys excluded);
    PIN-lock blank DB kabhi mass-delete queue nahi karta. */
-var SB2_COLLS = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","bin","staff","staffEntries","cashEntries","vatDeposits"];
+var SB2_COLLS = ["customers","suppliers","items","bills","purchases","expenses","entries","returns","movements","bin","staff","staffEntries","cashEntries","vatDeposits","cheques","quotes","contracts"];
 var SB2_SET_SKIP = { plan:1, planExpiry:1, usedCodes:1, trialStart:1, cloud:1, lang:1,
   lastBackupAt:1, hideBal:1, gemini:1, voiceName:1, voiceRate:1, voiceLang:1, voiceContinuous:1,
   _settingsUpdatedAt:1 };
