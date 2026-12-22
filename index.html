@@ -693,9 +693,15 @@
   body.sb-staff [data-go="settings"],
   body.sb-staff nav.bottom button[data-nav="reports"]{ display:none !important; }
   #sbRoleBar{ display:none; align-items:center; justify-content:space-between; gap:10px; margin:10px 14px 0; padding:10px 14px; border-radius:14px; background:var(--sky-soft,#e0f2fe); color:var(--ink); font-weight:800; font-size:14px; }
+
+  /* Speed: boot skeleton (app khulte waqt) */
+  #sbBoot{position:fixed;inset:0;background:var(--bg,#f6f7f9);z-index:9999;padding:18px;box-sizing:border-box}
+  #sbBoot .sk{border-radius:14px;background:linear-gradient(100deg,rgba(120,130,150,.14) 40%,rgba(120,130,150,.28) 50%,rgba(120,130,150,.14) 60%);background-size:200% 100%;animation:sbSk 1.2s infinite}
+  @keyframes sbSk{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
+<div id="sbBoot" aria-hidden="true"><div class="sk" style="height:54px;margin-bottom:14px"></div><div class="sk" style="height:110px;margin-bottom:14px"></div><div class="sk" style="height:110px;margin-bottom:14px"></div><div class="sk" style="height:70px"></div></div><script>window.addEventListener("load",function(){var b=document.getElementById("sbBoot");if(b)b.remove();});setTimeout(function(){var b=document.getElementById("sbBoot");if(b)b.remove();},4000);</script>
 <div id="sbSplash" aria-hidden="true"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.6 5 8.6 4.2 6 4.2c-.7 0-1.4.1-2 .2v13.4c.6-.1 1.3-.2 2-.2 2.6 0 4.6.8 6 2.3 1.4-1.5 3.4-2.3 6-2.3.7 0 1.4.1 2 .2V4.4c-.6-.1-1.3-.2-2-.2-2.6 0-4.6.8-6 2.3Z"/><path d="M12 6.5v13.4"/><path d="M7 8.2c1.2 0 2.2.3 3 .8M7 11.4c1.2 0 2.2.3 3 .8M14 9c.8-.5 1.8-.8 3-.8M14 12.2c.8-.5 1.8-.8 3-.8" stroke="#0ea5e9"/></svg></div><div class="wl">Welcome to</div><div class="nm">SMART BOOK</div><div class="tg" id="splashTag">Your shop accounts, safe on your phone</div><div class="bar"><i></i></div></div><div id="sbPrintArea"></div>
 
 <header class="topbar">
@@ -2966,6 +2972,9 @@ function money(n, cur){
   if(cur==="USD") return (n<0 ? "-$" : "$") + amt;
   return cur + " " + (n<0 ? "-" : "") + amt;
 }
+/* Speed (2026-12-22): search likhte waqt har harf par poori list dobara
+   na bane — thoda ruk kar (180ms) ek baar render ho. */
+function sbDebounce(fn, ms){ var tm=null; return function(){ var a=arguments, self=this; clearTimeout(tm); tm=setTimeout(function(){ fn.apply(self,a); }, ms||180); }; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function num(v){ var n = parseFloat(v); if(isNaN(n) || !isFinite(n)) return 0; return Math.max(-1e12, Math.min(1e12, n)); }
 function tsNum(v){ var n = parseFloat(v); return (isNaN(n) || !isFinite(n) || n < 0) ? 0 : n; } /* timestamps exceed num() money cap */
@@ -3072,7 +3081,7 @@ function sanitizePartyPhoto(v, card){
 function partyAvaHtml(party, cls){
   var src=sanitizePartyPhoto(party&&party.photo);
   var stk=sanitizePartySticker(party&&party.sticker);
-  var inner=src ? "<img alt='' src='"+esc(src)+"' />" : (stk ? "<span class='pp-sticker'>"+stk+"</span>" : esc(khataInitials(party&&party.name)));
+  var inner=src ? "<img loading='lazy' decoding='async' alt='' src='"+esc(src)+"' />" : (stk ? "<span class='pp-sticker'>"+stk+"</span>" : esc(khataInitials(party&&party.name)));
   return "<div class='"+(cls||"kh-ava")+"'>"+inner+"</div>";
 }
 function compressPartyPhoto(f, card, cb){
@@ -3118,7 +3127,7 @@ function wireBillPhotos(prefix, photos, onChange){
   var box=$(prefix+"Thumbs"); if(!box) return;
   function draw(){
     box.innerHTML=photos.map(function(ph,i){
-      return "<span style='position:relative;display:inline-block'><img data-bpview='"+i+"' alt='' src='"+esc(ph.src)+"' style='width:76px;height:76px;object-fit:cover;border-radius:12px;cursor:pointer' />"+
+      return "<span style='position:relative;display:inline-block'><img loading='lazy' decoding='async' data-bpview='"+i+"' alt='' src='"+esc(ph.src)+"' style='width:76px;height:76px;object-fit:cover;border-radius:12px;cursor:pointer' />"+
       "<button type='button' data-bprm='"+i+"' aria-label='"+esc(t("bpRemove"))+"' style='position:absolute;top:-6px;inset-inline-end:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer'>×</button></span>";
     }).join("");
     box.querySelectorAll("[data-bprm]").forEach(function(b){ b.onclick=function(){ photos.splice(num(b.getAttribute("data-bprm")),1); draw(); if(onChange)onChange(); }; });
@@ -3170,7 +3179,7 @@ function openBillPhoto(ph){
 function billPhotosHtml(b){
   var phs=billPhotos(b); if(!phs.length) return "";
   return "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'>"+phs.map(function(ph,i){
-    return "<img data-billphoto='"+esc(b.id)+":"+i+"' alt='"+esc(t("bpPhotos"))+"' src='"+esc(ph.src)+"' style='width:76px;height:76px;object-fit:cover;border-radius:12px;cursor:pointer' />";
+    return "<img loading='lazy' decoding='async' data-billphoto='"+esc(b.id)+":"+i+"' alt='"+esc(t("bpPhotos"))+"' src='"+esc(ph.src)+"' style='width:76px;height:76px;object-fit:cover;border-radius:12px;cursor:pointer' />";
   }).join("")+"</div>";
 }
 function wireBillPhotoThumbs(root){
@@ -3304,7 +3313,7 @@ function wireBillAttachments(prefix, photos, pdfs, onChange){
   var box=$(prefix+"Thumbs"); if(!box) return;
   function draw(){
     box.innerHTML=photos.map(function(ph,i){
-      return "<span style='position:relative;display:inline-block'><img data-bpview='"+i+"' alt='' src='"+esc(ph.src)+"' style='width:76px;height:76px;object-fit:cover;border-radius:12px;cursor:pointer' />"+
+      return "<span style='position:relative;display:inline-block'><img loading='lazy' decoding='async' data-bpview='"+i+"' alt='' src='"+esc(ph.src)+"' style='width:76px;height:76px;object-fit:cover;border-radius:12px;cursor:pointer' />"+
       "<button type='button' data-bprm='"+i+"' aria-label='"+esc(t("bpRemove"))+"' style='position:absolute;top:-6px;inset-inline-end:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer'>×</button></span>";
     }).join("")+pdfs.map(function(att,i){
       return "<span class='bf-pdfchip'><span data-bfpdfview='"+i+"' style='cursor:pointer'>📄 <span class='nm2'>"+esc(att.name)+"</span></span>"+
@@ -3875,7 +3884,7 @@ function sbMoreFilter(){
   if($("moreNoResult")) $("moreNoResult").style.display = (q && !shown) ? "block" : "none";
   if($("sbVersion")) $("sbVersion").style.display = q ? "none" : "";
 }
-if($("moreSearch")) $("moreSearch").addEventListener("input", sbMoreFilter);
+if($("moreSearch")) $("moreSearch").addEventListener("input", sbDebounce(sbMoreFilter, 120));
 window.addEventListener("resize", function(){ try{ var tb=document.querySelector(".topbar"); if(tb) document.documentElement.style.setProperty("--sb-top", tb.offsetHeight+"px"); }catch(e){} });
 document.querySelectorAll(".subBack").forEach(function(b){ b.addEventListener("click", function(){
   if(sbNavStack.length){ sbNavBackOne(); sb2SuppressPop = true; try{ history.back(); }catch(e){ sb2SuppressPop = false; } }
@@ -5276,7 +5285,7 @@ function openBulkRates(){
   }
   ["brTarget","brMode","brDir"].forEach(function(id){ $(id).addEventListener("change", preview); });
   $("brVal").addEventListener("input", preview);
-  $("brSearch").addEventListener("input", drawListKeep);
+  $("brSearch").addEventListener("input", sbDebounce(drawListKeep, 150));
   function drawListKeep(){
     var checked = {}; selected().forEach(function(id){ checked[id]=1; });
     drawList();
@@ -5720,7 +5729,7 @@ $("staffAddBtn").addEventListener("click", openStaffForm);
 document.querySelectorAll("#khataSeg button").forEach(function(b){
   b.addEventListener("click", function(){ khataTab=b.getAttribute("data-tab"); document.querySelectorAll("#khataSeg button").forEach(function(x){ x.classList.toggle("on", x===b); }); renderKhata(); });
 });
-$("khataSearch").addEventListener("input", renderKhata);
+$("khataSearch").addEventListener("input", sbDebounce(renderKhata, 180));
 $("khataAdd").addEventListener("click", function(){ if(khataTab==="bank"){ openBankManage(); return; } openPartyForm(khataTab==="suppliers"?"supplier":"customer", null); });
 $("khataFilter").addEventListener("click", openKhataSort);
 $("khataPdf").addEventListener("click", khataListPDF);
@@ -6189,7 +6198,7 @@ function pdEditEntry(entryId){
     "<label class='fl'>" + esc(t("efBillNo")) + "</label><input class='f' id='peBillNo' value='" + esc(e.billNo||"") + "' />" +
     ((e.items&&e.items.length) ? "<label class='fl'>" + esc(t("efEntryItems")) + "</label><div class='note'>" + e.items.map(function(it){ return esc(it.name||"") + " x" + num(it.qty) + " = " + esc(efFmt(num(it.qty)*num(it.price))); }).join("<br>") + "</div>" : "") +
     (efSanitizeAudio(e.audio) ? "<label class='fl'>🎙 " + esc(t("efEntryAudio")) + "</label><audio class='ef-audio' controls src='" + esc(efSanitizeAudio(e.audio).src) + "'></audio><button class='btn ghost block' id='peAudRemove' type='button' style='margin-bottom:10px'>🗑 " + esc(t("efAudioRemove")) + "</button>" : "") +
-    ((sanitizeBillPhotos(e.photos).length||sanitizeBillPdfs(e.attachments).length) ? "<label class='fl'>📎 " + esc(t("efEntryPhotos")) + "</label><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'>" + sanitizeBillPhotos(e.photos).map(function(ph){ return "<img alt='' src='" + esc(ph.src) + "' style='width:76px;height:76px;object-fit:cover;border-radius:12px' />"; }).join("") + sanitizeBillPdfs(e.attachments).map(function(att){ return "<span class='bf-pdfchip'>📄 <span class='nm2'>" + esc(att.name) + "</span></span>"; }).join("") + "</div>" : "") +
+    ((sanitizeBillPhotos(e.photos).length||sanitizeBillPdfs(e.attachments).length) ? "<label class='fl'>📎 " + esc(t("efEntryPhotos")) + "</label><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'>" + sanitizeBillPhotos(e.photos).map(function(ph){ return "<img loading='lazy' decoding='async' alt='' src='" + esc(ph.src) + "' style='width:76px;height:76px;object-fit:cover;border-radius:12px' />"; }).join("") + sanitizeBillPdfs(e.attachments).map(function(att){ return "<span class='bf-pdfchip'>📄 <span class='nm2'>" + esc(att.name) + "</span></span>"; }).join("") + "</div>" : "") +
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='peCancel' type='button'>" + esc(t("cancel")) + "</button><button class='btn' id='peSave' type='button'>" + esc(t("save")) + "</button></div>" +
     "<button class='btn red block' id='peDel' type='button' style='margin-top:10px'>" + esc(t("pdDelEntry")) + "</button></div>"
   );
@@ -7205,7 +7214,7 @@ function renderDaybook(){
 }
 
 /* ================= STOCK ================= */
-$("stockSearch").addEventListener("input", function(){ renderStock(); });
+$("stockSearch").addEventListener("input", sbDebounce(function(){ renderStock(); }, 180));
 $("stockAdd").addEventListener("click", function(){ openItemForm(null); });
 function itemSupplierName(it){
   if(!it) return "";
@@ -7315,11 +7324,12 @@ function renderStock(){
   if($("stockBulkRates")) $("stockBulkRates").onclick = function(){ openBulkRates(); };
   if($("stockRateUndo")) $("stockRateUndo").onclick = function(){ confirmBox(t("mpUndoAsk"), function(){ sbUndoBulkRates(); }); };
   if(!arr.length){ $("stockList").innerHTML = "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>"; return; }
+  var _stkTotal = arr.length; arr = arr.slice(0,200); /* speed: ek baar mein 200 item, baaki search se */
   $("stockList").innerHTML = "<div class='card'>" + arr.map(function(it){
     var qty = itemQty(it), low = num(it.minLevel)>0 && num(it.minLevel)>0 && qty <= num(it.minLevel);
     var margin = num(it.purchasePrice)>0 ? Math.round((num(it.sellingPrice)-num(it.purchasePrice))/num(it.purchasePrice)*100) : 0;
     return "<div class='listrow' data-item='"+esc(it.id)+"' role='button'><div class='grow'><div class='nm'>"+esc(it.name)+(it.sku?" <span class='sub'>· "+esc(it.sku)+"</span>":"")+(it.category?" <span class='sub'>· "+esc(it.category)+"</span>":"")+"</div><div class='sub'>"+esc(sbIndustryLabel(sbItemIndustry(it)))+" · "+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("mpShopRate")+": "+money(it.sellingPrice)+(num(it.wholesalePrice)>0?" · "+t("mpWholesaleRate")+": "+money(it.wholesalePrice):"")+" · Margin "+margin+"%"+(it.expiry?" · Exp "+esc(it.expiry):"")+(itemSupplierName(it)?"<br>🚚 "+t("itemSupplierFrom")+": "+esc(itemSupplierName(it)):"")+"</div></div><div class='bal'>"+qty+" "+esc(it.unit||"piece")+(low?" <span class='badge b-low'>LOW</span>":"")+"<small>"+t("qty")+"</small></div></div>";
-  }).join("") + "</div>";
+  }).join("") + "</div>" + (_stkTotal > 200 ? "<div class='sub' style='text-align:center;margin:8px 0'>200 / " + _stkTotal + " — search karein / search to see more</div>" : "");
   $("stockList").querySelectorAll("[data-item]").forEach(function(row){ row.addEventListener("click", function(){ curItem = row.getAttribute("data-item"); go("item"); }); });
 }
 var curItem = null;
@@ -7382,7 +7392,7 @@ function renderItem(){
 $("billNewNormal").addEventListener("click", function(){ openBillForm("normal"); }); if($("billCustomizeBtn")) $("billCustomizeBtn").addEventListener("click", function(){ openBillCustomize(); });
 $("billNewEInvoice").addEventListener("click", function(){ openBillForm("einvoice"); });
 function billStatus(b){ if(num(b.paid)>=num(b.total)) return "paid"; if(num(b.paid)>0) return "part"; return "unpaid"; }
-if($("billSearch") && !$("billSearch")._wired){ $("billSearch")._wired=1; $("billSearch").addEventListener("input", function(){ renderBills(); }); }
+if($("billSearch") && !$("billSearch")._wired){ $("billSearch")._wired=1; $("billSearch").addEventListener("input", sbDebounce(function(){ renderBills(); }, 180)); }
 function renderBills(){
   var bq = (($("billSearch")||{}).value||"").toLowerCase();
   var arr = DB.bills.filter(function(b){ return !bq || String(b.no).indexOf(bq)>-1 || (b.customerName||"").toLowerCase().indexOf(bq)>-1; }).slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
@@ -7619,7 +7629,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
   });
   syncBlRate();
   $("blAddLine").onclick = function(){ addLine(); calc(); };
-  $("blItemSearch").addEventListener("input", function(){ sbFilterItemSelects("#blLines","blItem",this.value); });
+  $("blItemSearch").addEventListener("input", sbDebounce(function(){ sbFilterItemSelects("#blLines","blItem",this.value); }, 150));
   $("blDiscDisp").onclick = function(){ bfAmountPopup(t("discount"), blDiscMode, blDiscVal, $("blCur").value, function(m,v){ blDiscMode=m; blDiscVal=v; calc(); }); };
   $("blTaxDisp").onclick = function(){ bfAmountPopup(DB.settings.taxName||t("taxLbl"), blTaxMode, blTaxVal, $("blCur").value, function(m,v){ blTaxMode=m; blTaxVal=v; calc(); }); };
   $("blPaid").addEventListener("input", function(){ blPaidTouched=true; calc(); });
@@ -7994,7 +8004,7 @@ function openPurchaseForm(draft){ draft = draft || {};
   $("puCur").addEventListener("change", syncPuRate);
   $("puSup").addEventListener("change", syncPuSup);
   $("puAddLine").onclick = function(){ addLine(); };
-  $("puItemSearch").addEventListener("input", function(){ sbFilterItemSelects("#puLines","puItem",this.value); });
+  $("puItemSearch").addEventListener("input", sbDebounce(function(){ sbFilterItemSelects("#puLines","puItem",this.value); }, 150));
   if(draft.lines && draft.lines.length) draft.lines.forEach(addLine); else addLine();
   if(draft.rate) $("puRate").value = draft.rate;
   if(draft.method) $("puMethod").value = draft.method;
