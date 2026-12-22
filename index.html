@@ -21,7 +21,7 @@
 <meta property="og:type" content="website" />
 <meta name="theme-color" content="#0284c7" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/ https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/; worker-src 'self' blob: https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/ https://tessdata.projectnaptha.com https://*.supabase.co wss://*.supabase.co wss://generativelanguage.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/; worker-src 'self' blob: https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/ https://tessdata.projectnaptha.com https://*.supabase.co wss://*.supabase.co wss://generativelanguage.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <script>
 /* Clickjacking guard: frame-ancestors is ignored in a <meta> CSP, so bust out
    of frames in JS. Never bust the installed app: PWA standalone / iOS
@@ -156,6 +156,10 @@
   .iconbtn.wa{ background:#25d366; border-color:#25d366; color:#fff; }
   .iconbtn.danger{ color:var(--red); }
   .iconbtn:active{ transform:scale(.94); }
+  .sb-topfix{ position:sticky; top:var(--sb-top,72px); z-index:35; background:var(--bg); padding:6px 0 10px; }
+  .sb-topfix .btn{ margin:0 !important; }
+  #khataAdd{ display:flex; align-items:center; justify-content:center; gap:8px; }
+  #khataAdd svg{ width:21px; height:21px; }
   .search{ width:100%; border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; background:var(--card); color:var(--ink); margin-bottom:10px; }
   input.f, select.f, textarea.f{ width:100%; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--card); color:var(--ink); margin-bottom:10px; }
   label.fl{ display:block; font-size:13px; font-weight:700; color:var(--muted); margin:4px 0 5px; }
@@ -771,6 +775,7 @@
       <button data-tab="bank" type="button" role="tab"></button>
       <button data-tab="all" type="button" role="tab"></button>
     </div>
+    <div class="sb-topfix"><button class="btn block" id="khataAdd" type="button"></button><button class="btn ghost block" id="khataBankChequesTop" type="button" style="display:none;margin-top:8px !important"></button><button class="btn ghost block" id="khataBankStmtTop" type="button" style="display:none;margin-top:8px !important"></button></div>
     <div id="khataSummary"></div>
     <div class="kh-tools">
       <label class="kh-searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="khataSearch" type="search" /></label>
@@ -779,7 +784,6 @@
     </div>
     <div class="btnrow kh-actions" id="khataActions"><button class="btn ghost" id="khataImport" type="button"></button><button class="btn ghost" id="khataHideBtn" type="button"></button></div>
     <div id="khataList"></div>
-    <button class="kh-fab" id="khataAdd" type="button"></button>
   </section>
 
   <!-- ============ PARTY DETAIL ============ -->
@@ -789,6 +793,7 @@
 
   <!-- ============ DAY BOOK ============ -->
   <section class="view" id="view-daybook">
+    <div class="sb-topfix"><button class="btn block" id="dbAdd" type="button"></button></div>
     <div class="seg" id="dbSeg">
       <button data-range="today" class="on" type="button"></button>
       <button data-range="week" type="button"></button>
@@ -802,16 +807,15 @@
       <button class="btn ghost" id="dbTodayBtn" type="button" style="flex:0 0 auto"></button>
     </div>
     <div id="dbSummary"></div>
-    <button class="btn block" id="dbAdd" type="button" style="margin-bottom:12px"></button>
     <div class="card" id="dbList"></div>
   </section>
 
   <!-- ============ STOCK ============ -->
   <section class="view" id="view-stock">
+    <div class="sb-topfix"><button class="btn block" id="stockAdd" type="button"></button></div>
     <input class="search" id="stockSearch" type="search" />
     <div id="stockSummary"></div>
     <div id="stockList"></div>
-    <button class="btn block" id="stockAdd" type="button" style="margin-top:6px"></button>
   </section>
 
   <!-- ============ ITEM DETAIL ============ -->
@@ -822,7 +826,7 @@
 
   <!-- ============ BILLS ============ -->
   <section class="view" id="view-bills">
-    <div id="billsTopBar" style="position:sticky;top:0;z-index:30;background:var(--bg,#fff);padding:6px 0 10px">
+    <div id="billsTopBar" style="position:sticky;top:var(--sb-top,72px);z-index:35;background:var(--bg,#fff);padding:6px 0 10px">
       <div style="display:flex;gap:8px;align-items:stretch;margin-bottom:10px">
         <input class="f" id="billSearch" type="search" placeholder="🔎 Sale Invoice / customer" style="flex:1;margin:0" />
         <button class="btn ghost" id="billCustomizeBtn" type="button" title="Customize Invoice" aria-label="Customize Invoice" style="flex:0 0 auto;font-size:20px;padding:0 14px">🎨</button>
@@ -844,28 +848,34 @@
   <!-- ============ MORE ============ -->
   <section class="view" id="view-more">
     <div id="moreMenu">
-      <button class="menuitem" id="moreKhata" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span data-t="navKhata"></span><span class="arr">›</span></button>
-      <button class="menuitem" id="moreDaybook" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span data-t="navDay"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="cash" type="button"><span class="ic">💵</span><span data-t="cashBook"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="staff" type="button"><span class="ic">🧑‍🤝‍🧑</span><span data-t="staffBook"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="referral" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg></span><span data-t="referralMenu"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="purchases" type="button"><span class="ic">📦</span><span data-t="purchaseVoucher"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="expenses" type="button"><span class="ic">💸</span><span data-t="expenses"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="returns" type="button"><span class="ic">↩️</span><span data-t="returns"></span><span class="arr">›</span></button>
-      <button class="menuitem" id="moreReports" type="button"><span class="ic">📊</span><span data-t="reports"></span><span class="arr">›</span></button>
-      <button class="menuitem" id="moreBillCust" type="button"><span class="ic">🎨</span><span data-t="billCust"></span><span class="arr">›</span></button>
-      <button class="menuitem" id="moreBank" type="button"><span class="ic">🏦</span><span>Bank</span><span class="arr">›</span></button>
-      <button class="menuitem" id="moreVat" type="button"><span class="ic">🧾</span><span data-t="vatTitle"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="corptax" type="button"><span class="ic">🏛️</span><span data-t="ctTitle"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="collection" type="button"><span class="ic">💰</span><span data-t="collection"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="importcust" type="button"><span class="ic">⬆️</span><span data-t="importCust"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="profit" type="button"><span class="ic">📈</span><span data-t="profitDash"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="bizcard" type="button"><span class="ic">🪪</span><span data-t="bizCard"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="bin" type="button"><span class="ic">🗑️</span><span data-t="recycleBin"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 59 — 21 Dec</div>
+      <div class="sb-topfix"><input class="search" id="moreSearch" type="search" style="margin:0" /></div>
+      <button class="menuitem sb-more-extra" data-kw="cheque cheques check bank" data-go="cheques" type="button" style="display:none"><span class="ic">🧾</span><span data-t="chTitle"></span><span class="arr">›</span></button>
+      <button class="menuitem sb-more-extra" data-kw="bank statement import excel pdf csv" data-go="bankstmt" type="button" style="display:none"><span class="ic">🏦</span><span data-t="bsTitle"></span><span class="arr">›</span></button>
+      <button class="menuitem sb-more-extra" data-kw="quote quotes rate" data-go="quotes" type="button" style="display:none"><span class="ic">📝</span><span data-t="qTitle"></span><span class="arr">›</span></button>
+      <button class="menuitem sb-more-extra" data-kw="contract contracts supplier customer shipment" data-go="contracts" type="button" style="display:none"><span class="ic">🤝</span><span data-t="conTitle"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="ledger khata customer supplier party hisaab" id="moreKhata" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span data-t="navKhata"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="day book daybook roz entry" id="moreDaybook" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span data-t="navDay"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="cash book paisa cheque cheques bank" data-go="cash" type="button"><span class="ic">💵</span><span data-t="cashBook"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="staff payroll salary hazri attendance" data-go="staff" type="button"><span class="ic">🧑‍🤝‍🧑</span><span data-t="staffBook"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="referral invite dost premium free" data-go="referral" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg></span><span data-t="referralMenu"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="purchase khareed supplier voucher" data-go="purchases" type="button"><span class="ic">📦</span><span data-t="purchaseVoucher"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="expense kharcha" data-go="expenses" type="button"><span class="ic">💸</span><span data-t="expenses"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="return wapsi" data-go="returns" type="button"><span class="ic">↩️</span><span data-t="returns"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="report reports hisaab summary" id="moreReports" type="button"><span class="ic">📊</span><span data-t="reports"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="customize invoice bill design" id="moreBillCust" type="button"><span class="ic">🎨</span><span data-t="billCust"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="bank account cheque cheques" id="moreBank" type="button"><span class="ic">🏦</span><span data-t="khBank"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="vat tax e-invoice einvoice trn" id="moreVat" type="button"><span class="ic">🧾</span><span data-t="vatTitle"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="corporate tax" data-go="corptax" type="button"><span class="ic">🏛️</span><span data-t="ctTitle"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="collection wasooli reminder paisa lena" data-go="collection" type="button"><span class="ic">💰</span><span data-t="collection"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="import customer contacts tally digikhata khatabook excel csv pdf purana khata transfer" data-go="importcust" type="button"><span class="ic">⬆️</span><span data-t="importCust"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="profit munafa dashboard" data-go="profit" type="button"><span class="ic">📈</span><span data-t="profitDash"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="business card dukaan card" data-go="bizcard" type="button"><span class="ic">🪪</span><span data-t="bizCard"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="recycle bin deleted delete kachra" data-go="bin" type="button"><span class="ic">🗑️</span><span data-t="recycleBin"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="plans premium business price qeemat subscription" data-go="plans" type="button"><span class="ic">⭐</span><span data-t="plans"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="backup restore data export" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="settings setting language zaban pin lock" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
+      <div id="moreNoResult" class="empty" style="display:none"></div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 60 — 22 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -875,44 +885,44 @@
 
     <div class="subview" id="sub-purchases" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
+      <div class="sb-topfix"><button class="btn block" id="purchaseNew" type="button"></button></div>
       <div id="purchaseList" style="margin-top:12px"></div>
-      <button class="btn block" id="purchaseNew" type="button"></button>
     </div>
 
     <div class="subview" id="sub-expenses" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
+      <div class="sb-topfix"><button class="btn block" id="expenseNew" type="button"></button></div>
       <div id="expenseList" style="margin-top:12px"></div>
-      <button class="btn block" id="expenseNew" type="button"></button>
     </div>
 
     <div class="subview" id="sub-cash" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
+      <div class="sb-topfix"><div class="btnrow"><button class="btn" id="cashInBtn" type="button"></button><button class="btn ghost" id="cashOutBtn" type="button"></button></div><button class="btn ghost block" id="cashChequesBtn" type="button" style="margin-top:8px !important"></button></div>
       <div id="cashBody" style="margin-top:12px"></div>
-      <div class="btnrow"><button class="btn" id="cashInBtn" type="button"></button><button class="btn ghost" id="cashOutBtn" type="button"></button></div>
     </div>
 
     <div class="subview" id="sub-cheques" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
+      <div class="sb-topfix"><button class="btn block" id="chequeAddBtn" type="button" style="margin-top:12px"></button></div>
       <div id="chequesBody" style="margin-top:12px"></div>
-      <button class="btn block" id="chequeAddBtn" type="button" style="margin-top:12px"></button>
     </div>
 
     <div class="subview" id="sub-quotes" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
+      <div class="sb-topfix"><button class="btn block" id="quoteAddBtn" type="button" style="margin-top:12px"></button></div>
       <div id="quotesBody" style="margin-top:12px"></div>
-      <button class="btn block" id="quoteAddBtn" type="button" style="margin-top:12px"></button>
     </div>
 
     <div class="subview" id="sub-contracts" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
+      <div class="sb-topfix"><button class="btn block" id="contractAddBtn" type="button" style="margin-top:12px"></button></div>
       <div id="contractsBody" style="margin-top:12px"></div>
-      <button class="btn block" id="contractAddBtn" type="button" style="margin-top:12px"></button>
     </div>
 
     <div class="subview" id="sub-staff" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
+      <div class="sb-topfix"><button class="btn block" id="staffAddBtn" type="button"></button></div>
       <div id="staffBody" style="margin-top:12px"></div>
-      <button class="btn block" id="staffAddBtn" type="button"></button>
     </div>
 
     <div class="subview" id="sub-corptax" style="display:none">
@@ -927,14 +937,19 @@
 
     <div class="subview" id="sub-returns" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
+      <div class="sb-topfix"><button class="btn block" id="returnNew" type="button"></button></div>
       <div id="returnList" style="margin-top:12px"></div>
-      <button class="btn block" id="returnNew" type="button"></button>
     </div>
 
 
     <div class="subview" id="sub-collection" style="display:none">
       <button class="btn ghost subBack" type="button">←</button>
       <div id="collectionBody" style="margin-top:12px"></div>
+    </div>
+
+    <div class="subview" id="sub-bankstmt" style="display:none">
+      <button class="btn ghost subBack" type="button">←</button>
+      <div id="bankStmtBody" style="margin-top:12px"></div>
     </div>
 
     <div class="subview" id="sub-importcust" style="display:none">
@@ -1077,7 +1092,7 @@ var L = {
     newBill:"Naya Sale Invoice", udhaarDiya:"Udhaar Diya", paisaMila:"Paisa Mila", purchase:"Purchase Bill", expense:"Kharcha", addCustomer:"Customer +",
     tSales:"Aaj ki Bikri", tPurchases:"Purchases", tExpenses:"Kharchay", tReceived:"Paisa Mila", tPaid:"Paisa Diya",
     receivables:"Lena hai (Customers)", payables:"Dena hai (Suppliers)", cashHand:"Cash in Hand", bankBal:"Bank Balance",
-    customers:"Customers", suppliers:"Suppliers", searchParty:"Naam ya number se search…", searchStock:"Item search…",
+    customers:"Customers", suppliers:"Suppliers", searchParty:"Naam ya number se search…", searchStock:"Item search…", moreSearchPh:"🔎 Search karein: Ledger, Staff, Cheques…", moreNoResult:"Kuch nahi mila — doosra naam likhein",
     addSupplier:"Supplier +", balance:"Balance", lena:"Lena hai", dena:"Dena hai", clear:"Hisaab clear", advance:"Advance (zyada diya)", invalidAmt:"Ghalat raqam — qty/rate/discount sahi likhein", walkinCredit:"Walk-in ka udhaar nahi ho sakta — customer chunein ya poori payment lein", refundLbl:"Refund cash wapas diya (agar diya ho)", rateMissing:"rate nahi likha", saveFail:"Save nahi hua — phone storage full ho sakti hai, backup lein", backupEncFail:"Backup encrypt nahi ho saka — file NAHI banayi gayi",
     purchases:"Purchase Bill", expenses:"Kharchay", returns:"Returns / Wapsi", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
     planNote:"Free plan mein 250 customer aur 500 item tak saara basic hisaab khula hai. Us se zyada ke liye Business ya Premium lein. Staff login Staff Book mein hai — staff profit nahi dekh sakta. Payment WhatsApp par hoti hai, payment ke baad activation code milta hai jo neeche daalna hai.",
@@ -1101,7 +1116,7 @@ var L = {
     stockVal:"Stock ki kul value (lagat par)", items:"items",
     dayAdd:"＋ Nayi Entry", entryType:"Entry ki type", sale:"Sale", income:"Aamdani (Income)", gaveUdhar:"Udhaar diya", gotPayment:"Paisa mila", paidSupplier:"Supplier ko diya", tookUdhar:"Supplier se udhaar liya",
     partyPick:"Customer/Supplier chunein (khata auto update hoga)", dbSaleKhata:"Sale — Customer ko udhaar (khata mein jayega)", dbSaleCash:"Sale — Cash counter (sirf cashbook, koi khata nahi)", dbIncomeCash:"Aamdani (Income) — sirf cashbook, koi khata nahi", dbKhataHelp:"Ye entry chune hue customer/supplier ke khata mein automatic jayegi aur balance update hoga.", dbCashOnlyHelp:"Ye sirf cashbook entry hai — kisi customer/supplier ke khata mein nahi jayegi. Khata ke liye upar Customer/Supplier wali type chunein.", dbCashOnlyTag:"sirf cashbook", dbPostedKhata:"{name} ke khata mein entry ho gayi ✓ Naya balance: {bal}",
-    noneYet:"Abhi kuch nahi hai",billNotFound:"Is naam ka koi invoice nahi mila",viewInvoice:"Invoice Dekhein", statement:"Statement", history:"Poori History", edit:"Edit", del:"Delete",
+    noneYet:"Abhi kuch nahi hai",billNotFound:"Is naam ka koi invoice nahi mila",viewInvoice:"Invoice Dekhein", statement:"Statement", history:"Poori History", edit:"Badlein", del:"Hatayein",
     billFor:"Sale Invoice — Customer", walkin:"Walk-in Customer", newCustomer:"➕ Naya Customer", newSupplier:"➕ Naya Supplier", newCustName:"Naye customer ka naam", partyCurrency:"Account ki currency", refTitle:"🎁 Dost ko bhejein, Premium FREE payein!", refBody:"Apna link 3 dost dukaandaron ko bhejein. Jab 3 dost app chalana shuru karein to aap ko 1 mahina Premium bilkul FREE milega — aur har dost ko bhi pehla mahina free!", refShare:"WhatsApp par bhejein", refCopy:"Link copy karein", refCopied:"Link copy ho gaya ✓", refCode:"Aap ka code", refClaim:"🎁 Mera bonus claim karein", refWelcome:"🎁 Khush amdeed! Aap dost ke link se aaye hain — pehla mahina Premium FREE aap ka bonus hai.", refWelcomeBtn:"WhatsApp par bonus activate karein", rateLbl:"Rate — 1 {cur} = kitne {shop}?", rateHelpKhata:"Bill {cur} mein hai aur customer ka khata {party} mein hai — is rate se hisaab khata mein sahi {party} mein lagega.", pfSavePurchase:"Save + 📦 Purchase Bill banao", puEditTitle:"Purchase Bill Edit karein", puEditSaved:"Purchase Bill edit ho gaya ✓", puReturnBlock:"Is purchase par return ho chuka hai — total/quantity return se kam nahi ho sakti.", pfSaveBill:"Save + 🧾 Sale Invoice banao", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
     ptCash:"Cash", ptCard:"Card", ptCredit:"Udhaar (Credit)", addLine:"＋ Item add karein", newItem:"➕ Naya Item", newItemStock:"Stock me kitna hai?", lineItem:"Item", itemSearchPh:"Item chunein…",
     blockNeg:"Stock khatam hai! Is item ki quantity kam karein.", billSaved:"Sale Invoice save ho gaya ✓",
@@ -1153,7 +1168,7 @@ var L = {
     restoreBtn:"Purana hisaab wapas layein (Restore)", restoreHelp:"Agar aap pehle se Smart Book istemal kar rahe thay aur aap ke paas backup file hai (phone gum gaya, app delete ho gayi, ya phone badal liya), to nayi setup ki bajaye pehle wahi file yahan chunein — poora hisaab wapas aa jayega.",
     restoreTitle:"📥 Purana hisaab wapas layein", restorePinHelp:"Ye backup file PIN se band (encrypted) hai. Wahi PIN likhein jo us waqt laga tha jab backup banaya tha.", restorePinLbl:"Backup ka PIN", restoreGo:"Restore karein", restoreWrong:"PIN ghalat hai — backup nahi khula",
     restoreNote:"Phone gum jaye ya app delete ho jaye to ghabrayein nahi: naye phone par Smart Book kholein, pehli screen par 'Purana hisaab wapas layein' dabakar apni backup file chunein — poora hisaab wapas aa jayega. Google se sign in kiya ho to naye phone par usi Google se sign in karne se hisaab cloud se wapas aa jata hai — cloud backup sab plans ke liye FREE hai. Backup file bhi saath rakhein.",
-    hdrSub:"Accounting Software", footerTag:"Dukaan ka hisaab, aap ke phone mein mehfooz 🔒",
+    hdrSub:"Hisaab wala software", footerTag:"Dukaan ka hisaab, aap ke phone mein mehfooz 🔒",
     cogsNote:"COGS = bechi hui cheezon ki asal lagat (purchase price) — sales − purchases wala ghalat hisaab nahi.",
     addPartyFirst:" — pehle customer/supplier add karein", addSupplierFirst:" — pehle supplier add karein",
     stockReturnNote:"Stock auto wapas ho jayega jab aap neeche item + qty chunein (optional):",
@@ -1182,7 +1197,7 @@ var L = {
     hideBalance:"👁 Balance chhupayein", showBalance:"👁 Balance dikhayein",
     importCust:"Purana Khata Transfer Karo", importTitle:"⬆️ Purana Khata Transfer Karo", importHelp:"DigiKhata ya kisi purani list se customers yahan laayein — ek ek naam likhna nahi parega. Har line mein: Naam, Phone, Balance. Balance wo rakam hai jo customer ne deni hai (lena hai). Phone aur balance khali bhi chor sakte hain.",
     importExample:"Misal:\nAhmed, 03001234567, 5000\nBilal, 03219876543, 12500\nChacha Noor, , 0",
-    importPasteLbl:"List yahan paste karein", importFileBtn:"📄 CSV / Excel file chunein", importPreviewBtn:"Pehle check karein (Preview)",
+    importPasteLbl:"List yahan paste karein", importFileBtn:"📄 CSV / Excel / PDF file chunein", importPreviewBtn:"Pehle check karein (Preview)",
     importPreview:"Preview", importCount:"customers milay", importTotalBal:"kul opening balance", importDup:"pehle se mojood naam (skip ho jayenge)", importBad:"ghalat lines (skip)", importConfirm:"✅ Import karein", importDone:"Import ho gaya", importImported:"customers add hue", importSkipped:"skip hue", importLimitSkip:"plan limit ki wajah se skip", importNone:"Pehle list paste karein ya CSV file chunein", importOpeningNote:"Balance Opening Balance ke tor par likha jayega, taake khata aur reports sahi rahein.",
     impGuide:"DigiKhata, Khatabook, Tally ya Excel — jahan bhi purana hisaab hai, wahan se list nikaal kar yahan daal dein, saara khata Smart Book mein aa jayega. Tareeqa: (1) Purani app/Excel mein Customers ya Ledger kholein, (2) Export / Share / Save As mein CSV chunein (Excel/Tally mein: File → Save As → CSV), (3) wo file yahan chunein — ya rows copy karke neeche paste kar dein. Excel (.xlsx) file bhi chalegi, internet chahiye hoga. Koi direct Tally connection nahi hai — file ke zariye transfer hota hai, yehi sach hai.",
     impBackupFirst:"Import se pehle Backup le lein, taake purana data mehfooz rahe. Purana data delete nahi hoga — naye customers/entries us ke saath judenge.",
@@ -1268,7 +1283,7 @@ var L = {
     newBill:"New Sale Invoice", udhaarDiya:"Gave Credit", paisaMila:"Got Payment", purchase:"Purchase Bill", expense:"Expense", addCustomer:"+ Customer",
     tSales:"Sales", tPurchases:"Purchases", tExpenses:"Expenses", tReceived:"Received", tPaid:"Paid",
     receivables:"You'll Get (Customers)", payables:"You'll Give (Suppliers)", cashHand:"Cash in Hand", bankBal:"Bank Balance",
-    customers:"Customers", suppliers:"Suppliers", searchParty:"Search name or phone…", searchStock:"Search items…",
+    customers:"Customers", suppliers:"Suppliers", searchParty:"Search name or phone…", searchStock:"Search items…", moreSearchPh:"🔎 Search: Ledger, Staff, Cheques…", moreNoResult:"Nothing found — try another name",
     addSupplier:"+ Supplier", balance:"Balance", lena:"You'll Get", dena:"You'll Give", clear:"Settled", advance:"Advance (overpaid)", invalidAmt:"Invalid amount — check qty/rate/discount", walkinCredit:"Walk-in cannot be on credit — pick a customer or take full payment", refundLbl:"Cash refund given (if any)", rateMissing:"rate missing", saveFail:"Save failed — phone storage may be full, take a backup", backupEncFail:"Backup could not be encrypted — file NOT created",
     purchases:"Purchase Bill", expenses:"Expenses", returns:"Returns", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
     planNote:"The Free plan includes all basic accounting for up to 250 customers and 500 items. For more, take Business or Premium. Staff login is in the Staff Book — staff cannot see profit. Payment is on WhatsApp; after payment you get an activation code to enter below.",
@@ -1373,7 +1388,7 @@ var L = {
     hideBalance:"👁 Hide Balance", showBalance:"👁 Show Balance",
     importCust:"Transfer Old Ledger (Import)", importTitle:"⬆️ Transfer Your Old Ledger", importHelp:"Bring customers from DigiKhata or any old list — no typing each name. One per line: Name, Phone, Balance. Balance is what the customer owes you. Phone and balance can be left empty.",
     importExample:"Example:\nAhmed, 03001234567, 5000\nBilal, 03219876543, 12500\nChacha Noor, , 0",
-    importPasteLbl:"Paste your list here", importFileBtn:"📄 Choose CSV / Excel file", importPreviewBtn:"Check first (Preview)",
+    importPasteLbl:"Paste your list here", importFileBtn:"📄 Choose CSV / Excel / PDF file", importPreviewBtn:"Check first (Preview)",
     importPreview:"Preview", importCount:"customers found", importTotalBal:"total opening balance", importDup:"names already exist (will be skipped)", importBad:"That file is not a valid backup file", importConfirm:"✅ Import now", importDone:"Import done", importImported:"customers added", importSkipped:"skipped", importLimitSkip:"skipped due to plan limit", importNone:"Paste a list or choose a CSV file first", importOpeningNote:"Balance is saved as Opening Balance so the ledger and reports stay correct.",
     impGuide:"DigiKhata, Khatabook, Tally or Excel — wherever your old accounts are, export the list and bring it here; the whole ledger moves into Smart Book. How: (1) open Customers/Ledger in the old app or Excel, (2) Export / Share / Save As → choose CSV (in Excel/Tally: File → Save As → CSV), (3) choose that file here — or copy rows and paste below. Excel (.xlsx) files also work (needs internet). There is no direct Tally connection — transfer is by file, honestly.",
     impBackupFirst:"Take a Backup before importing so your data stays safe. Existing data is never deleted — new customers/entries are added to it.",
@@ -1483,7 +1498,7 @@ var L = {
       "customers": "گاہک",
       "suppliers": "سپلائرز",
       "searchParty": "نام یا نمبر سے تلاش کریں…",
-      "searchStock": "آئٹم تلاش کریں…",
+      "searchStock": "آئٹم تلاش کریں…", "moreSearchPh": "🔎 تلاش کریں: کھاتہ، اسٹاف، چیکس…", "moreNoResult": "کچھ نہیں ملا — دوسرا نام لکھیں",
       "addSupplier": "+ سپلائر",
       "balance": "بیلنس",
       "lena": "لینا ہے",
@@ -1871,7 +1886,7 @@ var L = {
       "importHelp": "DigiKhata یا کسی پرانی فہرست سے گاہک یہاں لائیں — ایک ایک نام لکھنا نہیں پڑے گا۔ ہر لائن میں: نام، فون، بیلنس۔ بیلنس وہ رقم ہے جو گاہک نے دینی ہے (لینا ہے)۔ فون اور بیلنس خالی بھی چھوڑ سکتے ہیں۔",
       "importExample": "مثال:\nAhmed, 03001234567, 5000\nBilal, 03219876543, 12500\nChacha Noor, , 0",
       "importPasteLbl": "فہرست یہاں پیسٹ کریں",
-      "importFileBtn": "📄 CSV / Excel فائل منتخب کریں",
+      "importFileBtn": "📄 CSV / Excel / PDF فائل منتخب کریں",
       "importPreviewBtn": "پہلے چیک کریں (پیش منظر)",
       "importPreview": "پیش منظر",
       "importCount": "گاہک ملے",
@@ -2047,7 +2062,7 @@ var L = {
       "customers": "العملاء",
       "suppliers": "الموردون",
       "searchParty": "ابحث بالاسم أو الهاتف…",
-      "searchStock": "ابحث عن صنف…",
+      "searchStock": "ابحث عن صنف…", "moreSearchPh": "🔎 ابحث: الدفتر، الموظفون، الشيكات…", "moreNoResult": "لا شيء — جرّب اسمًا آخر",
       "addSupplier": "+ مورد",
       "balance": "الرصيد",
       "lena": "لنا (يُستلم)",
@@ -2080,9 +2095,9 @@ var L = {
       "saveWord": "وفّر",
       "bestValue": "الأفضل قيمة",
       "trialCta": "أو تابع بتجربة مجانية لمدة 7 أيام",
-      "trialActive": "🎁 تجربتك المجانية Premium لمدة 7 أيام جارية — تبقّى {d} أيام (تنتهي في {date})",
+      "trialActive": "🎁 تجربتك المجانية بريميوم لمدة 7 أيام جارية — تبقّى {d} أيام (تنتهي في {date})",
       "trialDone": "لقد استخدمت تجربتك المجانية لمدة 7 أيام من قبل",
-      "trialOk": "مبارك! تجربتك المجانية Premium لمدة 7 أيام مفعّلة الآن ✓",
+      "trialOk": "مبارك! تجربتك المجانية بريميوم لمدة 7 أيام مفعّلة الآن ✓",
       "trialNote": "بعد التجربة تعود الباقة إلى المجانية — حساباتك وبياناتك لا تُقفل أبدًا.",
       "dataNote": "🔒 تُحفظ بياناتك على هاتفك أنت. سجّل الدخول بجوجل لتحصل أيضًا على نسخة احتياطية سحابية مجانية — إذا ضاع الهاتف عاد حسابك. صدّر دائمًا نسخة احتياطية قبل تغيير الهاتف.",
       "backupTitle": "النسخ الاحتياطي (ملف JSON)",
@@ -2156,14 +2171,14 @@ var L = {
       "newCustomer": "➕ عميل جديد", "newSupplier": "➕ مورد جديد",
       "newCustName": "اسم العميل الجديد",
       "partyCurrency": "عملة الحساب",
-      "refTitle": "🎁 شارك مع الأصدقاء واحصل على Premium مجانًا!",
-      "refBody": "أرسل رابطك إلى 3 من أصدقائك أصحاب المحلات. عندما يبدأ 3 أصدقاء باستخدام التطبيق، تحصل على شهر من Premium مجانًا تمامًا — ويحصل كل صديق أيضًا على الشهر الأول مجانًا!",
+      "refTitle": "🎁 شارك مع الأصدقاء واحصل على بريميوم مجانًا!",
+      "refBody": "أرسل رابطك إلى 3 من أصدقائك أصحاب المحلات. عندما يبدأ 3 أصدقاء باستخدام التطبيق، تحصل على شهر من بريميوم مجانًا تمامًا — ويحصل كل صديق أيضًا على الشهر الأول مجانًا!",
       "refShare": "الإرسال عبر WhatsApp",
       "refCopy": "نسخ الرابط",
       "refCopied": "تم نسخ الرابط ✓",
       "refCode": "رمزك",
       "refClaim": "🎁 المطالبة بمكافأتي",
-      "refWelcome": "🎁 مرحبًا بك! جئت من رابط صديق — شهرك الأول من Premium مجاني كمكافأة لك.",
+      "refWelcome": "🎁 مرحبًا بك! جئت من رابط صديق — شهرك الأول من بريميوم مجاني كمكافأة لك.",
       "refWelcomeBtn": "تفعيل المكافأة عبر WhatsApp",
       "rateLbl": "السعر — 1 {cur} = كم {shop}؟", "rateHelpKhata": "الفاتورة بـ {cur} وحساب العميل بـ {party} — بهذا السعر يُسجَّل المبلغ الصحيح بـ {party} في الحساب.", "pfSavePurchase": "حفظ + 📦 إنشاء فاتورة شراء", "puEditTitle": "تعديل فاتورة الشراء", "puEditSaved": "تم تحديث فاتورة الشراء ✓", "puReturnBlock": "يوجد إرجاع على هذا الشراء — لا يمكن أن يقل الإجمالي/الكمية عن المُرجع.", "pfSaveBill": "حفظ + 🧾 إنشاء فاتورة بيع",
       "discount": "خصم",
@@ -2198,7 +2213,7 @@ var L = {
       "expByCat": "المصروفات حسب الفئة",
       "stockReport": "تقييم المخزون",
       "planBusiness": "Business",
-      "planPremium": "Premium",
+      "planPremium": "بريميوم",
       "activate": "التفعيل عبر WhatsApp",
       "bizF": [
           "1000 عميل",
@@ -2435,7 +2450,7 @@ var L = {
       "importHelp": "اجلب العملاء من DigiKhata أو أي قائمة قديمة — دون كتابة كل اسم. واحد في كل سطر: الاسم، الهاتف، الرصيد. الرصيد هو ما على العميل لك. يمكن ترك الهاتف والرصيد فارغين.",
       "importExample": "مثال:\nAhmed, 03001234567, 5000\nBilal, 03219876543, 12500\nChacha Noor, , 0",
       "importPasteLbl": "الصق قائمتك هنا",
-      "importFileBtn": "📄 اختر ملف CSV / Excel",
+      "importFileBtn": "📄 اختر ملف CSV / Excel / PDF",
       "importPreviewBtn": "التحقق أولًا (معاينة)",
       "importPreview": "معاينة",
       "importCount": "عملاء وُجدوا",
@@ -3736,6 +3751,9 @@ function applyI18n(){
   document.querySelectorAll("#planSeg button").forEach(function(b){ b.textContent = t(b.getAttribute("data-tier")==="premium" ? "planPremium" : "planBusiness"); });
   $("khataSearch").setAttribute("aria-label", t("searchParty"));
   $("stockSearch").placeholder = t("searchStock");
+  try{ var _tb=document.querySelector(".topbar"); if(_tb) document.documentElement.style.setProperty("--sb-top", _tb.offsetHeight+"px"); }catch(e){}
+  if($("moreSearch")){ $("moreSearch").placeholder = t("moreSearchPh"); $("moreSearch").setAttribute("aria-label", t("moreSearchPh")); }
+  if($("moreNoResult")) $("moreNoResult").textContent = t("moreNoResult");
   $("dbAdd").textContent = t("dayAdd");
   if($("dbDatePick")){ $("dbDatePick").setAttribute("aria-label", t("dbPickDate")); $("dbDatePick").title = t("dbPickDate"); }
   if($("dbPrevDay")) $("dbPrevDay").setAttribute("aria-label", t("dbPrevDay"));
@@ -3746,7 +3764,7 @@ function applyI18n(){
   if($("billContractsBtn")){ $("billContractsBtn").textContent = "🤝 " + t("conTitle") + " ›"; $("billContractsBtn").onclick = function(){ showSub("contracts", currentView); }; }
   $("billNewEInvoice").textContent = "＋ " + t("newEInvoiceBill");
   $("billNewEInvoice").style.display = ""; /* v47: hamesha dikhe — off ho to form mein enable ka tareeqa bataya jata hai */
-  $("stockAdd").textContent = "＋ " + t("itemName");
+  $("stockAdd").textContent = t("newItem");
   $("purchaseNew").textContent = "＋ " + t("purchaseVoucher");
   $("expenseNew").textContent = "＋ " + t("expense");
   $("returnNew").textContent = "＋ " + t("returns");
@@ -3837,6 +3855,23 @@ function subBackGo(raw){
 document.querySelectorAll("#moreMenu .menuitem").forEach(function(b){
   b.addEventListener("click", function(){ var g=b.getAttribute("data-go"); if(g) showSub(g); });
 });
+/* More search (Sir 2026-12-21): likhne par More ki cheezein filter hon */
+function sbMoreFilter(){
+  var q = (($("moreSearch")||{}).value || "").trim().toLowerCase();
+  var shown = 0;
+  document.querySelectorAll("#moreMenu .menuitem").forEach(function(b){
+    var extra = b.classList.contains("sb-more-extra");
+    if(!q){ b.style.display = extra ? "none" : ""; if(!extra) shown++; return; }
+    var hay = (b.textContent + " " + (b.getAttribute("data-kw")||"")).toLowerCase();
+    var ok = q.split(/\s+/).every(function(w){ return hay.indexOf(w) > -1; });
+    b.style.display = ok ? "" : "none";
+    if(ok) shown++;
+  });
+  if($("moreNoResult")) $("moreNoResult").style.display = (q && !shown) ? "block" : "none";
+  if($("sbVersion")) $("sbVersion").style.display = q ? "none" : "";
+}
+if($("moreSearch")) $("moreSearch").addEventListener("input", sbMoreFilter);
+window.addEventListener("resize", function(){ try{ var tb=document.querySelector(".topbar"); if(tb) document.documentElement.style.setProperty("--sb-top", tb.offsetHeight+"px"); }catch(e){} });
 document.querySelectorAll(".subBack").forEach(function(b){ b.addEventListener("click", function(){
   if(sbNavStack.length){ sbNavBackOne(); sb2SuppressPop = true; try{ history.back(); }catch(e){ sb2SuppressPop = false; } }
   else subBackGo();
@@ -4467,12 +4502,12 @@ function renderCashBook(){
       return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+(out?"− ":"＋ ")+esc(x.label)+"</div><div class='sub'>"+esc(x.date)+" · "+esc(x.method==="bank"?t("bank"):t("cash"))+"</div></div><div class='bal' style='color:"+(out?"var(--red)":"var(--green)")+"'>"+esc(money(Math.abs(x.amount)))+"</div>"+(x.coll==="cashEntries"&&x.refId?"<button class='btn ghost' type='button' data-cashedit='"+esc(x.refId)+"'>"+esc(t("edit"))+"</button><button class='btn ghost' type='button' data-cashdel='"+esc(x.refId)+"'>"+esc(t("del"))+"</button>":"")+"</div>";
     }).join("") + "</div>" : "<div class='card empty'>"+esc(t("noneYet"))+"</div>");
   $("cashInBtn").textContent = t("cashIn"); $("cashOutBtn").textContent = t("cashOut");
-  /* Cheques preview: Cash & Bank area ke neeche ek hi entry point */
+  /* Cheques button Cash Book ke sab se upar fix (Sir 2026-12-21) */
   var _chDue = sbChequesDueSoon().length;
-  $("cashBody").insertAdjacentHTML("beforeend",
-    "<button class='btn ghost block' id='cashChequesBtn' type='button' style='margin-top:12px'>🧾 "+esc(t("chTitle"))+
-    (_chDue ? " · 🔔 "+_chDue+" "+esc(t("chDueSoon")) : "")+" ›</button>");
-  $("cashChequesBtn").addEventListener("click", function(){ showSub("cheques"); });
+  if($("cashChequesBtn")){
+    $("cashChequesBtn").textContent = "🧾 " + t("chTitle") + (_chDue ? " · 🔔 " + _chDue + " " + t("chDueSoon") : "") + " ›";
+    $("cashChequesBtn").onclick = function(){ showSub("cheques"); };
+  }
   $("cashBody").querySelectorAll("[data-cashedit]").forEach(function(b){ b.addEventListener("click", function(){ var ce=(DB.cashEntries||[]).filter(function(x){return x.id===b.getAttribute("data-cashedit");})[0]; if(ce) openCashForm(ce.kind, ce.id); }); });
   $("cashBody").querySelectorAll("[data-cashdel]").forEach(function(b){ b.addEventListener("click", function(){ var id=b.getAttribute("data-cashdel"); confirmBox(t("confDelBin"), function(){ deleteToBin("cashEntries", id); render(); }); }); });
 }
@@ -5837,6 +5872,10 @@ function sbPrintKhataList(rows, title, tot){
 }
 function renderKhata(){
   syncKhataAdd();
+  var _kbc = $("khataBankChequesTop");
+  if(_kbc){ _kbc.style.display = khataTab==="bank" ? "block" : "none"; _kbc.textContent = "🧾 " + t("chTitle") + " ›"; _kbc.onclick = function(){ showSub("cheques", {view:"khata", sub:null}); }; }
+  var _kbs = $("khataBankStmtTop");
+  if(_kbs){ _kbs.style.display = khataTab==="bank" ? "block" : "none"; _kbs.textContent = t("bsBtn"); _kbs.onclick = function(){ showSub("bankstmt", {view:"khata", sub:null}); }; }
   $("khataTitle").textContent = t("khParty");
   $("khataCollection").textContent = t("collection");
   $("khataImport").textContent = "\u2b06\ufe0f " + t("importCust");
@@ -5869,9 +5908,7 @@ function renderKhata(){
             esc(a.bankName || a.method || t("khBank")) + "</div><div class='sub'>" +
             esc(payAccountLines(a).join(" · ")) + "</div></div></div>";
         }).join("") + "</div>"
-      : "<div class='card empty'><div class='big'>🏦</div>" + esc(t("khBankEmpty")) + "</div>") +
-      "<button class='btn block' id='khataBankAdd' type='button' style='margin:10px 0 14px'>＋ " + esc(t("payAddBank")) + "</button>";
-    $("khataBankAdd").onclick = function(){ openBankManage(); };
+      : "<div class='card empty'><div class='big'>🏦</div>" + esc(t("khBankEmpty")) + "</div>");
     $("khataList").querySelectorAll("[data-bankacc]").forEach(function(row){
       row.addEventListener("click", function(){ openBankManage(); });
     });
@@ -9800,6 +9837,7 @@ function renderMore(){
   if($("sub-bin").style.display!=="none") renderBin();
   if($("sub-collection").style.display!=="none") renderCollection();
   if($("sub-importcust").style.display!=="none") renderImport();
+  if($("sub-bankstmt") && $("sub-bankstmt").style.display!=="none") renderBankStmt();
   if($("sub-cash").style.display!=="none") renderCashBook();
   if($("sub-cheques") && $("sub-cheques").style.display!=="none") renderCheques();
   if($("sub-quotes") && $("sub-quotes").style.display!=="none") renderQuotes();
@@ -13676,10 +13714,18 @@ function parseImportBalance(v){
   if(v==null) return 0;
   var s2 = String(v).replace(/rs\.?|pkr|aed|afn|inr|usd|gbp|eur|sar|\$|,/gi,"").trim();
   if(!s2) return 0;
+  /* Dr = lena hai (+), Cr = dena hai (-) — Tally balance */
+  var drcr = null;
+  var dm = s2.match(/\b(dr|cr)\.?\s*$/i) || s2.match(/^(dr|cr)\.?\s+/i);
+  if(dm){ drcr = dm[1].toLowerCase(); s2 = s2.replace(/\b(dr|cr)\.?\s*$/i,"").replace(/^(dr|cr)\.?\s+/i,"").trim(); }
   var neg = /^\(.*\)$/.test(s2); if(neg) s2 = s2.replace(/[()]/g,"");
+  if(/-$/.test(s2)){ neg = true; s2 = s2.replace(/-$/,"").trim(); }
   var n = parseFloat(s2);
   if(isNaN(n) || !isFinite(n) || Math.abs(n) > 1e12) return null;
-  return Math.round((neg?-n:n)*100)/100;
+  if(drcr==="cr") n = -Math.abs(n);
+  else if(drcr==="dr") n = Math.abs(n);
+  else if(neg) n = -Math.abs(n);
+  return Math.round(n*100)/100;
 }
 function parseImportDate(v){
   if(!v) return todayStr();
@@ -13738,16 +13784,17 @@ function impParseGrid(text){
 }
 function impBuildRows(){
   /* uses impGrid + impMap + impMode -> {rows, bad, reasons} */
-  var rows = [], bad = 0, reasons = [];
+  var rows = [], bad = 0, reasons = [], totalSkip = 0;
   var start = impGrid.hasHeader ? 1 : 0;
   function cell(r, f){ var i = impMap[f]; return (i==null || i<0) ? "" : (r[i]||""); }
   for(var i=start;i<impGrid.grid.length;i++){
     var r = impGrid.grid[i], lineNo = i+1;
     var name = String(cell(r,"name")||"").trim();
-    if(!name){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+(isEn()?": no name":": naam nahi")); continue; }
+    if(impIsTotalName(name)){ totalSkip++; continue; }
+    if(!name){ bad++; if(reasons.length<5) reasons.push(t("impLineNoName").replace("{n}",lineNo)); continue; }
     if(impMode==="customers"){
       var bal = parseImportBalance(cell(r,"balance")!==""?cell(r,"balance"):cell(r,"amount"));
-      if(bal===null){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+(isEn()?": balance not understood":": balance samajh nahi aaya")); continue; }
+      if(bal===null){ bad++; if(reasons.length<5) reasons.push(t("impLineBadBal").replace("{n}",lineNo)); continue; }
       rows.push({ name:name, phone:String(cell(r,"phone")||"").trim(), balance:bal });
     } else {
       var amt = null, type = parseImportType(cell(r,"type"));
@@ -13759,14 +13806,14 @@ function impBuildRows(){
         if(amt!==null && amt<0){ amt = Math.abs(amt); if(!type) type = "payment"; }
         if(!type) type = "udhaar";
       }
-      if(amt===null || amt<=0){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+(isEn()?": amount not understood":": raqam samajh nahi aayi")); continue; }
+      if(amt===null || amt<=0){ bad++; if(reasons.length<5) reasons.push(t("impLineBadAmt").replace("{n}",lineNo)); continue; }
       var date = parseImportDate(cell(r,"date"));
       var dparts = date ? date.split("-") : [], dchk = date ? new Date(+dparts[0], +dparts[1]-1, +dparts[2]) : null;
-      if(!date || +dparts[0] < 2000 || +dparts[0] > 2100 || dchk.getFullYear() !== +dparts[0] || dchk.getMonth() !== +dparts[1]-1 || dchk.getDate() !== +dparts[2]){ bad++; if(reasons.length<5) reasons.push("Line "+lineNo+(isEn()?": date not understood":": date samajh nahi aayi")); continue; }
+      if(!date || +dparts[0] < 2000 || +dparts[0] > 2100 || dchk.getFullYear() !== +dparts[0] || dchk.getMonth() !== +dparts[1]-1 || dchk.getDate() !== +dparts[2]){ bad++; if(reasons.length<5) reasons.push(t("impLineBadDate").replace("{n}",lineNo)); continue; }
       rows.push({ name:name, phone:String(cell(r,"phone")||"").trim(), amount:amt, type:type, date:date, note:String(cell(r,"note")||"").trim() });
     }
   }
-  return { rows:rows, bad:bad, reasons:reasons };
+  return { rows:rows, bad:bad, reasons:reasons, totalSkip:totalSkip };
 }
 function parseImportText(text){
   /* customers-mode convenience (kept for compatibility) */
@@ -13830,7 +13877,7 @@ function impMappingHtml(){
     html += "<label class='fl'>"+t(f[1])+"</label><select class='f' data-impmap='"+f[0]+"'>"+
       "<option value='-1'>— "+t("impMapNone")+" —</option>";
     for(var i=0;i<cols;i++){
-      var lbl = (impGrid.hasHeader ? impGrid.grid[0][i] : "Column "+(i+1)) + (sample[i] ? "  ("+String(sample[i]).slice(0,24)+")" : "");
+      var lbl = (impGrid.hasHeader ? impGrid.grid[0][i] : t("impColumn")+" "+(i+1)) + (sample[i] ? "  ("+String(sample[i]).slice(0,24)+")" : "");
       html += "<option value='"+i+"'"+(impMap[f[0]]===i?" selected":"")+">"+esc(lbl)+"</option>";
     }
     html += "</select>";
@@ -13849,19 +13896,19 @@ function renderImport(){
       "<div class='listrow'><div class='grow'><div class='nm'><span id='impSumCount'>"+d.fresh.length+"</span> "+t("importCount")+"</div><div class='sub'>"+t("importTotalBal")+": <span id='impSumTotal'>"+money(d.totalBal)+"</span></div>"+
       (d.dup?"<div class='sub'>⚠ "+d.dup+" "+t("importDup")+"</div>":"")+
       (importBadLines?"<div class='sub'>⚠ "+importBadLines+" "+t("importBad")+"</div>":"")+
+      (impTotalSkipped?"<div class='sub'>⚠ "+impTotalSkipped+" "+t("impTotalSkip")+"</div>":"")+
       impBadReasons.map(function(r){ return "<div class='sub'>⚠ "+esc(r)+"</div>"; }).join("")+
       (over?"<div class='sub'>⚠ "+over+" "+t("importLimitSkip")+"</div>":"")+
       "</div></div>"+
       (impFromPhoto
-        ? "<p class='sub'>"+t("impPhotoCheck")+"</p>"+importRows.map(function(r,i){
+        ? "<p class='sub'>"+t(impFromPdf?"impPdfCheck":"impPhotoCheck")+"</p><div style='max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch'>"+importRows.map(function(r,i){
             return "<div class='listrow' style='align-items:flex-start'><div class='grow'>"+
               "<input class='f' data-phname='"+i+"' value='"+esc(r.name)+"' style='margin-bottom:6px' />"+
-              "<input class='f' data-phphone='"+i+"' value='"+esc(r.phone||"")+"' placeholder='Phone' style='margin-bottom:0' /></div>"+
+              "<input class='f' data-phphone='"+i+"' value='"+esc(r.phone||"")+"' placeholder='"+t("impFPhone")+"' style='margin-bottom:0' /></div>"+
               "<div style='width:118px'><input class='f' data-phbal='"+i+"' inputmode='decimal' value='"+num(r.balance)+"' style='margin-bottom:6px;text-align:right' />"+
               "<button class='btn ghost' data-phdel='"+i+"' type='button' style='width:100%;padding:6px'>🗑 "+t("impPhotoDel")+"</button></div></div>";
-          }).join("")
-        : d.fresh.slice(0,8).map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.name)+"</div><div class='sub'>"+esc(r.phone)+"</div></div><div class='bal' style='color:"+balColor(true,num(r.balance))+"'>"+money(r.balance)+"</div></div>"; }).join("")+
-          (d.fresh.length>8?"<p class='sub'>… +"+(d.fresh.length-8)+"</p>":""))+
+          }).join("")+"</div>"
+        : "<div style='max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch'>"+d.fresh.map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.name)+"</div><div class='sub'>"+esc(r.phone)+"</div></div><div class='bal' style='color:"+balColor(true,num(r.balance))+"'>"+money(r.balance)+"</div></div>"; }).join("")+"</div>")+
       "<p class='sub'>"+t("importOpeningNote")+"</p>"+
       "<button class='btn block' id='impConfirm' type='button' style='min-height:50px'"+(d.fresh.length?"":" disabled")+">"+t("importConfirm")+" ("+Math.min(d.fresh.length, d.room===Infinity?d.fresh.length:d.room)+")</button></div>";
   }
@@ -13877,12 +13924,11 @@ function renderImport(){
       impBadReasons.map(function(r){ return "<div class='sub'>⚠ "+esc(r)+"</div>"; }).join("")+
       (overC?"<div class='sub'>⚠ "+overC+" "+t("importLimitSkip")+"</div>":"")+
       "</div></div>"+
-      e.fresh.slice(0,8).map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.name)+"</div><div class='sub'>"+esc(r.date)+" · "+(r.type==="udhaar"?t("udhaarDiya"):t("paisaMila"))+(r.note?" · "+esc(r.note):"")+"</div></div><div class='bal' style='color:"+(r.type==="udhaar"?"var(--red)":"var(--green)")+"'>"+money(r.amount)+"</div></div>"; }).join("")+
-      (e.fresh.length>8?"<p class='sub'>… +"+(e.fresh.length-8)+"</p>":"")+
+      "<div style='max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch'>"+e.fresh.map(function(r){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(r.name)+"</div><div class='sub'>"+esc(r.date)+" · "+(r.type==="udhaar"?t("udhaarDiya"):t("paisaMila"))+(r.note?" · "+esc(r.note):"")+"</div></div><div class='bal' style='color:"+(r.type==="udhaar"?"var(--red)":"var(--green)")+"'>"+money(r.amount)+"</div></div>"; }).join("")+"</div>"+
       "<button class='btn block' id='impConfirm' type='button' style='min-height:50px'"+(e.fresh.length?"":" disabled")+">"+t("importConfirm")+" ("+e.fresh.length+")</button></div>";
   }
   el.innerHTML = "<h2 class='sec' style='margin-top:0'>"+t("importTitle")+"</h2>"+
-    "<div class='card'><p class='sub'>"+t("impGuide")+"</p>"+
+    "<div class='card'><p class='sub'>"+t("impGuide")+"</p><p class='sub'>"+t("impPdfHelp")+"</p>"+
     "<p class='sub'>⚠ "+t("impBackupFirst")+" <button class='btn ghost' id='impGoBackup' type='button' style='padding:6px 10px'>"+t("backup")+"</button></p>"+
     "<button class='btn block' id='impPhotoBtn' type='button' style='min-height:56px;font-size:17px;margin-bottom:8px'>"+t("impPhotoBtn")+"</button>"+
     "<p class='sub'>"+t("impPhotoHelp")+"</p>"+
@@ -13896,7 +13942,7 @@ function renderImport(){
     "<textarea class='f' id='impText' rows='7' placeholder='Ahmed, 03001234567, 5000'></textarea>"+
     "<div class='btnrow' style='margin-top:10px'><button class='btn ghost' id='impFileBtn' type='button'>"+t("importFileBtn")+"</button>"+
     "<button class='btn' id='impPreviewBtn' type='button'>"+t("importPreviewBtn")+"</button></div>"+
-    "<input type='file' id='impFile' accept='.csv,.txt,.xlsx,.xls,text/csv,text/plain' style='display:none' /></div>" + pv +
+    "<input type='file' id='impFile' accept='.csv,.txt,.xlsx,.xls,.pdf,text/csv,text/plain,application/pdf' style='display:none' /></div>" + pv +
     "<div id='impResult'>"+(importResultMsg?"<div class='card' style='border:2px solid var(--green)'><div class='nm'>"+esc(importResultMsg)+"</div></div>":"")+"</div>";
   el.querySelectorAll("[data-impmode]").forEach(function(b){
     b.addEventListener("click", function(){ impMode = b.getAttribute("data-impmode"); importRows = null; impFromPhoto = false; renderImport(); });
@@ -13943,8 +13989,9 @@ function renderImport(){
   $("impFile").addEventListener("change", function(){
     var f = this.files && this.files[0]; this.value = "";
     if(!f) return;
-    if(!sbFileOk(f, 10, /\.(csv|txt|xlsx|xls)$/i)){ toast(t("importBad"), true); return; }
-    if(/\.xlsx?$/i.test(f.name)) impLoadXlsx(f);
+    if(!sbFileOk(f, 10, /\.(csv|txt|xlsx|xls|pdf)$/i)){ toast(t("importBad"), true); return; }
+    if(/\.pdf$/i.test(f.name)) impLoadPdfCustomers(f);
+    else if(/\.xlsx?$/i.test(f.name)) impLoadXlsx(f);
     else { var rd = new FileReader(); rd.onload = function(){ impLoadText(String(rd.result||"")); }; rd.readAsText(f); }
   });
   var am = $("impApplyMap");
@@ -13954,7 +14001,7 @@ function renderImport(){
       if(v>=0) impMap[sel.getAttribute("data-impmap")] = v; else delete impMap[sel.getAttribute("data-impmap")];
     });
     var out = impBuildRows();
-    importRows = out.rows; importBadLines = out.bad; impBadReasons = out.reasons;
+    importRows = out.rows; importBadLines = out.bad; impBadReasons = out.reasons; impTotalSkipped = out.totalSkip||0;
     renderImport();
   };
   var cf = $("impConfirm");
@@ -13968,13 +14015,13 @@ function impLoadText(txt){
   else if(impMode==="customers") impMap = { name:0, phone:1, balance:2 };
   else impMap = { date:0, name:1, amount:2, type:3, note:4 };
   var out = impBuildRows();
-  importRows = out.rows; importBadLines = out.bad; impBadReasons = out.reasons;
-  importResultMsg = ""; impFromPhoto = false; impPhotoStatus = "";
+  importRows = out.rows; importBadLines = out.bad; impBadReasons = out.reasons; impTotalSkipped = out.totalSkip||0;
+  importResultMsg = ""; impFromPhoto = false; impFromPdf = false; impPhotoStatus = "";
   renderImport();
   var ta = $("impText"); if(ta) ta.value = String(txt).slice(0,6000);
 }
-function impLoadXlsx(file){
-  function fail(){ toast(t("impXlsxFail"), true); }
+function impLoadXlsx(file, onText, onFail){
+  function fail(){ if(onFail) onFail(); else toast(t("impXlsxFail"), true); }
   function convert(){
     try{
       var rd = new FileReader();
@@ -13982,7 +14029,8 @@ function impLoadXlsx(file){
         try{
           var wb = window.XLSX.read(new Uint8Array(rd.result), { type:"array" });
           var ws = wb.Sheets[wb.SheetNames[0]];
-          impLoadText(window.XLSX.utils.sheet_to_csv(ws));
+          var _csv = window.XLSX.utils.sheet_to_csv(ws);
+          if(onText) onText(_csv); else impLoadText(_csv);
         }catch(e){ fail(); }
       };
       rd.readAsArrayBuffer(file);
@@ -14067,7 +14115,7 @@ function impLoadPhoto(file){
         if(!rows.length){ toast(t("impPhotoNone"), true); renderImport(); return; }
         impMode = "customers"; impGrid = null; impMap = null;
         importRows = rows; importBadLines = 0; impBadReasons = [];
-        importResultMsg = ""; impFromPhoto = true;
+        importResultMsg = ""; impFromPhoto = true; impFromPdf = false; impTotalSkipped = 0;
         renderImport();
       }).catch(fail);
     }catch(e){ fail(); }
@@ -14097,7 +14145,7 @@ function doImportCustomers(){
     ", "+(d.dup+importBadLines+limitSkip)+" "+t("importSkipped")+
     (limitSkip?" ("+limitSkip+" "+t("importLimitSkip")+")":"")+
     " · "+t("importTotalBal")+": "+money(addedTotal);
-  importRows = null; importBadLines = 0; impGrid = null; importResultMsg = msg; impFromPhoto = false; impPhotoStatus = "";
+  importRows = null; importBadLines = 0; impGrid = null; importResultMsg = msg; impFromPhoto = false; impFromPdf = false; impTotalSkipped = 0; impPhotoStatus = "";
   toast(msg);
   render();
 }
@@ -14135,6 +14183,553 @@ function doImportEntries(){
   render();
 }
 
+
+
+/* ================= v61: PDF customer import + Bank statement import =================
+   Sir 2026-12-22. Preview pehle, Save/Confirm par hi hisaab badalta hai.
+   Zaban: har mode pure — en/ru/ur/ar alag alag, mixing nahi. */
+Object.assign(L.en,{
+  bsTitle:"Bank Statement Import", bsBtn:"🏦 Bank Statement Import ›",
+  bsHelp:"Choose a bank statement file (Excel, CSV or PDF) or paste the lines below. Every line is shown first. Entries are saved only when you press Save, and only into the bank account you choose — never into cash.",
+  bsAccount:"Bank account", bsBankAccount:"Bank account",
+  bsPasteLbl:"Paste statement lines here", bsPastePh:"2026-12-01, Customer payment, 5000 Cr",
+  bsFileBtn:"📄 Choose Excel / CSV / PDF file", bsPreviewBtn:"Check first (Preview)",
+  bsNone:"Paste statement lines or choose a file first",
+  bsPreview:"Preview", bsLinesFound:"lines found", bsMoneyIn:"Money in", bsMoneyOut:"Money out", bsNet:"Net",
+  bsDup:"already present (will be skipped)", bsBad:"lines not understood (will be skipped)",
+  bsTotalSkip:"total lines skipped", bsSave:"✅ Save to Bank", bsSaving:"Saving…",
+  bsDone:"Bank statement saved ✓", bsAdded:"entries added", bsSkipped:"skipped",
+  bsBalanceNow:"Bank balance now", bsRecent:"Saved bank statement entries",
+  bsFileFail:"This file could not be read. Nothing was saved. Use an Excel or CSV file, or paste the lines below.",
+  bsPdfFail:"This PDF could not be read clearly, so nothing was saved. Use an Excel or CSV file, or paste the lines below.",
+  bsPdfReading:"Reading PDF…", bsNoLines:"No statement lines were found in this file. Nothing was saved. Check the file, or paste the lines below.",
+  impPdfHelp:"Tally PDF also works: choose the PDF file and every name and balance will be shown first. Confirm only after checking. Cr balance is saved as money you have to give.",
+  impPdfFail:"This PDF could not be read clearly, so nothing was saved. Use an Excel or CSV file, or paste the list below.",
+  impPdfReading:"Reading PDF…", impPdfNone:"No customers were found in this PDF. Nothing was saved. Check the file, or use Excel, CSV or paste below.",
+  impPdfCheck:"📄 This is what the PDF read — check and fix names and balances, then Confirm. Remove wrong lines with 🗑.",
+  impTotalSkip:"total lines skipped", impColumn:"Column",
+  impLineNoName:"Line {n}: no name", impLineBadBal:"Line {n}: balance not understood",
+  impLineBadAmt:"Line {n}: amount not understood", impLineBadDate:"Line {n}: date not understood"
+});
+Object.assign(L.ru,{
+  bsTitle:"Bank ka hisaab laayein", bsBtn:"🏦 Bank ka hisaab laayein ›",
+  bsHelp:"Bank statement ki file chunein (Excel, CSV ya PDF) ya linein neeche paste karein. Har line pehle dikhegi. Save dabane par hi entry hogi, aur sirf usi bank account mein jo aap chunein ge — cash mein kabhi nahi.",
+  bsAccount:"Bank account", bsBankAccount:"Bank account",
+  bsPasteLbl:"Statement ki linein yahan paste karein", bsPastePh:"2026-12-01, Customer payment, 5000 Cr",
+  bsFileBtn:"📄 Excel / CSV / PDF file chunein", bsPreviewBtn:"Pehle check karein (Preview)",
+  bsNone:"Pehle statement ki linein paste karein ya file chunein",
+  bsPreview:"Pehle dekhein", bsLinesFound:"linein milin", bsMoneyIn:"Paisa aaya", bsMoneyOut:"Paisa gaya", bsNet:"Kul farq",
+  bsDup:"pehle se mojood (skip ho jayengi)", bsBad:"linein samajh nahi aayin (skip)",
+  bsTotalSkip:"total wali linein skip", bsSave:"✅ Bank mein mehfooz karein", bsSaving:"Mehfooz ho raha hai…",
+  bsDone:"Bank ka hisaab mehfooz ho gaya ✓", bsAdded:"entries add huin", bsSkipped:"skip huin",
+  bsBalanceNow:"Ab bank balance", bsRecent:"Bank ki mehfooz entries",
+  bsFileFail:"Ye file parhi nahi gayi. Kuch save nahi hua. Excel ya CSV file dein, ya linein neeche paste karein.",
+  bsPdfFail:"Ye PDF saaf parhi nahi gayi, is liye kuch save nahi hua. Excel ya CSV file dein, ya linein neeche paste karein.",
+  bsPdfReading:"PDF parh raha hai…", bsNoLines:"Is file mein statement ki koi line nahi mili. Kuch save nahi hua. File check karein, ya linein neeche paste karein.",
+  impPdfHelp:"Tally ki PDF bhi chalegi: PDF file chunein, har naam aur balance pehle dikhega. Check karke hi Confirm karein. Cr wala balance dena hai, waisa hi save hoga.",
+  impPdfFail:"Ye PDF saaf parhi nahi gayi, is liye kuch save nahi hua. Excel ya CSV file dein, ya list neeche paste karein.",
+  impPdfReading:"PDF parh raha hai…", impPdfNone:"Is PDF mein koi customer nahi mila. Kuch save nahi hua. File check karein, ya Excel, CSV ya paste istemal karein.",
+  impPdfCheck:"📄 PDF se ye parha hai — naam aur balance check karke theek kar lein, phir Confirm karein. Ghalat line 🗑 se hata dein.",
+  impTotalSkip:"total wali linein skip", impColumn:"Column",
+  impLineNoName:"Line {n}: naam nahi", impLineBadBal:"Line {n}: balance samajh nahi aaya",
+  impLineBadAmt:"Line {n}: raqam samajh nahi aayi", impLineBadDate:"Line {n}: date samajh nahi aayi"
+});
+if(L.ur)Object.assign(L.ur,{
+  bsTitle:"بینک اسٹیٹمنٹ درآمد کریں", bsBtn:"🏦 بینک اسٹیٹمنٹ درآمد کریں ›",
+  bsHelp:"بینک اسٹیٹمنٹ کی فائل منتخب کریں (Excel، CSV یا PDF) یا سطریں نیچے چسپاں کریں۔ ہر سطر پہلے دکھائی جائے گی۔ محفوظ دبانے پر ہی اندراج ہوگا، اور صرف اسی بینک کھاتے میں جو آپ منتخب کریں گے — نقد میں کبھی نہیں۔",
+  bsAccount:"بینک کھاتہ", bsBankAccount:"بینک کھاتہ",
+  bsPasteLbl:"اسٹیٹمنٹ کی سطریں یہاں چسپاں کریں", bsPastePh:"2026-12-01, گاہک کی ادائیگی, 5000 Cr",
+  bsFileBtn:"📄 Excel / CSV / PDF فائل منتخب کریں", bsPreviewBtn:"پہلے جانچیں (پیش منظر)",
+  bsNone:"پہلے اسٹیٹمنٹ کی سطریں چسپاں کریں یا فائل منتخب کریں",
+  bsPreview:"پیش منظر", bsLinesFound:"سطریں ملیں", bsMoneyIn:"پیسہ آیا", bsMoneyOut:"پیسہ گیا", bsNet:"کل فرق",
+  bsDup:"پہلے سے موجود (چھوڑ دی جائیں گی)", bsBad:"سطریں سمجھ نہیں آئیں (چھوڑ دی جائیں گی)",
+  bsTotalSkip:"کل والی سطریں چھوڑ دی گئیں", bsSave:"✅ بینک میں محفوظ کریں", bsSaving:"محفوظ ہو رہا ہے…",
+  bsDone:"بینک اسٹیٹمنٹ محفوظ ہو گیا ✓", bsAdded:"اندراج شامل ہوئے", bsSkipped:"چھوڑے گئے",
+  bsBalanceNow:"اب بینک بیلنس", bsRecent:"محفوظ شدہ بینک اسٹیٹمنٹ اندراج",
+  bsFileFail:"یہ فائل پڑھی نہیں گئی۔ کچھ محفوظ نہیں ہوا۔ Excel یا CSV فائل دیں، یا سطریں نیچے چسپاں کریں۔",
+  bsPdfFail:"یہ PDF صاف پڑھی نہیں گئی، اس لیے کچھ محفوظ نہیں ہوا۔ Excel یا CSV فائل دیں، یا سطریں نیچے چسپاں کریں۔",
+  bsPdfReading:"PDF پڑھ رہا ہے…", bsNoLines:"اس فائل میں اسٹیٹمنٹ کی کوئی سطر نہیں ملی۔ کچھ محفوظ نہیں ہوا۔ فائل جانچیں، یا سطریں نیچے چسپاں کریں۔",
+  impPdfHelp:"Tally کی PDF بھی چلے گی: PDF فائل منتخب کریں، ہر نام اور بیلنس پہلے دکھائی دے گا۔ جانچ کر ہی تصدیق کریں۔ Cr والا بیلنس دینا ہے، ویسا ہی محفوظ ہوگا۔",
+  impPdfFail:"یہ PDF صاف پڑھی نہیں گئی، اس لیے کچھ محفوظ نہیں ہوا۔ Excel یا CSV فائل دیں، یا فہرست نیچے چسپاں کریں۔",
+  impPdfReading:"PDF پڑھ رہا ہے…", impPdfNone:"اس PDF میں کوئی گاہک نہیں ملا۔ کچھ محفوظ نہیں ہوا۔ فائل جانچیں، یا Excel، CSV یا چسپاں استعمال کریں۔",
+  impPdfCheck:"📄 PDF سے یہ پڑھا ہے — نام اور بیلنس جانچ کر درست کر لیں، پھر تصدیق کریں۔ غلط سطر 🗑 سے ہٹا دیں۔",
+  impTotalSkip:"کل والی سطریں چھوڑ دی گئیں", impColumn:"کالم",
+  impLineNoName:"سطر {n}: نام نہیں", impLineBadBal:"سطر {n}: بیلنس سمجھ نہیں آیا",
+  impLineBadAmt:"سطر {n}: رقم سمجھ نہیں آئی", impLineBadDate:"سطر {n}: تاریخ سمجھ نہیں آئی"
+});
+if(L.ar)Object.assign(L.ar,{
+  bsTitle:"استيراد كشف البنك", bsBtn:"🏦 استيراد كشف البنك ›",
+  bsHelp:"اختر ملف كشف البنك (Excel أو CSV أو PDF) أو الصق الأسطر بالأسفل. يظهر كل سطر أولًا. لا تُحفظ القيود إلا عند الضغط على حفظ، وفي حساب البنك الذي تختاره فقط — وليس في النقد أبدًا.",
+  bsAccount:"حساب البنك", bsBankAccount:"حساب البنك",
+  bsPasteLbl:"الصق أسطر الكشف هنا", bsPastePh:"2026-12-01, دفعة عميل, 5000 Cr",
+  bsFileBtn:"📄 اختر ملف Excel / CSV / PDF", bsPreviewBtn:"تحقق أولًا (معاينة)",
+  bsNone:"الصق أسطر الكشف أو اختر ملفًا أولًا",
+  bsPreview:"معاينة", bsLinesFound:"أسطر وُجدت", bsMoneyIn:"مال وارد", bsMoneyOut:"مال صادر", bsNet:"الصافي",
+  bsDup:"موجودة من قبل (ستُتخطى)", bsBad:"أسطر لم تُفهم (ستُتخطى)",
+  bsTotalSkip:"أسطر المجموع تُخطيت", bsSave:"✅ احفظ في البنك", bsSaving:"جارٍ الحفظ…",
+  bsDone:"تم حفظ كشف البنك ✓", bsAdded:"قيود أُضيفت", bsSkipped:"تُخطيت",
+  bsBalanceNow:"رصيد البنك الآن", bsRecent:"قيود كشف البنك المحفوظة",
+  bsFileFail:"لم يُقرأ هذا الملف. لم يُحفظ شيء. أعطِ ملف Excel أو CSV، أو الصق الأسطر بالأسفل.",
+  bsPdfFail:"لم يُقرأ هذا PDF بوضوح، لذلك لم يُحفظ شيء. أعطِ ملف Excel أو CSV، أو الصق الأسطر بالأسفل.",
+  bsPdfReading:"جارٍ قراءة PDF…", bsNoLines:"لم توجد أسطر كشف في هذا الملف. لم يُحفظ شيء. تحقق من الملف، أو الصق الأسطر بالأسفل.",
+  impPdfHelp:"يعمل PDF من Tally أيضًا: اختر ملف PDF وسيظهر كل اسم ورصيد أولًا. أكّد بعد التحقق فقط. رصيد Cr يعني مالًا عليك دفعه، ويُحفظ كذلك.",
+  impPdfFail:"لم يُقرأ هذا PDF بوضوح، لذلك لم يُحفظ شيء. أعطِ ملف Excel أو CSV، أو الصق القائمة بالأسفل.",
+  impPdfReading:"جارٍ قراءة PDF…", impPdfNone:"لم يوجد أي عميل في هذا PDF. لم يُحفظ شيء. تحقق من الملف، أو استخدم Excel أو CSV أو اللصق.",
+  impPdfCheck:"📄 هذا ما قرأه PDF — تحقق من الأسماء والأرصدة وأصلحها، ثم أكّد. أزل الأسطر الخاطئة بـ 🗑.",
+  impTotalSkip:"أسطر المجموع تُخطيت", impColumn:"عمود",
+  impLineNoName:"سطر {n}: لا يوجد اسم", impLineBadBal:"سطر {n}: لم يُفهم الرصيد",
+  impLineBadAmt:"سطر {n}: لم يُفهم المبلغ", impLineBadDate:"سطر {n}: لم يُفهم التاريخ"
+});
+
+/* Total wali line customer/entry nahi banti */
+function impIsTotalName(name){
+  var x = String(name||"").trim().toLowerCase().replace(/[:\-–—]+$/,"").trim();
+  return /^(grand\s+)?total(\s+(amount|balance|due|customers?|entries))?$/.test(x)
+      || /^sub\s*-?\s*total(\s+(amount|balance))?$/.test(x)
+      || /^net\s+total$/.test(x) || /^balance\s+total$/.test(x)
+      || /^(opening|closing)\s+balance$/.test(x);
+}
+
+/* ---- PDF text parhna (pdf.js, pehli dafa internet se, Excel ki tarah) ---- */
+function sbPdfExtractLines(file, onOk, onFail){
+  function run(){
+    try{
+      if(!window.pdfjsLib.GlobalWorkerOptions.workerSrc)
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      var rd = new FileReader();
+      rd.onload = function(){
+        window.pdfjsLib.getDocument({ data: new Uint8Array(rd.result) }).promise.then(function(pdf){
+          var pages = [], chain = Promise.resolve();
+          var maxPages = Math.min(pdf.numPages, 50);
+          for(var p=1; p<=maxPages; p++){
+            (function(pn){
+              chain = chain.then(function(){ return pdf.getPage(pn); })
+                .then(function(page){ return page.getTextContent(); })
+                .then(function(tc){ pages.push(tc.items || []); });
+            })(p);
+          }
+          return chain.then(function(){
+            var lines = [];
+            pages.forEach(function(items){
+              var rows = {};
+              items.forEach(function(it){
+                var s = String(it.str||""); if(!s.trim()) return;
+                var y = Math.round((it.transform ? it.transform[5] : 0) / 3) * 3;
+                var x = it.transform ? it.transform[4] : 0;
+                if(!rows[y]) rows[y] = [];
+                rows[y].push({ str:s, x:x });
+              });
+              Object.keys(rows).map(Number).sort(function(a,b){ return b-a; }).forEach(function(y){
+                var its = rows[y].sort(function(a,b){ return a.x-b.x; });
+                lines.push({ items:its, text:its.map(function(i){ return i.str; }).join(" ").replace(/\s+/g," ").trim() });
+              });
+            });
+            onOk(lines);
+          });
+        }).catch(onFail);
+      };
+      rd.onerror = onFail;
+      rd.readAsArrayBuffer(file);
+    }catch(e){ onFail(); }
+  }
+  if(window.pdfjsLib){ run(); return; }
+  var sc = document.createElement("script");
+  sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  sc.integrity = "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e";
+  sc.crossOrigin = "anonymous";
+  sc.onload = run; sc.onerror = onFail;
+  document.head.appendChild(sc);
+}
+function sbPdfAmtItems(line){
+  /* line ke andar raqam wale hisse, jagah (x) ke saath */
+  var out = [];
+  (line.items||[]).forEach(function(it){
+    var s = String(it.str||"").trim();
+    var m = s.match(/^\(?-?[\d][\d,]*(\.\d{1,2})?\)?\s*(dr|cr)?\.?$/i);
+    if(m && /\d/.test(s)) out.push({ str:s, x:it.x, val:parseImportBalance(s) });
+    else {
+      var parts = s.split(/\s+/);
+      parts.forEach(function(pt){
+        if(/^\(?-?[\d][\d,]*(\.\d{1,2})?\)?$/.test(pt))
+          out.push({ str:pt, x:it.x, val:parseImportBalance(pt), embedded:true });
+      });
+    }
+  });
+  return out.filter(function(a){ return a.val!==null && a.val!==0; });
+}
+function sbPdfHeaderCols(lines){
+  var cols = null;
+  lines.forEach(function(ln){
+    if(cols) return;
+    var found = {};
+    (ln.items||[]).forEach(function(it){
+      var s = String(it.str||"").toLowerCase();
+      if(/debit|withdraw/.test(s)) found.debit = it.x;
+      else if(/credit|deposit/.test(s)) found.credit = it.x;
+      else if(/balance/.test(s)) found.balance = it.x;
+      else if(/particular|description|narration|name|customer|party/.test(s)) found.name = it.x;
+      else if(/^date/.test(s)) found.date = it.x;
+    });
+    if(found.debit!=null || found.credit!=null) cols = found;
+  });
+  return cols;
+}
+function parsePdfCustomers(lines){
+  var cols = sbPdfHeaderCols(lines);
+  var rows = [], bad = 0, totalSkip = 0;
+  var skipRe = /^(page\s*\d+|particulars?|customer|party|name|debit|credit|balance|closing balance|opening balance|trial balance|ledger|report|statement|as on|date)\b/i;
+  lines.forEach(function(ln){
+    var text = ln.text;
+    if(!text) return;
+    if(/^(particulars?|customer name|party name|name)\b.*\b(debit|credit|balance)\b/i.test(text)) return;
+    var amts = sbPdfAmtItems(ln);
+    if(!amts.length){
+      if(/grand\s*total|^total\b/i.test(text)) totalSkip++;
+      return;
+    }
+    /* naam = pehli raqam se pehle wala hissa */
+    var firstAmt = amts[0];
+    var nameParts = [];
+    (ln.items||[]).forEach(function(it){
+      if(it.x < firstAmt.x - 2 && !/^\(?-?[\d][\d,]*(\.\d+)?\)?$/.test(String(it.str).trim()))
+        nameParts.push(String(it.str).trim());
+    });
+    var name = nameParts.join(" ").replace(/\s+/g," ").trim();
+    if(!name){
+      /* ek hi item mein naam+raqam ho sakta hai */
+      var m = text.match(/^(.+?)\s+\(?-?[\d][\d,]*(\.\d{1,2})?\)?\s*(dr|cr)?\.?$/i);
+      if(m) name = m[1].trim();
+    }
+    var phone = "";
+    var pm = name.match(/(\+?\d[\d\s\-]{8,}\d)\s*$/);
+    if(pm){ phone = pm[1].replace(/[\s\-]/g,""); name = name.slice(0, pm.index).trim(); }
+    name = name.replace(/[\-–—:;,]+$/,"").trim();
+    if(impIsTotalName(name) || /grand\s*total/i.test(name)){ totalSkip++; return; }
+    if(!name || skipRe.test(name) || !/[^\d\s]/.test(name)){ bad++; return; }
+    var bal = null;
+    var drcr = text.match(/\b(dr|cr)\.?\s*$/i);
+    if(cols && (cols.debit!=null || cols.credit!=null) && amts.length){
+      /* column ki jagah se sign: Debit = lena (+), Credit = dena (-) */
+      var use = amts.filter(function(a){
+        return cols.balance==null || Math.abs(a.x-cols.balance) > 25;
+      });
+      if(!use.length) use = amts;
+      var drAmt = null, crAmt = null;
+      use.forEach(function(a){
+        var dD = cols.debit!=null ? Math.abs(a.x-cols.debit) : 1e9;
+        var dC = cols.credit!=null ? Math.abs(a.x-cols.credit) : 1e9;
+        if(dD <= dC) drAmt = Math.abs(a.val); else crAmt = Math.abs(a.val);
+      });
+      bal = Math.round(((drAmt||0) - (crAmt||0))*100)/100;
+    } else {
+      bal = amts[amts.length-1].val;
+      if(drcr) bal = /cr/i.test(drcr[1]) ? -Math.abs(bal) : Math.abs(bal);
+    }
+    if(bal===null || !isFinite(bal)){ bad++; return; }
+    rows.push({ name:name, phone:phone, balance:bal });
+  });
+  return { rows:rows, bad:bad, totalSkip:totalSkip };
+}
+var impFromPdf = false, impTotalSkipped = 0;
+function impLoadPdfCustomers(file){
+  impPhotoSetStatus(t("impPdfReading"));
+  sbPdfExtractLines(file, function(lines){
+    impPhotoSetStatus("");
+    var out = parsePdfCustomers(lines);
+    if(!out.rows.length){ toast(t("impPdfNone"), true); renderImport(); return; }
+    impMode = "customers"; impGrid = null; impMap = null;
+    importRows = out.rows; importBadLines = out.bad; impBadReasons = [];
+    impTotalSkipped = out.totalSkip;
+    importResultMsg = ""; impFromPhoto = true; impFromPdf = true;
+    renderImport();
+  }, function(){
+    impPhotoSetStatus(""); toast(t("impPdfFail"), true); renderImport();
+  });
+}
+
+/* ================= BANK STATEMENT IMPORT ================= */
+var bsRows = null, bsBad = 0, bsTotalSkip = 0, bsResultMsg = "", bsResult = null, bsAccountSel = "", bsSaving = false;
+function bsResultText(){ if(!bsResult) return bsResultMsg||""; return t("bsDone")+" — "+bsResult.added+" "+t("bsAdded")+", "+bsResult.skipped+" "+t("bsSkipped")+" · "+t("bsMoneyIn")+": "+money(bsResult.totalIn)+" · "+t("bsMoneyOut")+": "+money(bsResult.totalOut)+" · "+t("bsBalanceNow")+": "+money(bsResult.bank); }
+function bsAccountOptions(){
+  var accs = payAccountsList();
+  if(!accs.length) return [{ label:t("bsBankAccount") }];
+  return accs.map(function(a){
+    return { label:(a.bankName || a.method || t("bsBankAccount")) +
+      (a.accountNo ? " · " + a.accountNo : a.iban ? " · " + a.iban : a.number ? " · " + a.number : "") };
+  });
+}
+function bsIsSkipDesc(desc){
+  var x = String(desc||"").trim().toLowerCase();
+  return impIsTotalName(x) || /^(opening|closing|brought forward|carried forward|balance b\/f|balance c\/f)\b/.test(x)
+      || /^(total|grand total|sub ?total)\b/.test(x);
+}
+function bsSignedFromParts(debit, credit, amount, typeTxt){
+  /* Bank statement: Debit = paisa gaya (-), Credit = paisa aaya (+) */
+  if(debit!=null && debit!==0) return -Math.abs(debit);
+  if(credit!=null && credit!==0) return Math.abs(credit);
+  if(amount===null || amount===undefined) return null;
+  var ty = String(typeTxt||"").trim().toLowerCase();
+  if(/^(dr|debit|withdraw|out|paid|payment)$/.test(ty)) return -Math.abs(amount);
+  if(/^(cr|credit|deposit|in|received)$/.test(ty)) return Math.abs(amount);
+  return amount;
+}
+function parseBankText(text){
+  var rawLines = String(text||"").split(/\r?\n/).filter(function(l){ return l.trim(); });
+  if(!rawLines.length) return { rows:[], bad:0, totalSkip:0 };
+  var grid = rawLines.map(parseCsvLine);
+  var map = {}, hasHeader = false;
+  grid[0].forEach(function(h,i){
+    var x = String(h).toLowerCase().trim();
+    if(/^(date|tarikh|tareekh|value date|posting date|transaction date)/.test(x)){ map.date=i; hasHeader=true; }
+    else if(/description|narration|particular|detail|remark|transaction|reference|name/.test(x) && map.desc==null){ map.desc=i; hasHeader=true; }
+    else if(/debit|withdraw|money out|paid out|^out$/.test(x)){ map.debit=i; hasHeader=true; }
+    else if(/credit|deposit|money in|paid in|^in$/.test(x)){ map.credit=i; hasHeader=true; }
+    else if(/^(type|dr\/cr|cr\/dr)$/.test(x)){ map.type=i; hasHeader=true; }
+    else if(/balance/.test(x)){ map.balance=i; hasHeader=true; }
+    else if(/amount/.test(x) && map.amount==null){ map.amount=i; hasHeader=true; }
+  });
+  var rows = [], bad = 0, totalSkip = 0;
+  function cell(r,f){ var i=map[f]; return (i==null||i<0)?"":(r[i]||""); }
+  for(var li = hasHeader?1:0; li<grid.length; li++){
+    var r = grid[li], raw = rawLines[li];
+    if(hasHeader && map.date!=null){
+      var desc = String(cell(r,"desc")||"").trim();
+      if(bsIsSkipDesc(desc)){ totalSkip++; continue; }
+      var date = parseImportDate(cell(r,"date"));
+      var amt = bsSignedFromParts(
+        cell(r,"debit")===""?null:parseImportBalance(cell(r,"debit")),
+        cell(r,"credit")===""?null:parseImportBalance(cell(r,"credit")),
+        cell(r,"amount")===""?null:parseImportBalance(cell(r,"amount")),
+        cell(r,"type"));
+      /* amount cell mein Dr/Cr likha ho to parseImportBalance sign de chuka hai
+         customer hisaab se (Cr = -). Bank mein ulta hai: Cr = aaya (+). */
+      var amtCell = String(cell(r,"amount")||"");
+      if(map.debit==null && map.credit==null && /\bcr\.?\s*$/i.test(amtCell) && amt!==null) amt = Math.abs(amt);
+      if(map.debit==null && map.credit==null && /\bdr\.?\s*$/i.test(amtCell) && amt!==null) amt = -Math.abs(amt);
+      if(!desc && amt!==null) desc = raw.replace(/\s+/g," ").slice(0,80);
+      if(!date || amt===null || amt===0){ bad++; continue; }
+      rows.push({ date:date, desc:desc || "Bank", amount:Math.round(amt*100)/100 });
+    } else {
+      /* paste wali azaad line: Date, tafseel, raqam (Dr/Cr ya +/-) */
+      var line = raw.replace(/[|]/g," ").replace(/\s+/g," ").trim();
+      if(bsIsSkipDesc(line) || /^(date|description|narration)\b/i.test(line)){ totalSkip++; continue; }
+      var dm = line.match(/^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{1,2}[\s\-][A-Za-z]{3,9}[\s\-]\d{2,4})/);
+      if(!dm){ bad++; continue; }
+      var d2 = parseImportDate(dm[1]);
+      var rest = line.slice(dm[0].length).replace(/^[\s,;:\-]+/,"").trim();
+      var am = rest.match(/\(?-?[\d][\d,]*(\.\d{1,2})?\)?\s*(dr|cr)?\.?\s*$/i);
+      if(!d2 || !am){ bad++; continue; }
+      var val = parseImportBalance(am[0]);
+      if(val===null || val===0){ bad++; continue; }
+      if(am[2]) val = /cr/i.test(am[2]) ? Math.abs(val) : -Math.abs(val);
+      var desc2 = rest.slice(0, rest.length - am[0].length).replace(/[\s,;:]+$/,"").trim();
+      if(bsIsSkipDesc(desc2)){ totalSkip++; continue; }
+      rows.push({ date:d2, desc:desc2 || "Bank", amount:Math.round(val*100)/100 });
+    }
+  }
+  return { rows:rows, bad:bad, totalSkip:totalSkip };
+}
+function parseBankPdfLines(lines){
+  var cols = sbPdfHeaderCols(lines);
+  var rows = [], bad = 0, totalSkip = 0;
+  lines.forEach(function(ln){
+    var text = ln.text;
+    if(!text) return;
+    if(/^(date|value date)\b.*\b(debit|credit|withdraw|deposit|balance)\b/i.test(text)) return;
+    var dm = text.match(/^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{1,2}[\s\-][A-Za-z]{3,9}[\s\-]\d{2,4})/);
+    if(!dm){
+      if(/grand\s*total|^total\b|closing balance|opening balance/i.test(text)) totalSkip++;
+      return;
+    }
+    var date = parseImportDate(dm[1]);
+    var amts = sbPdfAmtItems(ln);
+    if(!date || !amts.length){ bad++; return; }
+    var amt = null;
+    if(cols && (cols.debit!=null || cols.credit!=null)){
+      var use = amts.filter(function(a){ return cols.balance==null || Math.abs(a.x-cols.balance) > 25; });
+      if(!use.length){ bad++; return; }
+      var drAmt = null, crAmt = null;
+      use.forEach(function(a){
+        var dD = cols.debit!=null ? Math.abs(a.x-cols.debit) : 1e9;
+        var dC = cols.credit!=null ? Math.abs(a.x-cols.credit) : 1e9;
+        if(dD <= dC) drAmt = Math.abs(a.val); else crAmt = Math.abs(a.val);
+      });
+      amt = bsSignedFromParts(drAmt, crAmt, null, "");
+    } else {
+      var last = amts[amts.length-1];
+      amt = last.val;
+      var drcr = text.match(/\b(dr|cr)\.?\s*$/i);
+      if(drcr) amt = /cr/i.test(drcr[1]) ? Math.abs(amt) : -Math.abs(amt);
+    }
+    if(amt===null || amt===0){ bad++; return; }
+    var firstAmt = amts[0], descParts = [];
+    (ln.items||[]).forEach(function(it){
+      var s = String(it.str||"").trim();
+      if(it.x < firstAmt.x - 2 && s && s !== dm[1] && !/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}$/.test(s)
+         && !/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) descParts.push(s);
+    });
+    var desc = descParts.join(" ").replace(/\s+/g," ").trim();
+    if(!desc){
+      desc = text.slice(dm[0].length).replace(/\(?-?[\d][\d,]*(\.\d{1,2})?\)?\s*(dr|cr)?\.?\s*$/i,"")
+        .replace(/[\s,;:]+$/,"").trim();
+    }
+    if(bsIsSkipDesc(desc)){ totalSkip++; return; }
+    rows.push({ date:date, desc:desc || "Bank", amount:Math.round(amt*100)/100 });
+  });
+  return { rows:rows, bad:bad, totalSkip:totalSkip };
+}
+function bsDupKey(date, amount, desc){
+  return date + "|" + Math.round(num(amount)*100) + "|" +
+    String(desc||"").trim().toLowerCase().replace(/\s+/g," ");
+}
+function bsPreviewData(accountLabel){
+  var exist = {};
+  (DB.cashEntries||[]).forEach(function(x){
+    if(x.method!=="bank") return;
+    if(x.bankAccount && accountLabel && x.bankAccount!==accountLabel) return;
+    var signed = x.kind==="out" ? -num(x.amount) : num(x.amount);
+    exist[bsDupKey(x.date, signed, x.note)] = true;
+  });
+  var seen = {}, fresh = [], dup = 0, tin = 0, tout = 0;
+  (bsRows||[]).forEach(function(r){
+    var k = bsDupKey(r.date, r.amount, r.desc);
+    if(exist[k] || seen[k]){ dup++; return; }
+    seen[k] = true; fresh.push(r);
+    if(r.amount > 0) tin += r.amount; else tout += -r.amount;
+  });
+  return { fresh:fresh, dup:dup, totalIn:Math.round(tin*100)/100,
+           totalOut:Math.round(tout*100)/100, net:Math.round((tin-tout)*100)/100 };
+}
+function bsSetRows(out){
+  bsRows = out.rows; bsBad = out.bad; bsTotalSkip = out.totalSkip; bsResultMsg = ""; bsResult = null;
+  if(!out.rows.length) toast(t("bsNoLines"), true);
+  renderBankStmt();
+}
+function renderBankStmt(){
+  var el = $("bankStmtBody"); if(!el) return;
+  var opts = bsAccountOptions();
+  if(!bsAccountSel || !opts.some(function(o){ return o.label===bsAccountSel; }))
+    bsAccountSel = opts[0].label;
+  var pv = "";
+  if(bsRows){
+    var d = bsPreviewData(bsAccountSel);
+    pv = "<div class='card'><h3 style='margin-top:0'>"+t("bsPreview")+"</h3>"+
+      "<div class='listrow'><div class='grow'><div class='nm'>"+d.fresh.length+" "+t("bsLinesFound")+"</div>"+
+      "<div class='sub'>"+t("bsMoneyIn")+": "+money(d.totalIn)+" · "+t("bsMoneyOut")+": "+money(d.totalOut)+" · "+t("bsNet")+": "+money(d.net)+"</div>"+
+      (d.dup?"<div class='sub'>⚠ "+d.dup+" "+t("bsDup")+"</div>":"")+
+      (bsBad?"<div class='sub'>⚠ "+bsBad+" "+t("bsBad")+"</div>":"")+
+      (bsTotalSkip?"<div class='sub'>⚠ "+bsTotalSkip+" "+t("bsTotalSkip")+"</div>":"")+
+      "</div></div>"+
+      "<div style='max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch'>"+
+      d.fresh.map(function(r){
+        return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px;white-space:normal'>"+esc(r.desc)+"</div>"+
+          "<div class='sub'>"+esc(r.date)+" · "+(r.amount>0?t("bsMoneyIn"):t("bsMoneyOut"))+"</div></div>"+
+          "<div class='bal' style='color:"+(r.amount>0?"var(--green)":"var(--red)")+"'>"+money(Math.abs(r.amount))+"</div></div>";
+      }).join("")+"</div>"+
+      "<button class='btn block' id='bsSaveBtn' type='button' style='min-height:50px;margin-top:10px'"+
+        (d.fresh.length && !bsSaving ? "" : " disabled")+">"+(bsSaving?t("bsSaving"):t("bsSave")+" ("+d.fresh.length+")")+"</button>"+
+      "<p class='sub' id='bsProgress' style='font-weight:700'></p></div>";
+  }
+  var recent = (DB.cashEntries||[]).filter(function(x){ return x.bankStmt; })
+    .slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || (b.ts-a.ts); }).slice(0,50);
+  var recHtml = recent.length ?
+    "<div class='card'><h3 style='margin-top:0'>"+t("bsRecent")+"</h3>"+
+    recent.map(function(x){
+      var out = x.kind==="out";
+      return "<div style='padding:10px 2px;border-bottom:1px solid var(--line,#e2e8f0)'>"+
+        "<div class='nm' style='font-size:14.5px;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word'>"+esc(x.note||"Bank")+"</div>"+
+        "<div class='sub'>"+esc(x.date)+" · "+esc(x.bankAccount||t("bsBankAccount"))+"</div>"+
+        "<div style='display:flex;gap:8px;align-items:center;margin-top:6px'>"+
+        "<div class='bal' style='flex:1;color:"+(out?"var(--red)":"var(--green)")+"'>"+money(x.amount)+"</div>"+
+        "<button class='btn ghost' type='button' data-bsedit='"+esc(x.id)+"'>"+esc(t("edit"))+"</button>"+
+        "<button class='btn ghost' type='button' data-bsdel='"+esc(x.id)+"'>"+esc(t("del"))+"</button></div></div>";
+    }).join("")+"</div>" : "";
+  el.innerHTML = "<h2 class='sec' style='margin-top:0'>🏦 "+t("bsTitle")+"</h2>"+
+    "<div class='card'><p class='sub'>"+t("bsHelp")+"</p>"+
+    "<label class='fl'>"+t("bsAccount")+"</label><select class='f' id='bsAccount'>"+
+      opts.map(function(o){ return "<option value='"+esc(o.label)+"'"+(o.label===bsAccountSel?" selected":"")+">"+esc(o.label)+"</option>"; }).join("")+
+    "</select>"+
+    "<label class='fl'>"+t("bsPasteLbl")+"</label>"+
+    "<textarea class='f' id='bsText' rows='7' placeholder='"+esc(t("bsPastePh"))+"'></textarea>"+
+    "<div class='btnrow' style='margin-top:10px'><button class='btn ghost' id='bsFileBtn' type='button'>"+t("bsFileBtn")+"</button>"+
+    "<button class='btn' id='bsPreviewBtn' type='button'>"+t("bsPreviewBtn")+"</button></div>"+
+    "<input type='file' id='bsFile' accept='.csv,.txt,.xlsx,.xls,.pdf,text/csv,text/plain,application/pdf' style='display:none' />"+
+    "<p class='sub' id='bsStatus' style='font-weight:700'></p></div>" + pv +
+    (bsResultText() ? "<div class='card' style='border:2px solid var(--green)'><div class='nm'>"+esc(bsResultText())+"</div></div>" : "") +
+    recHtml;
+  $("bsAccount").addEventListener("change", function(){ bsAccountSel = this.value; renderBankStmt(); });
+  $("bsPreviewBtn").onclick = function(){
+    var txt = $("bsText").value;
+    if(!txt.trim()){ toast(t("bsNone"), true); return; }
+    bsSetRows(parseBankText(txt));
+    var ta = $("bsText"); if(ta) ta.value = txt.slice(0,6000);
+  };
+  $("bsFileBtn").onclick = function(){ $("bsFile").click(); };
+  $("bsFile").addEventListener("change", function(){
+    var f = this.files && this.files[0]; this.value = "";
+    if(!f) return;
+    if(!sbFileOk(f, 10, /\.(csv|txt|xlsx|xls|pdf)$/i)){ toast(t("bsFileFail"), true); return; }
+    if(/\.pdf$/i.test(f.name)){
+      var st = $("bsStatus"); if(st) st.textContent = t("bsPdfReading");
+      sbPdfExtractLines(f, function(lines){ bsSetRows(parseBankPdfLines(lines)); },
+        function(){ toast(t("bsPdfFail"), true); renderBankStmt(); });
+    } else if(/\.xlsx?$/i.test(f.name)){
+      impLoadXlsx(f, function(txt){ bsSetRows(parseBankText(txt)); },
+        function(){ toast(t("bsFileFail"), true); });
+    } else {
+      var rd = new FileReader();
+      rd.onload = function(){ bsSetRows(parseBankText(String(rd.result||""))); };
+      rd.onerror = function(){ toast(t("bsFileFail"), true); };
+      rd.readAsText(f);
+    }
+  });
+  var sv = $("bsSaveBtn");
+  if(sv) sv.onclick = doBankStmtSave;
+  el.querySelectorAll("[data-bsedit]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var ce = (DB.cashEntries||[]).filter(function(x){ return x.id===b.getAttribute("data-bsedit"); })[0];
+      if(ce) openCashForm(ce.kind, ce.id);
+    });
+  });
+  el.querySelectorAll("[data-bsdel]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-bsdel");
+      confirmBox(t("confDelBin"), function(){ deleteToBin("cashEntries", id); render(); });
+    });
+  });
+}
+function doBankStmtSave(){
+  if(bsSaving || !bsRows) return;
+  var accountLabel = bsAccountSel;
+  var d = bsPreviewData(accountLabel);
+  var fresh = d.fresh;
+  if(!fresh.length) return;
+  bsSaving = true; renderBankStmt();
+  var idx = 0, baseTs = Date.now(), CHUNK = 200;
+  function step(){
+    var end = Math.min(idx + CHUNK, fresh.length);
+    for(var i=idx; i<end; i++){
+      var r = fresh[i];
+      DB.cashEntries.push({ id:uid("cb"), ts:baseTs+i, date:r.date,
+        kind:r.amount>0?"in":"out", amount:Math.abs(r.amount), method:"bank",
+        note:r.desc, bankAccount:accountLabel, bankStmt:true });
+    }
+    idx = end;
+    save();
+    var pr = $("bsProgress");
+    if(pr) pr.textContent = t("bsSaving")+" "+idx+" / "+fresh.length;
+    if(idx < fresh.length){ setTimeout(step, 0); return; }
+    bsSaving = false;
+    var cb = cashBank();
+    bsResult = { added:fresh.length, skipped:(d.dup+bsBad+bsTotalSkip), totalIn:d.totalIn, totalOut:d.totalOut, bank:cb.bank };
+    bsResultMsg = bsResultText();
+    bsRows = null; bsBad = 0; bsTotalSkip = 0;
+    toast(t("bsDone"));
+    render();
+  }
+  setTimeout(step, 0);
+}
 
 /* ================= BOL KAR HISAAB (voice-message chat) =================
    Professional voice accounting agent: structured intent engine
@@ -17811,12 +18406,24 @@ function sb2SettingsPayload(){
     seq[k] = Math.max(1, Math.min(1e9, Math.floor(num(DB.seq && DB.seq[k])) || 1)); });
   return { _settings: out, _seq: seq, _updatedAt: DB.settings._settingsUpdatedAt || 0 };
 }
+var _sb2QIndex = null;
 function sb2Queue(coll, id, op){
   if(isLocked || (typeof ENC_PENDING!=="undefined" && ENC_PENDING && !unlockedKey)) return;
   sb2Ensure();
   var key = coll + "|" + id;
-  DB.syncQueue = DB.syncQueue.filter(function(q){ return (q.coll+"|"+q.id) !== key; });
-  DB.syncQueue.push({ coll:coll, id:id, op:op||"upsert", ts:Date.now() }); /* truncation nahi: dedupe bound hai */
+  /* v61: index map — 1000 record ek saath aayein to har dafa poori list
+     filter nahi hoti (pehle O(n^2) tha, save bohat slow ho jata tha) */
+  if(!_sb2QIndex || _sb2QIndex.size !== DB.syncQueue.length){
+    _sb2QIndex = new Map();
+    DB.syncQueue.forEach(function(q, i){ _sb2QIndex.set(q.coll+"|"+q.id, i); });
+  }
+  var at = _sb2QIndex.get(key);
+  if(at !== undefined && DB.syncQueue[at] && (DB.syncQueue[at].coll+"|"+DB.syncQueue[at].id) === key){
+    DB.syncQueue[at] = { coll:coll, id:id, op:op||"upsert", ts:Date.now() };
+  } else {
+    _sb2QIndex.set(key, DB.syncQueue.length);
+    DB.syncQueue.push({ coll:coll, id:id, op:op||"upsert", ts:Date.now() }); /* truncation nahi: dedupe bound hai */
+  }
 }
 function sb2DiffQueue(){
   if(isLocked || (typeof ENC_PENDING!=="undefined" && ENC_PENDING && !unlockedKey) || !DB.settings) return;

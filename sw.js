@@ -2,7 +2,7 @@
    App shell precached; pages network-first (fresh version when online,
    cache when offline); CDN libraries (jsPDF etc.) runtime-cached so PDF
    keeps working offline after first use. */
-var CACHE = "smartbook-v59"; /* v48 candidate: server entitlement (not deployed) */
+var CACHE = "smartbook-v60"; /* v48 candidate: server entitlement (not deployed) */
 var CORE = ["./", "index.html", "manifest.json", "privacy-policy.html", "stock-tracking.html",
             "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", function(e){
@@ -29,7 +29,7 @@ self.addEventListener("fetch", function(e){
   /* Only the exact pinned library paths the app loads — nothing else on
      those CDNs is ever cached. */
   var cdnLib = (url.hostname === "cdnjs.cloudflare.com" &&
-      /^\/ajax\/libs\/(jspdf\/2\.5\.1|xlsx\/0\.18\.5|tesseract\.js\/5\.0\.5)\//.test(url.pathname)) ||
+      /^\/ajax\/libs\/(jspdf\/2\.5\.1|xlsx\/0\.18\.5|tesseract\.js\/5\.0\.5|pdf\.js\/3\.11\.174)\//.test(url.pathname)) ||
     (url.hostname === "cdn.jsdelivr.net" &&
       url.pathname.indexOf("/npm/tesseract.js-core@v5.0.0/") === 0);
   if(!sameOrigin && !cdnLib) return; /* supabase/tessdata etc. go straight to network */
