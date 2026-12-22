@@ -982,8 +982,8 @@
       <div style="margin-top:12px">
         <div class="note" data-t="planNote"></div>
         <div class="seg" id="planSeg">
-          <button data-tier="business" type="button"></button>
-          <button data-tier="premium" class="on" type="button"></button>
+          <button data-tier="business" class="on" type="button"></button>
+          <button data-tier="premium" type="button" style="display:none" aria-hidden="true"></button>
         </div>
         <div id="planCards"></div>
       </div>
@@ -1095,10 +1095,10 @@ var L = {
     customers:"Customers", suppliers:"Suppliers", searchParty:"Naam ya number se search…", searchStock:"Item search…", moreSearchPh:"🔎 Search karein: Ledger, Staff, Cheques…", moreNoResult:"Kuch nahi mila — doosra naam likhein",
     addSupplier:"Supplier +", balance:"Balance", lena:"Lena hai", dena:"Dena hai", clear:"Hisaab clear", advance:"Advance (zyada diya)", invalidAmt:"Ghalat raqam — qty/rate/discount sahi likhein", walkinCredit:"Walk-in ka udhaar nahi ho sakta — customer chunein ya poori payment lein", refundLbl:"Refund cash wapas diya (agar diya ho)", rateMissing:"rate nahi likha", saveFail:"Save nahi hua — phone storage full ho sakti hai, backup lein", backupEncFail:"Backup encrypt nahi ho saka — file NAHI banayi gayi",
     purchases:"Purchase Bill", expenses:"Kharchay", returns:"Returns / Wapsi", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
-    planNote:"Free plan mein 250 customer aur 500 item tak saara basic hisaab khula hai. Us se zyada ke liye Business ya Premium lein. Staff login Staff Book mein hai — staff profit nahi dekh sakta. Payment WhatsApp par hoti hai, payment ke baad activation code milta hai jo neeche daalna hai.",
+    planNote:"Free plan mein 3,000 customer aur 10,000 item tak saara basic hisaab khula hai, sirf owner ke liye. Business plan mein 15,000 customer, 50,000 item aur owner ke saath 5 staff hain — staff profit nahi dekh sakta. Cloud backup dono plan mein FREE hai.",
     monthly:"Monthly", annual:"Annual (saal)", quarterly:"Quarterly (3 mahine)", perMonth:"/month", perYear:"/year", perQuarter:"/3 mahine",
-    choosePlan:"🎯 PLAN CHUNEIN", benefitsTitle:"Is plan ke faide", subscribeNow:"Subscribe Now — WhatsApp par",
-    benUnlimited:"Unlimited customer aur stock item", benBizLimits:"1000 customer · 1500 stock item", benTeam:"Staff login — staff profit nahi dekh sakta", benRemind:"Payment reminder aur wasooli (WhatsApp)", benReports:"Reports aur Excel export", benPin:"PIN lock — hisaab sirf aap ke phone me", benBackupFree:"Data backup har kisi ke liye FREE — hamesha",
+    choosePlan:"🎯 PLAN CHUNEIN", benefitsTitle:"Is plan ke faide", subscribeNow:"Business ki maloomat — WhatsApp par",
+    benUnlimited:"Unlimited customer aur stock item", benBizLimits:"15,000 customer · 50,000 stock item", benTeam:"Owner + 5 staff — staff profit nahi dekh sakta", benRemind:"Payment reminder aur wasooli (WhatsApp)", benReports:"Reports aur Excel export", benPin:"PIN lock — hisaab sirf aap ke phone me", benBackupFree:"Cloud backup dono plan mein FREE — hamesha",
     saveWord:"bachat", bestValue:"Sab se best",
     trialCta:"ya 7 din ka Premium FREE trial shuru karein", trialActive:"🎁 Aap ka 7 din ka Premium trial chal raha hai — {d} din baqi (aakhri tareekh {date})", trialDone:"Aap ka 7 din ka free trial istemaal ho chuka hai", trialOk:"Mubarak! 7 din ka Premium trial chalu ho gaya ✓", trialNote:"Trial ke baad plan wapas Free ho jayega — aap ka hisaab/data kabhi band nahi hoga.",
     dataNote:"🔒 Aap ka data AAP KE PHONE mein save hota hai. Google se sign in karein to free cloud sync bhi hota hai. Phone badalne se pehle Backup file zaroor bana lein — sirf cloud par bharosa na karein.",
@@ -1126,17 +1126,17 @@ var L = {
     plTitle:"Profit & Loss (munafa)", salesRev:"Sales (bills se)", cogs:"COGS (bechi hui cheezon ki lagat)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Kharchay category ke hisab se", stockReport:"Stock Valuation",
     bsTitle:"Balance Sheet", bsAssets:"Assets (jo dukaan ke paas hai)", bsStock:"Stock (lagat par)", bsTotalAssets:"Total Assets", bsLiab:"Liabilities (jo dena hai)", bsEquity:"Owner Equity (munafa mila kar)", bsTotalLE:"Total Liabilities + Equity", bsAsOf:"Is tareekh tak ka hisaab", bsNote:"Fixed assets aur loan Smart Book mein nahi hote, is liye woh yahan nahi hain. Equity = Assets − Liabilities.", cfTitle:"Cash Flow Statement", cfOpen:"Shuru mein cash + bank", cfIn:"Cash aaya", cfOut:"Cash gaya", cfNet:"Net cash flow", cfClose:"Aakhir mein cash + bank", cfReceipts:"Customers se wasooli", cfOtherIn:"Dusri aamdani / cash in", cfPurchases:"Suppliers ko payment", cfExpenses:"Kharchay aur tankhwah", cfOtherOut:"Dusra cash out", cfNote:"Bank jama / nikala cash flow mein nahi gina — paisa cash se bank gaya, dukaan se bahar nahi.", repPeriod:"Report ka period",
     planBusiness:"Business", planPremium:"Premium", activate:"WhatsApp par Activate karein",
-    bizF:["1000 customer","1500 stock item","Staff login (profit sirf owner)","Sab khata, bill, stock, munafa, reminder, QR","Free cloud sync + backup file","Support (coming soon)"],
+    bizF:["15,000 customer","50,000 stock item","Owner + 5 staff (profit sirf owner)","Sab khata, bill, stock, munafa, reminder, QR","Cloud backup FREE","Support"],
     premF:["Unlimited customer","Unlimited stock item","Staff login (profit sirf owner)","Sab Business features","Free cloud sync + backup file","Priority support (coming soon)"],
-    freeF:["250 customer","500 stock item","1 owner (sirf aap)","Khata, bill, stock, munafa, reminder, payment QR, PIN lock","Backup file hamesha free"],
+    freeF:["3,000 customer","10,000 stock item","1 owner (sirf aap)","Khata, bill, stock, munafa, reminder, payment QR, PIN lock","Cloud backup FREE"],
     freePlan:"Free — hamesha free, koi card nahi",
     planFree:"Free", curPlan:"Aap ka maujooda plan", planExpiryLbl:"Expiry (aakhri tareekh)", planUsage:"Istemaal", custWord:"Customer", itemWord:"Item", unlimited:"Unlimited",
     limitCustMsg:"Aap ke {n} customer poore ho gaye hain — ye aap ke plan ki limit hai.", limitItemMsg:"Aap ke {n} stock item poore ho gaye hain — ye aap ke plan ki limit hai.",
     limitNote:"Ghabrayein nahi: purana hisaab, bill banana aur sab kaam waisa hi chalta rahega. Sirf naya add karne ke liye plan barhana hoga.", seePlans:"Plans dekhein / Upgrade karein",
     warnCust:"⚠ Sirf {n} customer baqi hain ({used}/{limit}) — limit qareeb hai", warnItem:"⚠ Sirf {n} item baqi hain ({used}/{limit}) — limit qareeb hai",
-    actTitle:"🔑 Activation code", actHelp:"WhatsApp par payment karne ke baad jo code mile, woh yahan daalein. Code aap ke dukaan phone number se banta hai — Settings me wahi number hona chahiye jo aap ne payment ke waqt bataya tha.", actPh:"Code likhein (maslan SB-P-01-1234-56)", actBtn:"Code laga kar plan chalu karein",
+    actTitle:"🔑 Activation code", actHelp:"Agar aap ko activation code mila hai to woh yahan daalein. Code aap ke dukaan phone number se banta hai — Settings mein wahi number hona chahiye.", actPh:"Code likhein (maslan SB-B-01-1234-56)", actBtn:"Code laga kar plan chalu karein",
     actOk:"Mubarak! {plan} plan chalu ho gaya ✓ Expiry: {date}", actBad:"Ye code sahi nahi hai — code aur Settings wala dukaan phone number check karein", actUsed:"Ye code pehle istemaal ho chuka hai", actAlready:"Aap ke paas pehle se is se bara plan chalu hai",
-    planNoteStore:"Free plan mein 250 customer aur 500 item tak saara basic hisaab khula hai — abhi sab ke liye yahi plan hai. Business aur Premium plan jald aa rahe hain.", storeSoon:"Business aur Premium plan jald aa rahe hain — abhi Free plan sab ke liye khula hai.", manualActStore:"Paid plan jald aa raha hai. Tab tak Free plan mein poora hisaab chalta rahega, aur data backup har kisi ke liye FREE hai — hamesha.", manualAct:"Payment aur activation abhi WhatsApp par manual hai — koi online card payment nahi hai. Staff login Staff Book mein hai.",
+    planNoteStore:"Free plan mein 3,000 customer aur 10,000 item tak saara basic hisaab khula hai, sirf owner ke liye. Business plan mein 15,000 customer, 50,000 item aur owner ke saath 5 staff hain. Cloud backup dono plan mein FREE hai.", storeSoon:"Business plan jald aa raha hai — abhi Free plan sab ke liye khula hai.", manualActStore:"Paid plan jald aa raha hai. Tab tak Free plan mein poora hisaab chalta rahega, aur cloud backup har kisi ke liye FREE hai — hamesha.", manualAct:"Abhi app mein koi payment nahi li jati. Business ki maloomat ke liye WhatsApp karein. Staff profit nahi dekh sakta.",
     csvTitle:"📊 Excel / CSV Export", csvHelp:"Excel me khulne wali file download karein — customer khata, stock list, ya sales/bills.", csvCust:"Customer khata (CSV)", csvStock:"Stock list (CSV)", csvSales:"Sales / Bills (CSV)", csvDone:"CSV file download ho gayi ✓",
     setupTitle:"👋 Smart Book mein khush amdeed!", setupSub:"Pehle apni dukaan ki maloomat dein — 1 minute lagega.",
     shopName:"Dukaan / Business ka naam", country:"Country", currency:"Currency", taxName:"Tax ka naam", taxRate:"Tax rate %", shopPhone:"Dukaan ka phone", shopAddr:"Dukaan ka address", openCash:"Opening Cash in Hand", openBank:"Opening Bank Balance", startBtn:"Shuru karein →",
@@ -1286,10 +1286,10 @@ var L = {
     customers:"Customers", suppliers:"Suppliers", searchParty:"Search name or phone…", searchStock:"Search items…", moreSearchPh:"🔎 Search: Ledger, Staff, Cheques…", moreNoResult:"Nothing found — try another name",
     addSupplier:"+ Supplier", balance:"Balance", lena:"You'll Get", dena:"You'll Give", clear:"Settled", advance:"Advance (overpaid)", invalidAmt:"Invalid amount — check qty/rate/discount", walkinCredit:"Walk-in cannot be on credit — pick a customer or take full payment", refundLbl:"Cash refund given (if any)", rateMissing:"rate missing", saveFail:"Save failed — phone storage may be full, take a backup", backupEncFail:"Backup could not be encrypted — file NOT created",
     purchases:"Purchase Bill", expenses:"Expenses", returns:"Returns", reports:"Reports", plans:"Plans (Team)", backup:"Backup / Data", settings:"Settings",
-    planNote:"The Free plan includes all basic accounting for up to 250 customers and 500 items. For more, take Business or Premium. Staff login is in the Staff Book — staff cannot see profit. Payment is on WhatsApp; after payment you get an activation code to enter below.",
+    planNote:"The Free plan includes all basic accounting for up to 3,000 customers and 10,000 items, for the owner only. The Business plan has 15,000 customers, 50,000 items and the owner plus 5 staff — staff cannot see profit. Cloud backup is FREE on both plans.",
     monthly:"Monthly", annual:"Annual", quarterly:"Quarterly", perMonth:"/month", perYear:"/year", perQuarter:"/quarter",
-    choosePlan:"🎯 CHOOSE PLAN", benefitsTitle:"Benefits", subscribeNow:"Subscribe Now — on WhatsApp",
-    benUnlimited:"Unlimited customers & stock items", benBizLimits:"1000 customers · 1500 stock items", benTeam:"Staff login — staff cannot see profit", benRemind:"Payment reminders & collection (WhatsApp)", benReports:"Reports & Excel export", benPin:"PIN lock — accounts stay on your phone", benBackupFree:"Data backup FREE for everyone — always",
+    choosePlan:"🎯 CHOOSE PLAN", benefitsTitle:"Benefits", subscribeNow:"Business plan info — on WhatsApp",
+    benUnlimited:"Unlimited customers & stock items", benBizLimits:"15,000 customers · 50,000 stock items", benTeam:"Owner + 5 staff — staff cannot see profit", benRemind:"Payment reminders & collection (WhatsApp)", benReports:"Reports & Excel export", benPin:"PIN lock — accounts stay on your phone", benBackupFree:"Cloud backup FREE on both plans — always",
     saveWord:"save", bestValue:"Best value",
     trialCta:"or start a 7-day free Premium trial", trialActive:"🎁 Your 7-day Premium trial is running — {d} days left (ends {date})", trialDone:"Your 7-day free trial has already been used", trialOk:"Congratulations! Your 7-day Premium trial is now active ✓", trialNote:"After the trial the plan returns to Free — your accounts/data are never locked.",
     dataNote:"🔒 Your data is saved on YOUR phone. Sign in with Google for a free cloud backup too — phone lost, your accounts come back. Always export a backup before changing phones.",
@@ -1317,17 +1317,17 @@ var L = {
     plTitle:"Profit & Loss", salesRev:"Sales (from bills)", cogs:"COGS (cost of goods sold)", gross:"Gross Profit", netProfit:"Net Profit", expByCat:"Expenses by category", stockReport:"Stock Valuation",
     bsTitle:"Balance Sheet", bsAssets:"Assets", bsStock:"Stock (at cost)", bsTotalAssets:"Total Assets", bsLiab:"Liabilities", bsEquity:"Owner Equity (including profit)", bsTotalLE:"Total Liabilities + Equity", bsAsOf:"Position as of", bsNote:"Fixed assets and loans are not kept in Smart Book, so they are not included. Equity = Assets − Liabilities.", cfTitle:"Cash Flow Statement", cfOpen:"Opening cash + bank", cfIn:"Cash received", cfOut:"Cash paid", cfNet:"Net cash flow", cfClose:"Closing cash + bank", cfReceipts:"Receipts from customers", cfOtherIn:"Other income / cash in", cfPurchases:"Payments to suppliers", cfExpenses:"Expenses and salaries", cfOtherOut:"Other cash out", cfNote:"Bank deposits and withdrawals are not counted as cash flow — money moved between cash and bank, not out of the business.", repPeriod:"Report period",
     planBusiness:"Business", planPremium:"Premium", activate:"Activate on WhatsApp",
-    bizF:["1000 customers","1500 stock items","Staff login (profit owner only)","All ledger, bills, stock, profit, reminders, QR","Cloud backup (coming soon)","Support (coming soon)"],
+    bizF:["15,000 customers","50,000 stock items","Owner + 5 staff (profit owner only)","All ledger, bills, stock, profit, reminders, QR","Cloud backup FREE","Support"],
     premF:["Unlimited customers","Unlimited stock items","Staff login (profit owner only)","Everything in Business","Cloud backup (coming soon)","Priority support (coming soon)"],
-    freeF:["250 customers","500 stock items","1 owner (only you)","Ledger, bills, stock, profit, reminders, payment QR, PIN lock","Backup file always free"],
+    freeF:["3,000 customers","10,000 stock items","1 owner (only you)","Ledger, bills, stock, profit, reminders, payment QR, PIN lock","Cloud backup FREE"],
     freePlan:"Free — free forever, no card needed",
     planFree:"Free", curPlan:"Your current plan", planExpiryLbl:"Expiry date", planUsage:"Usage", custWord:"Customers", itemWord:"Items", unlimited:"Unlimited",
     limitCustMsg:"You have reached {n} customers — that is your plan limit.", limitItemMsg:"You have reached {n} stock items — that is your plan limit.",
     limitNote:"Do not worry: your old data, making bills and everything else keeps working. Only adding new ones needs a bigger plan.", seePlans:"See plans / Upgrade",
     warnCust:"⚠ Only {n} customers left ({used}/{limit}) — limit is near", warnItem:"⚠ Only {n} items left ({used}/{limit}) — limit is near",
-    actTitle:"🔑 Activation code", actHelp:"After paying on WhatsApp, enter the code you receive here. The code is made from your shop phone number — Settings must have the same number you gave when paying.", actPh:"Enter code (e.g. SB-P-01-1234-56)", actBtn:"Apply code & start plan",
+    actTitle:"🔑 Activation code", actHelp:"If you have received an activation code, enter it here. The code is made from your shop phone number — Settings must have the same number.", actPh:"Enter code (e.g. SB-B-01-1234-56)", actBtn:"Apply code & start plan",
     actOk:"Congratulations! {plan} plan is now active ✓ Expiry: {date}", actBad:"This code is not correct — check the code and the shop phone number in Settings", actUsed:"This code has already been used", actAlready:"You already have a bigger plan active",
-    planNoteStore:"The Free plan includes all basic accounting for up to 250 customers and 500 items — this is the plan for everyone right now. Business and Premium plans are coming soon.", storeSoon:"Business and Premium plans are coming soon — the Free plan is open for everyone right now.", manualActStore:"Paid plans are coming soon. Until then the Free plan keeps your full accounting running, and data backup is FREE for everyone — always.", manualAct:"Payment and activation are manual on WhatsApp for now — there is no online card payment. Staff login is in the Staff Book.",
+    planNoteStore:"The Free plan includes all basic accounting for up to 3,000 customers and 10,000 items, for the owner only. The Business plan has 15,000 customers, 50,000 items and the owner plus 5 staff. Cloud backup is FREE on both plans.", storeSoon:"The Business plan is coming soon — the Free plan is open for everyone right now.", manualActStore:"Paid plans are coming soon. Until then the Free plan keeps your full accounting running, and cloud backup is FREE for everyone — always.", manualAct:"No payment is taken in the app right now. Message on WhatsApp for Business plan information. Staff cannot see profit.",
     csvTitle:"📊 Excel / CSV Export", csvHelp:"Download a file that opens in Excel — customer ledger, stock list, or sales/bills.", csvCust:"Customer ledger (CSV)", csvStock:"Stock list (CSV)", csvSales:"Sales / Bills (CSV)", csvDone:"CSV file downloaded ✓",
     setupTitle:"👋 Welcome to Smart Book!", setupSub:"First, your shop details — takes 1 minute.",
     shopName:"Shop / Business name", country:"Country", currency:"Currency", taxName:"Tax name", taxRate:"Tax rate %", shopPhone:"Shop phone", shopAddr:"Shop address", openCash:"Opening cash in hand", openBank:"Opening bank balance", startBtn:"Start →",
@@ -1511,7 +1511,7 @@ var L = {
       "plans": "پلانز (ٹیم)",
       "backup": "بیک اپ / ڈیٹا",
       "settings": "سیٹنگز",
-      "planNote": "فری پلان میں 250 گاہکوں اور 500 آئٹمز تک سارا بنیادی حساب کھلا ہے۔ اس سے زیادہ کے لیے بزنس یا پریمیم لیں۔ اسٹاف لاگ اِن اور کلاؤڈ بیک اپ کلاؤڈ ورژن میں جلد آ رہا ہے — ابھی دستیاب نہیں۔ ادائیگی WhatsApp پر ہوتی ہے، ادائیگی کے بعد ایکٹیویشن کوڈ ملتا ہے جو نیچے درج کرنا ہے۔",
+      "planNote": "فری پلان میں 3,000 گاہکوں اور 10,000 آئٹمز تک سارا بنیادی حساب کھلا ہے، صرف مالک کے لیے۔ بزنس پلان میں 15,000 گاہک، 50,000 آئٹمز اور مالک کے ساتھ 5 اسٹاف ہیں — اسٹاف منافع نہیں دیکھ سکتا۔ کلاؤڈ بیک اپ دونوں پلان میں مفت ہے۔",
       "monthly": "ماہانہ",
       "annual": "سالانہ",
       "quarterly": "سہ ماہی (3 مہینے)",
@@ -1520,14 +1520,14 @@ var L = {
       "perQuarter": "/3 مہینے",
       "choosePlan": "🎯 پلان منتخب کریں",
       "benefitsTitle": "اس پلان کے فائدے",
-      "subscribeNow": "ابھی سبسکرائب کریں — WhatsApp پر",
+      "subscribeNow": "بزنس پلان کی معلومات — WhatsApp پر",
       "benUnlimited": "لامحدود گاہک اور اسٹاک آئٹمز",
-      "benBizLimits": "1000 گاہک · 1500 اسٹاک آئٹمز",
-      "benTeam": "اسٹاف لاگ اِن — اسٹاف منافع نہیں دیکھ سکتا",
+      "benBizLimits": "15,000 گاہک · 50,000 اسٹاک آئٹمز",
+      "benTeam": "مالک + 5 اسٹاف — اسٹاف منافع نہیں دیکھ سکتا",
       "benRemind": "ادائیگی کی یاد دہانی اور وصولی (WhatsApp)",
       "benReports": "رپورٹس اور Excel ایکسپورٹ",
       "benPin": "PIN لاک — حساب صرف آپ کے فون میں",
-      "benBackupFree": "ڈیٹا بیک اپ ہر کسی کے لیے مفت — ہمیشہ",
+      "benBackupFree": "کلاؤڈ بیک اپ دونوں پلان میں مفت — ہمیشہ",
       "saveWord": "بچت",
       "bestValue": "سب سے بہترین",
       "trialCta": "یا 7 دن کا پریمیم مفت ٹرائل شروع کریں",
@@ -1652,12 +1652,12 @@ var L = {
       "planPremium": "پریمیم",
       "activate": "WhatsApp پر فعال کریں",
       "bizF": [
-          "1000 گاہک",
-          "1500 اسٹاک آئٹمز",
-          "1 اسٹاف (کلاؤڈ ورژن میں جلد آ رہا ہے)",
+          "15,000 گاہک",
+          "50,000 اسٹاک آئٹمز",
+          "مالک + 5 اسٹاف (منافع صرف مالک)",
           "سارا کھاتہ، بل، اسٹاک، منافع، یاد دہانی، QR",
-          "کلاؤڈ بیک اپ (جلد آ رہا ہے)",
-          "WhatsApp سپورٹ"
+          "کلاؤڈ بیک اپ مفت",
+          "سپورٹ"
       ],
       "premF": [
           "لامحدود گاہک",
@@ -1668,11 +1668,11 @@ var L = {
           "ترجیحی WhatsApp سپورٹ"
       ],
       "freeF": [
-          "250 گاہک",
-          "500 اسٹاک آئٹمز",
+          "3,000 گاہک",
+          "10,000 اسٹاک آئٹمز",
           "1 مالک (صرف آپ)",
           "کھاتہ، بل، اسٹاک، منافع، یاد دہانی، ادائیگی QR، PIN لاک",
-          "بیک اپ فائل ہمیشہ مفت"
+          "کلاؤڈ بیک اپ مفت"
       ],
       "freePlan": "فری — ہمیشہ مفت، کوئی کارڈ نہیں چاہیے",
       "planFree": "فری",
@@ -1689,14 +1689,14 @@ var L = {
       "warnCust": "⚠ صرف {n} گاہک باقی ہیں ({used}/{limit}) — حد قریب ہے",
       "warnItem": "⚠ صرف {n} آئٹمز باقی ہیں ({used}/{limit}) — حد قریب ہے",
       "actTitle": "🔑 ایکٹیویشن کوڈ",
-      "actHelp": "WhatsApp پر ادائیگی کرنے کے بعد جو کوڈ ملے، وہ یہاں درج کریں۔ کوڈ آپ کے دکان کے فون نمبر سے بنتا ہے — سیٹنگز میں وہی نمبر ہونا چاہیے جو آپ نے ادائیگی کے وقت بتایا تھا۔",
-      "actPh": "کوڈ لکھیں (مثلاً SB-P-01-1234-56)",
+      "actHelp": "اگر آپ کو ایکٹیویشن کوڈ ملا ہے تو وہ یہاں درج کریں۔ کوڈ آپ کے دکان کے فون نمبر سے بنتا ہے — سیٹنگز میں وہی نمبر ہونا چاہیے۔",
+      "actPh": "کوڈ لکھیں (مثلاً SB-B-01-1234-56)",
       "actBtn": "کوڈ لگا کر پلان شروع کریں",
       "actOk": "مبارک ہو! {plan} پلان شروع ہو گیا ✓ ختم ہونے کی تاریخ: {date}",
       "actBad": "یہ کوڈ صحیح نہیں ہے — کوڈ اور سیٹنگز والا دکان کا فون نمبر چیک کریں",
       "actUsed": "یہ کوڈ پہلے استعمال ہو چکا ہے",
       "actAlready": "آپ کے پاس پہلے سے اس سے بڑا پلان چل رہا ہے",
-      "manualAct": "ادائیگی اور ایکٹیویشن ابھی WhatsApp پر دستی ہے — کوئی آن لائن کارڈ ادائیگی نہیں ہے۔ اسٹاف لاگ اِن اور کلاؤڈ بیک اپ کلاؤڈ ورژن میں جلد آ رہا ہے۔",
+      "manualAct": "ابھی ایپ میں کوئی ادائیگی نہیں لی جاتی۔ بزنس پلان کی معلومات کے لیے WhatsApp کریں۔ اسٹاف منافع نہیں دیکھ سکتا۔",
       "csvTitle": "📊 Excel / CSV ایکسپورٹ",
       "csvHelp": "Excel میں کھلنے والی فائل ڈاؤن لوڈ کریں — گاہک کھاتہ، اسٹاک فہرست، یا فروخت/بل۔",
       "csvCust": "گاہک کھاتہ (CSV)",
@@ -2075,7 +2075,7 @@ var L = {
       "plans": "الباقات (الفريق)",
       "backup": "النسخ الاحتياطي / البيانات",
       "settings": "الإعدادات",
-      "planNote": "تشمل الباقة المجانية جميع الحسابات الأساسية لعدد يصل إلى 250 عميلًا و500 صنف. وللمزيد، اشترك في Business أو Premium. تسجيل دخول الموظفين والنسخ الاحتياطي السحابي قادمان قريبًا في النسخة السحابية — غير متاحين بعد. الدفع عبر WhatsApp؛ وبعد الدفع تحصل على رمز تفعيل تُدخله أدناه.",
+      "planNote": "تشمل الباقة المجانية جميع الحسابات الأساسية لعدد يصل إلى 3,000 عميل و10,000 صنف، للمالك فقط. باقة Business فيها 15,000 عميل و50,000 صنف والمالك مع 5 موظفين — الموظف لا يرى الربح. النسخ الاحتياطي السحابي مجاني في الباقتين.",
       "monthly": "شهري",
       "annual": "سنوي",
       "quarterly": "ربع سنوي",
@@ -2084,14 +2084,14 @@ var L = {
       "perQuarter": "/ربع سنة",
       "choosePlan": "🎯 اختر الباقة",
       "benefitsTitle": "المزايا",
-      "subscribeNow": "اشترك الآن — عبر WhatsApp",
+      "subscribeNow": "معلومات باقة Business — عبر WhatsApp",
       "benUnlimited": "عملاء وأصناف مخزون بلا حدود",
-      "benBizLimits": "1000 عميل · 1500 صنف مخزون",
-      "benTeam": "دخول الموظف — لا يرى الموظف الربح",
+      "benBizLimits": "15,000 عميل · 50,000 صنف مخزون",
+      "benTeam": "المالك + 5 موظفين — الموظف لا يرى الربح",
       "benRemind": "تذكيرات الدفع والتحصيل (WhatsApp)",
       "benReports": "التقارير وتصدير Excel",
       "benPin": "قفل PIN — حساباتك تبقى على هاتفك",
-      "benBackupFree": "النسخ الاحتياطي للبيانات مجاني للجميع — دائمًا",
+      "benBackupFree": "النسخ الاحتياطي السحابي مجاني في الباقتين — دائمًا",
       "saveWord": "وفّر",
       "bestValue": "الأفضل قيمة",
       "trialCta": "أو تابع بتجربة مجانية لمدة 7 أيام",
@@ -2216,12 +2216,12 @@ var L = {
       "planPremium": "بريميوم",
       "activate": "التفعيل عبر WhatsApp",
       "bizF": [
-          "1000 عميل",
-          "1500 صنف مخزون",
-          "موظف واحد (قريبًا في النسخة السحابية)",
+          "15,000 عميل",
+          "50,000 صنف مخزون",
+          "المالك + 5 موظفين (الربح للمالك فقط)",
           "كل دفتر الحسابات والفواتير والمخزون والربح والتذكيرات وQR",
-          "النسخ الاحتياطي السحابي (قريبًا)",
-          "دعم عبر WhatsApp"
+          "النسخ الاحتياطي السحابي مجاني",
+          "الدعم"
       ],
       "premF": [
           "عملاء بلا حدود",
@@ -2232,11 +2232,11 @@ var L = {
           "دعم ذو أولوية عبر WhatsApp"
       ],
       "freeF": [
-          "250 عميلًا",
-          "500 صنف مخزون",
+          "3,000 عميل",
+          "10,000 صنف مخزون",
           "مالك واحد (أنت فقط)",
           "دفتر الحسابات والفواتير والمخزون والربح والتذكيرات وQR الدفع وقفل PIN",
-          "ملف النسخة الاحتياطية مجاني دائمًا"
+          "النسخ الاحتياطي السحابي مجاني"
       ],
       "freePlan": "مجاني — مجاني للأبد، لا حاجة لبطاقة",
       "planFree": "مجاني",
@@ -2253,14 +2253,14 @@ var L = {
       "warnCust": "⚠ تبقّى {n} عملاء فقط ({used}/{limit}) — الحد قريب",
       "warnItem": "⚠ تبقّى {n} أصناف فقط ({used}/{limit}) — الحد قريب",
       "actTitle": "🔑 رمز التفعيل",
-      "actHelp": "بعد الدفع عبر WhatsApp، أدخل الرمز الذي يصلك هنا. يُنشأ الرمز من رقم هاتف محلك — يجب أن يكون في الإعدادات الرقم نفسه الذي أعطيته عند الدفع.",
-      "actPh": "أدخل الرمز (مثال SB-P-01-1234-56)",
+      "actHelp": "إذا وصلك رمز تفعيل، أدخله هنا. يُنشأ الرمز من رقم هاتف محلك — يجب أن يكون في الإعدادات الرقم نفسه.",
+      "actPh": "أدخل الرمز (مثال SB-B-01-1234-56)",
       "actBtn": "تطبيق الرمز وبدء الباقة",
       "actOk": "مبارك! باقة {plan} مفعّلة الآن ✓ تاريخ الانتهاء: {date}",
       "actBad": "هذا الرمز غير صحيح — تحقق من الرمز ومن رقم هاتف المحل في الإعدادات",
       "actUsed": "لقد استُخدم هذا الرمز من قبل",
       "actAlready": "لديك بالفعل باقة أكبر مفعّلة",
-      "manualAct": "الدفع والتفعيل يدويان عبر WhatsApp في الوقت الحالي — لا يوجد دفع بالبطاقة عبر الإنترنت. تسجيل دخول الموظفين والنسخ الاحتياطي السحابي قادمان قريبًا في النسخة السحابية.",
+      "manualAct": "لا يُؤخذ أي دفع داخل التطبيق الآن. راسلنا عبر WhatsApp لمعلومات باقة Business. الموظف لا يرى الربح.",
       "csvTitle": "📊 تصدير Excel / CSV",
       "csvHelp": "نزّل ملفًا يُفتح في Excel — دفتر حسابات العملاء أو قائمة المخزون أو المبيعات/الفواتير.",
       "csvCust": "دفتر حسابات العملاء (CSV)",
@@ -2604,8 +2604,8 @@ Object.assign(L.ar,{navReports:"التقارير",dashTotal:"الرصيد الإ
 Object.assign(L.ru,{viewDashboard:"📊 View Dashboard",khataSec:"KHATA",tileParty:"Party",tileCash:"Cash",tileBill:"Sale Invoice",tileStaff:"Staff",cashBook:"Cash Book",staffBook:"Staff Book",cashIn:"Cash In +",cashOut:"Cash Out −",staffAdd:"Staff +",staffName:"Staff ka naam",staffSalary:"Mahina Salary",attendance:"Hazri (Attendance)",present:"Hazir",absent:"Ghair Hazir",salaryPay:"Salary Diya",overtime:"Overtime",bonus:"Bonus",advancePay:"Advance Diya",staffEntry:"Entry",cashSaved:"Cash entry save ho gayi ✓",cbPartyIn:"Customer chunein — wasool khata mein automatic jayega (optional)",cbPartyOut:"Supplier chunein — payment khata mein automatic jayegi (optional)",cbPartyNone:"— Koi party nahi (sirf cash)",staffSaved:"Staff save ho gaya ✓",staffJoining:"Date of Joining (join karne ki tareekh)",staffJoined:"Join kiya",staffExit:"Exit Date (nikalne ki tareekh)",staffExited:"Exit"});
 Object.assign(L.en,{viewDashboard:"📊 View Dashboard",khataSec:"ACCOUNTING",tileParty:"Party",tileCash:"Cash",tileBill:"Sale Invoice",tileStaff:"Staff",cashBook:"Cash Book",staffBook:"Staff Book",cashIn:"Cash In +",cashOut:"Cash Out −",staffAdd:"Add Staff +",staffName:"Staff name",staffSalary:"Monthly Salary",attendance:"Attendance",present:"Present",absent:"Absent",salaryPay:"Salary Paid",overtime:"Overtime",bonus:"Bonus",advancePay:"Advance Paid",staffEntry:"Entry",cashSaved:"Cash entry saved ✓",cbPartyIn:"Choose customer — received amount posts to their ledger automatically (optional)",cbPartyOut:"Choose supplier — payment posts to their ledger automatically (optional)",cbPartyNone:"— No party (cash only)",staffSaved:"Staff saved ✓",staffJoining:"Date of Joining",staffJoined:"Joined",staffExit:"Exit Date",staffExited:"Exit"});
 Object.assign(L.ur,{viewDashboard:"📊 ڈیش بورڈ دیکھیں",khataSec:"کھاتہ",tileParty:"پارٹی",tileCash:"کیش",tileBill:"سیل انوائس",tileStaff:"اسٹاف",cashBook:"کیش بک",staffBook:"اسٹاف بک",cashIn:"کیش آیا +",cashOut:"کیش گیا −",staffAdd:"اسٹاف شامل کریں +",staffName:"اسٹاف کا نام",staffSalary:"ماہانہ تنخواہ",attendance:"حاضری",present:"حاضر",absent:"غیر حاضر",salaryPay:"تنخواہ دی",overtime:"اوور ٹائم",bonus:"بونس",advancePay:"ایڈوانس دیا",staffEntry:"انٹری",cashSaved:"کیش انٹری محفوظ ✓",cbPartyIn:"گاہک چنیں — وصولی کھاتے میں خود بخود جائے گی (اختیاری)",cbPartyOut:"سپلائر چنیں — ادائیگی کھاتے میں خود بخود جائے گی (اختیاری)",cbPartyNone:"— کوئی پارٹی نہیں (صرف کیش)",staffSaved:"اسٹاف محفوظ ✓",staffJoining:"شمولیت کی تاریخ",staffJoined:"شامل ہوئے",staffExit:"نکلنے کی تاریخ",staffExited:"نکلے"});
-Object.assign(L.ur,{planNoteStore:"مفت پلان میں 250 گاہک اور 500 آئٹم تک پورا بنیادی حساب کھلا ہے — ابھی سب کے لیے یہی پلان ہے۔ بزنس اور پریمیم پلان جلد آ رہے ہیں۔",storeSoon:"بزنس اور پریمیم پلان جلد آ رہے ہیں — ابھی مفت پلان سب کے لیے کھلا ہے۔",manualActStore:"ادائیگی والے پلان جلد آ رہے ہیں۔ تب تک مفت پلان میں پورا حساب چلتا رہے گا، اور ڈیٹا بیک اپ ہر کسی کے لیے مفت ہے — ہمیشہ۔"});
-Object.assign(L.ar,{planNoteStore:"تشمل الخطة المجانية المحاسبة الأساسية كاملة حتى 250 عميلًا و500 منتج — هذه هي الخطة للجميع الآن. خطتا الأعمال والمميزة قادمتان قريبًا.",storeSoon:"خطتا الأعمال والمميزة قادمتان قريبًا — الخطة المجانية مفتوحة للجميع الآن.",manualActStore:"الخطط المدفوعة قادمة قريبًا. حتى ذلك الحين تستمر محاسبتك كاملة في الخطة المجانية، والنسخ الاحتياطي مجاني للجميع — دائمًا."});
+Object.assign(L.ur,{planNoteStore:"مفت پلان میں 3,000 گاہک اور 10,000 آئٹم تک پورا بنیادی حساب کھلا ہے، صرف مالک کے لیے۔ بزنس پلان میں 15,000 گاہک، 50,000 آئٹم اور مالک کے ساتھ 5 اسٹاف ہیں۔ کلاؤڈ بیک اپ دونوں پلان میں مفت ہے۔",storeSoon:"بزنس پلان جلد آ رہا ہے — ابھی مفت پلان سب کے لیے کھلا ہے۔",manualActStore:"ادائیگی والے پلان جلد آ رہے ہیں۔ تب تک مفت پلان میں پورا حساب چلتا رہے گا، اور کلاؤڈ بیک اپ ہر کسی کے لیے مفت ہے — ہمیشہ۔"});
+Object.assign(L.ar,{planNoteStore:"تشمل الخطة المجانية المحاسبة الأساسية كاملة حتى 3,000 عميل و10,000 منتج، للمالك فقط. باقة Business فيها 15,000 عميل و50,000 منتج والمالك مع 5 موظفين. النسخ الاحتياطي السحابي مجاني في الباقتين.",storeSoon:"باقة Business قادمة قريبًا — الخطة المجانية مفتوحة للجميع الآن.",manualActStore:"الخطط المدفوعة قادمة قريبًا. حتى ذلك الحين تستمر محاسبتك كاملة في الخطة المجانية، والنسخ الاحتياطي السحابي مجاني للجميع — دائمًا."});
 Object.assign(L.ar,{viewDashboard:"📊 عرض لوحة المعلومات",khataSec:"الدفتر",tileParty:"الطرف",tileCash:"النقد",tileBill:"فاتورة بيع",tileStaff:"الموظفون",cashBook:"دفتر النقد",staffBook:"دفتر الموظفين",cashIn:"نقد وارد +",cashOut:"نقد صادر −",staffAdd:"إضافة موظف +",staffName:"اسم الموظف",staffSalary:"الراتب الشهري",attendance:"الحضور",present:"حاضر",absent:"غائب",salaryPay:"دفع الراتب",overtime:"عمل إضافي",bonus:"مكافأة",advancePay:"دفعة مقدمة",staffEntry:"قيد",cashSaved:"تم حفظ قيد النقد ✓",cbPartyIn:"اختر العميل — يُرحَّل الاستلام إلى حسابه تلقائيًا (اختياري)",cbPartyOut:"اختر المورد — تُرحَّل الدفعة إلى حسابه تلقائيًا (اختياري)",cbPartyNone:"— بدون طرف (نقد فقط)",staffSaved:"تم حفظ الموظف ✓",staffJoining:"تاريخ الالتحاق",staffJoined:"التحق",staffExit:"تاريخ الخروج",staffExited:"خرج"});
 Object.assign(L.ru,{"ctTitle": "Corporate Tax (UAE)", "ctYear": "Saal", "ctProfit": "Saal ka profit (automatic)", "ctRevenue": "Saal ki kul sale (revenue)", "ctFree": "Pehle AED 375,000 profit par 0% tax", "ctTaxable": "Tax wala profit (375,000 se upar)", "ctTax": "Corporate Tax 9% (andaaza)", "ctSbr": "Small Business Relief: agar saal ki kul sale AED 3,000,000 ya us se kam hai to shartein poori hon par tax 0% ho sakta hai — pehle confirm karein.", "ctVatTitle": "VAT summary (alag hisaab)", "ctVatOut": "Sale par VAT (output)", "ctVatIn": "Purchase par VAT (input)", "ctVatNet": "Baqi VAT (output − input)", "ctVatTrn": "VAT TRN", "ctCorpTrn": "Corporate Tax TRN", "ctSaveTrn": "TRN save karein", "ctSaved": "TRN save ho gaya ✓", "ctNote": "Ye sirf hisaab ki madad hai — government filing nahi hai. Asal tax, relief aur filing ke liye accountant / FTA se confirm karein.", "ctUaeOnly": "Ye hisaab UAE ke liye hai (9% Corporate Tax). Doosre mulk ke liye apne mulk ka qanoon dekhein.", "ctOpen": "🏛️ Corporate Tax (UAE) dekhein"});
 Object.assign(L.en,{"ctTitle": "Corporate Tax (UAE)", "ctYear": "Year", "ctProfit": "Year profit (automatic)", "ctRevenue": "Total sales for the year (revenue)", "ctFree": "First AED 375,000 of profit: 0% tax", "ctTaxable": "Taxable profit (above 375,000)", "ctTax": "Corporate Tax at 9% (estimate)", "ctSbr": "Small Business Relief: if total sales for the year are AED 3,000,000 or less, tax may be 0% when the conditions are met — confirm first.", "ctVatTitle": "VAT summary (separate)", "ctVatOut": "VAT on sales (output)", "ctVatIn": "VAT on purchases (input)", "ctVatNet": "VAT balance (output − input)", "ctVatTrn": "VAT TRN", "ctCorpTrn": "Corporate Tax TRN", "ctSaveTrn": "Save TRN", "ctSaved": "TRN saved ✓", "ctNote": "This is only a calculation aid — it is not government filing. Confirm the real tax, relief and filing with an accountant / the FTA.", "ctUaeOnly": "This calculation is for the UAE (9% Corporate Tax). For another country, check that country's law.", "ctOpen": "🏛️ View Corporate Tax (UAE)"});
@@ -3887,7 +3887,7 @@ if($("reportsBack")) $("reportsBack").addEventListener("click", function(){
 document.querySelectorAll(".subBack,#itemBack,#reportsBack").forEach(function(b){ if(!b.getAttribute("aria-label")) b.setAttribute("aria-label","Back"); });
 
 /* ================= RENDER ROOT ================= */
-var dashRange="today", dbRange="today", khataTab="customers", planTier="premium", planSelCycle="annual";
+var dashRange="today", dbRange="today", khataTab="customers", planTier="business", planSelCycle="annual";
 function render(){
   applyI18n();
   sbApplyRole();
@@ -8515,7 +8515,7 @@ function renderReports(){
 }
 
 /* ================= PLAN LIMITS + ACTIVATION (interim, cloud tak) =================
-   Free 250 customer/500 item, Business 1000/1500, Premium unlimited.
+   Free 3000 customer/10000 item, Business 15000/50000, Premium unlimited (plan page par abhi nahi dikhta, Sir 2026-12-22).
    Limit sirf NAYA add karne par lagti hai — purana data/bill kabhi band nahi.
    Activation code interim hai (WhatsApp payment ke baad Zabi deta hai);
    is me koi secret key nahi — asal hifazat cloud version me hogi.
@@ -8526,7 +8526,7 @@ function renderReports(){
    Referral codes grant nothing in-app (bonus is claimed manually on
    WhatsApp), so forging one has no in-app effect. */
 /*PLAN-PURE-START*/
-var PLAN_LIMITS = { free:{customers:250, items:500}, business:{customers:1000, items:1500}, premium:{customers:Infinity, items:Infinity} };
+var PLAN_LIMITS = { free:{customers:3000, items:10000}, business:{customers:15000, items:50000}, premium:{customers:Infinity, items:Infinity} };
 function addDaysStr(dateStr, days){
   var p = String(dateStr).split("-"); var d = new Date(+p[0], +p[1]-1, +p[2]+days);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -8759,7 +8759,7 @@ var PLAN_PRICES = {
   "Pakistan":{ cur:"PKR", bizM:499, bizQ:1299, bizY:4999, premM:799, premQ:1999, premY:7999 },
   "Afghanistan":{ cur:"AFN", bizM:149, bizQ:399, bizY:1499, premM:249, premQ:649, premY:2499 },
   "India":{ cur:"INR", bizM:199, bizQ:499, bizY:1499, premM:349, premQ:899, premY:2999 },
-  "UAE":{ cur:"AED", bizM:59, bizQ:149, bizY:699, premM:89, premQ:229, premY:999 },
+  "UAE":{ cur:"AED", bizM:49, bizQ:null, bizY:499, premM:89, premQ:229, premY:999 },
   "USA":{ cur:"USD", bizM:9, bizQ:23, bizY:89, premM:15, premQ:38, premY:149 },
   "UK":{ cur:"GBP", bizM:7, bizQ:18, bizY:69, premM:12, premQ:30, premY:119 }
 };
@@ -8799,8 +8799,8 @@ function renderPlans(){
   if(_pn) _pn.textContent = t(storeMode ? "planNoteStore" : "planNote");
   var pp = PLAN_PRICES[DB.settings.country] || PLAN_PRICES["UAE"];
   var now = curPlan();
-  var tier = planTier==="business" ? "business" : "premium";
-  var base = tier==="premium" ? { m:pp.premM, q:pp.premQ, y:pp.premY } : { m:pp.bizM, q:pp.bizQ, y:pp.bizY };
+  var tier = "business"; /* Sir 2026-12-22: Premium/Ultra baad mein, plan page par sirf Free + Business */
+  var base = { m:pp.bizM, q:pp.bizQ, y:pp.bizY };
   function usageLine(kind, label){
     var lim = planLimit(now, kind);
     return label+" "+planCount(kind)+"/"+(isFinite(lim)?lim:t("unlimited"));
@@ -8817,7 +8817,7 @@ function renderPlans(){
     { key:"annual",    label:t("annual"),    amt:base.y, old:base.m*12 },
     { key:"quarterly", label:t("quarterly"), amt:base.q, old:base.m*3 },
     { key:"monthly",   label:t("monthly"),   amt:base.m, old:0 }
-  ];
+  ].filter(function(c){ return c.amt!=null; });
   var cards = cycles.map(function(c){
     var sel = planSelCycle===c.key;
     var savePct = c.old>c.amt ? Math.round((1-c.amt/c.old)*100) : 0;
@@ -8830,20 +8830,18 @@ function renderPlans(){
   }).join("");
 
   var bens = [
-    ["👑", tier==="premium" ? t("benUnlimited") : t("benBizLimits")],
+    ["👑", t("benBizLimits")],
     ["👥", t("benTeam")],
     ["🔔", t("benRemind")],
     ["📊", t("benReports")],
     ["🔒", t("benPin")]
-  ].concat(tier==="premium" ? [["💬", t("waSoon")]] : []).map(function(b){
+  ].map(function(b){
     var wa = b[1]===t("waSoon");
     return "<div class='ben-row'"+(wa?" style='background:#e7f8ee;border:1.5px dashed #25d366;border-radius:12px;padding:10px;font-weight:800;color:#075e54'":"")+"><span class='bic'>"+b[0]+"</span><span>"+esc(b[1])+"</span></div>";
   }).join("")+
     "<div class='ben-row free-line'><span class='bic'>☁️</span><span>"+esc(t("benBackupFree"))+"</span></div>";
 
-  var trialHtml = ((typeof sbStoreMode==="function" && sbStoreMode()) ? false : now==="free")
-    ? "<button class='trial-link' id='trialBtn' type='button'>"+esc(t("trialCta"))+"</button><p class='sub' style='text-align:center'>"+esc(t("trialNote"))+"</p>"
-    : (trialOn ? "" : "<p class='sub' style='text-align:center;margin-top:10px'>"+esc(t("trialDone"))+"</p>");
+  var trialHtml = ""; /* Premium trial plan page par abhi nahi — code baad ke liye mehfooz */
 
   var hero = storeMode
     ? "<div class='plan-hero'><div class='crown'>👑</div>"+
@@ -8867,7 +8865,8 @@ function renderPlans(){
     t("freeF").map(function(f){ return "<li>"+esc(f)+"</li>"; }).join("")+"</ul></div>";
 
   var waSoonCard = "<div class='card' style='border:1.5px dashed #25d366;margin-top:16px'><div class='nm'>💬 "+esc(t("waSoon"))+"</div><p class='sub' style='margin:6px 0 0'>"+esc(t("waSoonNote"))+"</p></div>";
-  $("planCards").innerHTML = head + hero + waSoonCard + freeCard + (storeMode ? "" :
+  /* waSoonCard code mehfooz, plan page par abhi nahi (Premium zikr) */
+  $("planCards").innerHTML = head + hero + freeCard + (storeMode ? "" :
     "<div class='card'><h3 style='margin-top:0'>"+esc(t("actTitle"))+"</h3><p class='sub'>"+esc(t("actHelp"))+"</p>"+
     "<input class='f' id='actCodeInp' autocomplete='off' autocapitalize='characters' placeholder='"+esc(t("actPh"))+"' />"+
     "<button class='btn block' id='actBtn' type='button' style='margin-top:10px'>"+esc(t("actBtn"))+"</button></div>");
@@ -8880,8 +8879,8 @@ function renderPlans(){
     var c = cycles.filter(function(x){ return x.key===planSelCycle; })[0] || cycles[0];
     var cycleName = c.key==="annual" ? "Annual" : (c.key==="quarterly" ? "Quarterly" : "Monthly");
     var priceTxt = fmtPrice(pp.cur, c.amt);
-    var msg = isEn() ? "Hi! I want to activate the Smart Book " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + "). My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
-      : "Assalam o Alaikum! Main Smart Book ka " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + ") activate karna chahta hoon. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
+    var msg = isEn() ? "Hi! I want information about the Smart Book " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + "). My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
+      : "Assalam o Alaikum! Mujhe Smart Book ke " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + ") ki maloomat chahiye. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
     sbSupportOpen(msg);
   };
   var tb = $("trialBtn"); if(tb) tb.onclick = startTrial;
