@@ -857,7 +857,7 @@
       <button class="menuitem" data-kw="day book daybook roz entry" id="moreDaybook" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span data-t="navDay"></span><span class="arr">›</span></button>
       <button class="menuitem" data-kw="cash book paisa cheque cheques bank" data-go="cash" type="button"><span class="ic">💵</span><span data-t="cashBook"></span><span class="arr">›</span></button>
       <button class="menuitem" data-kw="staff payroll salary hazri attendance" data-go="staff" type="button"><span class="ic">🧑‍🤝‍🧑</span><span data-t="staffBook"></span><span class="arr">›</span></button>
-      <button class="menuitem" data-kw="referral invite dost premium free" data-go="referral" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg></span><span data-t="referralMenu"></span><span class="arr">›</span></button>
+      <button class="menuitem" data-kw="referral invite dost business free" data-go="referral" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg></span><span data-t="referralMenu"></span><span class="arr">›</span></button>
       <button class="menuitem" data-kw="purchase khareed supplier voucher" data-go="purchases" type="button"><span class="ic">📦</span><span data-t="purchaseVoucher"></span><span class="arr">›</span></button>
       <button class="menuitem" data-kw="expense kharcha" data-go="expenses" type="button"><span class="ic">💸</span><span data-t="expenses"></span><span class="arr">›</span></button>
       <button class="menuitem" data-kw="return wapsi" data-go="returns" type="button"><span class="ic">↩️</span><span data-t="returns"></span><span class="arr">›</span></button>
@@ -1117,7 +1117,7 @@ var L = {
     dayAdd:"＋ Nayi Entry", entryType:"Entry ki type", sale:"Sale", income:"Aamdani (Income)", gaveUdhar:"Udhaar diya", gotPayment:"Paisa mila", paidSupplier:"Supplier ko diya", tookUdhar:"Supplier se udhaar liya",
     partyPick:"Customer/Supplier chunein (khata auto update hoga)", dbSaleKhata:"Sale — Customer ko udhaar (khata mein jayega)", dbSaleCash:"Sale — Cash counter (sirf cashbook, koi khata nahi)", dbIncomeCash:"Aamdani (Income) — sirf cashbook, koi khata nahi", dbKhataHelp:"Ye entry chune hue customer/supplier ke khata mein automatic jayegi aur balance update hoga.", dbCashOnlyHelp:"Ye sirf cashbook entry hai — kisi customer/supplier ke khata mein nahi jayegi. Khata ke liye upar Customer/Supplier wali type chunein.", dbCashOnlyTag:"sirf cashbook", dbPostedKhata:"{name} ke khata mein entry ho gayi ✓ Naya balance: {bal}",
     noneYet:"Abhi kuch nahi hai",billNotFound:"Is naam ka koi invoice nahi mila",viewInvoice:"Invoice Dekhein", statement:"Statement", history:"Poori History", edit:"Badlein", del:"Hatayein",
-    billFor:"Sale Invoice — Customer", walkin:"Walk-in Customer", newCustomer:"➕ Naya Customer", newSupplier:"➕ Naya Supplier", newCustName:"Naye customer ka naam", partyCurrency:"Account ki currency", refTitle:"🎁 Dost ko bhejein, Premium FREE payein!", refBody:"Apna link 3 dost dukaandaron ko bhejein. Jab 3 dost app chalana shuru karein to aap ko 1 mahina Premium bilkul FREE milega — aur har dost ko bhi pehla mahina free!", refShare:"WhatsApp par bhejein", refCopy:"Link copy karein", refCopied:"Link copy ho gaya ✓", refCode:"Aap ka code", refClaim:"🎁 Mera bonus claim karein", refWelcome:"🎁 Khush amdeed! Aap dost ke link se aaye hain — pehla mahina Premium FREE aap ka bonus hai.", refWelcomeBtn:"WhatsApp par bonus activate karein", rateLbl:"Rate — 1 {cur} = kitne {shop}?", rateHelpKhata:"Bill {cur} mein hai aur customer ka khata {party} mein hai — is rate se hisaab khata mein sahi {party} mein lagega.", pfSavePurchase:"Save + 📦 Purchase Bill banao", puEditTitle:"Purchase Bill Edit karein", puEditSaved:"Purchase Bill edit ho gaya ✓", puReturnBlock:"Is purchase par return ho chuka hai — total/quantity return se kam nahi ho sakti.", pfSaveBill:"Save + 🧾 Sale Invoice banao", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
+    billFor:"Sale Invoice — Customer", walkin:"Walk-in Customer", newCustomer:"➕ Naya Customer", newSupplier:"➕ Naya Supplier", newCustName:"Naye customer ka naam", partyCurrency:"Account ki currency", refTitle:"🎁 Dost ko bhejein, Business FREE payein!", refBody:"Apna link 3 dost dukaandaron ko bhejein. Jab 3 dost app chalana shuru karein to aap ko 1 mahina Business bilkul FREE milega — aur har dost ko bhi pehla mahina free!", refShare:"WhatsApp par bhejein", refCopy:"Link copy karein", refCopied:"Link copy ho gaya ✓", refCode:"Aap ka code", refClaim:"🎁 Mera bonus claim karein", refWelcome:"🎁 Khush amdeed! Aap dost ke link se aaye hain — pehla mahina Business FREE aap ka bonus hai.", refWelcomeBtn:"WhatsApp par bonus activate karein", rateLbl:"Rate — 1 {cur} = kitne {shop}?", rateHelpKhata:"Bill {cur} mein hai aur customer ka khata {party} mein hai — is rate se hisaab khata mein sahi {party} mein lagega.", pfSavePurchase:"Save + 📦 Purchase Bill banao", puEditTitle:"Purchase Bill Edit karein", puEditSaved:"Purchase Bill edit ho gaya ✓", puReturnBlock:"Is purchase par return ho chuka hai — total/quantity return se kam nahi ho sakti.", pfSaveBill:"Save + 🧾 Sale Invoice banao", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Abhi diya (Paid)", payType:"Payment type",
     ptCash:"Cash", ptCard:"Card", ptCredit:"Udhaar (Credit)", addLine:"＋ Item add karein", newItem:"➕ Naya Item", newItemStock:"Stock me kitna hai?", lineItem:"Item", itemSearchPh:"Item chunein…",
     blockNeg:"Stock khatam hai! Is item ki quantity kam karein.", billSaved:"Sale Invoice save ho gaya ✓",
     supplierPick:"Supplier chunein", purchaseSaved:"Purchase save ho gaya ✓, stock barh gaya",
@@ -1308,7 +1308,7 @@ var L = {
     dayAdd:"＋ New Entry", entryType:"Entry type", sale:"Sale", income:"Income", gaveUdhar:"Gave credit", gotPayment:"Payment received", paidSupplier:"Paid supplier", tookUdhar:"Took credit from supplier",
     partyPick:"Choose customer/supplier (their ledger updates automatically)", dbSaleKhata:"Sale — on credit to customer (posts to their ledger)", dbSaleCash:"Sale — cash counter (cashbook only, no ledger)", dbIncomeCash:"Income — cashbook only, no ledger", dbKhataHelp:"This entry will post automatically to the chosen customer/supplier ledger and update their balance.", dbCashOnlyHelp:"This is a cashbook-only entry — it will not post to any customer/supplier ledger. For a ledger entry, choose a Customer/Supplier type above.", dbCashOnlyTag:"cashbook only", dbPostedKhata:"Posted to {name}'s ledger ✓ New balance: {bal}",
     noneYet:"Nothing here yet",billNotFound:"No invoice found for this name",viewInvoice:"View Invoice", statement:"Statement", history:"Full History", edit:"Edit", del:"Delete",
-    billFor:"Sale Invoice — Customer", walkin:"Walk-in Customer", newCustomer:"➕ New Customer", newSupplier:"➕ New Supplier", newCustName:"New customer name", partyCurrency:"Account currency", refTitle:"🎁 Share with friends, get Premium FREE!", refBody:"Send your link to 3 shopkeeper friends. When 3 friends start using the app, you get 1 month of Premium completely FREE — and each friend also gets the first month free!", refShare:"Send on WhatsApp", refCopy:"Copy link", refCopied:"Link copied ✓", refCode:"Your code", refClaim:"🎁 Claim my bonus", refWelcome:"🎁 Welcome! You came from a friend's link — your first month of Premium is FREE as your bonus.", refWelcomeBtn:"Activate bonus on WhatsApp", rateLbl:"Rate — 1 {cur} = how many {shop}?", rateHelpKhata:"The sale invoice is in {cur} and the customer ledger is in {party} — this rate puts the correct {party} amount in the ledger.", pfSavePurchase:"Save + 📦 Make Purchase Bill", puEditTitle:"Edit Purchase Bill", puEditSaved:"Purchase Bill updated ✓", puReturnBlock:"A return exists on this purchase — total/quantity cannot go below the returned amount.", pfSaveBill:"Save + 🧾 Make Sale Invoice", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
+    billFor:"Sale Invoice — Customer", walkin:"Walk-in Customer", newCustomer:"➕ New Customer", newSupplier:"➕ New Supplier", newCustName:"New customer name", partyCurrency:"Account currency", refTitle:"🎁 Share with friends, get Business FREE!", refBody:"Send your link to 3 shopkeeper friends. When 3 friends start using the app, you get 1 month of Business completely FREE — and each friend also gets the first month free!", refShare:"Send on WhatsApp", refCopy:"Copy link", refCopied:"Link copied ✓", refCode:"Your code", refClaim:"🎁 Claim my bonus", refWelcome:"🎁 Welcome! You came from a friend's link — your first month of Business is FREE as your bonus.", refWelcomeBtn:"Activate bonus on WhatsApp", rateLbl:"Rate — 1 {cur} = how many {shop}?", rateHelpKhata:"The sale invoice is in {cur} and the customer ledger is in {party} — this rate puts the correct {party} amount in the ledger.", pfSavePurchase:"Save + 📦 Make Purchase Bill", puEditTitle:"Edit Purchase Bill", puEditSaved:"Purchase Bill updated ✓", puReturnBlock:"A return exists on this purchase — total/quantity cannot go below the returned amount.", pfSaveBill:"Save + 🧾 Make Sale Invoice", discount:"Discount", taxLbl:"Tax", total:"Total", paidAmt:"Paid now", payType:"Payment type",
     ptCash:"Cash", ptCard:"Card", ptCredit:"Credit", addLine:"＋ Add item", newItem:"➕ New Item", newItemStock:"How much in stock?", lineItem:"Item", itemSearchPh:"Choose item…",
     blockNeg:"Not enough stock! Reduce the quantity for that item.", billSaved:"Sale Invoice saved ✓",
     supplierPick:"Choose supplier", purchaseSaved:"Purchase saved ✓, stock increased",
@@ -1607,14 +1607,14 @@ var L = {
       "newCustomer": "➕ نیا گاہک", "newSupplier": "➕ نیا سپلائر",
       "newCustName": "نئے گاہک کا نام",
       "partyCurrency": "اکاؤنٹ کی کرنسی",
-      "refTitle": "🎁 دوست کو بھیجیں، پریمیم مفت پائیں!",
-      "refBody": "اپنا لنک 3 دوست دکان داروں کو بھیجیں۔ جب 3 دوست ایپ چلانا شروع کریں تو آپ کو 1 مہینہ پریمیم بالکل مفت ملے گا — اور ہر دوست کو بھی پہلا مہینہ مفت!",
+      "refTitle": "🎁 دوست کو بھیجیں، بزنس مفت پائیں!",
+      "refBody": "اپنا لنک 3 دوست دکان داروں کو بھیجیں۔ جب 3 دوست ایپ چلانا شروع کریں تو آپ کو 1 مہینہ بزنس بالکل مفت ملے گا — اور ہر دوست کو بھی پہلا مہینہ مفت!",
       "refShare": "WhatsApp پر بھیجیں",
       "refCopy": "لنک کاپی کریں",
       "refCopied": "لنک کاپی ہو گیا ✓",
       "refCode": "آپ کا کوڈ",
       "refClaim": "🎁 میرا بونس حاصل کریں",
-      "refWelcome": "🎁 خوش آمدید! آپ دوست کے لنک سے آئے ہیں — پہلا مہینہ پریمیم مفت آپ کا بونس ہے۔",
+      "refWelcome": "🎁 خوش آمدید! آپ دوست کے لنک سے آئے ہیں — پہلا مہینہ بزنس مفت آپ کا بونس ہے۔",
       "refWelcomeBtn": "WhatsApp پر بونس فعال کریں",
       "rateLbl": "ریٹ — 1 {cur} = کتنے {shop}؟", "rateHelpKhata": "بل {cur} میں ہے اور گاہک کا کھاتہ {party} میں ہے — اس ریٹ سے حساب کھاتے میں صحیح {party} میں لگے گا۔", "pfSavePurchase": "محفوظ کریں + 📦 خریداری بل بنائیں", "puEditTitle": "خریداری بل میں ترمیم", "puEditSaved": "خریداری بل اپڈیٹ ہو گیا ✓", "puReturnBlock": "اس خرید پر واپسی ہو چکی ہے — کل/مقدار واپسی سے کم نہیں ہو سکتی۔", "pfSaveBill": "محفوظ کریں + 🧾 سیل انوائس بنائیں",
       "discount": "رعایت",
@@ -2171,14 +2171,14 @@ var L = {
       "newCustomer": "➕ عميل جديد", "newSupplier": "➕ مورد جديد",
       "newCustName": "اسم العميل الجديد",
       "partyCurrency": "عملة الحساب",
-      "refTitle": "🎁 شارك مع الأصدقاء واحصل على بريميوم مجانًا!",
-      "refBody": "أرسل رابطك إلى 3 من أصدقائك أصحاب المحلات. عندما يبدأ 3 أصدقاء باستخدام التطبيق، تحصل على شهر من بريميوم مجانًا تمامًا — ويحصل كل صديق أيضًا على الشهر الأول مجانًا!",
+      "refTitle": "🎁 شارك مع الأصدقاء واحصل على بيزنس مجانًا!",
+      "refBody": "أرسل رابطك إلى 3 من أصدقائك أصحاب المحلات. عندما يبدأ 3 أصدقاء باستخدام التطبيق، تحصل على شهر من بيزنس مجانًا تمامًا — ويحصل كل صديق أيضًا على الشهر الأول مجانًا!",
       "refShare": "الإرسال عبر WhatsApp",
       "refCopy": "نسخ الرابط",
       "refCopied": "تم نسخ الرابط ✓",
       "refCode": "رمزك",
       "refClaim": "🎁 المطالبة بمكافأتي",
-      "refWelcome": "🎁 مرحبًا بك! جئت من رابط صديق — شهرك الأول من بريميوم مجاني كمكافأة لك.",
+      "refWelcome": "🎁 مرحبًا بك! جئت من رابط صديق — شهرك الأول من بيزنس مجاني كمكافأة لك.",
       "refWelcomeBtn": "تفعيل المكافأة عبر WhatsApp",
       "rateLbl": "السعر — 1 {cur} = كم {shop}؟", "rateHelpKhata": "الفاتورة بـ {cur} وحساب العميل بـ {party} — بهذا السعر يُسجَّل المبلغ الصحيح بـ {party} في الحساب.", "pfSavePurchase": "حفظ + 📦 إنشاء فاتورة شراء", "puEditTitle": "تعديل فاتورة الشراء", "puEditSaved": "تم تحديث فاتورة الشراء ✓", "puReturnBlock": "يوجد إرجاع على هذا الشراء — لا يمكن أن يقل الإجمالي/الكمية عن المُرجع.", "pfSaveBill": "حفظ + 🧾 إنشاء فاتورة بيع",
       "discount": "خصم",
@@ -3901,7 +3901,7 @@ function render(){
   if(currentView==="more"){ renderMore(); }
 }
 
-/* ================= REFERRAL (share = free Premium) ================= */
+/* ================= REFERRAL (share = free Business) ================= */
 function referralCode(){
   if(!DB.settings.referralCode){
     var base = (DB.settings.shopName||"SB").replace(/[^A-Za-z]/g,"").slice(0,3).toUpperCase() || "SB";
@@ -3912,8 +3912,8 @@ function referralCode(){
 }
 function referralLink(){ return "https://smartbookapp.github.io/?ref=" + encodeURIComponent(referralCode()); }
 function referralText(){
-  if(isEn()) return "Hi! I started using a free app for my shop accounts — *Smart Book*. Credit ledger, bills, stock and daily accounts on your phone, no paper copy needed.\n\nStart with my link and you will get *the first month of Premium completely FREE*:\n" + referralLink() + "\n\nGive it a try, it is completely free.";
-  return "Assalam-o-Alaikum! Maine dukaan ke hisaab ke liye ek free app istemal karna shuru ki hai — *Smart Book*. Udhaar khata, bill, stock aur roz ka hisaab phone par asaan ho jata hai, copy ki zaroorat nahi.\n\nMere link se shuru karein, aap ko *pehla mahina Premium bilkul FREE* milega:\n" + referralLink() + "\n\nTry kar ke dekhein, bilkul free hai.";
+  if(isEn()) return "Hi! I started using a free app for my shop accounts — *Smart Book*. Credit ledger, bills, stock and daily accounts on your phone, no paper copy needed.\n\nStart with my link and you will get *the first month of Business completely FREE*:\n" + referralLink() + "\n\nGive it a try, it is completely free.";
+  return "Assalam-o-Alaikum! Maine dukaan ke hisaab ke liye ek free app istemal karna shuru ki hai — *Smart Book*. Udhaar khata, bill, stock aur roz ka hisaab phone par asaan ho jata hai, copy ki zaroorat nahi.\n\nMere link se shuru karein, aap ko *pehla mahina Business bilkul FREE* milega:\n" + referralLink() + "\n\nTry kar ke dekhein, bilkul free hai.";
 }
 function captureReferral(){
   try{
@@ -3955,13 +3955,13 @@ function renderReferralInto(el){
     "<div class='sub' style='margin-top:8px;font-size:12.5px'>"+t("refCode")+": <b>"+esc(referralCode())+"</b></div></div>";
   var _rwd=el.querySelector("#refWelcomeDone"); if(_rwd) _rwd.onclick = function(){ DB.settings.refWelcomeDone = 1; save(); renderReferral(); };
   var _rwb=el.querySelector("#refWelcomeBtn"); if(_rwb) _rwb.onclick = function(){
-    var msg = isEn() ? "Hi! I joined Smart Book through a friend's link. My bonus code: " + DB.settings.referredBy + " — please activate my first month of Premium FREE. My shop: " + (DB.settings.shopName||"—")
-      : "Assalam o Alaikum! Main dost ke link se Smart Book par aaya hoon. Mera bonus code: " + DB.settings.referredBy + " — pehla mahina Premium FREE activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—");
+    var msg = isEn() ? "Hi! I joined Smart Book through a friend's link. My bonus code: " + DB.settings.referredBy + " — please activate my first month of Business FREE. My shop: " + (DB.settings.shopName||"—")
+      : "Assalam o Alaikum! Main dost ke link se Smart Book par aaya hoon. Mera bonus code: " + DB.settings.referredBy + " — pehla mahina Business FREE activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—");
     sbSupportOpen(msg);
   };
   var _rc = el.querySelector("#refClaim"); if(_rc) _rc.onclick = function(){
-    var msg = isEn() ? "Hi! 3 shopkeeper friends have started using the app through my Smart Book link. My code: " + referralCode() + " — please activate my 1 month Premium FREE bonus. My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
-      : "Assalam o Alaikum! Mere Smart Book link se 3 dost dukaan dar app chalana shuru kar chuke hain. Mera code: " + referralCode() + " — mera 1 mahina Premium FREE bonus activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
+    var msg = isEn() ? "Hi! 3 shopkeeper friends have started using the app through my Smart Book link. My code: " + referralCode() + " — please activate my 1 month Business FREE bonus. My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
+      : "Assalam o Alaikum! Mere Smart Book link se 3 dost dukaan dar app chalana shuru kar chuke hain. Mera code: " + referralCode() + " — mera 1 mahina Business FREE bonus activate kar dein. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
     sbSupportOpen(msg);
   };
   el.querySelector("#refWa").onclick = function(){ window.open("https://wa.me/?text=" + encodeURIComponent(referralText()), "_blank", "noopener"); };
