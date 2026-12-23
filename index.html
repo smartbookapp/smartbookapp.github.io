@@ -2675,7 +2675,7 @@ var KEY = "smartbook_public_v1";
 var DB = load();
 function blankDB(){
   return {
-    settings:{ shopName:"", country:"Pakistan", currency:"PKR", taxName:"Tax", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, openingDate:"", lang:"ru", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[], trialStart:"", billTagline:"", billPhone2:"", billEmail:"", billTrn:"", billLogo:"", billTheme:"sky", billHeaderStyle:"center", billFooterNote:"", billTerms:"", billShowLogo:true, billShowContact:true, billShowQr:true, industry:"textile",  sigManager:"", sigCheckedName:"", sigManagerName:"", sigManagerTitle:"Director / Manager", legalName:"", tradeLicence:"", licenceType:"", emirate:"", vatRegistered:false, uaeEinvoice:false, shopNameAr:"", poBox:"", fax:"", corpTaxTrn:"", taxId:"", taxId2:"", taxRegistered:false, ownerPinHash:"", ownerPinSalt:"" },
+    settings:{ shopName:"", country:"UAE", currency:"AED", taxName:"VAT", taxRate:0, phone:"", address:"", openingCash:0, openingBank:0, openingDate:"", lang:"en", setupDone:false, lastBackupAt:0, payMethod:"", payNumber:"", payQr:"", payAccounts:[], plan:"free", planExpiry:"", usedCodes:[], trialStart:"", billTagline:"", billPhone2:"", billEmail:"", billTrn:"", billLogo:"", billTheme:"sky", billHeaderStyle:"center", billFooterNote:"", billTerms:"", billShowLogo:true, billShowContact:true, billShowQr:true, industry:"textile",  sigManager:"", sigCheckedName:"", sigManagerName:"", sigManagerTitle:"Director / Manager", legalName:"", tradeLicence:"", licenceType:"", emirate:"", vatRegistered:false, uaeEinvoice:false, shopNameAr:"", poBox:"", fax:"", corpTaxTrn:"", taxId:"", taxId2:"", taxRegistered:false, ownerPinHash:"", ownerPinSalt:"" },
     customers:[], suppliers:[], items:[], bills:[], purchases:[], expenses:[], entries:[], returns:[], movements:[], bin:[], voiceLog:[], staff:[], staffEntries:[], cashEntries:[], vatDeposits:[], cheques:[], quotes:[], contracts:[] ,
     seq:{ bill:1001, purchase:501, entry:1, party:1, item:1, ret:1, quote:1, contract:1 }
   };
@@ -2922,8 +2922,8 @@ function sbWireThemeSeg(){
   sbApplyTheme(sbThemeMode(), false);
 })();
 
-var CURRENCIES = ["PKR","AFN","AED","USD","INR","GBP","EUR","SAR"];
-function shopCur(){ return DB.settings.currency || "PKR"; }
+var CURRENCIES = ["AED","PKR","AFN","USD","INR","GBP","EUR","SAR"];
+function shopCur(){ return DB.settings.currency || "AED"; }
 function curOptions(sel){ return CURRENCIES.map(function(c){ return "<option"+(c===sel?" selected":"")+">"+c+"</option>"; }).join(""); }
 function partyCur(p){ return (p && p.currency) || shopCur(); }
 function partyRate(p){ if(!p || partyCur(p)===shopCur()) return 1; return num(p.rate)>0 ? num(p.rate) : 1; }
@@ -2963,7 +2963,7 @@ function retCogs(r){
   }
   return 0;
 }
-function waPhone(phone){ var d = String(phone||"").replace(/[^0-9]/g,""); if(!d) return ""; if(d.indexOf("00")===0) d = d.slice(2); if(d.charAt(0)==="0"){ var cc = {"Pakistan":"92","Afghanistan":"93","UAE":"971","India":"91","UK":"44","USA":"1"}[DB.settings.country] || "92"; d = cc + d.slice(1); } return d; }
+function waPhone(phone){ var d = String(phone||"").replace(/[^0-9]/g,""); if(!d) return ""; if(d.indexOf("00")===0) d = d.slice(2); if(d.charAt(0)==="0"){ var cc = {"Pakistan":"92","Afghanistan":"93","UAE":"971","India":"91","UK":"44","USA":"1"}[DB.settings.country] || "971"; d = cc + d.slice(1); } return d; }
 function money(n, cur){
   cur = String(cur || shopCur()).replace(/[^A-Za-z]/g,"").slice(0,5) || shopCur();
   if(hideBal) return (cur==="USD" ? "$" : cur) + " ••••••";
@@ -8932,7 +8932,7 @@ function renderPlans(){
 }
 
 /* ================= SETTINGS ================= */
-var COUNTRIES = { "Pakistan":{cur:"PKR",tax:"Sales Tax"}, "Afghanistan":{cur:"AFN",tax:"Tax"}, "UAE":{cur:"AED",tax:"VAT"}, "India":{cur:"INR",tax:"GST"}, "USA":{cur:"USD",tax:"Sales Tax"}, "UK":{cur:"GBP",tax:"VAT"} };
+var COUNTRIES = { "UAE":{cur:"AED",tax:"VAT"}, "Pakistan":{cur:"PKR",tax:"Sales Tax"}, "Afghanistan":{cur:"AFN",tax:"Tax"}, "India":{cur:"INR",tax:"GST"}, "USA":{cur:"USD",tax:"Sales Tax"}, "UK":{cur:"GBP",tax:"VAT"} };
 function taxIdLabelFor(country){ return {"UAE":"TRN","Pakistan":"NTN","India":"GSTIN","UK":"VAT No.","USA":"Tax ID","Afghanistan":"TIN"}[country]||"Tax ID"; }
 /* ================= BILL CUSTOMIZATION (company look on every bill) =================
    Owner sets company name (Urdu/Arabic script welcome), tagline, address,
@@ -9407,7 +9407,7 @@ function renderBillCustomize(){
     "<div><label class='fl'>" + t("tiFax") + "</label><input class='f' id='blcFax' value='" + esc(s.fax || "") + "' /></div></div>" +
     "<label class='fl'>" + t("shopPhone") + "</label><input class='f' id='blcPhone' inputmode='tel' value='" + esc(s.phone || "") + "' />" +
     "<label class='fl'>" + t("currency") + "</label><select class='f' id='blcCurrency'>" +
-      ["PKR","AFN","AED","INR","USD","GBP"].map(function(cu){ return "<option" + (cu === s.currency ? " selected" : "") + ">" + cu + "</option>"; }).join("") + "</select>" +
+      ["AED","PKR","AFN","INR","USD","GBP"].map(function(cu){ return "<option" + (cu === s.currency ? " selected" : "") + ">" + cu + "</option>"; }).join("") + "</select>" +
     "<label class='fl'>" + t("billPreview") + "</label><div id='blcPreview'></div>" +
     "<label class='fl'>" + t("billTagline") + "</label><input class='f' id='blcTagline' value='" + esc(c.tagline) + "' />" +
     "<label class='fl'>" + t("billPhone2") + "</label><input class='f' id='blcPhone2' inputmode='tel' value='" + esc(c.phone2) + "' />" +
@@ -9563,7 +9563,7 @@ function openVatSummary(_period, _from, _to){
 
 /* v55: Bank MORE menu mein (Settings se hata diya — Zabi order). */
 function openBankManage(){
-  var country = DB.settings.country || "Pakistan";
+  var country = DB.settings.country || "UAE";
   var methods = PAY_METHODS[country] || [];
   var pending = JSON.parse(JSON.stringify(migratePayAccounts(DB.settings)));
   if(!pending.length) pending = [{ method:"", number:"", qr:"" }];
@@ -9767,7 +9767,7 @@ function renderSettings(){
 
     "<label class='fl'>"+t("openCash")+"</label><input class='f' id='stCash' type='number' inputmode='decimal' value='"+num(s.openingCash)+"' />"+
     "<label class='fl'>"+t("openBank")+"</label><input class='f' id='stBank' type='number' inputmode='decimal' value='"+num(s.openingBank)+"' />"+
-    "<label class='fl'>"+t("language")+"</label><select class='f' id='stLang'><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='ur'"+(s.lang==="ur"?" selected":"")+">اردو</option><option value='en'"+(s.lang==="en"?" selected":"")+">English</option><option value='ar'"+(s.lang==="ar"?" selected":"")+">العربية</option></select>"+
+    "<label class='fl'>"+t("language")+"</label><select class='f' id='stLang'><option value='en'"+(s.lang==="en"?" selected":"")+">English</option><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='ur'"+(s.lang==="ur"?" selected":"")+">اردو</option><option value='ar'"+(s.lang==="ar"?" selected":"")+">العربية</option></select>"+
 
     "<div class='savezone'><button class='btn block' id='stSave' type='button'>"+t("save")+"</button></div><div id='secBox'></div><div id='dpBox'></div>";
   $("stCountry").addEventListener("change", function(){ var c = COUNTRIES[this.value]; if(c){ s.currency = c.cur; $("stTaxName").value = c.tax; } });
@@ -13546,8 +13546,8 @@ function sb2ValidateDB(d){
   out.settings.openingCash = num(out.settings.openingCash);
   out.settings.openingBank = num(out.settings.openingBank);
   out.settings.lastBackupAt = tsNum(out.settings.lastBackupAt);
-  if(typeof COUNTRIES!=="undefined" && !COUNTRIES[out.settings.country]) out.settings.country = "Pakistan";
-  if(typeof CURRENCIES!=="undefined" && CURRENCIES.indexOf(out.settings.currency)<0) out.settings.currency = "PKR";
+  if(typeof COUNTRIES!=="undefined" && !COUNTRIES[out.settings.country]) out.settings.country = "UAE";
+  if(typeof CURRENCIES!=="undefined" && CURRENCIES.indexOf(out.settings.currency)<0) out.settings.currency = "AED";
   if(typeof safeImgSrc==="function"){
     out.settings.payQr = safeImgSrc(out.settings.payQr);
     out.settings.payAccounts = (Array.isArray(out.settings.payAccounts)?out.settings.payAccounts:[])
@@ -13637,8 +13637,8 @@ $("importFile").addEventListener("change", function(){
 });
 
 /* ================= LANG TOGGLE ================= */
-var LANG_CYCLE = ["ru","ur","en","ar"];
-var LANG_LABEL = { ru:"Roman Urdu", ur:"اردو", en:"English", ar:"العربية" };
+var LANG_CYCLE = ["en","ru","ur","ar"];
+var LANG_LABEL = { en:"English", ru:"Roman Urdu", ur:"اردو", ar:"العربية" };
 $("langToggle").addEventListener("click", function(){
   var i = LANG_CYCLE.indexOf(DB.settings.lang);
   DB.settings.lang = LANG_CYCLE[(i+1) % LANG_CYCLE.length];
@@ -13656,14 +13656,14 @@ function openSetup(){
     "<div class='note'>"+t("dataNote")+"</div>"+
     "<label class='fl'>"+t("shopName")+" *</label><input class='f' id='suShop' value='"+esc(s.shopName)+"' />"+
     "<label class='fl'>"+t("country")+"</label><select class='f' id='suCountry'>"+ Object.keys(COUNTRIES).map(function(c){ return "<option"+(c===s.country?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
-    "<label class='fl'>"+t("currency")+"</label><select class='f' id='suCur'>"+ ["PKR","AFN","AED","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("currency")+"</label><select class='f' id='suCur'>"+ ["AED","PKR","AFN","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
     "<label class='fl'>"+t("taxName")+"</label><input class='f' id='suTaxName' value='"+esc(s.taxName)+"' />"+
     "<label class='fl'>"+t("taxRate")+"</label><input class='f' id='suTaxRate' type='number' inputmode='decimal' value='"+num(s.taxRate)+"' />"+
     "<label class='fl'>"+t("shopPhone")+"</label><input class='f' id='suPhone' inputmode='tel' value='"+esc(s.phone)+"' />"+
     "<label class='fl'>"+t("shopAddr")+"</label><input class='f' id='suAddr' value='"+esc(s.address)+"' />"+
     "<label class='fl'>"+t("openCash")+"</label><input class='f' id='suCash' type='number' inputmode='decimal' value='"+num(s.openingCash)+"' />"+
     "<label class='fl'>"+t("openBank")+"</label><input class='f' id='suBank' type='number' inputmode='decimal' value='"+num(s.openingBank)+"' />"+
-    "<label class='fl'>"+t("language")+"</label><select class='f' id='suLang'><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='ur'"+(s.lang==="ur"?" selected":"")+">اردو</option><option value='en'"+(s.lang==="en"?" selected":"")+">English</option><option value='ar'"+(s.lang==="ar"?" selected":"")+">العربية</option></select>"+
+    "<label class='fl'>"+t("language")+"</label><select class='f' id='suLang'><option value='en'"+(s.lang==="en"?" selected":"")+">English</option><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='ur'"+(s.lang==="ur"?" selected":"")+">اردو</option><option value='ar'"+(s.lang==="ar"?" selected":"")+">العربية</option></select>"+
     "<p class='sub'>"+t("setupLater")+"</p>"+
     "<div class='savezone'><button class='btn block' id='suStart' type='button' style='min-height:52px;font-size:17px'>"+t("startBtn")+"</button>"+
     "<div style='text-align:center;margin:14px 0 8px;color:var(--muted);font-size:13px;font-weight:700'>— ya / or —</div>"+
