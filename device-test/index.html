@@ -2934,17 +2934,20 @@ var EMIRATES = ["Dubai","Abu Dhabi","Sharjah","Ajman","Ras Al Khaimah","Fujairah
 function emirateOptions(sel){ return "<option value=''></option>" + EMIRATES.map(function(e){ return "<option value='"+e+"'"+(e===sel?" selected":"")+">"+e+"</option>"; }).join(""); }
 function validTrn(v){ v = String(v||"").replace(/\s/g,""); return !v || /^\d{15}$/.test(v); }
 function vatCatOptions(sel){ return [["S","S — Standard 5%"],["Z","Z — Zero 0%"],["E","E — Exempt"],["O","O — Out of scope"]].map(function(o){ return "<option value='"+o[0]+"'"+(o[0]===(sel||"S")?" selected":"")+">"+o[1]+"</option>"; }).join(""); }
-var SB_UNITS=["piece","meter","yard","kg","gram","dozen","litre","feet","inch","hours","service","bags","bundle","box","packet","carton"];
+var SB_UNITS=["piece","meter","yard","kg","gram","dozen","litre","feet","inch","hours","service","bags","bundle","box","packet","carton","pcs","thaak"];
+/* Sir 2026-12-24: Textile mein unit list ke sab se pehle Carton, Pcs, Meter, Thaak saaf aayen */
+var SB_TEXTILE_UNITS=["carton","pcs","meter","thaak"];
+function sbTextileUnits(ind){ return String(ind||"").trim().toLowerCase()==="textile"; }
 if(L.ur)Object.assign(L.ur,{allIndustries:"تمام صنعتیں",stockIndustry:"صنعت",stockUnit:"اکائی"});
 if(L.ar)Object.assign(L.ar,{allIndustries:"كل الصناعات",stockIndustry:"الصناعة",stockUnit:"الوحدة",lpHint:"لحذف عميل، اضغط مطولًا على اسمه، أو افتح الدفتر واستخدم الحذف من قائمة ⋮."});
 Object.assign(L.en,{puVatIncluded:"included in total",vatInput:"VAT input (purchases)",subtotal:"Subtotal",aiTypeHere:"Type here…",aiSend:"Send"});
 Object.assign(L.ru,{puVatIncluded:"total mein shamil",vatInput:"VAT input (purchase par)",subtotal:"Subtotal",aiTypeHere:"Yahan likhein…",aiSend:"Bhejein"});
 if(L.ur)Object.assign(L.ur,{puVatIncluded:"کل رقم میں شامل",vatInput:"خریداری پر ٹیکس (ان پٹ)",subtotal:"ذیلی کل",aiTypeHere:"یہاں لکھیں…",aiSend:"بھیجیں"});
 if(L.ar)Object.assign(L.ar,{puVatIncluded:"مشمول في المجموع",vatInput:"ضريبة المشتريات (مدخلات)",subtotal:"المجموع الفرعي",aiTypeHere:"اكتب هنا…",aiSend:"إرسال"});
-function sbUnitLabel(u){ var lang=DB.settings.lang||"en"; var M={piece:{ur:"عدد",ar:"قطعة"},meter:{ur:"میٹر",ar:"متر"},yard:{ur:"گز",ar:"ياردة"},kg:{ur:"کلو",ar:"كيلو"},gram:{ur:"گرام",ar:"غرام"},dozen:{ur:"درجن",ar:"دزينة"},litre:{ur:"لیٹر",ar:"لتر"},feet:{ur:"فٹ",ar:"قدم"},inch:{ur:"انچ",ar:"بوصة"},hours:{ur:"گھنٹے",ar:"ساعات"},service:{ur:"خدمت",ar:"خدمة"},bags:{ur:"تھیلے",ar:"أكياس"},bundle:{ur:"بنڈل",ar:"حزمة"},box:{ur:"ڈبہ",ar:"صندوق"},packet:{ur:"پیکٹ",ar:"علبة"},carton:{ur:"کارٹن",ar:"كرتون"}}; return (M[u]&&M[u][lang])||u||"piece"; }
+function sbUnitLabel(u){ var lang=DB.settings.lang||"en"; var M={piece:{ur:"عدد",ar:"قطعة"},meter:{ur:"میٹر",ar:"متر"},yard:{ur:"گز",ar:"ياردة"},kg:{ur:"کلو",ar:"كيلو"},gram:{ur:"گرام",ar:"غرام"},dozen:{ur:"درجن",ar:"دزينة"},litre:{ur:"لیٹر",ar:"لتر"},feet:{ur:"فٹ",ar:"قدم"},inch:{ur:"انچ",ar:"بوصة"},hours:{ur:"گھنٹے",ar:"ساعات"},service:{ur:"خدمت",ar:"خدمة"},bags:{ur:"تھیلے",ar:"أكياس"},bundle:{ur:"بنڈل",ar:"حزمة"},box:{ur:"ڈبہ",ar:"صندوق"},packet:{ur:"پیکٹ",ar:"علبة"},carton:{ur:"کارٹن",ar:"كرتون"},pcs:{ur:"عدد",ar:"قطعة"},thaak:{ur:"تھاک",ar:"ثوب"}}; var EN={piece:"Piece",pcs:"Pcs",meter:"Meter",carton:"Carton",thaak:"Thaak",yard:"Yard",kg:"Kg",gram:"Gram",dozen:"Dozen",litre:"Litre",feet:"Feet",inch:"Inch",hours:"Hours",service:"Service",bags:"Bags",bundle:"Bundle",box:"Box",packet:"Packet"}; return (M[u]&&M[u][lang])||EN[u]||u||"Piece"; }
 function sbExpCatLabel(c){ var M={"Rent":"expRent","Salaries":"expSal","Electricity":"expElec","Water":"expWater","Transport":"expTrans","Internet":"expNet","Maintenance":"expMaint","Marketing":"expMkt","Other":"expOther"}; return M[c]?t(M[c]):(c||""); }
 function sbFmtTime(ts){ var d=new Date(ts); var lang=DB.settings.lang||"en"; if(lang!=="ur"&&lang!=="ar"){ try{return d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});}catch(e){return "";} } var h=d.getHours(), ap=h<12?(lang==="ur"?"صبح":"صباحًا"):(lang==="ur"?"شام":"مساءً"); h=h%12||12; return h+":"+String(d.getMinutes()).padStart(2,"0")+" "+ap; }
-function unitOptions(sel){ var _u=SB_UNITS.slice(); DB.items.forEach(function(it){ if(it.unit && _u.indexOf(it.unit)<0) _u.push(it.unit); }); if(sel && _u.indexOf(sel)<0) _u.push(sel); return _u.map(function(u){ return "<option value='"+esc(u)+"'"+(u===(sel||"piece")?" selected":"")+">"+esc(u)+"</option>"; }).join(""); }
+function unitOptions(sel, ind){ var _u=SB_UNITS.slice(); DB.items.forEach(function(it){ if(it.unit && _u.indexOf(it.unit)<0) _u.push(it.unit); }); if(sel && _u.indexOf(sel)<0) _u.push(sel); if(sbTextileUnits(ind)) _u = SB_TEXTILE_UNITS.concat(_u.filter(function(u){ return SB_TEXTILE_UNITS.indexOf(u)<0; })); return _u.map(function(u){ return "<option value='"+esc(u)+"'"+(u===(sel||"piece")?" selected":"")+">"+esc(sbUnitLabel(u))+"</option>"; }).join(""); }
 /* v55: industry ke hisaab se default unit + item/supplier industry */
 function sbDefaultUnitForIndustry(ind){
   return { textile:"meter", grocery:"kg", jewellery:"gram", hardware:"feet", services:"hours" }[sbIndustryOf(ind)] || "piece";
@@ -4580,6 +4583,7 @@ function openCashForm(kind, editId, draft){ draft = draft || null;
     /* Zabi: Cash Book mein bhi naya party yahin add ho, amount na khoye */
     "<div class='btnrow' style='margin:8px 0 2px'><button class='btn ghost' id='cbNewParty' type='button'>"+esc(t(kind==="out"?"newSupplier":"newCustomer"))+"</button></div>") +
     "<label class='fl'>"+esc(t("amount"))+" *</label><input class='f' id='cbAmt' type='number' inputmode='decimal' />" +
+    "<div id='cbAllocHost'></div>" +
     (isTransfer ? "<input type='hidden' id='cbMethod' value='"+(kind==="bankDeposit"?"bank":"cash")+"' />" :
     "<label class='fl'>"+esc(t("method"))+"</label><select class='f' id='cbMethod'><option value='cash'>"+esc(t("cash"))+"</option><option value='bank'>"+esc(t("bank"))+"</option></select>") +
     "<label class='fl'>"+esc(t("date"))+"</label><input class='f' id='cbDate' type='date' value='"+todayStr()+"' />" +
@@ -4595,6 +4599,18 @@ function openCashForm(kind, editId, draft){ draft = draft || null;
       openCashForm(kind, editId, d);
     });
   };
+  var cbAllocSel = {};
+  function drawCbAlloc(){
+    var host = $("cbAllocHost"); if(!host) return;
+    if($("cbAllocWrap")) cbAllocSel = sbAllocSelMap("cbAlloc");
+    var pid = $("cbParty") ? $("cbParty").value : "";
+    if(isTransfer || !pid){ host.innerHTML=""; return; }
+    host.innerHTML = sbAllocPickerHtml("cbAlloc", kind==="out"?"supplier":"customer", pid, cbAllocSel, num($("cbAmt").value), null);
+    sbAllocWire("cbAlloc", function(){ return num($("cbAmt").value); });
+  }
+  if($("cbParty")) $("cbParty").addEventListener("change", function(){ cbAllocSel={}; drawCbAlloc(); });
+  $("cbAmt").addEventListener("input", function(){ if($("cbAllocWrap")) sbAllocSync("cbAlloc", num($("cbAmt").value)); });
+  drawCbAlloc();
   $("cbCancel").onclick = closeSheet;
   $("cbSave").onclick = function(){
     var amt = num($("cbAmt").value); if(amt<=0){ toast(t("amount")+" *", true); return; }
@@ -4603,9 +4619,15 @@ function openCashForm(kind, editId, draft){ draft = draft || null;
     if(party){
       /* party wali cash entry = khata payment (ek hi entry, teeno jagah) */
       if(cbEdit) DB.cashEntries = DB.cashEntries.filter(function(x){ return x.id!==cbEdit.id; });
-      DB.entries.push({ id:uid("e"), ts:cbEdit&&cbEdit.ts?cbEdit.ts:Date.now(), date:$("cbDate").value||todayStr(),
+      var _cbEntry = { id:uid("e"), ts:cbEdit&&cbEdit.ts?cbEdit.ts:Date.now(), date:$("cbDate").value||todayStr(),
         type:"payment", partyType:kind==="out"?"supplier":"customer", partyId:party.id, amount:amt,
-        currency:partyCur(party), rate:partyRate(party), method:$("cbMethod").value, note:$("cbNote").value.trim() });
+        currency:partyCur(party), rate:partyRate(party), method:$("cbMethod").value, note:$("cbNote").value.trim() };
+      if($("cbAllocWrap")){
+        if(sbAllocRawTotal("cbAlloc") > amt + 0.005){ toast(t("baOver"), true); return; }
+        var _cbAlloc = sbAllocRead("cbAlloc", _cbEntry.partyType, party.id, amt, null);
+        if(_cbAlloc.length) _cbEntry.alloc = _cbAlloc;
+      }
+      DB.entries.push(_cbEntry);
       save(); closeSheet();
       toast(t("dbPostedKhata").replace("{name}", party.name).replace("{bal}",
         money(kind==="out"?supplierBalance(party):customerBalance(party), partyCur(party))));
@@ -4615,6 +4637,167 @@ function openCashForm(kind, editId, draft){ draft = draft || null;
     else DB.cashEntries.push({ id:uid("cb"), ts:Date.now(), date:$("cbDate").value||todayStr(), kind:kind, amount:amt, method:$("cbMethod").value, note:$("cbNote").value.trim() });
     save(); closeSheet(); toast(t("cashSaved")); render();
   };
+}
+
+
+/* ===== Wasooli kis bill ke against (Sir 2026-12-24 21:06, add-only) =====
+   Ahmad ke ledger mein 5-6 bill hain, bill number dalay hue. Wasooli
+   likhte waqt system khud us party ke SAARE bill number list mein
+   dikhata hai, shopkeeper select karta hai kis bill ke against paisa
+   wasool hai (ek ya zyada bill, partial bhi). "Non-bill / koi bill
+   nahi" option bhi hai: select karna marzi hai, majboori nahi —
+   baghair select kiye wasooli puranay tareeqay se save hoti hai.
+   Hisaab double nahi: payment entry pehle hi party balance kam karti
+   hai, alloc sirf bill-wise baqi batata hai. Purani wasooli (bina
+   alloc) waisi hi rehti hai. */
+Object.assign(L.ru,{baTitle:"Kis bill ke against wasooli hai? (marzi hai)",baNonBill:"Non-bill / koi bill nahi",baBaqi:"Baqi",baClear:"Clear ✓",baAgainst:"ke against wasooli",baAllocTotal:"Billon mein laga",baUnalloc:"bina bill ke baqi",baNoBills:"Is khata mein abhi koi bill nahi hai — wasooli Non-bill save hogi",baBillWord:"Bill",baPurWord:"Purchase Bill",baOver:"Billon mein wasooli ki raqam se zyada nahi lag sakta",baPartyFirst:"Pehle party chunein, phir us ke bill number yahan aayenge"});
+Object.assign(L.en,{baTitle:"Against which bill is this payment? (optional)",baNonBill:"Non-bill / no bill",baBaqi:"Remaining",baClear:"Clear ✓",baAgainst:"payment against",baAllocTotal:"Put on bills",baUnalloc:"left without bill",baNoBills:"No bills in this account yet — payment will save as Non-bill",baBillWord:"Bill",baPurWord:"Purchase Bill",baOver:"Cannot put more on bills than the payment amount",baPartyFirst:"Choose the party first, then their bill numbers will show here"});
+if(L.ur)Object.assign(L.ur,{baTitle:"وصولی کس بل کے مقابل ہے؟ (اختیاری)",baNonBill:"نان بل / کوئی بل نہیں",baBaqi:"باقی",baClear:"کلیئر ✓",baAgainst:"کے مقابل وصولی",baAllocTotal:"بلوں میں لگا",baUnalloc:"بغیر بل کے باقی",baNoBills:"اس کھاتے میں ابھی کوئی بل نہیں — وصولی نان بل محفوظ ہوگی",baBillWord:"بل",baPurWord:"خرید بل",baOver:"بلوں میں وصولی کی رقم سے زیادہ نہیں لگ سکتا",baPartyFirst:"پہلے پارٹی چنیں، پھر اس کے بل نمبر یہاں آئیں گے"});
+if(L.ar)Object.assign(L.ar,{baTitle:"ضد أي فاتورة هذا الدفع؟ (اختياري)",baNonBill:"بدون فاتورة",baBaqi:"المتبقي",baClear:"خالصة ✓",baAgainst:"دفع ضد",baAllocTotal:"وُضع على الفواتير",baUnalloc:"متبقٍ بدون فاتورة",baNoBills:"لا توجد فواتير في هذا الحساب بعد — سيُحفظ الدفع بدون فاتورة",baBillWord:"فاتورة",baPurWord:"فاتورة شراء",baOver:"لا يمكن وضع أكثر من مبلغ الدفع على الفواتير",baPartyFirst:"اختر الطرف أولًا، ثم ستظهر أرقام فواتيره هنا"});
+function sbAllocPaid(docId, excludeEntryId){
+  var s = 0;
+  (DB.entries||[]).forEach(function(e){
+    if(e.type!=="payment" || (excludeEntryId && e.id===excludeEntryId)) return;
+    (e.alloc||[]).forEach(function(a){ if(a && a.billId===docId) s += num(a.amount); });
+  });
+  return Math.round(s*100)/100;
+}
+function sbDocParty(partyType, partyId){
+  return ((partyType==="supplier"?DB.suppliers:DB.customers)||[]).filter(function(x){ return x.id===partyId; })[0] || null;
+}
+function sbDocRemaining(partyType, doc, party, excludeEntryId){
+  var base = toParty(num(doc.total)-num(doc.paid), doc.currency, doc.rate, party, doc.partyRateAt);
+  return Math.round((base - sbAllocPaid(doc.id, excludeEntryId))*100)/100;
+}
+function sbPartyDocs(partyType, partyId, excludeEntryId){
+  var party = sbDocParty(partyType, partyId); if(!party) return [];
+  var arr = partyType==="supplier"
+    ? (DB.purchases||[]).filter(function(x){ return x.supplierId===partyId; })
+    : (DB.bills||[]).filter(function(x){ return x.customerId===partyId; });
+  return arr.slice().sort(function(a,b){ return String(a.date||"").localeCompare(String(b.date||"")) || (num(a.no)-num(b.no)) || ((a.ts||0)-(b.ts||0)); })
+    .map(function(d){
+      return { id:d.id, no:d.no, billNo:d.billNo||"", date:d.date||"",
+        total:toParty(num(d.total), d.currency, d.rate, party, d.partyRateAt),
+        remaining:sbDocRemaining(partyType, d, party, excludeEntryId) };
+    });
+}
+function sbAllocLabel(e){
+  if(!e || !e.alloc || !e.alloc.length) return "";
+  var word = e.partyType==="supplier" ? t("baPurWord") : t("baBillWord");
+  return e.alloc.map(function(a){ return word+" "+a.no+" "+t("baAgainst")+" "+money(a.amount, e.currency); }).join(" · ");
+}
+function sbAllocClean(raw, partyType, partyId, amount, excludeEntryId){
+  var docs = {}; sbPartyDocs(partyType, partyId, excludeEntryId).forEach(function(d){ docs[d.id]=d; });
+  var out = [], left = num(amount);
+  (raw||[]).forEach(function(a){
+    if(!a || !docs[a.billId] || left<=0) return;
+    var cap = Math.max(0, docs[a.billId].remaining);
+    var amt = Math.round(Math.min(num(a.amount), cap, left)*100)/100;
+    if(amt>0){ out.push({ billId:a.billId, no:docs[a.billId].no, amount:amt }); left = Math.round((left-amt)*100)/100; }
+  });
+  return out;
+}
+function sbAllocSelMap(prefix){
+  var map = {}, wrap = $(prefix+"Wrap"); if(!wrap) return map;
+  wrap.querySelectorAll("[data-ba-check]").forEach(function(ch){
+    if(!ch.checked) return;
+    var inp = wrap.querySelector("[data-ba-amt='"+ch.getAttribute("data-ba-check")+"']");
+    var amt = inp ? num(inp.value) : 0;
+    if(amt>0) map[ch.getAttribute("data-ba-check")] = amt;
+  });
+  return map;
+}
+function sbAllocRead(prefix, partyType, partyId, amount, excludeEntryId){
+  var map = sbAllocSelMap(prefix);
+  var raw = Object.keys(map).map(function(id){ return { billId:id, amount:map[id] }; });
+  return sbAllocClean(raw, partyType, partyId, amount, excludeEntryId);
+}
+function sbAllocRawTotal(prefix){
+  var map = sbAllocSelMap(prefix), s = 0;
+  Object.keys(map).forEach(function(k){ s += num(map[k]); });
+  return Math.round(s*100)/100;
+}
+function sbAllocSync(prefix, amount){
+  var wrap = $(prefix+"Wrap"); if(!wrap) return;
+  var sum = wrap.querySelector("[data-ba-summary]"); if(!sum) return;
+  var alloc = sbAllocRawTotal(prefix);
+  var left = Math.round((num(amount)-alloc)*100)/100;
+  sum.textContent = t("baAllocTotal")+": "+money(alloc)+" · "+t("baUnalloc")+": "+money(Math.max(0,left))+(left<0?" ⚠":"");
+  sum.style.color = left<0 ? "var(--red)" : "";
+}
+function sbAllocPickerHtml(prefix, partyType, partyId, selMap, amount, excludeEntryId){
+  selMap = selMap || {};
+  var party = sbDocParty(partyType, partyId);
+  var docs = sbPartyDocs(partyType, partyId, excludeEntryId);
+  var word = partyType==="supplier" ? t("baPurWord") : t("baBillWord");
+  var anySel = Object.keys(selMap).length>0;
+  var html = "<div id='"+prefix+"Wrap' style='margin:4px 0 10px'>"
+    + "<label class='fl'>🧾 "+esc(t("baTitle"))+"</label>"
+    + "<div class='ba-box' style='padding:8px 10px;border:1px solid var(--line);border-radius:12px'>"
+    + "<label style='display:flex;gap:8px;align-items:center;font-weight:700;padding:6px 2px;cursor:pointer'>"
+    + "<input type='radio' name='"+prefix+"Mode' data-ba-nonbill='1'"+(anySel?"":" checked")+" style='width:20px;height:20px' /> "+esc(t("baNonBill"))+"</label>";
+  if(!docs.length){
+    html += "<div class='sub' style='padding:4px 2px'>"+esc(t("baNoBills"))+"</div>";
+  } else {
+    docs.forEach(function(d){
+      var clear = d.remaining<=0.005;
+      var sel = num(selMap[d.id])>0;
+      html += "<div style='display:flex;gap:8px;align-items:center;padding:6px 2px;border-top:1px solid var(--line)"+(clear?";opacity:.55":"")+"'>"
+        + "<input type='checkbox' data-ba-check='"+esc(d.id)+"' data-ba-rem='"+esc(Math.max(0,d.remaining))+"'"+(sel?" checked":"")+(clear?" disabled":"")+" style='width:20px;height:20px;flex:0 0 auto' />"
+        + "<div class='grow' style='flex:1;min-width:0'><b>"+esc(word)+" "+esc(d.no)+"</b>"
+        + (d.billNo?" · "+esc(d.billNo):"")
+        + "<div class='sub'>"+esc(d.date)+" · "+esc(money(d.total, partyCur(party)))+" · "
+        + (clear ? "<b style='color:var(--green)'>"+esc(t("baClear"))+"</b>"
+                 : esc(t("baBaqi"))+": <b>"+esc(money(d.remaining, partyCur(party)))+"</b>")
+        + "</div></div>"
+        + (clear ? "" : "<input type='number' inputmode='decimal' data-ba-amt='"+esc(d.id)+"' value='"+(sel?esc(num(selMap[d.id])):"")+"' placeholder='0' "+(sel?"":"disabled")+" style='width:96px;flex:0 0 auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);color:inherit' />")
+        + "</div>";
+    });
+  }
+  html += "<div class='sub' data-ba-summary style='padding:6px 2px 2px;font-weight:700'></div></div></div>";
+  return html;
+}
+function sbAllocWire(prefix, getAmount){
+  var wrap = $(prefix+"Wrap"); if(!wrap) return;
+  function sync(){ sbAllocSync(prefix, getAmount ? getAmount() : 0); }
+  var nonbill = wrap.querySelector("[data-ba-nonbill]");
+  if(nonbill) nonbill.addEventListener("change", function(){
+    if(!nonbill.checked) return;
+    wrap.querySelectorAll("[data-ba-check]").forEach(function(ch){
+      ch.checked = false;
+      var inp = wrap.querySelector("[data-ba-amt='"+ch.getAttribute("data-ba-check")+"']");
+      if(inp){ inp.value=""; inp.disabled=true; }
+    });
+    sync();
+  });
+  wrap.querySelectorAll("[data-ba-check]").forEach(function(ch){
+    ch.addEventListener("change", function(){
+      var inp = wrap.querySelector("[data-ba-amt='"+ch.getAttribute("data-ba-check")+"']");
+      if(ch.checked){
+        if(nonbill) nonbill.checked = false;
+        if(inp){
+          inp.disabled = false;
+          if(!(num(inp.value)>0)){
+            var left = Math.round(((getAmount?getAmount():0) - sbAllocRawTotal(prefix))*100)/100;
+            var rem = num(ch.getAttribute("data-ba-rem"));
+            var pre = left>0 ? Math.min(rem, left) : rem;
+            inp.value = pre>0 ? pre : "";
+          }
+        }
+      } else if(inp){ inp.value=""; inp.disabled=true; }
+      if(!Object.keys(sbAllocSelMap(prefix)).length && nonbill) nonbill.checked = true;
+      sync();
+    });
+  });
+  wrap.querySelectorAll("[data-ba-amt]").forEach(function(inp){
+    inp.addEventListener("input", sync);
+  });
+  sync();
+}
+function sbBillBal(b){
+  var party = sbDocParty("customer", b.customerId);
+  if(!party || partyCur(party)!==(b.currency||shopCur())) return Math.round((num(b.total)-num(b.paid))*100)/100;
+  return Math.max(0, sbDocRemaining("customer", b, party, null));
 }
 
 /* ===== Cheques hisaab PREVIEW (Zabi 2026-12-19 night, add-only) =====
@@ -4684,6 +4867,8 @@ function sbChequeSync(c){
   entry.amount = num(c.amount);
   entry.currency = partyCur(found.party); entry.rate = partyRate(found.party);
   entry.method = "cheque"; entry.note = note;
+  var _cAlloc = sbAllocClean(c.alloc||[], found.type, found.party.id, num(c.amount), entry.id);
+  if(_cAlloc.length && type==="payment") entry.alloc = _cAlloc; else delete entry.alloc;
   c.entryId = entry.id;
   return entry;
 }
@@ -4750,6 +4935,7 @@ function renderCheques(){
           + "<div style='display:flex;justify-content:space-between;gap:10px'><div class='nm' style='font-size:15px'>"+esc(c.partyName||"")+"</div><div class='bal'>"+esc(money(c.amount))+"</div></div>"
           + "<div class='sub'>"+esc(c.date||"")+(c.chequeNo?" · #"+esc(c.chequeNo):"")+(c.bank?" · "+esc(c.bank):"")+"</div>"
           + "<div class='sub'>🔔 "+esc(t("chReminderOn"))+": "+esc(rem)+" ("+esc(String(Math.max(0,Math.min(30,num(c.remindDays)||0))))+" "+esc(t("chDaysBefore"))+")"+(c.note?" · "+esc(c.note):"")+"</div>"
+          + ((c.alloc&&c.alloc.length) ? "<div class='sub'>🧾 "+esc(sbAllocLabel({alloc:c.alloc,partyType:c.partyType,currency:partyCur(sbDocParty(c.partyType,c.partyId))}))+"</div>" : "")
           + "<div class='sub' style='color:"+stCol+";font-weight:800'>"+esc(stLbl)+(sbChequeEntry(c) ? " · 📕 "+esc(t("chLedgerIn")) : "")+"</div>"
           + "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px'>"
           + (st!=="cleared" ? "<button class='btn ghost' type='button' data-chclear='"+esc(c.id)+"'>"+esc(t("chClearBtn"))+"</button>" : "")
@@ -4797,6 +4983,7 @@ function openChequeForm(editId, dirArg){
       [1,3,7].map(function(d){ return "<option value='"+d+"'>"+d+" "+esc(t("chDaysBefore"))+"</option>"; }).join("")+"</select>" +
     "<label class='fl'>"+esc(t("chStatus"))+"</label><select class='f' id='chStatus'>"+
       "<option value='pending' id='chPendingOpt'>"+esc(t(dir0==="issued"?"chPendingIssued":"chPending"))+"</option><option value='cleared'>"+esc(t("chCleared"))+"</option><option value='bounced'>"+esc(t("chBounced"))+"</option></select>" +
+    "<div id='chAllocHost'></div>" +
     "<label class='fl'>"+esc(t("chNote"))+"</label><input class='f' id='chNote' />" +
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='chCancel' type='button'>"+esc(t("cancel"))+"</button><button class='btn' id='chSave' type='button'>"+esc(t("save"))+"</button></div></div>"
   );
@@ -4815,6 +5002,29 @@ function openChequeForm(editId, dirArg){
   $("chRemind").value = String(c && [1,3,7].indexOf(num(c.remindDays))>-1 ? num(c.remindDays) : 3);
   $("chStatus").value = c ? (c.status||"pending") : "pending";
   $("chNote").value = c ? (c.note||"") : "";
+  var chAllocSel = {};
+  (c && c.alloc || []).forEach(function(a){ if(a && num(a.amount)>0) chAllocSel[a.billId] = num(a.amount); });
+  function chAllocParty(){
+    var dir = $("chDirection").value;
+    var found = sbChequeParty({ direction:dir, partyName:$("chWho").value.trim(), partyId:c?c.partyId:"", partyType:c?c.partyType:"" });
+    if(!found) return null;
+    var ok = (dir==="received" && found.type==="customer") || (dir==="issued" && found.type==="supplier");
+    return ok ? found : null;
+  }
+  function drawChAlloc(){
+    var host = $("chAllocHost"); if(!host) return;
+    if($("chAllocWrap")) chAllocSel = sbAllocSelMap("chAlloc");
+    var found = chAllocParty();
+    if(!found){ host.innerHTML = ""; return; }
+    host.innerHTML = sbAllocPickerHtml("chAlloc", found.type, found.party.id, chAllocSel, num($("chAmt").value), c?c.entryId:null);
+    sbAllocWire("chAlloc", function(){ return num($("chAmt").value); });
+  }
+  $("chWho").addEventListener("change", drawChAlloc);
+  $("chWho").addEventListener("input", drawChAlloc);
+  $("chAmt").addEventListener("input", function(){ if($("chAllocWrap")) sbAllocSync("chAlloc", num($("chAmt").value)); });
+  var _chDirPrev = $("chDirection").onchange;
+  $("chDirection").onchange = function(){ if(_chDirPrev) _chDirPrev(); chAllocSel = {}; drawChAlloc(); };
+  drawChAlloc();
   $("chCancel").onclick = closeSheet;
   $("chSave").onclick = function(){
     var who = $("chWho").value.trim(), amt = num($("chAmt").value), date = $("chDate").value;
@@ -4828,6 +5038,12 @@ function openChequeForm(editId, dirArg){
     rec.bank = $("chBank").value.trim().slice(0,120);
     rec.date = date; rec.remindDays = num($("chRemind").value);
     rec.status = $("chStatus").value; rec.note = $("chNote").value.trim().slice(0,300);
+    var _chFound = chAllocParty();
+    if(_chFound && $("chAllocWrap")){
+      if(sbAllocRawTotal("chAlloc") > amt + 0.005){ toast(t("baOver"), true); return; }
+      var _chAlloc = sbAllocRead("chAlloc", _chFound.type, _chFound.party.id, amt, rec.entryId||null);
+      if(_chAlloc.length) rec.alloc = _chAlloc; else delete rec.alloc;
+    } else if(!_chFound){ /* naam khata mein nahi: alloc nahi, sirf cheque list */ }
     rec.updatedAt = Date.now();
     if(!c) sbCheques().push(rec);
     sbChequeTab = rec.direction;
@@ -6220,9 +6436,9 @@ function partyHistory(type, id){
   var p = (type==="customer"?DB.customers:DB.suppliers).filter(function(x){ return x.id===id; })[0];
   if(p && num(p.opening)!==0) rows.push({ date:p.openingDate||p.created||"", label:t("opening"), amount:num(p.opening), ts:0, kind:"opening", part:"Opening Balance", vchType:"", vchNo:"" });
   if(type==="customer"){
-    DB.bills.forEach(function(b){ if(b.customerId===id){ var _bt = toParty(num(b.total), b.currency, b.rate, p, b.partyRateAt), _bp = toParty(num(b.paid), b.currency, b.rate, p, b.partyRateAt); rows.push({ date:b.date, label:t("billNo")+" "+esc(b.no)+(num(b.paid)>0?" · "+t("paidAmt")+": "+money(_bp, partyCur(p)):""), amount:_bt-_bp, ts:b.ts||0, billId:b.id, kind:"bill", part:"To Sales A/c", note:(num(b.paid)>0?"Bill total "+money(_bt, partyCur(p))+", paid "+money(_bp, partyCur(p)):""), vchType:"Sales", vchNo:String(b.no==null?"":b.no) }); } });
+    DB.bills.forEach(function(b){ if(b.customerId===id){ var _bt = toParty(num(b.total), b.currency, b.rate, p, b.partyRateAt), _bp = toParty(num(b.paid), b.currency, b.rate, p, b.partyRateAt); rows.push({ date:b.date, label:t("billNo")+" "+esc(b.no)+(num(b.paid)>0?" · "+t("paidAmt")+": "+money(_bp, partyCur(p)):"")+" · "+(sbDocRemaining("customer",b,p,null)<=0.005?t("baClear"):t("baBaqi")+": "+money(sbDocRemaining("customer",b,p,null), partyCur(p))), amount:_bt-_bp, ts:b.ts||0, billId:b.id, kind:"bill", part:"To Sales A/c", note:(num(b.paid)>0?"Bill total "+money(_bt, partyCur(p))+", paid "+money(_bp, partyCur(p)):""), vchType:"Sales", vchNo:String(b.no==null?"":b.no) }); } });
   } else {
-    DB.purchases.forEach(function(x){ if(x.supplierId===id){ var _pt = toParty(num(x.total), x.currency, x.rate, p, x.partyRateAt), _pp = toParty(num(x.paid), x.currency, x.rate, p, x.partyRateAt); rows.push({ date:x.date, label:t("purchaseVoucher")+" #"+esc(x.no)+(x.billNo?" · "+t("puSupplierBillNo")+": "+esc(x.billNo):"")+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(_pp, partyCur(p)):""), amount:_pt-_pp, ts:x.ts||0, kind:"purchase", part:"By Purchase A/c", note:(num(x.paid)>0?"Purchase total "+money(_pt, partyCur(p))+", paid "+money(_pp, partyCur(p)):""), vchType:"Purchase", vchNo:String(x.no==null?"":x.no) }); } });
+    DB.purchases.forEach(function(x){ if(x.supplierId===id){ var _pt = toParty(num(x.total), x.currency, x.rate, p, x.partyRateAt), _pp = toParty(num(x.paid), x.currency, x.rate, p, x.partyRateAt); rows.push({ date:x.date, label:t("purchaseVoucher")+" #"+esc(x.no)+(x.billNo?" · "+t("puSupplierBillNo")+": "+esc(x.billNo):"")+(num(x.paid)>0?" · "+t("paidAmt")+": "+money(_pp, partyCur(p)):"")+" · "+(sbDocRemaining("supplier",x,p,null)<=0.005?t("baClear"):t("baBaqi")+": "+money(sbDocRemaining("supplier",x,p,null), partyCur(p))), amount:_pt-_pp, ts:x.ts||0, kind:"purchase", part:"By Purchase A/c", note:(num(x.paid)>0?"Purchase total "+money(_pt, partyCur(p))+", paid "+money(_pp, partyCur(p)):""), vchType:"Purchase", vchNo:String(x.no==null?"":x.no) }); } });
   }
   DB.entries.forEach(function(e){ if(e.partyType===type && e.partyId===id){
     var _acc = (e.method==="bank" ? "Bank" : "Cash") + " A/c";
@@ -6302,12 +6518,15 @@ function pdEditEntry(entryId){
     "<label class='fl'>" + esc(t("date")) + "</label><input class='f' id='peDate' type='date' value='" + esc(e.date||todayStr()) + "' />" +
     "<label class='fl'>" + esc(t("note")) + "</label><input class='f' id='peNote' value='" + esc(e.note||"") + "' />" +
     "<label class='fl'>" + esc(t("efBillNo")) + "</label><input class='f' id='peBillNo' value='" + esc(e.billNo||"") + "' />" +
+    (e.type==="payment" ? sbAllocPickerHtml("peAlloc", curParty.type, curParty.id, (function(){ var m={}; (e.alloc||[]).forEach(function(a){ if(a&&num(a.amount)>0) m[a.billId]=num(a.amount); }); return m; })(), num(e.amount), e.id) : "") +
     ((e.items&&e.items.length) ? "<label class='fl'>" + esc(t("efEntryItems")) + "</label><div class='note'>" + e.items.map(function(it){ return esc(it.name||"") + " x" + num(it.qty) + " = " + esc(efFmt(num(it.qty)*num(it.price))); }).join("<br>") + "</div>" : "") +
     (efSanitizeAudio(e.audio) ? "<label class='fl'>🎙 " + esc(t("efEntryAudio")) + "</label><audio class='ef-audio' controls src='" + esc(efSanitizeAudio(e.audio).src) + "'></audio><button class='btn ghost block' id='peAudRemove' type='button' style='margin-bottom:10px'>🗑 " + esc(t("efAudioRemove")) + "</button>" : "") +
     ((sanitizeBillPhotos(e.photos).length||sanitizeBillPdfs(e.attachments).length) ? "<label class='fl'>📎 " + esc(t("efEntryPhotos")) + "</label><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'>" + sanitizeBillPhotos(e.photos).map(function(ph){ return "<img loading='lazy' decoding='async' alt='' src='" + esc(ph.src) + "' style='width:76px;height:76px;object-fit:cover;border-radius:12px' />"; }).join("") + sanitizeBillPdfs(e.attachments).map(function(att){ return "<span class='bf-pdfchip'>📄 <span class='nm2'>" + esc(att.name) + "</span></span>"; }).join("") + "</div>" : "") +
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='peCancel' type='button'>" + esc(t("cancel")) + "</button><button class='btn' id='peSave' type='button'>" + esc(t("save")) + "</button></div>" +
     "<button class='btn red block' id='peDel' type='button' style='margin-top:10px'>" + esc(t("pdDelEntry")) + "</button></div>"
   );
+  if($("peAllocWrap")) sbAllocWire("peAlloc", function(){ return num($("peAmount").value); });
+  if($("peAmount")) $("peAmount").addEventListener("input", function(){ if($("peAllocWrap")) sbAllocSync("peAlloc", num($("peAmount").value)); });
   $("peCancel").onclick = closeSheet;
   $("peSave").onclick = function(){
     var amt = num($("peAmount").value);
@@ -6315,6 +6534,11 @@ function pdEditEntry(entryId){
     e.type = $("peType").value; e.amount = amt; e.method = $("peMethod").value;
     e.date = $("peDate").value || todayStr(); e.note = $("peNote").value.trim();
     var _bn = $("peBillNo").value.trim(); if(_bn) e.billNo = _bn.slice(0,40); else delete e.billNo;
+    if(e.type==="payment" && $("peAllocWrap")){
+      if(sbAllocRawTotal("peAlloc") > amt + 0.005){ toast(t("baOver"), true); return; }
+      var _peAlloc = sbAllocRead("peAlloc", curParty.type, curParty.id, amt, e.id);
+      if(_peAlloc.length) e.alloc = _peAlloc; else delete e.alloc;
+    } else if(e.type!=="payment"){ delete e.alloc; }
     save(); closeSheet(); toast(t("saved")); renderParty();
   };
   var _par = $("peAudRemove");
@@ -6576,7 +6800,8 @@ function efCleanItems(arr){
 /* Small markers shown in the party history label for entry extras. */
 function efEntryMarks(e){
   var m = "";
-  if(e.billNo) m += " · " + t("billNo") + " " + e.billNo;
+  if(e.alloc && e.alloc.length && typeof sbAllocLabel==="function") m += " · 🧾 " + sbAllocLabel(e);
+  else if(e.billNo) m += " · " + t("billNo") + " " + e.billNo;
   if(e.items && e.items.length) m += " · " + e.items.map(function(it){ return (it.name||t("efEntryItems")) + (num(it.qty)>1 ? " x"+num(it.qty) : ""); }).join(", ");
   if(sanitizeBillPhotos(e.photos).length || sanitizeBillPdfs(e.attachments).length) m += " 📎";
   if(efSanitizeAudio(e.audio)) m += " 🎙";
@@ -6601,7 +6826,7 @@ function openMoneyForm(kind, preset, partyFilter){
     partyVal: "", expr: "", note: "", date: todayStr(),
     time: String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),
     method: "cash", billNo: "", rate: "", items: [], itemsOpen: false,
-    photos: [], pdfs: [], audio: null, audioOpen: false, banner: ""
+    photos: [], pdfs: [], audio: null, audioOpen: false, banner: "", allocSel: {}
   };
   if(preset){
     var pv = preset.type+":"+preset.id;
@@ -6866,6 +7091,7 @@ function openMoneyForm(kind, preset, partyFilter){
     st.date = $("efDate").value || st.date;
     st.time = $("efTime").value || st.time;
     st.billNo = $("efBillNo").value;
+    if($("efAllocWrap")) st.allocSel = sbAllocSelMap("efAlloc");
     var r = $("efRate"); if(r) st.rate = r.value;
     st.items = [];
     document.querySelectorAll(".ef-item").forEach(function(row){
@@ -6910,6 +7136,8 @@ function openMoneyForm(kind, preset, partyFilter){
       "</div>"+
       "<button class='ef-rowbtn' id='efAudioBtn' type='button'><span>🎙 "+esc(t("efAttachAudio"))+"</span><span class='arr'>›</span></button>"+
       "<div id='efAudioWrap' style='display:"+(st.audioOpen?"block":"none")+"'></div>"+
+      (kind==="payment" ? (p ? sbAllocPickerHtml("efAlloc", String(st.partyVal).split(":")[0], p.id, st.allocSel, (efCalc(st.expr).ok?efCalc(st.expr).value:0), null)
+                             : "<div class='ba-box' style='padding:8px 10px;border:1px solid var(--line);border-radius:12px'>🧾 "+esc(t("baTitle"))+"<br>"+esc(t("baPartyFirst"))+"</div>") : "") +
       "<label class='fl'>"+esc(t("note"))+"</label><input class='f' id='efNote' value='"+esc(st.note)+"' />"+
       "<div class='grid2'><div><label class='fl'>📅 "+esc(t("date"))+"</label><input class='f' id='efDate' type='date' value='"+esc(st.date)+"' /></div>"+
       "<div><label class='fl'>🕐</label><input class='f' id='efTime' type='time' value='"+esc(st.time)+"' /></div></div>"+
@@ -6949,6 +7177,7 @@ function openMoneyForm(kind, preset, partyFilter){
       $("efRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur());
       if(p2 && num(p2.rate)>0 && !$("efRate").value) $("efRate").value = p2.rate;
       var calc = efCalc(st.expr);
+      if($("efAllocWrap")) sbAllocSync("efAlloc", calc.ok?calc.value:0);
       $("efExprTxt").textContent = st.expr || "0";
       $("efExprVal").textContent = calc.ok ? "= "+efFmt(calc.value) : (st.expr ? "⚠" : "");
     }
@@ -6980,7 +7209,11 @@ function openMoneyForm(kind, preset, partyFilter){
     }
     $("efBack").onclick = function(){ captureManual(); renderChoose(); };
     $("efCancel").onclick = closeSheet;
-    $("efParty").addEventListener("change", syncHead);
+    $("efParty").addEventListener("change", function(){
+      if(kind==="payment"){ captureManual(); st.allocSel = {}; renderManual(); }
+      else syncHead();
+    });
+    if($("efAllocWrap")) sbAllocWire("efAlloc", function(){ var c=efCalc($("efAmount")?$("efAmount").value:""); return c.ok?c.value:0; });
     $("efAmount").addEventListener("input", syncHead);
     $("efAmtClear").onclick = function(){ $("efAmount").value = ""; syncHead(); $("efAmount").focus(); };
     document.querySelectorAll("[data-efop]").forEach(function(b){
@@ -7040,6 +7273,11 @@ function openMoneyForm(kind, preset, partyFilter){
         currency: mcur, rate: mrate, method: st.method==="bank"?"bank":"cash",
         note: String(st.note||"").trim()
       };
+      if(kind==="payment" && $("efAllocWrap")){
+        if(sbAllocRawTotal("efAlloc") > calc.value + 0.005){ toast(t("baOver"), true); return; }
+        var _alloc = sbAllocRead("efAlloc", parts[0], parts[1], calc.value, null);
+        if(_alloc.length) entry.alloc = _alloc;
+      }
       var items = efCleanItems(st.items);
       if(items.length) entry.items = items;
       if(String(st.billNo||"").trim()) entry.billNo = String(st.billNo).trim().slice(0,40);
@@ -7168,6 +7406,7 @@ function openDayBookAdd(draft){
     "<div class='sub' id='dbPartyHelp' style='margin:-4px 0 10px'></div>"+
     "<div id='dbCatWrap' style='display:none'><label class='fl'>"+t("expCat")+"</label><select class='f' id='dbCat'>"+expCats().map(function(c){ return "<option>"+esc(c)+"</option>"; }).join("")+"</select></div>"+
     "<label class='fl'>"+t("amount")+" *</label><input class='f' id='dbAmount' type='number' inputmode='decimal' />"+
+    "<div id='dbAllocHost'></div>" +
     "<div id='dbMethodWrap'><label class='fl'>"+t("method")+"</label><select class='f' id='dbMethod'><option value='cash'>"+t("cash")+"</option><option value='bank'>"+t("bank")+"</option></select></div>"+
     "<label class='fl'>"+t("date")+"</label><input class='f' id='dbDate' type='date' value='"+((typeof dbSelDate!=="undefined"&&dbSelDate)?dbSelDate:todayStr())+"' />"+
     "<label class='fl'>"+t("note")+"</label><input class='f' id='dbNote' />"+
@@ -7188,7 +7427,20 @@ function openDayBookAdd(draft){
         : "<option value=''>"+esc(t("partyPick"))+"</option>";
     }
   }
-  $("dbType").addEventListener("change", syncParty); syncParty();
+  var dbAllocSel = {};
+  function drawDbAlloc(){
+    var host = $("dbAllocHost"); if(!host) return;
+    if($("dbAllocWrap")) dbAllocSel = sbAllocSelMap("dbAlloc");
+    var v = $("dbType").value, pid = $("dbParty") ? $("dbParty").value : "";
+    if(v.indexOf(":payment")<0 || !pid){ host.innerHTML=""; return; }
+    var ptype = v.charAt(0)==="c" ? "customer" : "supplier";
+    host.innerHTML = sbAllocPickerHtml("dbAlloc", ptype, pid, dbAllocSel, num($("dbAmount").value), null);
+    sbAllocWire("dbAlloc", function(){ return num($("dbAmount").value); });
+  }
+  $("dbType").addEventListener("change", function(){ syncParty(); dbAllocSel={}; drawDbAlloc(); }); syncParty();
+  $("dbParty").addEventListener("change", function(){ dbAllocSel={}; drawDbAlloc(); });
+  $("dbAmount").addEventListener("input", function(){ if($("dbAllocWrap")) sbAllocSync("dbAlloc", num($("dbAmount").value)); });
+  drawDbAlloc();
   if(draft){
     if(draft.type){ $("dbType").value = draft.type; syncParty(); }
     if(draft.partyId && $("dbParty")) $("dbParty").value = draft.partyId;
@@ -7223,7 +7475,13 @@ function openDayBookAdd(draft){
       if(!$("dbParty").value){ toast(t("partyPick"), true); return; }
       var darr = parts[0]==="c"?DB.customers:DB.suppliers; var dp = darr.filter(function(x){ return x.id===$("dbParty").value; })[0];
       if(!dp){ toast(t("partyPick"), true); return; }
-      DB.entries.push({ id: uid("e"), ts: Date.now(), date: date, type: parts[1], partyType: parts[0]==="c"?"customer":"supplier", partyId: $("dbParty").value, amount: amt, currency: partyCur(dp), rate: partyRate(dp), method: method, note: note });
+      var _dbEntry = { id: uid("e"), ts: Date.now(), date: date, type: parts[1], partyType: parts[0]==="c"?"customer":"supplier", partyId: $("dbParty").value, amount: amt, currency: partyCur(dp), rate: partyRate(dp), method: method, note: note };
+      if(parts[1]==="payment" && $("dbAllocWrap")){
+        if(sbAllocRawTotal("dbAlloc") > amt + 0.005){ toast(t("baOver"), true); return; }
+        var _dbAlloc = sbAllocRead("dbAlloc", _dbEntry.partyType, _dbEntry.partyId, amt, null);
+        if(_dbAlloc.length) _dbEntry.alloc = _dbAlloc;
+      }
+      DB.entries.push(_dbEntry);
       postedMsg = t("dbPostedKhata").replace("{name}", dp.name).replace("{bal}", money(parts[0]==="c"?customerBalance(dp):supplierBalance(dp), partyCur(dp)));
     } else {
       DB.entries.push({ id: uid("e"), ts: Date.now(), date: date, type: v, partyType: "", partyId: "", amount: amt, method: method, note: note });
@@ -7358,7 +7616,7 @@ function openItemForm(existing, draft){ draft = draft || null;
     /* Zabi: item ke supplier list mein bhi + New Supplier lazmi */
     "<div class='btnrow' style='margin:8px 0 2px'><button class='btn ghost' id='itNewSup' type='button'>"+esc(t("newSupplier"))+"</button></div>"+"<div id='itInlineSup'></div><div id='itTextileBox'></div>"+
     "<div class='grid2'><div>"+(existing ? "<label class='fl'>"+t("qty")+"</label><input class='f' id='itQtyShow' type='text' readonly value='"+itemQty(existing)+"' />" : "<label class='fl' id='itQtyLbl'>"+t("qty")+" (opening)</label><input class='f' id='itQty' type='number' inputmode='decimal' value='0' />")+"</div>"+
-    "<div><label class='fl'>"+t("stockUnit")+"</label><select class='f' id='itUnit'>"+unitOptions(existing?existing.unit:(draft&&draft.unit?draft.unit:sbDefaultUnitForIndustry(draft&&draft.industry||DB.settings.industry)))+"</select></div></div>"+
+    "<div><label class='fl'>"+t("stockUnit")+"</label><select class='f' id='itUnit'>"+unitOptions(existing?existing.unit:(draft&&draft.unit?draft.unit:sbDefaultUnitForIndustry(draft&&draft.industry||DB.settings.industry)), draft&&draft.industry||(existing?existing.industry:DB.settings.industry))+"</select></div></div>"+
     "<label class='fl'>"+t("purPrice")+"</label><input class='f' id='itPur' type='number' inputmode='decimal' value='"+(existing?num(existing.purchasePrice):"")+"' />"+
     "<label class='fl'>"+t("mpShopRate")+"</label><input class='f' id='itSell' type='number' inputmode='decimal' value='"+(existing?num(existing.sellingPrice):"")+"' />"+
     "<label class='fl'>"+t("mpWholesaleRate")+"</label><input class='f' id='itWholesale' type='number' inputmode='decimal' value='"+(existing&&num(existing.wholesalePrice)>0?num(existing.wholesalePrice):"")+"' /><div class='sub' style='margin:-4px 0 10px'>"+t("mpWholesaleHint")+"</div>"+
@@ -7385,7 +7643,9 @@ function openItemForm(existing, draft){ draft = draft || null;
     var ql = $("itQtyLbl"); if(ql) ql.textContent = t("qty")+" (opening) — "+$("itUnit").value;
   }
   $("itIndustry").addEventListener("change", function(){
-    $("itUnit").value = sbDefaultUnitForIndustry(this.value);
+    var _keepUnit = $("itUnit").value;
+    $("itUnit").innerHTML = unitOptions(_keepUnit, this.value);
+    $("itUnit").value = sbTextileUnits(this.value) && SB_TEXTILE_UNITS.indexOf(_keepUnit)>-1 ? _keepUnit : sbDefaultUnitForIndustry(this.value);
     itRenderIndExtra();
   });
   $("itUnit").addEventListener("change", itRenderIndExtra);
@@ -7558,7 +7818,7 @@ function renderItem(){
 /* ================= BILLS ================= */
 $("billNewNormal").addEventListener("click", function(){ openBillForm("normal"); }); if($("billCustomizeBtn")) $("billCustomizeBtn").addEventListener("click", function(){ openBillCustomize(); });
 $("billNewEInvoice").addEventListener("click", function(){ openBillForm("einvoice"); });
-function billStatus(b){ if(num(b.paid)>=num(b.total)) return "paid"; if(num(b.paid)>0) return "part"; return "unpaid"; }
+function billStatus(b){ var _rem = (typeof sbBillBal==="function") ? sbBillBal(b) : num(b.total)-num(b.paid); if(_rem<=0.005) return "paid"; if(num(b.paid)>0 || (typeof sbAllocPaid==="function" && sbAllocPaid(b.id,null)>0)) return "part"; return "unpaid"; }
 if($("billSearch") && !$("billSearch")._wired){ $("billSearch")._wired=1; $("billSearch").addEventListener("input", sbDebounce(function(){ renderBills(); }, 180)); }
 function renderBills(){
   var bq = (($("billSearch")||{}).value||"").toLowerCase();
@@ -7629,6 +7889,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
     div.innerHTML = "<div class='lf grow2'><label>"+t("lineItem")+"</label><select class='f blItem'>"+itemOptions("", true)+"</select></div><div class='lf grow1'><label class='blQtyLbl'>"+sbIndQtyLabel(_ind)+"</label><input class='f blQty' type='number' inputmode='decimal' placeholder='1' value='1' /></div><div class='lf grow1'><label>"+t("sellPrice")+" *</label><input class='f blRate' type='number' inputmode='decimal' placeholder='0' /></div><button class='del' type='button'>×</button>"+
       "<div class='blNewItem' style='display:none;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;margin:6px 0'><div class='lf'><label>"+t("itemName")+" *</label><input class='f blNewName' type='text' placeholder='"+t("itemName")+"' /></div><div class='lf'><label>"+t("mpShopRate")+" *</label><input class='f blNewSell' type='number' inputmode='decimal' placeholder='0' /></div><div class='lf'><label>"+t("mpWholesaleRate")+"</label><input class='f blNewWholesale' type='number' inputmode='decimal' placeholder='0' /></div><div style='display:flex;gap:8px'><div class='lf grow1'><label>"+t("newItemStock")+"</label><input class='f blNewStock' type='number' inputmode='decimal' placeholder='0' /></div><div class='lf grow1'><label>"+t("purPrice")+"</label><input class='f blNewCost' type='number' inputmode='decimal' placeholder='0' /></div></div>"+
       (_ind==="textile" ? "<div style='display:flex;gap:8px'><div class='lf grow1'><label>"+t("stockPcs")+"</label><input class='f blNewPcs' type='number' inputmode='decimal' placeholder='0' /></div><div class='lf grow1'><label>"+t("stockMts")+"</label><input class='f blNewMts' type='number' inputmode='decimal' placeholder='0' /></div></div>" : "<input type='hidden' class='blNewPcs' value='' /><input type='hidden' class='blNewMts' value='' />")+
+      "<div class='lf'><label>"+t("dkUnit")+"</label><select class='f blNewUnit'>"+unitOptions(sbTextileUnits(_ind)?"carton":sbDefaultUnitForIndustry(_ind), _ind)+"</select></div>"+
       "<div class='sub' style='margin:4px 0 8px'>"+t("stockOnlyNote")+"</div><button class='btn block blSaveItem' type='button'>💾 "+t("itemSaveBtn")+"</button></div>"+
       "<div class='blPcsMts' style='display:"+(_ind==="textile"?"flex":"none")+";gap:8px;width:100%'><div class='lf grow1'><label>"+t("salePcs")+"</label><input class='f blPcs' type='number' inputmode='decimal' placeholder='' /></div><div class='lf grow1'><label class='blMtsLbl'>"+(($("blMeasureUnit")&&$("blMeasureUnit").value)||"Mts")+"</label><input class='f blMts' type='number' inputmode='decimal' placeholder='' /></div></div>"+
       "<div class='indExtra' style='display:none;gap:8px;width:100%;flex-wrap:wrap'></div>"+
@@ -7670,7 +7931,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
         if(limitReached("items")){ toast(t("limitItemMsg").replace("{n}",planLimit(curPlan(),"items"))+" "+t("limitNote"), true); return; }
         var _exv = sbReadIndExtra(div);
         it = { id: uid("i"), name: nn, sku:"", openingQty: stockMts>0 ? stockMts : stockQty, pcs: stockPcs || "", purchasePrice: num(div.querySelector(".blNewCost").value), sellingPrice: sell, wholesalePrice: num(div.querySelector(".blNewWholesale")?div.querySelector(".blNewWholesale").value:0), minLevel: 5, expiry:"", vatCat:"S",
-          unit: stockMts>0 ? (($("blMeasureUnit") && $("blMeasureUnit").value==="Yds") ? "Yard" : "Meter") : sbDefaultUnitForIndustry(_ind),
+          unit: stockMts>0 ? (($("blMeasureUnit") && $("blMeasureUnit").value==="Yds") ? "Yard" : "Meter") : ((div.querySelector(".blNewUnit")||{}).value || sbDefaultUnitForIndustry(_ind)),
           industry:_ind, category:div.dataset.category||"", width:_exv.width||"", design:_exv.design||"" };
         DB.items.push(it); save();
       }
@@ -7771,6 +8032,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
     $("blLines").querySelectorAll(".billline").forEach(function(div){
       var pm = div.querySelector(".blPcsMts"); if(pm) pm.style.display = _ind==="textile" ? "flex" : "none";
       var ql = div.querySelector(".blQtyLbl"); if(ql) ql.textContent = sbIndQtyLabel(_ind);
+      var nu = div.querySelector(".blNewUnit"); if(nu){ var kv = nu.value; nu.innerHTML = unitOptions(kv, _ind); nu.value = (sbTextileUnits(_ind) && SB_TEXTILE_UNITS.indexOf(kv)>-1) ? kv : (sbTextileUnits(_ind) ? "carton" : kv); }
       sbRenderIndExtra(div, _ind, true);
     });
     calc();
@@ -8009,7 +8271,8 @@ function dkQtyRate(draft, it){
     dkBackToBill(draft);
   };
 }
-var DK_UNITS=["Pieces","Meter","Yard","Kilogram","Gram","Dozen","Litre","Feet","Inch","Hours","Bags","Bundle","Box","Packet","Carton"];
+var DK_UNITS=["Pieces","Meter","Yard","Kilogram","Gram","Dozen","Litre","Feet","Inch","Hours","Bags","Bundle","Box","Packet","Carton","Pcs","Thaak"];
+var DK_TEXTILE_UNITS=["Carton","Pcs","Meter","Thaak"];
 function dkNewItemForm(draft, vals){
   vals=vals||{};
   openSheet(
@@ -8034,8 +8297,10 @@ function dkNewItemForm(draft, vals){
       dkNewItemForm(draft, v);
     });
   };
-  $("dkNIUnit").onclick=function(){ var v=grab(); dkChoiceSheet(t("dkUnit"), DK_UNITS.concat(DB.items.map(function(i){return i.unit;}).filter(function(u,i,a){return u&&DK_UNITS.indexOf(u)<0&&a.indexOf(u)===i;})), t("dkAddNewUnit"), function(u){ v.unit=u; dkNewItemForm(draft, v); }, function(){ dkNewItemForm(draft, v); }); };
-  $("dkNICat").onclick=function(){ var v=grab(); var cats=[]; DB.items.forEach(function(i){ if(i.category&&cats.indexOf(i.category)<0) cats.push(i.category); }); dkChoiceSheet(t("dkCategory"), cats, t("dkAddNewCat"), function(c){ v.category=c; dkNewItemForm(draft, v); }, function(){ dkNewItemForm(draft, v); }); };
+  $("dkNIUnit").onclick=function(){ var v=grab(); var _all=DK_UNITS.concat(DB.items.map(function(i){return i.unit;}).filter(function(u,i,a){return u&&DK_UNITS.indexOf(u)<0&&a.indexOf(u)===i;}));
+    if(sbTextileUnits(v.category) || sbTextileUnits(DB.settings.industry) || sbTextileUnits(draft && draft.industry)) _all = DK_TEXTILE_UNITS.concat(_all.filter(function(u){ return DK_TEXTILE_UNITS.indexOf(u)<0; }));
+    dkChoiceSheet(t("dkUnit"), _all, t("dkAddNewUnit"), function(u){ v.unit=u; dkNewItemForm(draft, v); }, function(){ dkNewItemForm(draft, v); }); };
+  $("dkNICat").onclick=function(){ var v=grab(); var cats=["Textile"]; DB.items.forEach(function(i){ if(i.category&&cats.indexOf(i.category)<0) cats.push(i.category); }); dkChoiceSheet(t("dkCategory"), cats, t("dkAddNewCat"), function(c){ v.category=c; dkNewItemForm(draft, v); }, function(){ dkNewItemForm(draft, v); }); };
   $("dkNIScan").onclick=function(){ if(typeof sb2OpenScanner==="function") sb2OpenScanner(function(code){ var el=$("dkNIBarcode"); if(el) el.value=code; }); };
   $("dkNINext").onclick=function(){
     var v=grab();
@@ -8092,7 +8357,7 @@ function openPurchaseForm(draft){ draft = draft || {};
   function addLine(preset){ preset = preset || {};
     var div = document.createElement("div"); div.className="billline";
     div.innerHTML = "<div class='lf grow2'><label>"+t("lineItem")+"</label><select class='f puItem'>"+itemOptions(preset.itemId||"", true)+"</select></div><div class='lf grow1'><label class='puQtyLbl'>"+sbIndQtyLabel(_puInd)+"</label><input class='f puQty' type='number' inputmode='decimal' placeholder='1' value='"+esc(preset.qty!=null?preset.qty:1)+"' /></div><div class='lf grow1'><label>"+t("purPrice")+"</label><input class='f puRate' type='number' inputmode='decimal' placeholder='0' value='"+esc(preset.rate!=null?preset.rate:"")+"' /></div><button class='del' type='button'>×</button>"+
-       "<div class='puNewItem' style='display:none;width:100%'><div class='lf'><label>"+t("itemName")+" *</label><input class='f puNewName' type='text' placeholder='"+t("itemName")+"' /></div><div class='lf'><label>"+t("sellPrice")+"</label><input class='f puNewSell' type='number' inputmode='decimal' placeholder='0' /></div><div class='lf'><label>"+t("dkUnit")+"</label><select class='f puNewUnit'>"+unitOptions("piece")+"</select></div><div class='lf'><label>"+t("dkCategory")+"</label><input class='f puNewCat' type='text' /></div><div class='lf'><label>"+t("dkBarcode")+"</label><div style='display:flex;gap:8px'><input class='f puNewBarcode' type='text' style='flex:1' /><button class='btn puNewScan' type='button'>📷</button></div></div><button class='btn block puSaveItem' type='button' style='margin-top:6px'>💾 "+t("itemSaveBtn")+"</button></div>"+
+       "<div class='puNewItem' style='display:none;width:100%'><div class='lf'><label>"+t("itemName")+" *</label><input class='f puNewName' type='text' placeholder='"+t("itemName")+"' /></div><div class='lf'><label>"+t("sellPrice")+"</label><input class='f puNewSell' type='number' inputmode='decimal' placeholder='0' /></div><div class='lf'><label>"+t("dkUnit")+"</label><select class='f puNewUnit'>"+unitOptions(sbTextileUnits(_puInd)?"carton":"piece", _puInd)+"</select></div><div class='lf'><label>"+t("dkCategory")+"</label><input class='f puNewCat' type='text' /></div><div class='lf'><label>"+t("dkBarcode")+"</label><div style='display:flex;gap:8px'><input class='f puNewBarcode' type='text' style='flex:1' /><button class='btn puNewScan' type='button'>📷</button></div></div><button class='btn block puSaveItem' type='button' style='margin-top:6px'>💾 "+t("itemSaveBtn")+"</button></div>"+
       "<div class='indExtra' style='display:none;gap:8px;width:100%;flex-wrap:wrap'></div><div class='blTotal'></div>";
     sbSeedIndVals(div, preset); sbRenderIndExtra(div, _puInd);
     div.querySelector(".indExtra").addEventListener("input", calc);
@@ -8170,6 +8435,7 @@ function openPurchaseForm(draft){ draft = draft || {};
     var mw = $("puMeasureWrap"); if(mw) mw.style.display = _puInd==="textile" ? "block" : "none";
     $("puLines").querySelectorAll(".billline").forEach(function(div){
       var ql = div.querySelector(".puQtyLbl"); if(ql) ql.textContent = sbIndQtyLabel(_puInd);
+      var pu = div.querySelector(".puNewUnit"); if(pu){ var pk = pu.value; pu.innerHTML = unitOptions(pk, _puInd); pu.value = (sbTextileUnits(_puInd) && SB_TEXTILE_UNITS.indexOf(pk)>-1) ? pk : (sbTextileUnits(_puInd) ? "carton" : pk); }
       sbRenderIndExtra(div, _puInd);
     });
     calc();
@@ -8298,7 +8564,7 @@ function openPurchaseEdit(p){
 function renderPurchases(){
   var arr = DB.purchases.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
   $("purchaseList").innerHTML = arr.length ? arr.map(function(p){
-    var st = num(p.paid)>=num(p.total) ? "paid" : num(p.paid)>0 ? "part" : "unpaid";
+    var _prem = sbDocRemaining("supplier", p, sbDocParty("supplier", p.supplierId), null); var st = _prem<=0.005 ? "paid" : (num(p.paid)>0 || sbAllocPaid(p.id,null)>0) ? "part" : "unpaid";
     return "<div class='card'><div class='listrow' data-popen='"+esc(p.id)+"' style='padding:0;cursor:pointer'><div class='grow'><div class='nm'>"+esc(t("purchaseVoucher"))+" #"+esc(p.no)+" — "+esc(p.supplierName||"")+"</div><div class='sub'>"+esc(p.date)+" · "+p.lines.length+" "+t("items")+(p.billNo?" · "+esc(t("puSupplierBillNo"))+": "+esc(p.billNo):"")+"</div></div><div class='bal'>"+money(p.total,p.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>"+(DB.settings.lang==="ur"?"ادا شدہ":DB.settings.lang==="ar"?"مدفوع":"PAID")+"</span>":st==="part"?"<span class='badge b-part'>"+(DB.settings.lang==="ur"?"جزوی ادا":DB.settings.lang==="ar"?"مدفوع جزئيًا":"PARTIAL")+"</span>":"<span class='badge b-unpaid'>"+(DB.settings.lang==="ur"?"باقی":DB.settings.lang==="ar"?"غير مدفوع":"UNPAID")+"</span>")+"</small></div></div>"+
     "<div class='iconrow'><button class='iconbtn' data-pedit='"+esc(p.id)+"' type='button' title='"+esc(t("edit"))+"' aria-label='"+esc(t("edit"))+"'>"+SB_ICO.edit+"</button><button class='iconbtn danger' data-pdel='"+esc(p.id)+"' type='button' title='"+esc(t("del"))+"' aria-label='"+esc(t("del"))+"'>"+SB_ICO.trash+"</button></div></div>";
   }).join("") : "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>";
@@ -13037,7 +13303,7 @@ function sbTaxInvoiceHtml(b){
       "<div style='display:flex;justify-content:space-between;padding:5px 0'><span style='color:"+MUT+"'>VAT"+(vatPct?" "+vatPct+"%":"")+"</span><b>"+esc(sbFmt2(b.tax))+"</b></div>"+
       "<div style='display:flex;justify-content:space-between;padding:10px 12px;background:"+ACC+";color:#fff;border-radius:8px;margin-top:6px'><span style='font-weight:800'>GRAND TOTAL ("+esc(b.currency||"")+")</span><b style='font-size:16px'>"+esc(sbFmt2(b.total))+"</b></div>"+
       "<div style='display:flex;justify-content:space-between;padding:5px 0;margin-top:6px'><span style='color:"+MUT+"'>Paid</span><b>"+esc(money(b.paid,b.currency))+"</b></div>"+
-      "<div style='display:flex;justify-content:space-between;padding:5px 0'><span style='color:"+MUT+"'>Balance</span><b>"+esc(money(num(b.total)-num(b.paid),b.currency))+"</b></div>"+
+      "<div style='display:flex;justify-content:space-between;padding:5px 0'><span style='color:"+MUT+"'>Balance</span><b>"+esc(money(sbBillBal(b),b.currency))+"</b></div>"+
       "</div></div>"+
     "<div style='display:flex;justify-content:space-between;gap:16px;margin-top:22px;flex-wrap:wrap'>"+
       "<div style='text-align:center;flex:1 1 130px;min-width:0'><div style='height:52px'></div>"+
@@ -13342,7 +13608,7 @@ function billPDF(b){
   txt(sbFmt2(b.total),R-3,ty+2.2,12.5,true,[255,255,255],"right");
   ty+=11;
   txt("Paid",totX,ty,10,false,MUT); txt(money(b.paid,b.currency),R,ty,10,true,INK,"right"); ty+=6.4;
-  txt("Balance",totX,ty,10,false,MUT); txt(money(num(b.total)-num(b.paid),b.currency),R,ty,10,true,INK,"right"); ty+=6.4;
+  txt("Balance",totX,ty,10,false,MUT); txt(money(sbBillBal(b),b.currency),R,ty,10,true,INK,"right"); ty+=6.4;
   var ly=y;
   doc.setFontSize(9.5); doc.setFont("helvetica","normal"); doc.setTextColor(INK[0],INK[1],INK[2]);
   var words=doc.splitTextToSize("Amount in words: "+sbAmountWords(b.total,b.currency),totX-L-6);
@@ -13501,14 +13767,14 @@ function statementPDF(p, type, rows, bal){
   sharePDF(doc, "statement-" + String(p.name||"party").replace(/\s+/g,"-") + ".pdf");
   hideBal = _hb;
 }
-function sbThanksForBill(b){ return (num(b.total) - num(b.paid) <= 0) ? t("thanksSettled") : t("thanksBill"); }
+function sbThanksForBill(b){ return (sbBillBal(b) <= 0.005) ? t("thanksSettled") : t("thanksBill"); }
 function billWhatsApp(b){
   var _hb = hideBal; hideBal = false; /* explicit tap: message shows real amounts */
   var s = DB.settings;
   var _c = billCfg();
   var txt = billWaHeader(_c) + "\nBill #" + b.no + " · " + b.date + "\n" +
     b.lines.map(function(l){ var ex=[]; if(l.design)ex.push("Design "+l.design); if(l.width)ex.push("Width "+l.width); if(l.batch)ex.push("Batch "+l.batch); if(l.expiry)ex.push("Exp "+l.expiry); if(l.size)ex.push("Size "+l.size); if(l.colour)ex.push(l.colour); if(l.serial)ex.push("S/N "+l.serial); if(l.warranty)ex.push("Warranty "+l.warranty); if(l.length)ex.push(l.length); if(l.table)ex.push("Table "+l.table); return "• " + l.name + (ex.length?" ("+ex.join(", ")+")":"") + " × " + sbLineQtyForAmt(l) + (num(l.making)>0?" + Making "+money(l.making,b.currency):"") + " = " + money(sbLineAmt(l), b.currency); }).join("\n") +
-    "\n*Total: " + money(b.total, b.currency) + "*\nPaid: " + money(b.paid, b.currency) + " · Balance: " + money(num(b.total)-num(b.paid), b.currency) + payDetailsText() +
+    "\n*Total: " + money(b.total, b.currency) + "*\nPaid: " + money(b.paid, b.currency) + " · Balance: " + money(sbBillBal(b), b.currency) + payDetailsText() +
     (billPhotos(b).length ? "\n" + t("bpWa") : "") +
     (billPdfs(b).length ? "\n📎 " + t("bfAttach") + ": " + billPdfs(b).map(function(a){ return a.name; }).join(", ") : "") +
     (billFooterText(_c) ? "\n\n" + billFooterText(_c) : "") + sbThanksForBill(b);
@@ -13670,13 +13936,13 @@ var SB2_REC_FIELDS = {
          "total","paid","currency","rate","partyRateAt","method","payType","note","checkedSign","photos","attachments","editHistory","updatedAt"],
   purchases:["id","ts","no","billNo","date","supplierId","supplierName","lines","subtotal","discount","tax","total","paid","currency","rate","partyRateAt","method","payType","editHistory","updatedAt"],
   expenses:["id","ts","date","category","note","amount","method","photos","attachments","updatedAt"],
-  entries:["id","ts","date","partyType","partyId","type","amount","method","note","currency","rate","items","billNo","photos","attachments","audio","updatedAt"],
+  entries:["id","ts","date","partyType","partyId","type","amount","method","note","currency","rate","items","billNo","alloc","chequeId","photos","attachments","audio","updatedAt"],
   returns:["id","ts","no","date","kind","partyId","partyName","refId","itemId","qty","cost","amount","refund","method","currency","rate","partyRateAt","updatedAt"],
   movements:["id","ts","itemId","date","delta","note","who","ref","refId","updatedAt"],
   staff:["id","ts","name","phone","salary","joiningDate","exitDate","canLogin","pinHash","pinSalt","inviteCode","updatedAt","staffCode","designation","department","address","idNo","allowances","deductions","overtimeRate"],
   staffEntries:["id","ts","staffId","kind","present","amount","method","date","note","updatedAt","attStatus","month","grossExpense","basic","allowances","overtime","bonus","absentDays","halfDays","presentDays","leaveDays","absentDed","fixedDed","advanceRecovered","alreadyPaid","gross"],
   cashEntries:["id","ts","date","kind","amount","method","note","updatedAt"],
-  cheques:["id","ts","direction","partyName","amount","chequeNo","bank","date","remindDays","status","note","updatedAt"],
+  cheques:["id","ts","direction","partyName","partyId","partyType","entryId","entryDate","amount","chequeNo","bank","date","remindDays","status","note","alloc","updatedAt"],
   quotes:["id","ts","no","date","validTill","customerId","customerName","lines","subtotal","discount","tax","total","currency","rate","note","status","convertedBillId","convertedBillNo","updatedAt"],
   contracts:["id","ts","no","kind","date","partyId","partyName","itemId","itemName","qty","price","total","deposit","balance","shipmentDate","shipmentTime","currency","rate","note","updatedAt"]
 };
@@ -13723,6 +13989,9 @@ function sb2CleanRecord(coll, o){
     else if(f==="photo"||f==="cardPhoto"){ var _pp = sanitizePartyPhoto(v, f==="cardPhoto"); if(_pp) out[f] = _pp; }
     else if(f==="sticker"){ var _st = sanitizePartySticker(v); if(_st) out.sticker = _st; }
     else if(f==="items") out.items = (typeof efCleanItems==="function") ? efCleanItems(v) : [];
+    else if(f==="alloc") out.alloc = (Array.isArray(v)?v:[]).slice(0,50).map(function(a){
+      return { billId:String((a&&a.billId)||"").slice(0,80), no:String((a&&a.no)==null?"":a.no).slice(0,40),
+               amount:Math.max(0,num(a&&a.amount)) }; }).filter(function(a){ return a.billId && a.amount>0; });
     else if(f==="audio"){ var _au = (typeof efSanitizeAudio==="function") ? efSanitizeAudio(v) : null; if(_au) out.audio = _au; }
     else if(f==="photos") out.photos = sanitizeBillPhotos(v);
     else if(f==="attachments") out.attachments = sanitizeBillPdfs(v);
