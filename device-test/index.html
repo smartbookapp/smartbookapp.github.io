@@ -18045,6 +18045,53 @@ var SB2_CLOUD = {
 };
 function sb2CloudConfigured(){ return !!(SB2_CLOUD.supabaseUrl && SB2_CLOUD.anonKey); }
 
+/* ---------- B-12 reseller server wiring (2026-12-24, additive) ----------
+   Feature flag OFF default: jab tak Sir alag ijazat se ON na karein,
+   reseller UI puranay local flow par chalti hai aur server ko koi call
+   nahi jati. ON karne par bhi pehle sign-in lazmi hai; har error
+   fail-closed hai (ok:false), local jhooti success kabhi nahi banti.
+   NOTE: SB2_CLOUD abhi production project ki taraf hai — flag ON karne
+   se pehle staging/production functions aur Sir ki ijazat lazmi hai. */
+var SB_RESELLER_SERVER_ENABLED = false;
+function sbResellerServerEnabled(){ return SB_RESELLER_SERVER_ENABLED === true; }
+function sbResellerRpc(name, body){
+  if(!sbResellerServerEnabled())
+    return Promise.resolve({ ok:false, error:"server_disabled" });
+  if(typeof sb2CloudConfigured !== "function" || !sb2CloudConfigured())
+    return Promise.resolve({ ok:false, error:"not_configured" });
+  if(typeof sb2EnsureFreshToken !== "function")
+    return Promise.resolve({ ok:false, error:"not_signed_in" });
+  return sb2EnsureFreshToken().then(function(tok){
+    if(!tok) return { ok:false, error:"not_signed_in" };
+    return fetch(SB2_CLOUD.supabaseUrl.replace(/\/$/,"") + "/rest/v1/rpc/" + name, {
+      method:"POST",
+      headers:{ "apikey":SB2_CLOUD.anonKey, "Authorization":"Bearer " + tok,
+                "Content-Type":"application/json" },
+      body: JSON.stringify(body || {})
+    }).then(function(r){
+      if(!r.ok) return { ok:false, error:"server_error", status:r.status };
+      return r.json().then(function(j){
+        return (j && typeof j === "object") ? j : { ok:false, error:"server_error" };
+      }, function(){ return { ok:false, error:"server_error" }; });
+    }, function(){ return { ok:false, error:"network_error" }; });
+  }, function(){ return { ok:false, error:"not_signed_in" }; });
+}
+function sbResellerServerClaim(code){
+  code = String(code || "").trim().toUpperCase();
+  if(!/^SB-[A-Z0-9]{3,20}$/.test(code))
+    return Promise.resolve({ ok:false, error:"invalid_code" });
+  return sbResellerRpc("sb_claim_reseller_code", { p_code: code });
+}
+function sbResellerServerMyAccount(){
+  return sbResellerRpc("sb_my_reseller_account", {});
+}
+if(typeof window !== "undefined"){
+  window.SB_RESELLER_SERVER_ENABLED = SB_RESELLER_SERVER_ENABLED;
+  window.sbResellerServerClaim = sbResellerServerClaim;
+  window.sbResellerServerMyAccount = sbResellerServerMyAccount;
+}
+
+
 /* ---------- i18n (same keys in all 4 languages) ---------- */
 (function(){
   var K = {
@@ -31800,7 +31847,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
   function sbLang(){ try{ return (window.DB&&DB.settings&&DB.settings.lang)||"en"; }catch(e){ return "en"; } }
   var SB_T={
     en:{title:"Reseller Code",
-      intro:'Enter a reseller code to get <b>20% off the yearly plan</b> (AED 499 → AED 399). No discount on the monthly plan. Reseller commission: <b>first sale 15%</b> of the amount paid, <b>renewal 5% every year</b>.',
+      intro:'Enter a reseller code to get <b>20% off the yearly plan</b> (AED 499 → AED 399). No discount on the monthly plan. Reseller commission: <b>first sale 15%</b> of the amount paid, <b>renewal 5% every year</b> of the eligible net actually received after store fees (not on AED 499).',
       tabCode:"Enter Code",tabOwner:"Owner List",tabMine:"My Account",tabCard:"Code Card",back:"← Back",
       applied:"Your code is applied",code:"Code",appliedOn:"Applied on",discount:"Discount",
       yearlyOff:"20% off the yearly plan",businessYearly:"Business yearly",
@@ -31822,7 +31869,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       commissionDueRow:"Commission due",markPaid:"Mark Commission Paid",noCommissionDue:"No commission due.",
       mineTitle:"My Account",mineNote:"Each reseller sees only their own account. Bank/IBAN details are never shown to others.",
       myCode:"My code",myCustomers:"My customers",myCommission:"My commission due",
-      mineFoot:"First sale 15% · Renewal 5% every year. On the yearly AED 399 plan: first year AED 59.85, every renewal year AED 19.95. It is paid into your bank account at the end of the month.",
+      mineFoot:"First sale 15% · Renewal 5% every year. On the yearly AED 399 plan: first year AED 59.85, every renewal year AED 19.95. It is paid into your bank account at the end of the month. Example only: AED 59.85 / AED 19.95 assume the eligible net actually received is AED 399. Commission is calculated on the actual eligible net after store fees, so it may be less.",
       notFoundAccount:"No reseller account for this email.",
       signInFirst:"Please sign in first. Your own account and code card open only with your own signed-in email.",
       signInBtn:"Sign in",
@@ -31837,7 +31884,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       cardPill:"20% off the yearly plan with this code — AED 499 → AED 399",cardCommission:"First sale 15% · Renewal 5% every year",firstSales:"First sales (15%)",renewals:"Renewals (5%)",firstDue:"First-sale commission due",renewalDue:"Renewal commission due",
       commissionHistory:"Commission history",availableWithdraw:"Available for withdrawal",requestWithdraw:"Request withdrawal",withdrawNote:"The owner approves first, then it is paid to your bank account.",ibanTitle:"Bank IBAN (for payout)",ibanSave:"Save IBAN",ibanBad:"Please enter a valid IBAN.",ibanSaved:"IBAN saved.",noHistory:"No commission yet.",wdTitle:"Withdrawal requests",approveBtn:"Approve — mark paid",rejectBtn:"Reject",makeAvailable:"Approve commission (make available)",stPending:"Pending",stApprovedPaid:"Approved — paid",stRejected:"Rejected",stAvailable:"Available",stPaid:"Paid",stReversed:"Reversed",stApproved:"Approved",menu:"Reseller Code — 20% Discount"},
     ar:{title:"رمز المسوّق",
-      intro:'أدخل رمز المسوّق لتحصل على <b>خصم 20٪ على الباقة السنوية</b> (499 درهم ← 399 درهم). لا يوجد خصم على الباقة الشهرية. عمولة المسوّق: <b>15٪ على أول عملية بيع</b> من المبلغ المدفوع، و<b>5٪ عند التجديد كل سنة</b>.',
+      intro:'أدخل رمز المسوّق لتحصل على <b>خصم 20٪ على الباقة السنوية</b> (499 درهم ← 399 درهم). لا يوجد خصم على الباقة الشهرية. عمولة المسوّق: <b>15٪ على أول عملية بيع</b> من المبلغ المدفوع، و<b>5٪ عند التجديد كل سنة</b> من صافي المبلغ المستلم فعليًا بعد رسوم المتجر (وليس على 499 درهم).',
       tabCode:"إدخال الرمز",tabOwner:"قائمة المالك",tabMine:"حسابي",tabCard:"بطاقة الرمز",back:"رجوع ←",
       applied:"تم تطبيق الرمز",code:"الرمز",appliedOn:"تاريخ التطبيق",discount:"الخصم",
       yearlyOff:"خصم 20٪ على الباقة السنوية",businessYearly:"باقة الأعمال السنوية",
@@ -31859,7 +31906,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       commissionDueRow:"العمولة المستحقة",markPaid:"وضع علامة: دُفعت العمولة",noCommissionDue:"لا توجد عمولة مستحقة.",
       mineTitle:"حسابي",mineNote:"يرى كل مسوّق حسابه فقط. لا تُعرض بيانات البنك للآخرين أبدًا.",
       myCode:"رمزي",myCustomers:"عملائي",myCommission:"عمولتي المستحقة",
-      mineFoot:"أول عملية بيع 15٪ · التجديد 5٪ كل سنة. على الباقة السنوية 399 درهم: السنة الأولى 59.85 درهم، وكل سنة تجديد 19.95 درهم. تُدفع في حسابك البنكي في نهاية الشهر.",
+      mineFoot:"أول عملية بيع 15٪ · التجديد 5٪ كل سنة. على الباقة السنوية 399 درهم: السنة الأولى 59.85 درهم، وكل سنة تجديد 19.95 درهم. تُدفع في حسابك البنكي في نهاية الشهر. مثال فقط: 59.85 / 19.95 درهم على افتراض أن صافي المبلغ المستلم فعليًا 399 درهم. تُحسب العمولة على الصافي الفعلي بعد رسوم المتجر، فقد تكون أقل.",
       notFoundAccount:"لا يوجد حساب مسوّق لهذا البريد.",
       signInFirst:"سجّل الدخول أولًا. حسابك وبطاقة الرمز يُفتحان فقط ببريدك المسجل.",
       signInBtn:"تسجيل الدخول",
@@ -31874,7 +31921,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       cardPill:"خصم 20٪ على الباقة السنوية بهذا الرمز — 499 درهم ← 399 درهم",cardCommission:"أول عملية بيع 15٪ · التجديد 5٪ كل سنة",firstSales:"أول عمليات البيع (15٪)",renewals:"التجديدات (5٪)",firstDue:"عمولة أول عملية بيع مستحقة",renewalDue:"عمولة التجديد مستحقة",
       commissionHistory:"سجل العمولة",availableWithdraw:"متاح للسحب",requestWithdraw:"طلب السحب",withdrawNote:"يوافق المالك أولًا، ثم يُدفع إلى حسابك البنكي.",ibanTitle:"رقم IBAN البنكي (للدفع)",ibanSave:"حفظ IBAN",ibanBad:"أدخل رقم IBAN صحيحًا.",ibanSaved:"تم حفظ IBAN.",noHistory:"لا توجد عمولة بعد.",wdTitle:"طلبات السحب",approveBtn:"موافقة — تم الدفع",rejectBtn:"رفض",makeAvailable:"اعتماد العمولة (إتاحتها)",stPending:"قيد الانتظار",stApprovedPaid:"تمت الموافقة — دُفع",stRejected:"مرفوض",stAvailable:"متاح",stPaid:"دُفع",stReversed:"أُلغي",stApproved:"معتمد",menu:"رمز المسوّق — خصم 20٪"},
     ur:{title:"ری سیلر کوڈ",
-      intro:'ری سیلر کوڈ لگائیں اور <b>سالانہ پلان پر 20٪ رعایت</b> لیں (499 درہم ← 399 درہم)۔ ماہانہ پلان پر رعایت نہیں۔ کمیشن: <b>پہلی فروخت پر 15٪</b>، <b>ہر سال تجدید پر 5٪</b>۔',
+      intro:'ری سیلر کوڈ لگائیں اور <b>سالانہ پلان پر 20٪ رعایت</b> لیں (499 درہم ← 399 درہم)۔ ماہانہ پلان پر رعایت نہیں۔ کمیشن: <b>پہلی فروخت پر 15٪</b>، <b>ہر سال تجدید پر 5٪</b> — اسٹور فیس کے بعد اصل موصول شدہ اہل خالص رقم پر (499 درہم پر نہیں)۔',
       tabCode:"کوڈ لگائیں",tabOwner:"مالک کی فہرست",tabMine:"میرا حساب",tabCard:"کوڈ کارڈ",back:"واپس ←",
       applied:"آپ کا کوڈ لگ گیا",code:"کوڈ",appliedOn:"کوڈ لگایا",discount:"رعایت",yearlyOff:"سالانہ پلان پر 20٪ رعایت",businessYearly:"کاروباری سالانہ پلان",
       appliedNote:"ماہانہ پلان پر رعایت نہیں۔ سالانہ پلان لیں گے تو 20٪ رعایت خود لگ جائے گی۔",
@@ -31888,7 +31935,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       commissionDue:"کمیشن دینا ہے (پہلی 15٪ · تجدید 5٪)",commissionPaid:"کمیشن دے دیا",commissionDueRow:"کمیشن باقی",markPaid:"کمیشن دے دیا — نشان لگائیں",noCommissionDue:"کوئی کمیشن باقی نہیں۔",
       mineTitle:"میرا حساب",mineNote:"ہر ری سیلر صرف اپنا حساب دیکھے گا۔ بینک کی تفصیل دوسروں کو نظر نہیں آئے گی۔",
       myCode:"میرا کوڈ",myCustomers:"میرے گاہک",myCommission:"میرا کمیشن باقی",
-      mineFoot:"پہلی فروخت پر 15٪ · ہر سال تجدید پر 5٪۔ سالانہ 399 درہم پلان: پہلے سال 59.85 درہم، ہر تجدید سال 19.95 درہم۔ مہینے کے آخر میں بینک حساب میں ملے گا۔",
+      mineFoot:"پہلی فروخت پر 15٪ · ہر سال تجدید پر 5٪۔ سالانہ 399 درہم پلان: پہلے سال 59.85 درہم، ہر تجدید سال 19.95 درہم۔ مہینے کے آخر میں بینک حساب میں ملے گا۔ یہ صرف مثال ہے: 59.85 / 19.95 درہم اس صورت میں ہیں جب اصل موصول شدہ اہل خالص رقم 399 درہم ہو۔ کمیشن اسٹور فیس کے بعد اصل اہل خالص رقم پر بنتا ہے، اس لیے کم بھی ہو سکتا ہے۔",
       notFoundAccount:"اس ای میل کا ری سیلر حساب نہیں ہے۔",signInFirst:"پہلے سائن ان کریں۔ آپ کا اپنا حساب اور کوڈ کارڈ صرف آپ کے اپنے سائن ان ای میل سے کھلے گا۔",signInBtn:"سائن ان کریں",
       noAccountNote:"مالک پہلے آپ کو اس ای میل سے ری سیلر شامل کرے گا۔ پھر آپ کا اپنا کوڈ اور کمیشن یہاں نظر آئے گا۔",signedInAs:"سائن ان",
       addReseller:"ری سیلر شامل کریں",addNote:"اشتہار والے شخص کو اس کے اپنے ای میل کے ساتھ شامل کریں۔ اس کا کوڈ یہیں بنے گا۔ وہ اسی ای میل سے سائن ان کر کے صرف اپنا حساب اور کوڈ کارڈ دیکھے گا۔",
@@ -31898,7 +31945,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       cardPill:"کوڈ سے سالانہ پلان پر 20٪ رعایت — 499 درہم ← 399 درہم",cardCommission:"پہلی فروخت 15٪ · ہر سال تجدید 5٪",firstSales:"پہلی فروخت (15٪)",renewals:"تجدید (5٪)",firstDue:"پہلی فروخت کمیشن باقی",renewalDue:"تجدید کمیشن باقی",
       commissionHistory:"کمیشن کی تاریخ",availableWithdraw:"نکالنے کے لیے دستیاب",requestWithdraw:"نکالنے کی درخواست",withdrawNote:"پہلے مالک منظور کرے گا، پھر بینک حساب میں ملے گا۔",ibanTitle:"بینک IBAN (ادائیگی کے لیے)",ibanSave:"IBAN محفوظ کریں",ibanBad:"درست IBAN لکھیں۔",ibanSaved:"IBAN محفوظ ہو گیا۔",noHistory:"ابھی کوئی کمیشن نہیں۔",wdTitle:"نکالنے کی درخواستیں",approveBtn:"منظور — ادائیگی ہو گئی",rejectBtn:"مسترد",makeAvailable:"کمیشن منظور کریں (دستیاب کریں)",stPending:"زیر التوا",stApprovedPaid:"منظور — ادائیگی ہو گئی",stRejected:"مسترد",stAvailable:"دستیاب",stPaid:"ادائیگی ہو گئی",stReversed:"واپس",stApproved:"منظور",menu:"ری سیلر کوڈ — 20٪ رعایت"},
     ru:{title:"Reseller Code",
-      intro:'Code se <b>saal wale plan par 20% discount</b> milega (AED 499 → AED 399). Mahine wale plan par discount nahi. Commission: <b>pehli sale par 15%</b>, <b>har saal renewal par 5%</b>.',
+      intro:'Code se <b>saal wale plan par 20% discount</b> milega (AED 499 → AED 399). Mahine wale plan par discount nahi. Commission: <b>pehli sale par 15%</b>, <b>har saal renewal par 5%</b> — store fees ke baad asal eligible net par (AED 499 par nahi).',
       tabCode:"Code dalo",tabOwner:"Owner list",tabMine:"Mera hisaab",tabCard:"Code card",back:"← Back",
       applied:"Aap ka code lag gaya",code:"Code",appliedOn:"Code lagaya",discount:"Discount",
       yearlyOff:"Saal wale plan par 20%",businessYearly:"Business saal wala",
@@ -31920,7 +31967,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       commissionDueRow:"Commission due",markPaid:"Commission de diya — nishan lagao",noCommissionDue:"Koi commission baaki nahi.",
       mineTitle:"Mera hisaab",mineNote:"Har advertisement wala sirf apna hisaab dekhega. Bank/IBAN doosron ko nazar nahi aayega.",
       myCode:"Mera code",myCustomers:"Mere customers",myCommission:"Mera commission due",
-      mineFoot:"Pehli sale par 15% · har saal renewal par 5%. Saal wala AED 399 plan: pehle saal AED 59.85, har renewal saal AED 19.95. Mahine ke aakhir me bank account me milega.",
+      mineFoot:"Pehli sale par 15% · har saal renewal par 5%. Saal wala AED 399 plan: pehle saal AED 59.85, har renewal saal AED 19.95. Mahine ke aakhir me bank account me milega. Ye sirf example hai: AED 59.85 / AED 19.95 tab hain jab asal eligible net AED 399 mile. Commission store fees ke baad asal eligible net par banta hai, is liye kam bhi ho sakta hai.",
       notFoundAccount:"Is email ka reseller hisaab nahi hai.",
       signInFirst:"Pehle sign in karein. Aap ka apna hisaab aur code card sirf aap ki apni signed-in email se khulega.",
       signInBtn:"Sign in karein",
@@ -31973,12 +32020,39 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
     if(!email) return null;
     return state.resellers.filter(function(r){ return String(r.email||"").toLowerCase()===email && r.active!==false; })[0]||null;
   }
-  function signInCard(el,title,note){
+  function testSignInMsg(){
+    var lg=sbLang();
+    return lg==="ar" ? "رابط الاختبار: تسجيل الدخول متوقف هنا. في التطبيق الحقيقي سيُفتح ببريدك الخاص."
+      : lg==="ur" ? "ٹیسٹ لنک میں سائن ان بند ہے۔ اصل ایپ میں یہ آپ کے اپنے ای میل سے کھلے گا۔"
+      : lg==="ru" ? "Test link mein sign-in band hai. Asal app mein ye aap ke apne email se khulega."
+      : "Sign-in is off in this test link. In the real app this opens with your own email.";
+  }
+  function signInCard(el,title,note,previewHtml){
     var L=T();
     el.innerHTML='<div class="card"><h3>'+title+'</h3><div class="sub">'+note+'</div>'+
-      '<button id="sbResSignIn">'+L.signInBtn+'</button></div>';
+      '<button id="sbResSignIn" type="button">'+L.signInBtn+'</button>'+
+      '<div class="sub" id="sbResSignInMsg" role="status" style="margin-top:10px;font-weight:700"></div></div>'+
+      (previewHtml||"");
     var b=el.querySelector("#sbResSignIn");
-    if(b) b.onclick=function(){ if(typeof toast==="function") toast("DEVICE TEST — sign-in band hai", true); };
+    if(b) b.onclick=function(){
+      /* Toast reseller page (z-index 9999) ke peeche chhup jata tha — message yahin card par. */
+      var m=el.querySelector("#sbResSignInMsg"); if(m) m.textContent=testSignInMsg();
+      if(typeof toast==="function") toast("DEVICE TEST — sign-in band hai", true);
+    };
+  }
+  function dummyCardPreview(){
+    var lg=sbLang(), L=T();
+    var head=lg==="ar"?"معاينة تجريبية — TEST":lg==="ur"?"ٹیسٹ جھلک — TEST":lg==="ru"?"Test jhalak — TEST":"TEST preview";
+    var name=lg==="ar"?"اسم تجريبي — TEST":lg==="ur"?"ٹیسٹ نام — TEST":lg==="ru"?"Test naam — TEST":"TEST name";
+    var note=lg==="ar"?"هذا تصميم فقط للعرض، ليس حسابًا حقيقيًا.":lg==="ur"?"یہ صرف ڈیزائن دکھانے کے لیے ہے، اصل حساب نہیں۔":lg==="ru"?"Ye sirf design dikhane ke liye hai, asal hisaab nahi.":"Design preview only — not a real account.";
+    var link="https://smartbookapp.github.io/?code=SB-TEST123";
+    return '<div class="card" id="sbDummyCard" style="text-align:center;border:2px dashed #b3261e"><div class="pill expired">'+head+'</div>'+
+      '<h2>Smart Book</h2><div class="sub">'+name+'</div><div class="sub">'+L.cardSub+'</div>'+
+      '<div class="qr">'+qrSvg(link)+'</div><div class="sub">'+L.cardEnter+'</div>'+
+      '<div class="code">SB-TEST123</div>'+
+      '<div class="pill free" style="margin-top:8px">'+L.cardPill+'</div>'+
+      '<div class="sub" style="margin-top:8px"><b>'+L.cardCommission+'</b></div>'+
+      '<div class="sub" style="margin-top:8px">'+note+'</div></div>';
   }
   function hasSession(){
     try{ var s=JSON.parse(localStorage.getItem("smartbook_devtest_cloud_session")||"null"); return !!(s&&s.access_token); }catch(e){ return false; }
@@ -31987,7 +32061,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
 
   function formulaHtml(){
     var f=SBCommission.commissionFor(399,"first"), r=SBCommission.commissionFor(399,"renewal");
-    return '<div class="sub" id="sbFormula" style="margin-top:8px">399 par pehli commission 15% = '+f.toFixed(2)+', renewal 5% = '+r.toFixed(2)+', monthly par 0 — DEVICE TEST, asal payment/commission nahi</div>';
+    return '<div class="sub" id="sbFormula" style="margin-top:8px">399 par pehli commission 15% = '+f.toFixed(2)+', renewal 5% = '+r.toFixed(2)+', monthly par 0 — DEVICE TEST, asal payment/commission nahi. Note: 59.85/19.95 sirf example hain jab eligible net = 399 ho; asal commission store fees ke baad eligible net par banta hai, kam bhi ho sakta hai</div>';
   }
   function viewCode(el){
     var mine=state.referrals.filter(function(x){return x.shopkeeperId===myShopId();})[0];
@@ -32013,6 +32087,25 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       '<div class="sub" id="sbCodeMsg" style="margin-top:8px"></div><div id="sbCodePreview"></div></div>';
     el.querySelector("#sbCodeGo").onclick=function(){
       var code=SBCommission.normalizeCode(el.querySelector("#sbCodeIn").value);
+      if(typeof sbResellerServerEnabled==="function" && sbResellerServerEnabled()){
+        var smsg=el.querySelector("#sbCodeMsg");
+        sbResellerServerClaim(code).then(function(r){
+          if(r && r.ok){
+            if(!state.referrals.some(function(x){return x.shopkeeperId===myShopId();})){
+              state.referrals.push({shopkeeperId:myShopId(),code:r.code||code,
+                claimedAt:new Date().toISOString(),server:true});
+              save(state);
+            }
+            viewCode(el); return;
+          }
+          var e=(r&&r.error)||"server_error";
+          smsg.textContent = e==="code_not_found" ? T().notFound
+            : (e==="own_code" ? T().ownCode
+            : (e==="already_linked" ? T().alreadyLinked
+            : (e==="not_signed_in" ? T().signInFirst : T().badCode)));
+        });
+        return;
+      }
       var r=SBCommission.claimCode(state,myShopId(),code,new Date().toISOString());
       var msg=el.querySelector("#sbCodeMsg");
       if(!r.ok){
@@ -32042,11 +32135,12 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
         (email
           ? '<button id="sbOwnerSwitch">'+(arL?"تسجيل الخروج ثم الدخول ببريد المالك":sbLang()==="ur"?"سائن آؤٹ کر کے مالک کے ای میل سے سائن ان کریں":(en?"Sign out and sign in with owner email":"Sign out karke owner email se sign in karein"))+'</button>'
           : '<button id="sbOwnerSignIn">'+(arL?"تسجيل الدخول ببريد المالك":sbLang()==="ur"?"مالک کے ای میل سے سائن ان کریں":(en?"Sign in with owner email":"Owner email se sign in karein"))+'</button>')+
-        '</div>';
+        '<div class="sub" id="sbOwnerSignInMsg" role="status" style="margin-top:10px;font-weight:700"></div></div>';
+      var ownerMsg=function(){ var m=el.querySelector("#sbOwnerSignInMsg"); if(m) m.textContent=testSignInMsg(); if(typeof toast==="function") toast("DEVICE TEST — sign-in band hai", true); };
       var si=el.querySelector("#sbOwnerSignIn");
-      if(si) si.onclick=function(){ if(typeof toast==="function") toast("DEVICE TEST — sign-in band hai", true); };
+      if(si) si.onclick=ownerMsg;
       var sw=el.querySelector("#sbOwnerSwitch");
-      if(sw) sw.onclick=function(){ if(typeof toast==="function") toast("DEVICE TEST — sign-in band hai", true); };
+      if(sw) sw.onclick=ownerMsg;
       return;
     }
     var sum=gate, t=sum.totals;
@@ -32132,6 +32226,25 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
   function viewMine(el){
     var email=signedInEmail();
     if(!email){ signInCard(el,T().mineTitle,T().signInFirst); return; }
+    if(typeof sbResellerServerEnabled==="function" && sbResellerServerEnabled()){
+      el.innerHTML='<div class="card"><h3>'+T().mineTitle+'</h3><div class="sub">…</div></div>';
+      sbResellerServerMyAccount().then(function(r){
+        if(!r || !r.ok){
+          el.innerHTML='<div class="card"><h3>'+T().mineTitle+'</h3><div class="sub">'+
+            ((r&&r.error)==="not_signed_in" ? T().signInFirst : T().notFoundAccount)+'</div></div>';
+          return;
+        }
+        var p=r.profile||{}, L=T();
+        el.innerHTML='<div class="card"><h3>'+L.mineTitle+' — '+esc(p.name||"")+'</h3>'+
+          '<div class="row"><span>'+L.myCode+'</span><b>'+esc(p.code||"")+'</b></div>'+
+          (p.iban_masked?'<div class="row"><span>IBAN</span><b>'+esc(p.iban_masked)+'</b></div>':'')+
+          '<div class="row"><span>'+L.availableWithdraw+'</span><b class="big">'+curLbl()+' '+
+            Number(r.available_for_withdrawal||0).toLocaleString()+'</b></div>'+
+          '<div class="row"><span>'+L.commissionHistory+'</span><b>'+
+            ((r.commission_history||[]).length)+'</b></div></div>';
+      });
+      return;
+    }
     var me=myReseller();
     if(!me){ el.innerHTML='<div class="card"><h3>'+T().notFoundAccount+'</h3><div class="sub">'+T().signedInAs+' <b>'+esc(email)+'</b></div><div class="sub" style="margin-top:8px">'+T().noAccountNote+'</div></div>'; return; }
     var v=SBCommission.resellerView(state,me.id);
@@ -32187,7 +32300,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
   }
   function viewCard(el){
     var email=signedInEmail();
-    if(!email){ signInCard(el,T().tabCard,T().signInFirst); return; }
+    if(!email){ signInCard(el,T().tabCard,T().signInFirst,dummyCardPreview()); return; }
     var r=myReseller();
     if(!r){ el.innerHTML='<div class="card"><h3>'+T().notFoundAccount+'</h3><div class="sub">'+T().signedInAs+' <b>'+esc(email)+'</b></div><div class="sub" style="margin-top:8px">'+T().noAccountNote+'</div></div>'; return; }
     var link="https://smartbookapp.github.io/?code="+encodeURIComponent(r.code);
