@@ -700,6 +700,7 @@
   #sbBoot .sk{border-radius:14px;background:linear-gradient(100deg,rgba(120,130,150,.14) 40%,rgba(120,130,150,.28) 50%,rgba(120,130,150,.14) 60%);background-size:200% 100%;animation:sbSk 1.2s infinite}
   @keyframes sbSk{to{background-position:-200% 0}}
 </style>
+<style>/* device-test bugfix 2026-12-24: save bar ke neeche aakhri field na chhupe */.sheet{padding-bottom:180px !important;scroll-padding-bottom:180px}.sheet .savezone{position:sticky;bottom:0;z-index:5}</style>
 </head>
 <body>
 <div id="sbBoot" aria-hidden="true"><div class="sk" style="height:54px;margin-bottom:14px"></div><div class="sk" style="height:110px;margin-bottom:14px"></div><div class="sk" style="height:110px;margin-bottom:14px"></div><div class="sk" style="height:70px"></div></div><script>window.addEventListener("load",function(){var b=document.getElementById("sbBoot");if(b)b.remove();});setTimeout(function(){var b=document.getElementById("sbBoot");if(b)b.remove();},4000);</script>
@@ -2605,7 +2606,7 @@ var L = {
 };
 /* Professional dashboard labels (all 4 UI languages) */
 Object.assign(L.ru,{navReports:"Reports",dashTotal:"Total Balance",dashTotalSub:"Cash + Bank + Lena hai − Dena hai",qaVoice:"Voice Billing",qaReceive:"Receive",qaGive:"Give",viewAll:"Sab Dekhein",dSales:"Bikri (Sales)",dPurchases:"Purchases",dExpenses:"Kharchay",dProfit:"Net Profit",txSale:"Sale Bill",txPurchase:"Purchase",txExpense:"Kharcha",txReceived:"Paisa Mila",txGiven:"Paisa Diya",txCredit:"Udhaar",txReturn:"Wapsi (Return)",stPaid:"Paid",stPart:"Part Paid",stUnpaid:"Unpaid",stCredit:"Udhaar",referralMenu:"Referral / Rewards",dkAddParty:"＋ Add Party",dkAddItem:"＋ Add Item",dkSelectParty:"Select Party",dkSearch:"Search",dkAddNewCust:"Add New Customer",dkInvoiceAmt:"Invoice Amount",dkEnterDetails:"Enter details",dkBillNumber:"Sale Invoice Number",dkStock:"Stock",dkRate:"Rate",dkTotal:"TOTAL",dkNext:"NEXT",dkUnit:"Unit",dkCategory:"Business Category",dkBarcode:"Barcode",dkRateSale:"Rate (Sale)",dkRatePur:"Rate (Purchase)",dkAddNewUnit:"Add New Unit",dkAddNewCat:"Add New Category",dkBack:"← Back",dkAddToBill:"Add to Sale Invoice",dkItemCol:"ITEM",dkAmtCol:"Amount",dkWalkin:"Walk-in (koi party nahi)",tiChallan:"Challan No. (optional)",tiBroker:"Broker (optional)",tiCustTrn:"Customer TRN (optional)",tiTermsPay:"Terms of Payment (optional)",tiTransport:"Transport / Hamali (optional)",tiPcs:"Pcs (optional)",tiMts:"Mts/Yds (optional)",tiShopAr:"Dukaan ka Arabic naam (optional)",tiPoBox:"P.O. Box (optional)",tiFax:"Fax (optional)",tiEmail:"Email (optional)",indTitle:"Industry / Invoice format",indHint:"Industry select karo — invoice format usi hisaab se badal jayega. Textile mein Pcs aur Mts/Yds, Trading mein Unit wala format.",indTextile:"Textile / Fabric",indTrading:"Trading / General",indGrocery:"Grocery / Kiryana",indPharmacy:"Pharmacy / Medical",indElectronics:"Electronics",indRestaurant:"Restaurant / Food",indServices:"Services",indJewellery:"Jewellery / Sona",indGarments:"Garments / Kapray",indHardware:"Hardware",indPick:"Industry (invoice format)",indWidth:"Width (optional)",indDesign:"Design No. (optional)",indBatch:"Batch No. (optional)",indExpiryF:"Expiry Date (optional)",indMaking:"Making Charges (optional)",indSize:"Size (optional)",indColour:"Colour (optional)",indSerial:"Serial / IMEI (optional)",indWarranty:"Warranty (optional)",indLength:"Length ft/inch (optional)",indTable:"Table No. (optional)",indQtyWeight:"Weight (grams)",indQtyWeightQty:"Qty / Weight",indQtyLen:"Qty / Length",indQtyHours:"Qty / Hours",sigTitle:"Signature (ek bar save, har bill par automatic)",sigHint:"Neeche sign karo ya tasveer lagao, Save dabao — yehi ek signature har invoice par khud aa jayega. Bar bar sign nahi karna parega.",sigManager:"Authorized Signature",sigClear:"Saaf karo",sigRemove:"Signature hatayein",sigName:"Naam (optional)",sigTitleLbl:"Title",sigUpload:"Ya signature ki tasveer lagayein",sigBig:"Signature ki tasveer bohat bari hai — chhoti tasveer chunein",itemSupplier:"Supplier (kis se liya)",itemSupplierNone:"— Supplier nahi (optional)",itemSupplierFrom:"Supplier"});
-Object.assign(L.en,{navReports:"Reports",dashTotal:"Total Balance",dashTotalSub:"Cash + Bank + Receivables − Payables",qaVoice:"Voice Entry",qaReceive:"Receive",qaGive:"Give",viewAll:"View All",dSales:"Sales",dPurchases:"Purchases",dExpenses:"Expenses",dProfit:"Net Profit",txSale:"Sale Invoice",txPurchase:"Purchase Bill",txExpense:"Expense",txReceived:"Payment Received",txGiven:"Payment Given",txCredit:"Credit",txReturn:"Return",stPaid:"Paid",stPart:"Part Paid",stUnpaid:"Unpaid",stCredit:"Credit",referralMenu:"Referral / Rewards",dkAddParty:"＋ Add Party",dkAddItem:"＋ Add Item",dkSelectParty:"Select Party",dkSearch:"Search",dkAddNewCust:"Add New Customer",dkInvoiceAmt:"Invoice Amount",dkEnterDetails:"Enter details",dkBillNumber:"Sale Invoice Number",dkStock:"Stock",dkRate:"Rate",dkTotal:"TOTAL",dkNext:"NEXT",dkUnit:"Unit",dkCategory:"Business Category",dkBarcode:"Barcode",dkRateSale:"Rate (Sale)",dkRatePur:"Rate (Purchase)",dkAddNewUnit:"Add New Unit",dkAddNewCat:"Add New Category",dkBack:"← Back",dkAddToBill:"Add to Sale Invoice",dkItemCol:"ITEM",dkAmtCol:"Amount",dkWalkin:"Walk-in (no party)",tiChallan:"Challan No. (optional)",tiBroker:"Broker (optional)",tiCustTrn:"Customer TRN (optional)",tiTermsPay:"Terms of Payment (optional)",tiTransport:"Transport / Hamali (optional)",tiPcs:"Pcs (optional)",tiMts:"Mts/Yds (optional)",tiShopAr:"Shop Arabic name (optional)",tiPoBox:"P.O. Box (optional)",tiFax:"Fax (optional)",tiEmail:"Email (optional)",indTitle:"Industry / Invoice format",indHint:"Select your industry — the invoice format changes to match. Textile shows Pcs and Mts/Yds, Trading shows a Unit column.",indTextile:"Textile / Fabric",indTrading:"Trading / General",indGrocery:"Grocery / Kiryana",indPharmacy:"Pharmacy / Medical",indElectronics:"Electronics",indRestaurant:"Restaurant / Food",indServices:"Services",indJewellery:"Jewellery / Gold",indGarments:"Garments",indHardware:"Hardware",indPick:"Industry (invoice format)",indWidth:"Width (optional)",indDesign:"Design No. (optional)",indBatch:"Batch No. (optional)",indExpiryF:"Expiry Date (optional)",indMaking:"Making Charges (optional)",indSize:"Size (optional)",indColour:"Colour (optional)",indSerial:"Serial / IMEI (optional)",indWarranty:"Warranty (optional)",indLength:"Length ft/inch (optional)",indTable:"Table No. (optional)",indQtyWeight:"Weight (grams)",indQtyWeightQty:"Qty / Weight",indQtyLen:"Qty / Length",indQtyHours:"Qty / Hours",sigTitle:"Signature (save once, automatic on every bill)",sigHint:"Sign below or add a photo, then press Save — this one signature will appear automatically on every invoice. No need to sign again and again.",sigManager:"Authorized Signature",sigClear:"Clear",sigRemove:"Remove signature",sigName:"Name (optional)",sigTitleLbl:"Title",sigUpload:"Or add a signature photo",sigBig:"Signature image is too large — choose a smaller image",itemSupplier:"Supplier (bought from)",itemSupplierNone:"— No supplier (optional)",itemSupplierFrom:"Supplier",payBranch:"Branch",payCity:"City",paySwift:"SWIFT Code",payAddBank:"Add Bank",supIndustry:"Industry",supGoods:"Goods he supplies (what we buy from him)",supGoodsPh:"e.g. Fabric, Cotton, Lace…",stockIndustry:"Industry (kis industry ka stock hai)",stockUnit:"Unit (quantity kis mein hai)",allIndustries:"All industries"});
+Object.assign(L.en,{navReports:"Reports",dashTotal:"Total Balance",dashTotalSub:"Cash + Bank + Receivables − Payables",qaVoice:"Voice Entry",qaReceive:"Receive",qaGive:"Give",viewAll:"View All",dSales:"Sales",dPurchases:"Purchases",dExpenses:"Expenses",dProfit:"Net Profit",txSale:"Sale Invoice",txPurchase:"Purchase Bill",txExpense:"Expense",txReceived:"Payment Received",txGiven:"Payment Given",txCredit:"Credit",txReturn:"Return",stPaid:"Paid",stPart:"Part Paid",stUnpaid:"Unpaid",stCredit:"Credit",referralMenu:"Referral / Rewards",dkAddParty:"＋ Add Party",dkAddItem:"＋ Add Item",dkSelectParty:"Select Party",dkSearch:"Search",dkAddNewCust:"Add New Customer",dkInvoiceAmt:"Invoice Amount",dkEnterDetails:"Enter details",dkBillNumber:"Sale Invoice Number",dkStock:"Stock",dkRate:"Rate",dkTotal:"TOTAL",dkNext:"NEXT",dkUnit:"Unit",dkCategory:"Business Category",dkBarcode:"Barcode",dkRateSale:"Rate (Sale)",dkRatePur:"Rate (Purchase)",dkAddNewUnit:"Add New Unit",dkAddNewCat:"Add New Category",dkBack:"← Back",dkAddToBill:"Add to Sale Invoice",dkItemCol:"ITEM",dkAmtCol:"Amount",dkWalkin:"Walk-in (no party)",tiChallan:"Challan No. (optional)",tiBroker:"Broker (optional)",tiCustTrn:"Customer TRN (optional)",tiTermsPay:"Terms of Payment (optional)",tiTransport:"Transport / Hamali (optional)",tiPcs:"Pcs (optional)",tiMts:"Mts/Yds (optional)",tiShopAr:"Shop Arabic name (optional)",tiPoBox:"P.O. Box (optional)",tiFax:"Fax (optional)",tiEmail:"Email (optional)",indTitle:"Industry / Invoice format",indHint:"Select your industry — the invoice format changes to match. Textile shows Pcs and Mts/Yds, Trading shows a Unit column.",indTextile:"Textile / Fabric",indTrading:"Trading / General",indGrocery:"Grocery / Kiryana",indPharmacy:"Pharmacy / Medical",indElectronics:"Electronics",indRestaurant:"Restaurant / Food",indServices:"Services",indJewellery:"Jewellery / Gold",indGarments:"Garments",indHardware:"Hardware",indPick:"Industry (invoice format)",indWidth:"Width (optional)",indDesign:"Design No. (optional)",indBatch:"Batch No. (optional)",indExpiryF:"Expiry Date (optional)",indMaking:"Making Charges (optional)",indSize:"Size (optional)",indColour:"Colour (optional)",indSerial:"Serial / IMEI (optional)",indWarranty:"Warranty (optional)",indLength:"Length ft/inch (optional)",indTable:"Table No. (optional)",indQtyWeight:"Weight (grams)",indQtyWeightQty:"Qty / Weight",indQtyLen:"Qty / Length",indQtyHours:"Qty / Hours",sigTitle:"Signature (save once, automatic on every bill)",sigHint:"Sign below or add a photo, then press Save — this one signature will appear automatically on every invoice. No need to sign again and again.",sigManager:"Authorized Signature",sigClear:"Clear",sigRemove:"Remove signature",sigName:"Name (optional)",sigTitleLbl:"Title",sigUpload:"Or add a signature photo",sigBig:"Signature image is too large — choose a smaller image",itemSupplier:"Supplier (bought from)",itemSupplierNone:"— No supplier (optional)",itemSupplierFrom:"Supplier",payBranch:"Branch",payCity:"City",paySwift:"SWIFT Code",payAddBank:"Add Bank",supIndustry:"Industry",supGoods:"Goods he supplies (what we buy from him)",supGoodsPh:"e.g. Fabric, Cotton, Lace…",stockIndustry:"Industry",stockUnit:"Unit",allIndustries:"All industries"});
 Object.assign(L.ur,{navReports:"رپورٹس",dashTotal:"کل بیلنس",dashTotalSub:"نقد + بینک + لینا ہے − دینا ہے",qaVoice:"آواز سے بل",qaReceive:"لینا ہے",qaGive:"دینا ہے",viewAll:"سب دیکھیں",dSales:"بکری",dPurchases:"خریداری",dExpenses:"اخراجات",dProfit:"خالص منافع",txSale:"سیل بل",txPurchase:"خریداری",txExpense:"خرچہ",txReceived:"پیسے ملے",txGiven:"پیسے دیے",txCredit:"ادھار",txReturn:"واپسی",stPaid:"ادا شدہ",stPart:"جزوی ادا",stUnpaid:"باقی",stCredit:"ادھار",referralMenu:"ریفرل / انعام",dkAddParty:"＋ پارٹی شامل کریں",dkAddItem:"＋ آئٹم شامل کریں",dkSelectParty:"پارٹی چنیں",dkSearch:"تلاش",dkAddNewCust:"نیا کسٹمر شامل کریں",dkInvoiceAmt:"انوائس رقم",dkEnterDetails:"تفصیل لکھیں",dkBillNumber:"بل نمبر",dkStock:"اسٹاک",dkRate:"ریٹ",dkTotal:"کل",dkNext:"اگلا",dkUnit:"یونٹ",dkCategory:"کاروباری زمرہ",dkBarcode:"بارکوڈ",dkRateSale:"ریٹ (فروخت)",dkRatePur:"ریٹ (خرید)",dkAddNewUnit:"نیا یونٹ شامل کریں",dkAddNewCat:"نیا زمرہ شامل کریں",dkBack:"← واپس",dkAddToBill:"بل میں شامل کریں",dkItemCol:"آئٹم",dkAmtCol:"رقم",dkWalkin:"واک اِن (کوئی پارٹی نہیں)",tiChallan:"چالان نمبر (اختیاری)",tiBroker:"بروکر (اختیاری)",tiCustTrn:"کسٹمر TRN (اختیاری)",tiTermsPay:"ادائیگی کی شرائط (اختیاری)",tiTransport:"ٹرانسپورٹ / حمالی (اختیاری)",tiPcs:"Pcs (اختیاری)",tiMts:"Mts/Yds (اختیاری)",tiShopAr:"دکان کا عربی نام (اختیاری)",tiPoBox:"P.O. Box (اختیاری)",tiFax:"فیکس (اختیاری)",tiEmail:"ای میل (اختیاری)",indTitle:"انڈسٹری / انوائس فارمیٹ",indHint:"انڈسٹری منتخب کریں — انوائس فارمیٹ اسی حساب سے بدل جائے گا۔ ٹیکسٹائل میں Pcs اور Mts/Yds، ٹریڈنگ میں Unit والا فارمیٹ۔",indTextile:"ٹیکسٹائل / کپڑا",indTrading:"ٹریڈنگ / جنرل",indGrocery:"گروسری / کریانہ",indPharmacy:"فارمیسی / میڈیکل",indElectronics:"الیکٹرانکس",indRestaurant:"ریسٹورنٹ / کھانا",indServices:"سروسز",indJewellery:"زیورات / سونا",indGarments:"گارمنٹس / کپڑے",indHardware:"ہارڈویئر",billNotFound:"اس نام کا کوئی انوائس نہیں ملا",viewInvoice:"انوائس دیکھیں",indPick:"انڈسٹری (انوائس فارمیٹ)",indWidth:"چوڑائی (اختیاری)",indDesign:"ڈیزائن نمبر (اختیاری)",indBatch:"بیچ نمبر (اختیاری)",indExpiryF:"میعاد ختم (اختیاری)",indMaking:"میکنگ چارجز (اختیاری)",indSize:"سائز (اختیاری)",indColour:"رنگ (اختیاری)",indSerial:"سیریل / IMEI (اختیاری)",indWarranty:"وارنٹی (اختیاری)",indLength:"لمبائی فٹ/انچ (اختیاری)",indTable:"ٹیبل نمبر (اختیاری)",indQtyWeight:"وزن (گرام)",indQtyWeightQty:"مقدار / وزن",indQtyLen:"مقدار / لمبائی",indQtyHours:"مقدار / گھنٹے",sigTitle:"دستخط (ایک بار محفوظ، ہر بل پر خودکار)",sigHint:"نیچے دستخط کریں یا تصویر لگائیں، Save دبائیں — پھر ہر نئے بل پر ہر انوائس پر خود آ جائے گا۔ بار بار دستخط نہیں کرنا پڑے گا۔",sigManager:"مجاز دستخط",sigClear:"صاف کریں",sigRemove:"دستخط ہٹائیں",sigName:"نام (اختیاری)",sigTitleLbl:"ٹائٹل",sigUpload:"یا دستخط کی تصویر لگائیں",sigBig:"دستخط کی تصویر بہت بڑی ہے — چھوٹی تصویر منتخب کریں",itemSupplier:"سپلائر (کس سے لیا)",itemSupplierNone:"— سپلائر نہیں (اختیاری)",itemSupplierFrom:"سپلائر"});
 Object.assign(L.ar,{navReports:"التقارير",dashTotal:"الرصيد الإجمالي",dashTotalSub:"نقد + بنك + مستحقات − ديون",qaVoice:"فوترة صوتية",qaReceive:"استلام",qaGive:"دفع",viewAll:"عرض الكل",dSales:"المبيعات",dPurchases:"المشتريات",dExpenses:"المصاريف",dProfit:"صافي الربح",txSale:"فاتورة بيع",txPurchase:"شراء",txExpense:"مصروف",txReceived:"دفعة مستلمة",txGiven:"دفعة مدفوعة",txCredit:"دين",txReturn:"مرتجع",stPaid:"مدفوع",stPart:"مدفوع جزئيًا",stUnpaid:"غير مدفوع",stCredit:"دين",referralMenu:"الإحالة / المكافآت",dkAddParty:"＋ إضافة طرف",dkAddItem:"＋ إضافة صنف",dkSelectParty:"اختر الطرف",dkSearch:"بحث",dkAddNewCust:"إضافة عميل جديد",dkInvoiceAmt:"مبلغ الفاتورة",dkEnterDetails:"أدخل التفاصيل",dkBillNumber:"رقم الفاتورة",dkStock:"المخزون",dkRate:"السعر",dkTotal:"المجموع",dkNext:"التالي",dkUnit:"الوحدة",dkCategory:"فئة العمل",dkBarcode:"الباركود",dkRateSale:"سعر البيع",dkRatePur:"سعر الشراء",dkAddNewUnit:"إضافة وحدة جديدة",dkAddNewCat:"إضافة فئة جديدة",dkBack:"← رجوع",dkAddToBill:"إضافة إلى الفاتورة",dkItemCol:"الصنف",dkAmtCol:"المبلغ",dkWalkin:"زبون عابر (بدون طرف)",tiChallan:"رقم الشالان (اختياري)",tiBroker:"الوسيط (اختياري)",tiCustTrn:"الرقم الضريبي للعميل (اختياري)",tiTermsPay:"شروط الدفع (اختياري)",tiTransport:"النقل / الحمالة (اختياري)",tiPcs:"Pcs (اختياري)",tiMts:"Mts/Yds (اختياري)",tiShopAr:"اسم المحل بالعربية (اختياري)",tiPoBox:"صندوق البريد (اختياري)",tiFax:"الفاكس (اختياري)",tiEmail:"البريد (اختياري)",indTitle:"الصناعة / تنسيق الفاتورة",indHint:"اختر الصناعة — سيتغير تنسيق الفاتورة حسبها. المنسوجات تُظهر Pcs وMts/Yds، والتجارة تُظهر عمود الوحدة.",indTextile:"منسوجات / قماش",indTrading:"تجارة / عام",indGrocery:"بقالة",indPharmacy:"صيدلية / طبي",indElectronics:"إلكترونيات",indRestaurant:"مطعم / طعام",indServices:"خدمات",indJewellery:"مجوهرات / ذهب",indGarments:"ملابس",indHardware:"أدوات / هاردوير",billNotFound:"لا توجد فاتورة بهذا الاسم",viewInvoice:"عرض الفاتورة",indPick:"الصناعة (تنسيق الفاتورة)",indWidth:"العرض (اختياري)",indDesign:"رقم التصميم (اختياري)",indBatch:"رقم الدفعة (اختياري)",indExpiryF:"تاريخ الانتهاء (اختياري)",indMaking:"أجور الصناعة (اختياري)",indSize:"المقاس (اختياري)",indColour:"اللون (اختياري)",indSerial:"الرقم التسلسلي / IMEI (اختياري)",indWarranty:"الضمان (اختياري)",indLength:"الطول قدم/بوصة (اختياري)",indTable:"رقم الطاولة (اختياري)",indQtyWeight:"الوزن (غرام)",indQtyWeightQty:"الكمية / الوزن",indQtyLen:"الكمية / الطول",indQtyHours:"الكمية / ساعات",sigTitle:"التوقيع (احفظ مرة واحدة، تلقائي في كل فاتورة)",sigHint:"وقّع بالأسفل أو أضف صورة ثم اضغط حفظ — سيظهر تلقائيًا في كل فاتورة.",sigManager:"التوقيع المعتمد",sigClear:"مسح",sigRemove:"إزالة التوقيع",sigName:"الاسم (اختياري)",sigTitleLbl:"المسمى",sigUpload:"أو أضف صورة التوقيع",sigBig:"صورة التوقيع كبيرة جدًا — اختر صورة أصغر",itemSupplier:"المورد (اشتريت منه)",itemSupplierNone:"— بدون مورد (اختياري)",itemSupplierFrom:"المورد"});
 Object.assign(L.ru,{viewDashboard:"📊 View Dashboard",khataSec:"KHATA",tileParty:"Party",tileCash:"Cash",tileBill:"Sale Invoice",tileStaff:"Staff",cashBook:"Cash Book",staffBook:"Staff Book",cashIn:"Cash In +",cashOut:"Cash Out −",staffAdd:"Staff +",staffName:"Staff ka naam",staffSalary:"Mahina Salary",attendance:"Hazri (Attendance)",present:"Hazir",absent:"Ghair Hazir",salaryPay:"Salary Diya",overtime:"Overtime",bonus:"Bonus",advancePay:"Advance Diya",staffEntry:"Entry",cashSaved:"Cash entry save ho gayi ✓",cbPartyIn:"Customer chunein — wasool khata mein automatic jayega (optional)",cbPartyOut:"Supplier chunein — payment khata mein automatic jayegi (optional)",cbPartyNone:"— Koi party nahi (sirf cash)",staffSaved:"Staff save ho gaya ✓",staffJoining:"Date of Joining (join karne ki tareekh)",staffJoined:"Join kiya",staffExit:"Exit Date (nikalne ki tareekh)",staffExited:"Exit"});
@@ -6619,7 +6620,7 @@ function openMoneyForm(kind, preset, partyFilter){
      message, never a silent hang. */
   function renderVoice(){
     var listening = false, heard = "", interim = "", rec = null;
-    var watchdog = null, restarts = 0, langOverride = "", startedAt = 0, done = false;
+    var watchdog = null, restarts = 0, langOverride = "", startedAt = 0, done = false, voiceLangSel = "ur-PK";
     openSheet(
       "<div class='ef-grab'></div>"+
       "<div class='ef-voice-top'><h3 style='font-size:22px;margin:0'>"+esc(t("efVoiceTitle"))+"</h3>"+
@@ -6627,7 +6628,7 @@ function openMoneyForm(kind, preset, partyFilter){
       "<div class='ef-voice-wrap'>"+
         "<button class='ef-startbtn' id='efVoiceStart' type='button'><span class='mic'>"+EF_ICONS.voi+"</span><span class='lbl' id='efVoiceLbl'>"+esc(t("efStart"))+"</span></button>"+
         "<div class='ef-voice-status' id='efVoiceStatus'>"+esc(t("efVoiceReady"))+"</div>"+
-        "<div class='ef-voice-heard' id='efVoiceHeard'></div>"+
+        "<div class='ef-voice-heard' id='efVoiceHeard'></div>"+"<div class='btnrow' style='justify-content:center;margin-top:10px'><button class='btn' id='efVoiceUr' type='button'>اردو Urdu</button><button class='btn ghost' id='efVoiceEn' type='button'>English</button></div><div class='sub' style='text-align:center;margin-top:6px'>"+(DB.settings.lang==='en'?'Speak in the selected language. If voice does not work in this in-app browser, open this link in Safari.':'Jis language mein bolna hai wo select karein. Agar is in-app browser mein awaaz na chale to link Safari mein kholein.')+"</div>"+
       "</div>"
     );
     function setStatus(msg, isErr){
@@ -6731,13 +6732,17 @@ function openMoneyForm(kind, preset, partyFilter){
           sync();
           if(interim) armWatchdog(); /* words are coming: give more time */
         },
-        { lang: langOverride || undefined, continuous: true }
+        { lang: langOverride || voiceLangSel, continuous: true }
       );
       if(!rec && listening && !done){ fail(t("efVoiceUnsupported")); }
     }
     $("efVoiceX").onclick = function(){
       done = true; listening = false; clearWatch(); killRec(); renderChoose();
     };
+    function efVoiceLangPaint(){ var u=$("efVoiceUr"),e=$("efVoiceEn"); if(u)u.className='btn'+(voiceLangSel==='ur-PK'?'':' ghost'); if(e)e.className='btn'+(voiceLangSel==='en-US'?'':' ghost'); }
+    if($("efVoiceUr")) $("efVoiceUr").onclick=function(){ voiceLangSel='ur-PK'; langOverride=''; efVoiceLangPaint(); };
+    if($("efVoiceEn")) $("efVoiceEn").onclick=function(){ voiceLangSel='en-US'; langOverride=''; efVoiceLangPaint(); };
+    efVoiceLangPaint();
     $("efVoiceStart").onclick = function(){
       if(done) return;
       if(!listening){ startListening(); return; }
@@ -6942,7 +6947,7 @@ function openMoneyForm(kind, preset, partyFilter){
       if(audio) entry.audio = audio;
       st._saving = true; $("efSave").disabled = true;
       DB.entries.push(entry);
-      save(); closeSheet(); toast(t("saved")); render();
+      save(); if(typeof sbSheetStack!=="undefined") sbSheetStack.length=0; if(typeof sb2SheetClean!=="undefined") sb2SheetClean=true; closeSheet(); toast(t("saved")); render(); if(currentView==="party" && typeof renderParty==="function") renderParty();
       bpDbSizeWarn();
     };
   }
@@ -7237,7 +7242,7 @@ function openItemForm(existing, draft){ draft = draft || null;
     "<label class='fl'>"+t("dkCategory")+"</label><input class='f' id='itCat' value='"+esc(existing?(existing.category||""):"")+"' list='itCatList' /><datalist id='itCatList'>"+DB.items.map(function(i){return i.category;}).filter(function(c,i,a){return c&&a.indexOf(c)===i;}).map(function(c){return "<option value='"+esc(c)+"'>";}).join("")+"</datalist>"+
     "<label class='fl'>"+t("itemSupplier")+"</label><select class='f' id='itSupplier'>"+supplierOptions(draft?draft.supplierId:(existing?(existing.supplierId||""):""))+"</select>"+
     /* Zabi: item ke supplier list mein bhi + New Supplier lazmi */
-    "<div class='btnrow' style='margin:8px 0 2px'><button class='btn ghost' id='itNewSup' type='button'>"+esc(t("newSupplier"))+"</button></div>"+
+    "<div class='btnrow' style='margin:8px 0 2px'><button class='btn ghost' id='itNewSup' type='button'>"+esc(t("newSupplier"))+"</button></div>"+"<div id='itInlineSup'></div><div id='itTextileBox'></div>"+
     "<div class='grid2'><div>"+(existing ? "<label class='fl'>"+t("qty")+"</label><input class='f' id='itQtyShow' type='text' readonly value='"+itemQty(existing)+"' />" : "<label class='fl' id='itQtyLbl'>"+t("qty")+" (opening)</label><input class='f' id='itQty' type='number' inputmode='decimal' value='0' />")+"</div>"+
     "<div><label class='fl'>"+t("stockUnit")+"</label><select class='f' id='itUnit'>"+unitOptions(existing?existing.unit:(draft&&draft.unit?draft.unit:sbDefaultUnitForIndustry(draft&&draft.industry||DB.settings.industry)))+"</select></div></div>"+
     "<label class='fl'>"+t("purPrice")+"</label><input class='f' id='itPur' type='number' inputmode='decimal' value='"+(existing?num(existing.purchasePrice):"")+"' />"+
@@ -7271,6 +7276,49 @@ function openItemForm(existing, draft){ draft = draft || null;
   });
   $("itUnit").addEventListener("change", itRenderIndExtra);
   itRenderIndExtra();
+  /* === Device-test bugfix 2026-12-24 (add only): inline supplier + textile carton/thaak/meter === */
+  (function(){
+    var en = DB.settings.lang==="en";
+    var box=$("itInlineSup");
+    if(box){
+      box.innerHTML="<div style='display:flex;gap:8px;margin:6px 0'><input class='f' id='itNewSupName' style='flex:1' placeholder='"+(en?"New supplier name":"Naye supplier ka naam")+"' /><button class='btn' id='itAddSupInline' type='button'>"+(en?"Add Supplier":"Supplier Add")+"</button></div>";
+      $("itAddSupInline").onclick=function(){
+        var nm=$("itNewSupName").value.trim(); if(!nm){ toast(t("name")+" *",true); return; }
+        var ex=DB.suppliers.filter(function(x){return String(x.name||"").trim().toLowerCase()===nm.toLowerCase();})[0];
+        if(!ex){ ex={id:uid("s"),name:nm,phone:"",opening:0,currency:shopCur(),rate:1}; DB.suppliers.push(ex); save(); }
+        var sel=$("itSupplier"); if(sel){ sel.innerHTML=supplierOptions(ex.id); sel.value=ex.id; }
+        $("itNewSupName").value=""; toast(t("saved"));
+      };
+    }
+    var tb=$("itTextileBox");
+    function txVals(){ return { cartons:num(($("itCartons")||{}).value), thaakPerCarton:num(($("itThaakPerCarton")||{}).value), meterPerCarton:num(($("itMeterPerCarton")||{}).value) }; }
+    function txCalc(){
+      var v=txVals(), tt=v.cartons*v.thaakPerCarton, tm=v.cartons*v.meterPerCarton;
+      var out=$("itTextileTotal");
+      if(out) out.textContent=(en?"Total: ":"Total: ")+tt+" "+(en?"thaan":"thaak")+" · "+tm+" meter"+(v.thaakPerCarton>0&&v.meterPerCarton>0?" · 1 "+(en?"thaan":"thaak")+" = "+(Math.round(v.meterPerCarton/v.thaakPerCarton*100)/100)+" meter":"");
+      if(tm>0){ var q=$("itQty"); if(q) q.value=tm; var qs=$("itQtyShow"); if(qs) qs.value=tm; var u=$("itUnit"); if(u) u.value="meter"; }
+      return {cartons:v.cartons,thaakPerCarton:v.thaakPerCarton,meterPerCarton:v.meterPerCarton,totalThaak:tt,totalMeter:tm};
+    }
+    window.__itTextileCalc=txCalc;
+    function txRender(){
+      if(!tb) return;
+      var ind=sbIndustryOf($("itIndustry").value);
+      if(ind!=="textile"){ tb.style.display="none"; return; }
+      tb.style.display="block";
+      if(!$("itCartons")){
+        var src=existing||draft||{};
+        tb.innerHTML="<div class='note' style='margin:8px 0'><b>"+(en?"Textile: Carton / Thaan / Meter":"Textile: Carton / Thaak / Meter")+"</b>"+
+        "<div class='grid2'><div><label class='fl'>"+(en?"Cartons":"Carton ki tadaad")+"</label><input class='f' id='itCartons' type='number' inputmode='decimal' value='"+(num(src.cartons)||"")+"' placeholder='100' /></div>"+
+        "<div><label class='fl'>"+(en?"Thaan per carton":"1 carton mein thaak")+"</label><input class='f' id='itThaakPerCarton' type='number' inputmode='decimal' value='"+(num(src.thaakPerCarton)||10)+"' /></div></div>"+
+        "<label class='fl'>"+(en?"Meters per carton":"1 carton mein meter")+"</label><input class='f' id='itMeterPerCarton' type='number' inputmode='decimal' value='"+(num(src.meterPerCarton)||230)+"' />"+
+        "<div id='itTextileTotal' style='font-weight:800;margin-top:8px'></div></div>";
+        ["itCartons","itThaakPerCarton","itMeterPerCarton"].forEach(function(id){ $(id).addEventListener("input",txCalc); });
+      }
+      txCalc();
+    }
+    $("itIndustry").addEventListener("change",txRender);
+    txRender();
+  })();
   if(draft){
     $("itName").value=draft.name||""; $("itSku").value=draft.sku||""; $("itCat").value=draft.cat||"";
     if($("itQty")&&draft.qty!=null) $("itQty").value=draft.qty;
@@ -7282,9 +7330,11 @@ function openItemForm(existing, draft){ draft = draft || null;
     var d = { name:$("itName").value, sku:$("itSku").value, cat:$("itCat").value,
       supplierId:$("itSupplier")?$("itSupplier").value:"", qty:$("itQty")?$("itQty").value:null,
       pur:$("itPur").value, sell:$("itSell").value, wholesale:$("itWholesale")?$("itWholesale").value:"", min:$("itMin").value, exp:$("itExp").value,
-      vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:$("itIndustry").value, indVals:(function(){ var o={}; document.querySelectorAll(".itIndF").forEach(function(el){ o[el.getAttribute("data-k")]=el.value; }); return o; })(), barcode:$("itBarcode")?$("itBarcode").value:"" };
+      vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:$("itIndustry").value, cartons:$("itCartons")?num($("itCartons").value):0, thaakPerCarton:$("itThaakPerCarton")?num($("itThaakPerCarton").value):0, meterPerCarton:$("itMeterPerCarton")?num($("itMeterPerCarton").value):0, indVals:(function(){ var o={}; document.querySelectorAll(".itIndF").forEach(function(el){ o[el.getAttribute("data-k")]=el.value; }); return o; })(), barcode:$("itBarcode")?$("itBarcode").value:"" };
+    if(typeof sbPendingReopen!=="undefined") sbPendingReopen=function(){ openItemForm(existing, d); };
     openPartyForm("supplier", null, function(created){
       if(created) d.supplierId = created.id;
+      if(typeof sbSheetStack!=="undefined") sbSheetStack.length=0; if(typeof sb2SheetClean!=="undefined") sb2SheetClean=true;
       openItemForm(existing, d);
     });
   };
@@ -7296,6 +7346,7 @@ function openItemForm(existing, draft){ draft = draft || null;
     if(!existing && limitReached("items")){ showUpgrade("items"); return; }
     var _supId = $("itSupplier") ? $("itSupplier").value : "";
     var _sup = DB.suppliers.filter(function(x){ return x.id===_supId; })[0];
+    var _tx = (typeof window.__itTextileCalc==="function" && sbIndustryOf($("itIndustry").value)==="textile") ? window.__itTextileCalc() : null;
     var _indExtra = {};
     document.querySelectorAll(".itIndF").forEach(function(el){ var v=el.value.trim(); if(v) _indExtra[el.getAttribute("data-k")] = v; });
     if(existing){
@@ -7303,10 +7354,11 @@ function openItemForm(existing, draft){ draft = draft || null;
       existing.industry=sbIndustryOf($("itIndustry").value);
       ["width","design","batch","size","colour","serial","warranty","length"].forEach(function(k){ if(_indExtra[k]) existing[k]=_indExtra[k]; else delete existing[k]; });
       existing.supplierId=_sup?_sup.id:""; existing.supplierName=_sup?_sup.name:"";
+      if(_tx && _tx.totalMeter>0){ existing.cartons=_tx.cartons; existing.thaakPerCarton=_tx.thaakPerCarton; existing.meterPerCarton=_tx.meterPerCarton; existing.totalThaak=_tx.totalThaak; existing.totalMeter=_tx.totalMeter; existing.unit="meter"; var _mv=0; DB.movements.forEach(function(m){ if(m.itemId===existing.id) _mv+=num(m.delta); }); existing.openingQty=_tx.totalMeter-_mv; }
     } else {
-      DB.items.push(Object.assign({ id: uid("i"), name:name, sku:$("itSku").value.trim(), openingQty:num($("itQty").value), purchasePrice:num($("itPur").value), sellingPrice:num($("itSell").value), wholesalePrice:num($("itWholesale")?$("itWholesale").value:0), minLevel:num($("itMin").value), expiry:$("itExp").value, vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:sbIndustryOf($("itIndustry").value), category:$("itCat").value.trim(), supplierId:_sup?_sup.id:"", supplierName:_sup?_sup.name:"" }, _indExtra));
+      DB.items.push(Object.assign({ id: uid("i"), name:name, sku:$("itSku").value.trim(), openingQty:num($("itQty").value), purchasePrice:num($("itPur").value), sellingPrice:num($("itSell").value), wholesalePrice:num($("itWholesale")?$("itWholesale").value:0), minLevel:num($("itMin").value), expiry:$("itExp").value, vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:sbIndustryOf($("itIndustry").value), category:$("itCat").value.trim(), supplierId:_sup?_sup.id:"", supplierName:_sup?_sup.name:"", cartons:_tx?_tx.cartons:0, thaakPerCarton:_tx?_tx.thaakPerCarton:0, meterPerCarton:_tx?_tx.meterPerCarton:0, totalThaak:_tx?_tx.totalThaak:0, totalMeter:_tx?_tx.totalMeter:0 }, _indExtra));
     }
-    save(); closeSheet(); toast(t("saved")); render();
+    save(); if(typeof sbSheetStack!=="undefined") sbSheetStack.length=0; if(typeof sb2SheetClean!=="undefined") sb2SheetClean=true; closeSheet(); toast(t("saved")); render();
   };
   if(existing){ $("itDel").onclick = function(){ confirmBox(t("confDelBin"), function(){ deleteToBin("items", existing.id); go("stock"); render(); }); }; }
 }
@@ -7329,7 +7381,7 @@ function renderStock(){
   $("stockList").innerHTML = "<div class='card'>" + arr.map(function(it){
     var qty = itemQty(it), low = num(it.minLevel)>0 && num(it.minLevel)>0 && qty <= num(it.minLevel);
     var margin = num(it.purchasePrice)>0 ? Math.round((num(it.sellingPrice)-num(it.purchasePrice))/num(it.purchasePrice)*100) : 0;
-    return "<div class='listrow' data-item='"+esc(it.id)+"' role='button'><div class='grow'><div class='nm'>"+esc(it.name)+(it.sku?" <span class='sub'>· "+esc(it.sku)+"</span>":"")+(it.category?" <span class='sub'>· "+esc(it.category)+"</span>":"")+"</div><div class='sub'>"+esc(sbIndustryLabel(sbItemIndustry(it)))+" · "+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("mpShopRate")+": "+money(it.sellingPrice)+(num(it.wholesalePrice)>0?" · "+t("mpWholesaleRate")+": "+money(it.wholesalePrice):"")+" · Margin "+margin+"%"+(it.expiry?" · Exp "+esc(it.expiry):"")+(itemSupplierName(it)?"<br>🚚 "+t("itemSupplierFrom")+": "+esc(itemSupplierName(it)):"")+"</div></div><div class='bal'>"+qty+" "+esc(it.unit||"piece")+(low?" <span class='badge b-low'>LOW</span>":"")+"<small>"+t("qty")+"</small></div></div>";
+    return "<div class='listrow' data-item='"+esc(it.id)+"' role='button'><div class='grow'><div class='nm'>"+esc(it.name)+(it.sku?" <span class='sub'>· "+esc(it.sku)+"</span>":"")+(it.category?" <span class='sub'>· "+esc(it.category)+"</span>":"")+"</div><div class='sub'>"+esc(sbIndustryLabel(sbItemIndustry(it)))+" · "+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("mpShopRate")+": "+money(it.sellingPrice)+(num(it.wholesalePrice)>0?" · "+t("mpWholesaleRate")+": "+money(it.wholesalePrice):"")+" · Margin "+margin+"%"+(it.expiry?" · Exp "+esc(it.expiry):"")+(itemSupplierName(it)?"<br>🚚 "+t("itemSupplierFrom")+": "+esc(itemSupplierName(it)):"")+"</div></div><div class='bal'>"+qty+" "+esc(it.unit||"piece")+(num(it.totalThaak)>0?"<br><small>"+num(it.totalThaak)+" thaak · "+qty+" meter</small>":"")+(low?" <span class='badge b-low'>LOW</span>":"")+"<small>"+t("qty")+"</small></div></div>";
   }).join("") + "</div>" + (_stkTotal > 200 ? "<div class='sub' style='text-align:center;margin:8px 0'>200 / " + _stkTotal + " — search karein / search to see more</div>" : "");
   $("stockList").querySelectorAll("[data-item]").forEach(function(row){ row.addEventListener("click", function(){ curItem = row.getAttribute("data-item"); go("item"); }); });
 }
@@ -17171,12 +17223,10 @@ function aiSpeechLang(){
      Only ur-PK / en-US are offered (owner order). */
   /* Owner order: voice languages ONLY Urdu + English. Any older saved
      Arabic/Hindi/Pashto choice falls back to Urdu. */
-  if((DB.settings.lang||"ru")==="en") return "en-US";
+  /* bugfix: UI language English honay se recognition English nahi hogi; default Urdu */
   if(aiReplyLang==="en") return "en-US";
   if(aiReplyLang==="ur") return "ur-PK";
-  var saved = DB.settings.voiceLang;
-  if(saved==="en-US") return "en-US";
-  return "ur-PK";
+  return "ur-PK"; /* bugfix: purani saved en-US (UI English se auto) Urdu awaaz rok rahi thi */
 }
 /* Pick the recognition alternative that best matches known names/keywords. */
 function aiBestAlternative(result){
@@ -18271,7 +18321,7 @@ var _sb2OpenSheet = openSheet;
 openSheet = function(html){
   var wasOpen = $("sheet").classList.contains("open");
   if(wasOpen && !sbRestoringSheet){
-    sbSheetStack.push({ reopen: sbPendingReopen, html: $("sheet").innerHTML, sheetScroll: $("sheet").scrollTop });
+    sbSheetStack.push({ reopen: sbPendingReopen, html: $("sheet").innerHTML, sheetScroll: $("sheet").scrollTop, vals: Array.prototype.map.call($("sheet").querySelectorAll("input,select,textarea"),function(el){return el.value;}) });
     sbPendingReopen = null;
     sb2SheetHist++;
     try{ history.pushState({ sb2:"sheet" }, ""); }catch(e){}
@@ -18299,7 +18349,7 @@ function sb2DoClose(fromPop){
     sbRestoringSheet = true;
     try{
       if(prev.reopen) prev.reopen();
-      else { _sb2OpenSheet(prev.html); }
+      else { _sb2OpenSheet(prev.html); if(prev.vals) $("sheet").querySelectorAll("input,select,textarea").forEach(function(el,i){ if(prev.vals[i]!=null) el.value=prev.vals[i]; }); }
     } finally { sbRestoringSheet = false; }
     sb2SheetClean = true; sb2SheetSnap = sb2SheetSnapshot();
     $("sheet").scrollTop = prev.sheetScroll || 0;
