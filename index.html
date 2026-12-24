@@ -881,7 +881,7 @@
       <button class="menuitem" data-kw="backup restore data export" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-kw="settings setting language zaban pin lock" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
       <div id="moreNoResult" class="empty" style="display:none"></div>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 62 — 24 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 63 — 24 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -19867,7 +19867,229 @@ if("serviceWorker" in navigator){
 }
 </script>
 <!-- ===== Reseller commission (2026-12-24) ===== -->
-<script src="commission-logic.js"></script>
+<script>
+/* commission-logic inlined v63: live deploy sirf index.html+sw.js hai, alag file GitHub par nahi thi is liye SBCommission missing tha */
+/* Smart Book — Reseller / advertisement commission logic (candidate, 2026-12-24)
+   Sir's model (updated 2026-12-24 voice): field advertiser goes shop to shop
+   with QR/code card. Shopkeeper enters code -> linked to that reseller and
+   gets 20% DISCOUNT on the YEARLY plan only (Business AED 499/year ->
+   customer pays AED 399). Monthly plan par koi discount nahi.
+   1 month FREE wala model Sir ne hata diya — discount behtar hai.
+   Commission = 15% ONLY on amount actually received (399 -> AED 59.85,
+   Sir ke paas ~AED 339 bachta hai). Earlier 30% reseller terms are a
+   separate deal; this advertisement model is 15% (Sir, 2026-12-24). */
+(function (root) {
+  "use strict";
+  var COMMISSION_RATE = 0.15;
+  /* Owner result page (subscriptions, code uses, commission) sirf Sir ke
+     is email se khulta hai — jis ID se app bana hai. Server par bhi yehi
+     check hai (SQL sb_is_admin), sirf button chhupana nahi. */
+  var OWNER_EMAIL = "trust28493@gmail.com";
+  function isOwnerEmail(email) {
+    return String(email || "").trim().toLowerCase() === OWNER_EMAIL;
+  }
+  var DISCOUNT_RATE = 0.20; /* yearly plan only */
+
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function normalizeCode(code) {
+    return String(code || "").trim().toUpperCase().replace(/\s+/g, "");
+  }
+  function isValidCode(code) {
+    return /^SB-[A-Z0-9]{3,20}$/.test(normalizeCode(code));
+  }
+  function makeCode(name, suffix) {
+    var base = String(name || "RESELLER").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || "RESELLER";
+    var sfx = String(suffix || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return "SB-" + base + sfx;
+  }
+  /* Discount sirf yearly plan par. Monthly (ya koi aur) plan = poori qeemat.
+     Payable qeemat qareebi poore dirham par round hoti hai:
+     499 x 0.80 = 399.20 -> AED 399. */
+  function priceFor(plan, listPrice, hasCode) {
+    var list = Number(listPrice) || 0;
+    var yearly = String(plan || "").toLowerCase() === "yearly";
+    if (!hasCode || !yearly || list <= 0) {
+      return { plan: plan || null, listPrice: list, discountRate: 0,
+        discountAmount: 0, payable: round2(list), discountApplied: false };
+    }
+    var payable = Math.round(list * (1 - DISCOUNT_RATE));
+    return { plan: plan, listPrice: list, discountRate: DISCOUNT_RATE,
+      discountAmount: round2(list - payable), payable: payable,
+      discountApplied: payable < list };
+  }
+  /* Commission only on money actually received. 0 / refund => 0. */
+  function commissionFor(amountReceived, rate) {
+    var amt = Number(amountReceived) || 0;
+    if (amt <= 0) return 0;
+    return round2(amt * (rate == null ? COMMISSION_RATE : rate));
+  }
+  /* Link shopkeeper to reseller. Code = yearly plan par 20% discount ka haq.
+     One shopkeeper = one reseller, first code wins; dobara code dalne se
+     link nahi badalta. Koi free month nahi hai. */
+  function claimCode(state, shopkeeperId, code, nowISO) {
+    code = normalizeCode(code);
+    if (!isValidCode(code)) return { ok: false, error: "invalid_code" };
+    var reseller = (state.resellers || []).filter(function (r) { return normalizeCode(r.code) === code && r.active !== false; })[0];
+    if (!reseller) return { ok: false, error: "code_not_found" };
+    if (reseller.id === shopkeeperId) return { ok: false, error: "own_code" };
+    var existing = (state.referrals || []).filter(function (x) { return x.shopkeeperId === shopkeeperId; })[0];
+    if (existing) return { ok: false, error: "already_linked", referral: existing };
+    var referral = {
+      id: "ref-" + shopkeeperId, shopkeeperId: shopkeeperId, resellerId: reseller.id,
+      code: code, claimedAt: nowISO || new Date().toISOString(),
+      discountRate: DISCOUNT_RATE, discountPlan: "yearly", paidAt: null
+    };
+    state.referrals.push(referral);
+    return { ok: true, referral: referral };
+  }
+  /* Record a real paid subscription. payment: {id, shopkeeperId, plan
+     ('yearly'|'monthly'), listPrice, amountReceived?, currency, paidAt}.
+     amountReceived na diya ho to code wale yearly customer ke liye discounted
+     qeemat (499 -> 399) hisaab hoti hai; monthly par discount kabhi nahi.
+     Commission 15% of amount actually received. Idempotent per paymentId. */
+  function recordPayment(state, payment) {
+    if (!payment || !payment.id) return { ok: false, error: "payment_id_required" };
+    var dup = (state.payments || []).filter(function (p) { return p.id === payment.id; })[0];
+    if (dup) return { ok: false, error: "duplicate_payment", payment: dup };
+    var referral = (state.referrals || []).filter(function (x) { return x.shopkeeperId === payment.shopkeeperId; })[0] || null;
+    var priced = priceFor(payment.plan, payment.listPrice, !!referral);
+    var received = payment.amountReceived != null
+      ? Number(payment.amountReceived) || 0 : priced.payable;
+    var row = {
+      id: payment.id, shopkeeperId: payment.shopkeeperId,
+      plan: payment.plan || null,
+      listPrice: priced.listPrice,
+      discountApplied: !!(referral && priced.discountApplied && received < priced.listPrice),
+      discountAmount: referral ? priced.discountAmount : 0,
+      amountReceived: received,
+      currency: payment.currency || "AED", paidAt: payment.paidAt || new Date().toISOString(),
+      refunded: !!payment.refunded
+    };
+    state.payments.push(row);
+    var commission = null;
+    if (referral && !row.refunded && row.amountReceived > 0) {
+      if (!referral.paidAt) referral.paidAt = row.paidAt;
+      commission = {
+        id: "com-" + row.id, paymentId: row.id, resellerId: referral.resellerId,
+        shopkeeperId: row.shopkeeperId, amountReceived: row.amountReceived,
+        rate: COMMISSION_RATE, amount: commissionFor(row.amountReceived),
+        currency: row.currency, status: "due", createdAt: row.paidAt, paidOutAt: null
+      };
+      state.commissions.push(commission);
+    }
+    return { ok: true, payment: row, commission: commission };
+  }
+  function refundPayment(state, paymentId) {
+    var p = (state.payments || []).filter(function (x) { return x.id === paymentId; })[0];
+    if (!p) return { ok: false, error: "payment_not_found" };
+    p.refunded = true;
+    (state.commissions || []).forEach(function (c) {
+      if (c.paymentId === paymentId && c.status === "due") c.status = "cancelled_refund";
+    });
+    return { ok: true };
+  }
+  /* Owner summary: totals + per-reseller. Discount wale (yearly paid, 20%
+     off) aur paid customers alag nazar aate hain; code laga kar abhi paid
+     nahi kiya wo unpaid me hai. Koi free month nahi. */
+  function summarize(state) {
+    var per = {};
+    (state.resellers || []).forEach(function (r) {
+      per[r.id] = { resellerId: r.id, name: r.name, code: r.code, customers: 0,
+        unpaidCustomers: 0, paidCustomers: 0, discountCustomers: 0,
+        discountGiven: 0, commissionDue: 0, commissionPaid: 0 };
+    });
+    var refByShop = {};
+    (state.referrals || []).forEach(function (ref) {
+      refByShop[ref.shopkeeperId] = ref;
+      var s = per[ref.resellerId]; if (s) s.customers++;
+    });
+    var paidShops = {}, discountShops = {};
+    (state.payments || []).forEach(function (p) {
+      if (p.refunded || !(p.amountReceived > 0)) return;
+      var ref = refByShop[p.shopkeeperId]; if (!ref) return;
+      paidShops[p.shopkeeperId] = true;
+      if (p.discountApplied) {
+        discountShops[p.shopkeeperId] = true;
+        var s = per[ref.resellerId];
+        if (s) s.discountGiven = round2(s.discountGiven + (p.discountAmount || 0));
+      }
+    });
+    Object.keys(paidShops).forEach(function (shopId) {
+      var s = per[refByShop[shopId].resellerId]; if (s) s.paidCustomers++;
+    });
+    Object.keys(discountShops).forEach(function (shopId) {
+      var s = per[refByShop[shopId].resellerId]; if (s) s.discountCustomers++;
+    });
+    (state.referrals || []).forEach(function (ref) {
+      var s = per[ref.resellerId];
+      if (s && !paidShops[ref.shopkeeperId]) s.unpaidCustomers++;
+    });
+    (state.commissions || []).forEach(function (c) {
+      var s = per[c.resellerId]; if (!s) return;
+      if (c.status === "due") s.commissionDue = round2(s.commissionDue + c.amount);
+      if (c.status === "paid") s.commissionPaid = round2(s.commissionPaid + c.amount);
+    });
+    var rows = Object.keys(per).map(function (k) { return per[k]; });
+    var totals = rows.reduce(function (t, r) {
+      t.customers += r.customers; t.unpaidCustomers += r.unpaidCustomers;
+      t.paidCustomers += r.paidCustomers; t.discountCustomers += r.discountCustomers;
+      t.discountGiven = round2(t.discountGiven + r.discountGiven);
+      t.commissionDue = round2(t.commissionDue + r.commissionDue);
+      t.commissionPaid = round2(t.commissionPaid + r.commissionPaid);
+      return t;
+    }, { customers: 0, unpaidCustomers: 0, paidCustomers: 0, discountCustomers: 0,
+         discountGiven: 0, commissionDue: 0, commissionPaid: 0 });
+    return { rows: rows, totals: totals };
+  }
+  /* Reseller sees ONLY own row + own customers. Bank/IBAN never in this view. */
+  function resellerView(state, resellerId) {
+    var sum = summarize(state);
+    var row = sum.rows.filter(function (r) { return r.resellerId === resellerId; })[0] || null;
+    if (!row) return null;
+    var paidShops = {}, discountShops = {};
+    (state.payments || []).forEach(function (p) {
+      if (p.refunded || !(p.amountReceived > 0)) return;
+      paidShops[p.shopkeeperId] = true;
+      if (p.discountApplied) discountShops[p.shopkeeperId] = true;
+    });
+    var customers = (state.referrals || []).filter(function (x) { return x.resellerId === resellerId; })
+      .map(function (x) {
+        return { shopkeeperId: x.shopkeeperId, claimedAt: x.claimedAt,
+          status: paidShops[x.shopkeeperId] ? "paid" : "unpaid",
+          discountUsed: !!discountShops[x.shopkeeperId] };
+      });
+    return { summary: row, customers: customers };
+  }
+  function markCommissionPaid(state, resellerId, nowISO) {
+    var total = 0, count = 0;
+    (state.commissions || []).forEach(function (c) {
+      if (c.resellerId === resellerId && c.status === "due") {
+        c.status = "paid"; c.paidOutAt = nowISO || new Date().toISOString();
+        total = round2(total + c.amount); count++;
+      }
+    });
+    return { ok: true, paidCount: count, paidTotal: total };
+  }
+
+  /* Owner summary sirf Sir ke email par; doosra email = blocked, data nahi. */
+  function ownerSummary(state, email) {
+    if (!isOwnerEmail(email)) return { ok: false, error: "owner_only" };
+    var sum = summarize(state);
+    return { ok: true, rows: sum.rows, totals: sum.totals };
+  }
+
+  var api = { COMMISSION_RATE: COMMISSION_RATE, DISCOUNT_RATE: DISCOUNT_RATE,
+    OWNER_EMAIL: OWNER_EMAIL, isOwnerEmail: isOwnerEmail, ownerSummary: ownerSummary,
+    normalizeCode: normalizeCode, isValidCode: isValidCode, makeCode: makeCode,
+    priceFor: priceFor, commissionFor: commissionFor, claimCode: claimCode,
+    recordPayment: recordPayment, refundPayment: refundPayment,
+    summarize: summarize, resellerView: resellerView,
+    markCommissionPaid: markCommissionPaid };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.SBCommission = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
 <style>
 #sbResellerPage{position:fixed;inset:0;background:#f4f7fb;z-index:9999;overflow:auto;display:none;font-family:system-ui,sans-serif;color:#12263a}
 #sbResellerPage .wrap{max-width:520px;margin:0 auto;padding:16px}
@@ -19992,9 +20214,20 @@ if("serviceWorker" in navigator){
      Google account se aayega aur server (RLS) bhi yehi check karega —
      doosri ID ko data milega hi nahi, sirf button chhupana nahi hai. */
   function signedInEmail(){
+    /* Asal signed-in email: Supabase session (sb2_cloud_session) ya
+       DB.settings.cloud.email. Purana sb_signed_in_email kahin set hi
+       nahi hota tha — is liye Sir ke liye bhi list band rehti thi. */
+    try{
+      var sess=JSON.parse(localStorage.getItem("sb2_cloud_session")||"null");
+      if(sess&&sess.email) return sess.email;
+    }catch(e){}
+    try{ if(window.DB&&DB.settings&&DB.settings.cloud&&DB.settings.cloud.email) return DB.settings.cloud.email; }catch(e){}
     var m=/[?&]ownerEmail=([^&]+)/.exec(location.search);
     if(m) return decodeURIComponent(m[1]);
-    try{ return localStorage.getItem("sb_signed_in_email")||""; }catch(e){ return ""; }
+    return "";
+  }
+  function hasSession(){
+    try{ var s=JSON.parse(localStorage.getItem("sb2_cloud_session")||"null"); return !!(s&&s.access_token); }catch(e){ return false; }
   }
   function qrSvg(text){ try{ var q=qrcode(0,"M"); q.addData(text,"Byte"); q.make(); return q.createSvgTag(5,8); }catch(e){ return ""; } }
 
@@ -20029,8 +20262,24 @@ if("serviceWorker" in navigator){
     var email=signedInEmail();
     var gate=SBCommission.ownerSummary(state,email);
     if(!gate.ok){
+      var en=sbLang()!=="ru";
       el.innerHTML='<div class="card"><h3>'+T().ownerLocked+'</h3>'+
-        '<div class="sub">'+T().ownerLockedNote(email?esc(email):"")+'</div></div>';
+        '<div class="sub">'+T().ownerLockedNote(email?esc(email):"")+'</div>'+
+        (email
+          ? '<button id="sbOwnerSwitch">'+(en?"Sign out and sign in with owner email":"Sign out karke owner email se sign in karein")+'</button>'
+          : '<button id="sbOwnerSignIn">'+(en?"Sign in with owner email":"Owner email se sign in karein")+'</button>')+
+        '</div>';
+      var si=el.querySelector("#sbOwnerSignIn");
+      if(si) si.onclick=function(){ if(typeof sb2GoogleSignIn==="function") sb2GoogleSignIn(); };
+      var sw=el.querySelector("#sbOwnerSwitch");
+      if(sw) sw.onclick=function(){
+        if(typeof sb2GoogleSignOut==="function"){ sb2GoogleSignOut(); setTimeout(function(){ if(typeof sb2GoogleSignIn==="function") sb2GoogleSignIn(); },900); }
+        else if(typeof sb2GoogleSignIn==="function") sb2GoogleSignIn();
+      };
+      /* Session hai lekin email abhi save nahi: server se email la kar dobara check */
+      if(!email&&hasSession()&&typeof sb2FetchEmail==="function"){
+        sb2FetchEmail().then(function(e){ if(e) viewOwner(el); });
+      }
       return;
     }
     var sum=gate, t=sum.totals;
