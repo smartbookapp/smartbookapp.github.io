@@ -3756,6 +3756,8 @@ function applyI18n(){
   document.documentElement.dir = (_lang==="ur" || _lang==="ar") ? "rtl" : "ltr";
   var _lt = $("langToggle"); if(_lt && typeof LANG_LABEL!=="undefined") _lt.textContent = LANG_LABEL[_lang] || "EN / اردو";
   document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = t(el.getAttribute("data-t")); });
+  var _scanB=$("sb2StockScan"); if(_scanB) _scanB.textContent = t("sb2Scan");
+  var _cloudM=document.querySelector("#moreMenu [data-go='cloud'] span:nth-child(2)"); if(_cloudM) _cloudM.textContent = t("sb2Cloud");
   $("hdrShop").textContent = DB.settings.shopName || "Smart Book";
   $("hdrSub").textContent = t("hdrSub");
   var _stg=$("splashTag"); if(_stg) _stg.textContent = t("footerTag");
@@ -7295,7 +7297,7 @@ function openItemForm(existing, draft){ draft = draft || null;
     function txCalc(){
       var v=txVals(), tt=v.cartons*v.thaakPerCarton, tm=v.cartons*v.meterPerCarton;
       var out=$("itTextileTotal");
-      if(out) out.textContent=(en?"Total: ":"Total: ")+tt+" "+(en?"thaan":"thaak")+" · "+tm+" meter"+(v.thaakPerCarton>0&&v.meterPerCarton>0?" · 1 "+(en?"thaan":"thaak")+" = "+(Math.round(v.meterPerCarton/v.thaakPerCarton*100)/100)+" meter":"");
+      if(out) out.textContent=(en?"Total: ":"Total: ")+tt+" "+(en?"thaak":"thaak")+" · "+tm+" meter"+(v.thaakPerCarton>0&&v.meterPerCarton>0?" · 1 "+(en?"thaak":"thaak")+" = "+(Math.round(v.meterPerCarton/v.thaakPerCarton*100)/100)+" meter":"");
       if(tm>0){ var q=$("itQty"); if(q) q.value=tm; var qs=$("itQtyShow"); if(qs) qs.value=tm; var u=$("itUnit"); if(u) u.value="meter"; }
       return {cartons:v.cartons,thaakPerCarton:v.thaakPerCarton,meterPerCarton:v.meterPerCarton,totalThaak:tt,totalMeter:tm};
     }
@@ -7307,9 +7309,9 @@ function openItemForm(existing, draft){ draft = draft || null;
       tb.style.display="block";
       if(!$("itCartons")){
         var src=existing||draft||{};
-        tb.innerHTML="<div class='note' style='margin:8px 0'><b>"+(en?"Textile: Carton / Thaan / Meter":"Textile: Carton / Thaak / Meter")+"</b>"+
+        tb.innerHTML="<div class='note' style='margin:8px 0'><b>"+(en?"Textile: Carton / Thaak / Meter":"Textile: Carton / Thaak / Meter")+"</b>"+
         "<div class='grid2'><div><label class='fl'>"+(en?"Cartons":"Carton ki tadaad")+"</label><input class='f' id='itCartons' type='number' inputmode='decimal' value='"+(num(src.cartons)||"")+"' placeholder='100' /></div>"+
-        "<div><label class='fl'>"+(en?"Thaan per carton":"1 carton mein thaak")+"</label><input class='f' id='itThaakPerCarton' type='number' inputmode='decimal' value='"+(num(src.thaakPerCarton)||10)+"' /></div></div>"+
+        "<div><label class='fl'>"+(en?"Thaak per carton":"1 carton mein thaak")+"</label><input class='f' id='itThaakPerCarton' type='number' inputmode='decimal' value='"+(num(src.thaakPerCarton)||10)+"' /></div></div>"+
         "<label class='fl'>"+(en?"Meters per carton":"1 carton mein meter")+"</label><input class='f' id='itMeterPerCarton' type='number' inputmode='decimal' value='"+(num(src.meterPerCarton)||230)+"' />"+
         "<div id='itTextileTotal' style='font-weight:800;margin-top:8px'></div></div>";
         ["itCartons","itThaakPerCarton","itMeterPerCarton"].forEach(function(id){ $(id).addEventListener("input",txCalc); });
@@ -7381,7 +7383,7 @@ function renderStock(){
   $("stockList").innerHTML = "<div class='card'>" + arr.map(function(it){
     var qty = itemQty(it), low = num(it.minLevel)>0 && num(it.minLevel)>0 && qty <= num(it.minLevel);
     var margin = num(it.purchasePrice)>0 ? Math.round((num(it.sellingPrice)-num(it.purchasePrice))/num(it.purchasePrice)*100) : 0;
-    return "<div class='listrow' data-item='"+esc(it.id)+"' role='button'><div class='grow'><div class='nm'>"+esc(it.name)+(it.sku?" <span class='sub'>· "+esc(it.sku)+"</span>":"")+(it.category?" <span class='sub'>· "+esc(it.category)+"</span>":"")+"</div><div class='sub'>"+esc(sbIndustryLabel(sbItemIndustry(it)))+" · "+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("mpShopRate")+": "+money(it.sellingPrice)+(num(it.wholesalePrice)>0?" · "+t("mpWholesaleRate")+": "+money(it.wholesalePrice):"")+" · Margin "+margin+"%"+(it.expiry?" · Exp "+esc(it.expiry):"")+(itemSupplierName(it)?"<br>🚚 "+t("itemSupplierFrom")+": "+esc(itemSupplierName(it)):"")+"</div></div><div class='bal'>"+qty+" "+esc(it.unit||"piece")+(num(it.totalThaak)>0?"<br><small>"+num(it.totalThaak)+" thaak · "+qty+" meter</small>":"")+(low?" <span class='badge b-low'>LOW</span>":"")+"<small>"+t("qty")+"</small></div></div>";
+    return "<div class='listrow' data-item='"+esc(it.id)+"' role='button'><div class='grow'><div class='nm'>"+esc(it.name)+(it.sku?" <span class='sub'>· "+esc(it.sku)+"</span>":"")+(it.category?" <span class='sub'>· "+esc(it.category)+"</span>":"")+"</div><div class='sub'>"+esc(sbIndustryLabel(sbItemIndustry(it)))+" · "+t("purPrice")+": "+money(it.purchasePrice)+" · "+t("mpShopRate")+": "+money(it.sellingPrice)+(num(it.wholesalePrice)>0?" · "+t("mpWholesaleRate")+": "+money(it.wholesalePrice):"")+" · "+(DB.settings.lang==="ur"?"منافع":DB.settings.lang==="ar"?"الهامش":"Margin")+" "+margin+"%"+(it.expiry?" · Exp "+esc(it.expiry):"")+(itemSupplierName(it)?"<br>🚚 "+t("itemSupplierFrom")+": "+esc(itemSupplierName(it)):"")+"</div></div><div class='bal'>"+qty+" "+esc(it.unit||"piece")+(num(it.totalThaak)>0?"<br><small>"+num(it.totalThaak)+" thaak · "+qty+" meter</small>":"")+(low?" <span class='badge b-low'>LOW</span>":"")+"<small>"+t("qty")+"</small></div></div>";
   }).join("") + "</div>" + (_stkTotal > 200 ? "<div class='sub' style='text-align:center;margin:8px 0'>200 / " + _stkTotal + " — search karein / search to see more</div>" : "");
   $("stockList").querySelectorAll("[data-item]").forEach(function(row){ row.addEventListener("click", function(){ curItem = row.getAttribute("data-item"); go("item"); }); });
 }
@@ -7453,7 +7455,7 @@ function renderBills(){
   var billTotal = arr.length; arr = arr.slice(0,200);
   $("billsList").innerHTML = (billTotal>200 ? "<div class='note'>"+billTotal+" — pehle 200 dikha rahe hain, search karein</div>" : "") + arr.map(function(b){
     var st = billStatus(b);
-    return "<div class='card'><div class='listrow' data-bopen='"+esc(b.id)+"' role='button' style='padding-top:0;cursor:pointer'><div class='grow'><div class='nm'>"+t("billNo")+" "+esc(b.no)+" — "+esc(b.customerName||t("walkin"))+"</div><div class='sub'>"+esc(b.date)+" · "+b.lines.length+" "+t("items")+(b.billType==="einvoice"?" · <span class='badge b-part'>"+esc(t("eInvoiceBill"))+"</span><br>"+esc(t("eInvPending")):" · "+esc(t("normalBill")))+"</div></div><div class='bal'>"+money(b.total, b.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div>"+
+    return "<div class='card'><div class='listrow' data-bopen='"+esc(b.id)+"' role='button' style='padding-top:0;cursor:pointer'><div class='grow'><div class='nm'>"+t("billNo")+" "+esc(b.no)+" — "+esc(b.customerName||t("walkin"))+"</div><div class='sub'>"+esc(b.date)+" · "+b.lines.length+" "+t("items")+(b.billType==="einvoice"?" · <span class='badge b-part'>"+esc(t("eInvoiceBill"))+"</span><br>"+esc(t("eInvPending")):" · "+esc(t("normalBill")))+"</div></div><div class='bal'>"+money(b.total, b.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>"+(DB.settings.lang==="ur"?"ادا شدہ":DB.settings.lang==="ar"?"مدفوع":"PAID")+"</span>":st==="part"?"<span class='badge b-part'>"+(DB.settings.lang==="ur"?"جزوی ادا":DB.settings.lang==="ar"?"مدفوع جزئيًا":"PARTIAL")+"</span>":"<span class='badge b-unpaid'>"+(DB.settings.lang==="ur"?"باقی":DB.settings.lang==="ar"?"غير مدفوع":"UNPAID")+"</span>")+"</small></div></div>"+
     billAttachHtml(b)+"<div class='iconrow'><button class='iconbtn' data-bview='"+esc(b.id)+"' type='button' title='"+esc(t("viewInvoice"))+"' aria-label='"+esc(t("viewInvoice"))+"'>"+SB_ICO.eye+"</button><button class='iconbtn danger' data-bdel='"+esc(b.id)+"' type='button' title='"+esc(t("del"))+"' aria-label='"+esc(t("del"))+"'>"+SB_ICO.trash+"</button><button class='iconbtn' data-bpdf='"+esc(b.id)+"' type='button' title='PDF' aria-label='PDF'>"+SB_ICO.pdf+"</button><button class='iconbtn wa' data-bwa='"+esc(b.id)+"' type='button' title='WhatsApp' aria-label='WhatsApp'>"+SB_ICO.wa+"</button></div></div>";
   }).join("");
   $("billsList").querySelectorAll("[data-bpdf]").forEach(function(x){ x.addEventListener("click", function(){ var b=DB.bills.filter(function(y){ return y.id===x.getAttribute("data-bpdf"); })[0]; if(b) billPDF(b); }); });
@@ -8178,7 +8180,7 @@ function renderPurchases(){
   var arr = DB.purchases.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || ((b.ts||0)-(a.ts||0)); });
   $("purchaseList").innerHTML = arr.length ? arr.map(function(p){
     var st = num(p.paid)>=num(p.total) ? "paid" : num(p.paid)>0 ? "part" : "unpaid";
-    return "<div class='card'><div class='listrow' data-popen='"+esc(p.id)+"' style='padding:0;cursor:pointer'><div class='grow'><div class='nm'>"+esc(t("purchaseVoucher"))+" #"+esc(p.no)+" — "+esc(p.supplierName||"")+"</div><div class='sub'>"+esc(p.date)+" · "+p.lines.length+" "+t("items")+(p.billNo?" · "+esc(t("puSupplierBillNo"))+": "+esc(p.billNo):"")+"</div></div><div class='bal'>"+money(p.total,p.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>PAID</span>":st==="part"?"<span class='badge b-part'>PARTIAL</span>":"<span class='badge b-unpaid'>UNPAID</span>")+"</small></div></div>"+
+    return "<div class='card'><div class='listrow' data-popen='"+esc(p.id)+"' style='padding:0;cursor:pointer'><div class='grow'><div class='nm'>"+esc(t("purchaseVoucher"))+" #"+esc(p.no)+" — "+esc(p.supplierName||"")+"</div><div class='sub'>"+esc(p.date)+" · "+p.lines.length+" "+t("items")+(p.billNo?" · "+esc(t("puSupplierBillNo"))+": "+esc(p.billNo):"")+"</div></div><div class='bal'>"+money(p.total,p.currency)+"<small>"+(st==="paid"?"<span class='badge b-paid'>"+(DB.settings.lang==="ur"?"ادا شدہ":DB.settings.lang==="ar"?"مدفوع":"PAID")+"</span>":st==="part"?"<span class='badge b-part'>"+(DB.settings.lang==="ur"?"جزوی ادا":DB.settings.lang==="ar"?"مدفوع جزئيًا":"PARTIAL")+"</span>":"<span class='badge b-unpaid'>"+(DB.settings.lang==="ur"?"باقی":DB.settings.lang==="ar"?"غير مدفوع":"UNPAID")+"</span>")+"</small></div></div>"+
     "<div class='iconrow'><button class='iconbtn' data-pedit='"+esc(p.id)+"' type='button' title='"+esc(t("edit"))+"' aria-label='"+esc(t("edit"))+"'>"+SB_ICO.edit+"</button><button class='iconbtn danger' data-pdel='"+esc(p.id)+"' type='button' title='"+esc(t("del"))+"' aria-label='"+esc(t("del"))+"'>"+SB_ICO.trash+"</button></div></div>";
   }).join("") : "<div class='card empty'><div class='big'>📦</div>"+t("noneYet")+"</div>";
   $("purchaseList").querySelectorAll("[data-pedit],[data-popen]").forEach(function(x){
@@ -8865,6 +8867,7 @@ function renderPlans(){
   var storeMode = sbStoreMode();
   var _pn = document.querySelector("#sub-plans .note[data-t='planNote']");
   if(_pn) _pn.textContent = t(storeMode ? "planNoteStore" : "planNote");
+  var _priceKnown = !!PLAN_PRICES[DB.settings.country]; /* Gulf qeemat faisla nahi — galat AED price nahi dikhana */
   var pp = PLAN_PRICES[DB.settings.country] || PLAN_PRICES["UAE"];
   var now = curPlan();
   var tier = "business"; /* Sir 2026-12-22: Premium/Ultra baad mein, plan page par sirf Free + Business */
@@ -8921,7 +8924,7 @@ function renderPlans(){
     : "<div class='plan-hero'><div class='crown'>👑</div>"+
       "<h2>Smart Book "+esc(planName(tier))+"</h2>"+
       "<div class='choose'>"+esc(t("choosePlan"))+"</div>"+
-      "<div class='cycle-grid'>"+cards+"</div></div>"+
+      (_priceKnown ? "<div class='cycle-grid'>"+cards+"</div>" : "<p class='sub' style='text-align:center;margin:10px 0'>"+esc(t("addonPriceLater"))+"</p>")+"</div>"+
       "<h3 style='text-align:center;margin:4px 0 10px'>"+esc(t("benefitsTitle"))+"</h3>"+
       "<div class='ben-card'>"+bens+"</div>"+
       "<button class='btn wa block' id='subscribeBtn' type='button' style='font-size:18px;padding:15px'>"+esc(t("subscribeNow"))+"</button>"+
@@ -8939,7 +8942,7 @@ function renderPlans(){
     "<div class='price-card' id='premSoonCard' aria-disabled='true' style='margin-top:16px;border:2px dashed #d4a017;opacity:.92'>"+
     "<div class='nm' style='font-size:18px;white-space:normal;overflow:visible;line-height:1.5'>👑 "+esc(t("planPremium"))+
     " <span style='display:inline-block;background:#d4a017;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;vertical-align:middle'>"+esc(t("premSoonBadge"))+"</span></div>"+
-    "<div class='amt' style='font-size:20px;margin:6px 0'>"+esc(fmtPrice(pp.cur, pp.premY)+" / "+t("premSoonYear"))+"</div>"+
+    (_priceKnown ? "<div class='amt' style='font-size:20px;margin:6px 0'>"+esc(fmtPrice(pp.cur, pp.premY)+" / "+t("premSoonYear"))+"</div>" : "<p class='sub' style='margin:6px 0'>"+esc(t("addonPriceLater"))+"</p>")+
     "<ul>"+t("premSoonF").map(function(f){ return "<li>"+esc(f)+"</li>"; }).join("")+"</ul>"+
     "<p class='sub' style='margin:8px 0 0'>"+esc(t("premSoonNote"))+"</p></div>";
   var _addonUAE = DB.settings.country==="UAE"; /* Sir 2026-12-22: add-on rate sirf UAE AED mein, dusri country qeemat baad mein */
@@ -8974,8 +8977,8 @@ function renderPlans(){
   var sb = $("subscribeBtn");
   if(sb) sb.onclick = function(){
     var c = cycles.filter(function(x){ return x.key===planSelCycle; })[0] || cycles[0];
-    var cycleName = c.key==="annual" ? "Annual" : (c.key==="quarterly" ? "Quarterly" : "Monthly");
-    var priceTxt = fmtPrice(pp.cur, c.amt);
+    var cycleName = !c ? "" : c.key==="annual" ? "Annual" : (c.key==="quarterly" ? "Quarterly" : "Monthly");
+    var priceTxt = _priceKnown && c ? fmtPrice(pp.cur, c.amt) : t("addonPriceLater");
     var msg = isEn() ? "Hi! I want information about the Smart Book " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + "). My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
       : "Assalam o Alaikum! Mujhe Smart Book ke " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + ") ki maloomat chahiye. Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
     sbSupportOpen(msg);
@@ -19170,7 +19173,7 @@ var gemState = { status:"idle", ws:null, stream:null, ctx:null, proc:null, src:n
 function gemStatusText(){
   var lg = DB.settings.lang || "ru";
   if(!gemOnline()) return isEn() ? "No internet" : (lg==="ur" ? "انٹرنیٹ نہیں ہے" : (lg==="ar" ? "لا يوجد إنترنت" : "Internet nahi hai"));
-  if(!gemConfigured()) return isEn() ? "Please sign in with Google first" : (lg==="ur" ? "پہلے Google سے سائن ان کریں" : (lg==="ar" ? "سجّل الدخول بـ Google أولًا" : "Pehle Google sign-in karein"));
+  if(!gemConfigured()) return isEn() ? "Test build: sign-in is off here — use Voice Entry, Receive or Give" : (lg==="ur" ? "ٹیسٹ بلڈ: یہاں سائن اِن بند ہے — وائس انٹری، وصولی یا ادائیگی استعمال کریں" : (lg==="ar" ? "نسخة اختبار: تسجيل الدخول متوقف هنا — استخدم الإدخال الصوتي أو الاستلام أو الدفع" : "Test build: yahan sign-in band hai — Voice Entry, Receive ya Give istemal karein"));
   return "";
 }
 function gemSetStatus(s, detail){
