@@ -881,7 +881,7 @@
       <button class="menuitem" data-kw="backup restore data export" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-kw="settings setting language zaban pin lock" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
       <div id="moreNoResult" class="empty" style="display:none"></div>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 60 — 22 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 61 — 24 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -2922,8 +2922,8 @@ function sbWireThemeSeg(){
   sbApplyTheme(sbThemeMode(), false);
 })();
 
-var CURRENCIES = ["AED","PKR","AFN","USD","INR","GBP","EUR","SAR"];
-function shopCur(){ return DB.settings.currency || "AED"; }
+var CURRENCIES = ["PKR","AFN","AED","USD","INR","GBP","EUR","SAR"];
+function shopCur(){ return DB.settings.currency || "PKR"; }
 function curOptions(sel){ return CURRENCIES.map(function(c){ return "<option"+(c===sel?" selected":"")+">"+c+"</option>"; }).join(""); }
 function partyCur(p){ return (p && p.currency) || shopCur(); }
 function partyRate(p){ if(!p || partyCur(p)===shopCur()) return 1; return num(p.rate)>0 ? num(p.rate) : 1; }
@@ -2963,7 +2963,7 @@ function retCogs(r){
   }
   return 0;
 }
-function waPhone(phone){ var d = String(phone||"").replace(/[^0-9]/g,""); if(!d) return ""; if(d.indexOf("00")===0) d = d.slice(2); if(d.charAt(0)==="0"){ var cc = {"Pakistan":"92","Afghanistan":"93","UAE":"971","India":"91","UK":"44","USA":"1"}[DB.settings.country] || "971"; d = cc + d.slice(1); } return d; }
+function waPhone(phone){ var d = String(phone||"").replace(/[^0-9]/g,""); if(!d) return ""; if(d.indexOf("00")===0) d = d.slice(2); if(d.charAt(0)==="0"){ var cc = {"Pakistan":"92","Afghanistan":"93","UAE":"971","India":"91","UK":"44","USA":"1"}[DB.settings.country] || "92"; d = cc + d.slice(1); } return d; }
 function money(n, cur){
   cur = String(cur || shopCur()).replace(/[^A-Za-z]/g,"").slice(0,5) || shopCur();
   if(hideBal) return (cur==="USD" ? "$" : cur) + " ••••••";
@@ -8932,7 +8932,7 @@ function renderPlans(){
 }
 
 /* ================= SETTINGS ================= */
-var COUNTRIES = { "UAE":{cur:"AED",tax:"VAT"}, "Pakistan":{cur:"PKR",tax:"Sales Tax"}, "Afghanistan":{cur:"AFN",tax:"Tax"}, "India":{cur:"INR",tax:"GST"}, "USA":{cur:"USD",tax:"Sales Tax"}, "UK":{cur:"GBP",tax:"VAT"} };
+var COUNTRIES = { "Pakistan":{cur:"PKR",tax:"Sales Tax"}, "Afghanistan":{cur:"AFN",tax:"Tax"}, "UAE":{cur:"AED",tax:"VAT"}, "India":{cur:"INR",tax:"GST"}, "USA":{cur:"USD",tax:"Sales Tax"}, "UK":{cur:"GBP",tax:"VAT"} };
 function taxIdLabelFor(country){ return {"UAE":"TRN","Pakistan":"NTN","India":"GSTIN","UK":"VAT No.","USA":"Tax ID","Afghanistan":"TIN"}[country]||"Tax ID"; }
 /* ================= BILL CUSTOMIZATION (company look on every bill) =================
    Owner sets company name (Urdu/Arabic script welcome), tagline, address,
@@ -9407,7 +9407,7 @@ function renderBillCustomize(){
     "<div><label class='fl'>" + t("tiFax") + "</label><input class='f' id='blcFax' value='" + esc(s.fax || "") + "' /></div></div>" +
     "<label class='fl'>" + t("shopPhone") + "</label><input class='f' id='blcPhone' inputmode='tel' value='" + esc(s.phone || "") + "' />" +
     "<label class='fl'>" + t("currency") + "</label><select class='f' id='blcCurrency'>" +
-      ["AED","PKR","AFN","INR","USD","GBP"].map(function(cu){ return "<option" + (cu === s.currency ? " selected" : "") + ">" + cu + "</option>"; }).join("") + "</select>" +
+      ["PKR","AFN","AED","INR","USD","GBP"].map(function(cu){ return "<option" + (cu === s.currency ? " selected" : "") + ">" + cu + "</option>"; }).join("") + "</select>" +
     "<label class='fl'>" + t("billPreview") + "</label><div id='blcPreview'></div>" +
     "<label class='fl'>" + t("billTagline") + "</label><input class='f' id='blcTagline' value='" + esc(c.tagline) + "' />" +
     "<label class='fl'>" + t("billPhone2") + "</label><input class='f' id='blcPhone2' inputmode='tel' value='" + esc(c.phone2) + "' />" +
@@ -9563,7 +9563,7 @@ function openVatSummary(_period, _from, _to){
 
 /* v55: Bank MORE menu mein (Settings se hata diya — Zabi order). */
 function openBankManage(){
-  var country = DB.settings.country || "UAE";
+  var country = DB.settings.country || "Pakistan";
   var methods = PAY_METHODS[country] || [];
   var pending = JSON.parse(JSON.stringify(migratePayAccounts(DB.settings)));
   if(!pending.length) pending = [{ method:"", number:"", qr:"" }];
@@ -9767,7 +9767,7 @@ function renderSettings(){
 
     "<label class='fl'>"+t("openCash")+"</label><input class='f' id='stCash' type='number' inputmode='decimal' value='"+num(s.openingCash)+"' />"+
     "<label class='fl'>"+t("openBank")+"</label><input class='f' id='stBank' type='number' inputmode='decimal' value='"+num(s.openingBank)+"' />"+
-    "<label class='fl'>"+t("language")+"</label><select class='f' id='stLang'><option value='en'"+(s.lang==="en"?" selected":"")+">English</option><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='ur'"+(s.lang==="ur"?" selected":"")+">اردو</option><option value='ar'"+(s.lang==="ar"?" selected":"")+">العربية</option></select>"+
+    "<label class='fl'>"+t("language")+"</label><select class='f' id='stLang'><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='ur'"+(s.lang==="ur"?" selected":"")+">اردو</option><option value='en'"+(s.lang==="en"?" selected":"")+">English</option><option value='ar'"+(s.lang==="ar"?" selected":"")+">العربية</option></select>"+
 
     "<div class='savezone'><button class='btn block' id='stSave' type='button'>"+t("save")+"</button></div><div id='secBox'></div><div id='dpBox'></div>";
   $("stCountry").addEventListener("change", function(){ var c = COUNTRIES[this.value]; if(c){ s.currency = c.cur; $("stTaxName").value = c.tax; } });
@@ -13546,8 +13546,8 @@ function sb2ValidateDB(d){
   out.settings.openingCash = num(out.settings.openingCash);
   out.settings.openingBank = num(out.settings.openingBank);
   out.settings.lastBackupAt = tsNum(out.settings.lastBackupAt);
-  if(typeof COUNTRIES!=="undefined" && !COUNTRIES[out.settings.country]) out.settings.country = "UAE";
-  if(typeof CURRENCIES!=="undefined" && CURRENCIES.indexOf(out.settings.currency)<0) out.settings.currency = "AED";
+  if(typeof COUNTRIES!=="undefined" && !COUNTRIES[out.settings.country]) out.settings.country = "Pakistan";
+  if(typeof CURRENCIES!=="undefined" && CURRENCIES.indexOf(out.settings.currency)<0) out.settings.currency = "PKR";
   if(typeof safeImgSrc==="function"){
     out.settings.payQr = safeImgSrc(out.settings.payQr);
     out.settings.payAccounts = (Array.isArray(out.settings.payAccounts)?out.settings.payAccounts:[])
@@ -13637,8 +13637,8 @@ $("importFile").addEventListener("change", function(){
 });
 
 /* ================= LANG TOGGLE ================= */
-var LANG_CYCLE = ["en","ru","ur","ar"];
-var LANG_LABEL = { en:"English", ru:"Roman Urdu", ur:"اردو", ar:"العربية" };
+var LANG_CYCLE = ["ru","ur","en","ar"];
+var LANG_LABEL = { ru:"Roman Urdu", ur:"اردو", en:"English", ar:"العربية" };
 $("langToggle").addEventListener("click", function(){
   var i = LANG_CYCLE.indexOf(DB.settings.lang);
   DB.settings.lang = LANG_CYCLE[(i+1) % LANG_CYCLE.length];
@@ -13656,14 +13656,14 @@ function openSetup(){
     "<div class='note'>"+t("dataNote")+"</div>"+
     "<label class='fl'>"+t("shopName")+" *</label><input class='f' id='suShop' value='"+esc(s.shopName)+"' />"+
     "<label class='fl'>"+t("country")+"</label><select class='f' id='suCountry'>"+ Object.keys(COUNTRIES).map(function(c){ return "<option"+(c===s.country?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
-    "<label class='fl'>"+t("currency")+"</label><select class='f' id='suCur'>"+ ["AED","PKR","AFN","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
+    "<label class='fl'>"+t("currency")+"</label><select class='f' id='suCur'>"+ ["PKR","AFN","AED","INR","USD","GBP"].map(function(c){ return "<option"+(c===s.currency?" selected":"")+">"+c+"</option>"; }).join("") +"</select>"+
     "<label class='fl'>"+t("taxName")+"</label><input class='f' id='suTaxName' value='"+esc(s.taxName)+"' />"+
     "<label class='fl'>"+t("taxRate")+"</label><input class='f' id='suTaxRate' type='number' inputmode='decimal' value='"+num(s.taxRate)+"' />"+
     "<label class='fl'>"+t("shopPhone")+"</label><input class='f' id='suPhone' inputmode='tel' value='"+esc(s.phone)+"' />"+
     "<label class='fl'>"+t("shopAddr")+"</label><input class='f' id='suAddr' value='"+esc(s.address)+"' />"+
     "<label class='fl'>"+t("openCash")+"</label><input class='f' id='suCash' type='number' inputmode='decimal' value='"+num(s.openingCash)+"' />"+
     "<label class='fl'>"+t("openBank")+"</label><input class='f' id='suBank' type='number' inputmode='decimal' value='"+num(s.openingBank)+"' />"+
-    "<label class='fl'>"+t("language")+"</label><select class='f' id='suLang'><option value='en'"+(s.lang==="en"?" selected":"")+">English</option><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='ur'"+(s.lang==="ur"?" selected":"")+">اردو</option><option value='ar'"+(s.lang==="ar"?" selected":"")+">العربية</option></select>"+
+    "<label class='fl'>"+t("language")+"</label><select class='f' id='suLang'><option value='ru'"+(s.lang==="ru"?" selected":"")+">Roman Urdu</option><option value='ur'"+(s.lang==="ur"?" selected":"")+">اردو</option><option value='en'"+(s.lang==="en"?" selected":"")+">English</option><option value='ar'"+(s.lang==="ar"?" selected":"")+">العربية</option></select>"+
     "<p class='sub'>"+t("setupLater")+"</p>"+
     "<div class='savezone'><button class='btn block' id='suStart' type='button' style='min-height:52px;font-size:17px'>"+t("startBtn")+"</button>"+
     "<div style='text-align:center;margin:14px 0 8px;color:var(--muted);font-size:13px;font-weight:700'>— ya / or —</div>"+
@@ -19866,5 +19866,178 @@ if("serviceWorker" in navigator){
   });
 }
 </script>
+<!-- ===== Reseller commission CANDIDATE (2026-12-24) — not live, Sir approval pending ===== -->
+<script src="commission-logic.js"></script>
+<style>
+#sbResellerPage{position:fixed;inset:0;background:#f4f7fb;z-index:9999;overflow:auto;display:none;font-family:system-ui,sans-serif;color:#12263a}
+#sbResellerPage .wrap{max-width:520px;margin:0 auto;padding:16px}
+#sbResellerPage .card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(18,38,58,.08)}
+#sbResellerPage h2{margin:4px 0 8px;font-size:22px}#sbResellerPage h3{margin:0 0 8px;font-size:17px}
+#sbResellerPage .sub{color:#5a7186;font-size:13.5px;line-height:1.5}
+#sbResellerPage input{width:100%;box-sizing:border-box;padding:13px;border:1.5px solid #c9d8e6;border-radius:12px;font-size:17px;text-transform:uppercase}
+#sbResellerPage button{background:#0b6bcb;color:#fff;border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:700;width:100%;margin-top:10px}
+#sbResellerPage button.ghost{background:#e8f1fa;color:#0b6bcb}
+#sbResellerPage .tabs{display:flex;gap:8px}#sbResellerPage .tabs button{flex:1;padding:10px 4px;font-size:14px}
+#sbResellerPage .row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf2f7;font-size:14.5px}
+#sbResellerPage .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+#sbResellerPage .free{background:#e6f6ec;color:#137333}#sbResellerPage .paid{background:#e8f1fa;color:#0b6bcb}
+#sbResellerPage .expired{background:#fdecec;color:#b3261e}#sbResellerPage .due{background:#fff4e0;color:#8a5a00}
+#sbResellerPage .big{font-size:26px;font-weight:800}#sbResellerPage .code{font-size:24px;font-weight:800;letter-spacing:1px}
+#sbResellerPage .qr{display:flex;justify-content:center;padding:10px}
+</style>
+<div id="sbResellerPage"><div class="wrap">
+  <button class="ghost" id="sbResBack" style="width:auto">← Back</button>
+  <div class="card"><h2>Reseller Code</h2>
+    <div class="sub">Candidate design — live nahi hai. Code se <b>saal wale plan par 20% discount</b> milega (AED 499 → AED 399). Mahine wale plan par discount nahi. Commission paid amount par 15%.</div>
+    <div class="tabs">
+      <button data-sbtab="code">Code dalo</button>
+      <button data-sbtab="owner">Owner list</button>
+      <button data-sbtab="mine">Mera hisaab</button>
+      <button data-sbtab="card">Code card</button>
+    </div>
+  </div>
+  <div id="sbResBody"></div>
+</div></div>
+<script>
+(function(){
+  "use strict";
+  var KEY="sb_reseller_candidate_v1";
+  var demo=/[?&]resellerDemo=1/.test(location.search);
+  function seed(){
+    var s={resellers:[
+      {id:"r1",name:"Ahmed (sample)",code:"SB-AHMED15",active:true},
+      {id:"r2",name:"Bilal (sample)",code:"SB-BILAL15",active:true}],
+      referrals:[],payments:[],commissions:[]};
+    if(demo){
+      var t0=new Date(Date.now()-10*86400000).toISOString();
+      for(var i=1;i<=42;i++) SBCommission.claimCode(s,"shop"+i,"SB-AHMED15",t0);
+      for(var j=1;j<=31;j++) SBCommission.recordPayment(s,{id:"pay"+j,shopkeeperId:"shop"+j,plan:"yearly",listPrice:499,currency:"AED",paidAt:new Date().toISOString()});
+    }
+    return s;
+  }
+  function load(){ try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.resellers) return s; }catch(e){} return seed(); }
+  function save(s){ try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} }
+  var state=load(); if(demo){ state=seed(); }
+  var myShopId="my-shop";
+  function fmtDate(iso){ return iso? String(iso).slice(0,10):"—"; }
+  function pill(st){ var m={paid:["paid","Paid — 20% discount liya"],unpaid:["due","Code laga, paid nahi"],none:["due","—"]}; var x=m[st]||m.none; return '<span class="pill '+x[0]+'">'+x[1]+'</span>'; }
+  /* Owner page sirf Sir ke email se khulta hai. Live me email signed-in
+     Google account se aayega aur server (RLS) bhi yehi check karega —
+     doosri ID ko data milega hi nahi, sirf button chhupana nahi hai. */
+  function signedInEmail(){
+    var m=/[?&]ownerEmail=([^&]+)/.exec(location.search);
+    if(m) return decodeURIComponent(m[1]);
+    try{ return localStorage.getItem("sb_signed_in_email")||""; }catch(e){ return ""; }
+  }
+  function qrSvg(text){ try{ var q=qrcode(0,"M"); q.addData(text,"Byte"); q.make(); return q.createSvgTag(5,8); }catch(e){ return ""; } }
+
+  function viewCode(el){
+    var mine=state.referrals.filter(function(x){return x.shopkeeperId===myShopId;})[0];
+    if(mine){
+      el.innerHTML='<div class="card"><h3>Aap ka code lag gaya</h3>'+
+        '<div class="row"><span>Code</span><b>'+esc(mine.code)+'</b></div>'+
+        '<div class="row"><span>Code lagaya</span><b>'+fmtDate(mine.claimedAt)+'</b></div>'+
+        '<div class="row"><span>Discount</span><b>Saal wale plan par 20%</b></div>'+
+        '<div class="row"><span>Business saal wala</span><b>AED 499 → AED 399</b></div>'+
+        '<div class="sub" style="margin-top:8px">Mahine wale plan par discount nahi hai. Saal wala plan lein ge to 20% discount khud lag jayega.</div>'+
+        '</div>';
+      return;
+    }
+    el.innerHTML='<div class="card"><h3>Reseller code dalo</h3>'+
+      '<div class="sub">Jo aadmi dukaan par aaya tha, us ka code dalo. Code se <b>saal wale plan par 20% discount</b> milega — AED 499 ki jagah AED 399. Mahine wale plan par discount nahi.</div>'+
+      '<input id="sbCodeIn" placeholder="SB-XXXXXX" autocomplete="off">'+
+      '<button id="sbCodeGo">Code lagao — 20% discount (saal wala plan)</button>'+
+      '<div class="sub" id="sbCodeMsg" style="margin-top:8px"></div></div>';
+    el.querySelector("#sbCodeGo").onclick=function(){
+      var code=el.querySelector("#sbCodeIn").value;
+      var r=SBCommission.claimCode(state,myShopId,code,new Date().toISOString());
+      var msg=el.querySelector("#sbCodeMsg");
+      if(!r.ok){ msg.textContent = r.error==="code_not_found" ? "Ye code nahi mila. Code dobara check karo." : "Code sahi likho, maslan SB-AHMED15"; return; }
+      save(state); viewCode(el);
+    };
+  }
+  function viewOwner(el){
+    var email=signedInEmail();
+    var gate=SBCommission.ownerSummary(state,email);
+    if(!gate.ok){
+      el.innerHTML='<div class="card"><h3>Owner list — band hai</h3>'+
+        '<div class="sub">Ye page sirf Sir ke email <b>trust28493@gmail.com</b> se khulta hai — jis ID se app bana hai. '+
+        (email?('Aap ki ID <b>'+esc(email)+'</b> se ye nahi khulega.'):'Pehle usi ID se sign in karein.')+
+        ' Doosri kisi ID ko subscriptions, code uses aur commission nazar nahi aayega. Server par bhi yehi check hai.</div></div>';
+      return;
+    }
+    var sum=gate, t=sum.totals;
+    var h='<div class="card"><h3>Owner list (sirf Sir)</h3><div class="sub">Candidate/sample hisaab. Sirf Sir ka email trust28493@gmail.com — server rules ke saath.</div>'+
+      '<div class="row"><span>Kul customers</span><b>'+t.customers+'</b></div>'+
+      '<div class="row"><span>Code laga, paid nahi</span><b>'+t.unpaidCustomers+'</b></div>'+
+      '<div class="row"><span>Paid customers</span><b>'+t.paidCustomers+'</b></div>'+
+      '<div class="row"><span>20% discount wale (saal wala)</span><b>'+t.discountCustomers+'</b></div>'+
+      '<div class="row"><span>Kul discount diya</span><b>AED '+t.discountGiven.toLocaleString()+'</b></div>'+
+      '<div class="row"><span>Commission dena hai (15%)</span><b class="big">AED '+t.commissionDue.toLocaleString()+'</b></div>'+
+      '<div class="row"><span>Commission de diya</span><b>AED '+t.commissionPaid.toLocaleString()+'</b></div></div>';
+    sum.rows.forEach(function(r){
+      h+='<div class="card"><h3>'+esc(r.name)+' · '+esc(r.code)+'</h3>'+
+        '<div class="row"><span>Customers</span><b>'+r.customers+'</b></div>'+
+        '<div class="row"><span>Code laga, paid nahi</span><b>'+r.unpaidCustomers+'</b></div>'+
+        '<div class="row"><span>Paid customers</span><b>'+r.paidCustomers+'</b></div>'+
+        '<div class="row"><span>20% discount wale</span><b>'+r.discountCustomers+'</b></div>'+
+        '<div class="row"><span>Commission due</span><b>AED '+r.commissionDue.toLocaleString()+'</b></div>'+
+        (r.commissionDue>0?'<button data-markpaid="'+r.resellerId+'">Commission de diya — nishan lagao</button>':'<div class="sub">Koi commission baaki nahi.</div>')+
+        '</div>';
+    });
+    el.innerHTML=h;
+    el.querySelectorAll("[data-markpaid]").forEach(function(b){ b.onclick=function(){
+      SBCommission.markCommissionPaid(state,b.getAttribute("data-markpaid")); save(state); viewOwner(el);
+    };});
+  }
+  function viewMine(el){
+    var v=SBCommission.resellerView(state,"r1");
+    if(!v){ el.innerHTML='<div class="card">Hisaab nahi mila.</div>'; return; }
+    var r=v.summary;
+    el.innerHTML='<div class="card"><h3>Mera hisaab — '+esc(r.name)+'</h3>'+
+      '<div class="sub">Har advertisement wala sirf apna hisaab dekhega. Bank/IBAN doosron ko nazar nahi aayega.</div>'+
+      '<div class="row"><span>Mera code</span><b>'+esc(r.code)+'</b></div>'+
+      '<div class="row"><span>Mere customers</span><b>'+r.customers+'</b></div>'+
+      '<div class="row"><span>Code laga, paid nahi</span><b>'+r.unpaidCustomers+'</b></div>'+
+      '<div class="row"><span>Paid customers</span><b>'+r.paidCustomers+'</b></div>'+
+      '<div class="row"><span>20% discount wale</span><b>'+r.discountCustomers+'</b></div>'+
+      '<div class="row"><span>Mera commission (15%)</span><b class="big">AED '+r.commissionDue.toLocaleString()+'</b></div>'+
+      '<div class="sub">Commission sirf paid amount par 15% banta hai — saal wala AED 399 par AED 59.85. Mahine ke aakhir me bank account me milega.</div></div>';
+  }
+  function viewCard(el){
+    var r=state.resellers[0];
+    var link="https://smartbookapp.github.io/?code="+encodeURIComponent(r.code);
+    el.innerHTML='<div class="card" style="text-align:center"><h2>Smart Book</h2>'+
+      '<div class="sub">Dukaan ka hisaab phone par — udhaar, bill, stock, roz ka hisaab.</div>'+
+      '<div class="qr">'+qrSvg(link)+'</div>'+
+      '<div class="sub">App download karo, phir ye code dalo:</div>'+
+      '<div class="code">'+esc(r.code)+'</div>'+
+      '<div class="pill free" style="margin-top:8px">Code se saal wale plan par 20% discount — AED 499 → AED 399</div></div>';
+  }
+  var views={code:viewCode,owner:viewOwner,mine:viewMine,card:viewCard};
+  function open(tab){
+    document.getElementById("sbResellerPage").style.display="block";
+    views[tab||"code"](document.getElementById("sbResBody"));
+  }
+  document.querySelectorAll("[data-sbtab]").forEach(function(b){ b.onclick=function(){ open(b.getAttribute("data-sbtab")); }; });
+  document.getElementById("sbResBack").onclick=function(){ document.getElementById("sbResellerPage").style.display="none"; };
+  /* Add-only: More menu me ek naya item, purana kuch nahi badla. */
+  function injectMenu(){
+    var ref=document.querySelector('[data-go="referral"]');
+    if(!ref||document.getElementById("sbResMenu")) return;
+    var b=document.createElement("button");
+    b.className="menuitem"; b.id="sbResMenu"; b.type="button";
+    b.innerHTML='<span class="ic">🎟️</span><span>Reseller Code — 20% Discount</span><span class="arr">›</span>';
+    b.onclick=function(){ open("code"); };
+    ref.parentNode.insertBefore(b,ref.nextSibling);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",injectMenu); else injectMenu();
+  setTimeout(injectMenu,1500);
+  window.SBResellerCandidate={open:open};
+  var m=/[?&]resellerTab=(code|owner|mine|card)/.exec(location.search);
+  if(m) setTimeout(function(){ open(m[1]); },600);
+})();
+</script>
+<!-- ===== /Reseller commission CANDIDATE ===== -->
 </body>
 </html>
