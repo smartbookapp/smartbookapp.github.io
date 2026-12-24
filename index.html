@@ -881,7 +881,7 @@
       <button class="menuitem" data-kw="backup restore data export" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-kw="settings setting language zaban pin lock" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
       <div id="moreNoResult" class="empty" style="display:none"></div>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 61 — 24 Dec</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · Version 62 — 24 Dec</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -19866,7 +19866,7 @@ if("serviceWorker" in navigator){
   });
 }
 </script>
-<!-- ===== Reseller commission CANDIDATE (2026-12-24) — not live, Sir approval pending ===== -->
+<!-- ===== Reseller commission (2026-12-24) ===== -->
 <script src="commission-logic.js"></script>
 <style>
 #sbResellerPage{position:fixed;inset:0;background:#f4f7fb;z-index:9999;overflow:auto;display:none;font-family:system-ui,sans-serif;color:#12263a}
@@ -19887,13 +19887,13 @@ if("serviceWorker" in navigator){
 </style>
 <div id="sbResellerPage"><div class="wrap">
   <button class="ghost" id="sbResBack" style="width:auto">← Back</button>
-  <div class="card"><h2>Reseller Code</h2>
-    <div class="sub">Candidate design — live nahi hai. Code se <b>saal wale plan par 20% discount</b> milega (AED 499 → AED 399). Mahine wale plan par discount nahi. Commission paid amount par 15%.</div>
+  <div class="card"><h2 id="sbResTitle">Reseller Code</h2>
+    <div class="sub" id="sbResIntro"></div>
     <div class="tabs">
-      <button data-sbtab="code">Code dalo</button>
-      <button data-sbtab="owner">Owner list</button>
-      <button data-sbtab="mine">Mera hisaab</button>
-      <button data-sbtab="card">Code card</button>
+      <button data-sbtab="code"></button>
+      <button data-sbtab="owner"></button>
+      <button data-sbtab="mine"></button>
+      <button data-sbtab="card"></button>
     </div>
   </div>
   <div id="sbResBody"></div>
@@ -19901,6 +19901,73 @@ if("serviceWorker" in navigator){
 <script>
 (function(){
   "use strict";
+  /* Language follows the app: English mode = full English, Roman Urdu mode = Roman Urdu. */
+  function sbLang(){ try{ return (window.DB&&DB.settings&&DB.settings.lang)||"en"; }catch(e){ return "en"; } }
+  var SB_T={
+    en:{title:"Reseller Code",
+      intro:'Enter a reseller code to get <b>20% off the yearly plan</b> (AED 499 → AED 399). No discount on the monthly plan. Reseller commission is 15% of the amount paid.',
+      tabCode:"Enter Code",tabOwner:"Owner List",tabMine:"My Account",tabCard:"Code Card",back:"← Back",
+      applied:"Your code is applied",code:"Code",appliedOn:"Applied on",discount:"Discount",
+      yearlyOff:"20% off the yearly plan",businessYearly:"Business yearly",
+      appliedNote:"No discount on the monthly plan. The 20% discount applies automatically when you choose the yearly plan.",
+      enterTitle:"Enter Reseller Code",
+      enterNote:'Enter the code given by the person who visited your shop. The code gives <b>20% off the yearly plan</b> — AED 399 instead of AED 499. No discount on the monthly plan.',
+      applyBtn:"Apply Code — 20% Off (Yearly Plan)",
+      notFound:"This code was not found. Please check the code and try again.",
+      badCode:"Please enter a valid code, for example SB-AHMED15",
+      ownerLocked:"Owner List — Locked",
+      ownerLockedNote:function(email){return 'This page opens only with the owner email <b>trust28493@gmail.com</b> — the ID this app was created with. '+(email?('It will not open with your ID <b>'+email+'</b>.'):'Please sign in with that ID first.')+' No other ID can see subscriptions, code uses or commission. The server checks this too.';},
+      ownerTitle:"Owner List (Owner Only)",
+      ownerNote:"Only the owner email trust28493@gmail.com can open this list — protected by server rules.",
+      totalCustomers:"Total customers",codeNoPay:"Code applied, not paid",paidCustomers:"Paid customers",
+      discountCustomers:"20% discount (yearly)",discountGiven:"Total discount given",
+      commissionDue:"Commission to pay (15%)",commissionPaid:"Commission paid",
+      commissionDueRow:"Commission due",markPaid:"Mark Commission Paid",noCommissionDue:"No commission due.",
+      mineTitle:"My Account",mineNote:"Each reseller sees only their own account. Bank/IBAN details are never shown to others.",
+      myCode:"My code",myCustomers:"My customers",myCommission:"My commission (15%)",
+      mineFoot:"Commission is 15% of the amount paid — AED 59.85 on the yearly AED 399 plan. It is paid into your bank account at the end of the month.",
+      notFoundAccount:"Account not found.",
+      cardSub:"Your shop accounts on your phone — credit ledger, bills, stock and daily accounts.",
+      cardEnter:"Download the app, then enter this code:",
+      cardPill:"20% off the yearly plan with this code — AED 499 → AED 399",
+      menu:"Reseller Code — 20% Discount"},
+    ru:{title:"Reseller Code",
+      intro:'Code se <b>saal wale plan par 20% discount</b> milega (AED 499 → AED 399). Mahine wale plan par discount nahi. Commission paid amount par 15%.',
+      tabCode:"Code dalo",tabOwner:"Owner list",tabMine:"Mera hisaab",tabCard:"Code card",back:"← Back",
+      applied:"Aap ka code lag gaya",code:"Code",appliedOn:"Code lagaya",discount:"Discount",
+      yearlyOff:"Saal wale plan par 20%",businessYearly:"Business saal wala",
+      appliedNote:"Mahine wale plan par discount nahi hai. Saal wala plan lein ge to 20% discount khud lag jayega.",
+      enterTitle:"Reseller code dalo",
+      enterNote:'Jo aadmi dukaan par aaya tha, us ka code dalo. Code se <b>saal wale plan par 20% discount</b> milega — AED 499 ki jagah AED 399. Mahine wale plan par discount nahi.',
+      applyBtn:"Code lagao — 20% discount (saal wala plan)",
+      notFound:"Ye code nahi mila. Code dobara check karo.",
+      badCode:"Code sahi likho, maslan SB-AHMED15",
+      ownerLocked:"Owner list — band hai",
+      ownerLockedNote:function(email){return 'Ye page sirf Sir ke email <b>trust28493@gmail.com</b> se khulta hai — jis ID se app bana hai. '+(email?('Aap ki ID <b>'+email+'</b> se ye nahi khulega.'):'Pehle usi ID se sign in karein.')+' Doosri kisi ID ko subscriptions, code uses aur commission nazar nahi aayega. Server par bhi yehi check hai.';},
+      ownerTitle:"Owner list (sirf Sir)",
+      ownerNote:"Sirf Sir ka email trust28493@gmail.com — server rules ke saath.",
+      totalCustomers:"Kul customers",codeNoPay:"Code laga, paid nahi",paidCustomers:"Paid customers",
+      discountCustomers:"20% discount wale (saal wala)",discountGiven:"Kul discount diya",
+      commissionDue:"Commission dena hai (15%)",commissionPaid:"Commission de diya",
+      commissionDueRow:"Commission due",markPaid:"Commission de diya — nishan lagao",noCommissionDue:"Koi commission baaki nahi.",
+      mineTitle:"Mera hisaab",mineNote:"Har advertisement wala sirf apna hisaab dekhega. Bank/IBAN doosron ko nazar nahi aayega.",
+      myCode:"Mera code",myCustomers:"Mere customers",myCommission:"Mera commission (15%)",
+      mineFoot:"Commission sirf paid amount par 15% banta hai — saal wala AED 399 par AED 59.85. Mahine ke aakhir me bank account me milega.",
+      notFoundAccount:"Hisaab nahi mila.",
+      cardSub:"Dukaan ka hisaab phone par — udhaar, bill, stock, roz ka hisaab.",
+      cardEnter:"App download karo, phir ye code dalo:",
+      cardPill:"Code se saal wale plan par 20% discount — AED 499 → AED 399",
+      menu:"Reseller Code — 20% Discount"}
+  };
+  function T(){ return SB_T[sbLang()]||SB_T.en; }
+  function applyHeader(){
+    var t=T();
+    document.getElementById("sbResTitle").textContent=t.title;
+    document.getElementById("sbResIntro").innerHTML=t.intro;
+    document.getElementById("sbResBack").textContent=t.back;
+    var labels={code:t.tabCode,owner:t.tabOwner,mine:t.tabMine,card:t.tabCard};
+    document.querySelectorAll("[data-sbtab]").forEach(function(b){ b.textContent=labels[b.getAttribute("data-sbtab")]; });
+  }
   var KEY="sb_reseller_candidate_v1";
   var demo=/[?&]resellerDemo=1/.test(location.search);
   function seed(){
@@ -19920,7 +19987,7 @@ if("serviceWorker" in navigator){
   var state=load(); if(demo){ state=seed(); }
   var myShopId="my-shop";
   function fmtDate(iso){ return iso? String(iso).slice(0,10):"—"; }
-  function pill(st){ var m={paid:["paid","Paid — 20% discount liya"],unpaid:["due","Code laga, paid nahi"],none:["due","—"]}; var x=m[st]||m.none; return '<span class="pill '+x[0]+'">'+x[1]+'</span>'; }
+  function pill(st){ var en=sbLang()!=="ru"; var m={paid:["paid",en?"Paid — 20% discount applied":"Paid — 20% discount liya"],unpaid:["due",en?"Code applied, not paid":"Code laga, paid nahi"],none:["due","—"]}; var x=m[st]||m.none; return '<span class="pill '+x[0]+'">'+x[1]+'</span>'; }
   /* Owner page sirf Sir ke email se khulta hai. Live me email signed-in
      Google account se aayega aur server (RLS) bhi yehi check karega —
      doosri ID ko data milega hi nahi, sirf button chhupana nahi hai. */
@@ -19934,25 +20001,27 @@ if("serviceWorker" in navigator){
   function viewCode(el){
     var mine=state.referrals.filter(function(x){return x.shopkeeperId===myShopId;})[0];
     if(mine){
-      el.innerHTML='<div class="card"><h3>Aap ka code lag gaya</h3>'+
-        '<div class="row"><span>Code</span><b>'+esc(mine.code)+'</b></div>'+
-        '<div class="row"><span>Code lagaya</span><b>'+fmtDate(mine.claimedAt)+'</b></div>'+
-        '<div class="row"><span>Discount</span><b>Saal wale plan par 20%</b></div>'+
-        '<div class="row"><span>Business saal wala</span><b>AED 499 → AED 399</b></div>'+
-        '<div class="sub" style="margin-top:8px">Mahine wale plan par discount nahi hai. Saal wala plan lein ge to 20% discount khud lag jayega.</div>'+
+      var t=T();
+      el.innerHTML='<div class="card"><h3>'+t.applied+'</h3>'+
+        '<div class="row"><span>'+t.code+'</span><b>'+esc(mine.code)+'</b></div>'+
+        '<div class="row"><span>'+t.appliedOn+'</span><b>'+fmtDate(mine.claimedAt)+'</b></div>'+
+        '<div class="row"><span>'+t.discount+'</span><b>'+t.yearlyOff+'</b></div>'+
+        '<div class="row"><span>'+t.businessYearly+'</span><b>AED 499 → AED 399</b></div>'+
+        '<div class="sub" style="margin-top:8px">'+t.appliedNote+'</div>'+
         '</div>';
       return;
     }
-    el.innerHTML='<div class="card"><h3>Reseller code dalo</h3>'+
-      '<div class="sub">Jo aadmi dukaan par aaya tha, us ka code dalo. Code se <b>saal wale plan par 20% discount</b> milega — AED 499 ki jagah AED 399. Mahine wale plan par discount nahi.</div>'+
+    var t=T();
+    el.innerHTML='<div class="card"><h3>'+t.enterTitle+'</h3>'+
+      '<div class="sub">'+t.enterNote+'</div>'+
       '<input id="sbCodeIn" placeholder="SB-XXXXXX" autocomplete="off">'+
-      '<button id="sbCodeGo">Code lagao — 20% discount (saal wala plan)</button>'+
+      '<button id="sbCodeGo">'+t.applyBtn+'</button>'+
       '<div class="sub" id="sbCodeMsg" style="margin-top:8px"></div></div>';
     el.querySelector("#sbCodeGo").onclick=function(){
       var code=el.querySelector("#sbCodeIn").value;
       var r=SBCommission.claimCode(state,myShopId,code,new Date().toISOString());
       var msg=el.querySelector("#sbCodeMsg");
-      if(!r.ok){ msg.textContent = r.error==="code_not_found" ? "Ye code nahi mila. Code dobara check karo." : "Code sahi likho, maslan SB-AHMED15"; return; }
+      if(!r.ok){ msg.textContent = r.error==="code_not_found" ? T().notFound : T().badCode; return; }
       save(state); viewCode(el);
     };
   }
@@ -19960,29 +20029,28 @@ if("serviceWorker" in navigator){
     var email=signedInEmail();
     var gate=SBCommission.ownerSummary(state,email);
     if(!gate.ok){
-      el.innerHTML='<div class="card"><h3>Owner list — band hai</h3>'+
-        '<div class="sub">Ye page sirf Sir ke email <b>trust28493@gmail.com</b> se khulta hai — jis ID se app bana hai. '+
-        (email?('Aap ki ID <b>'+esc(email)+'</b> se ye nahi khulega.'):'Pehle usi ID se sign in karein.')+
-        ' Doosri kisi ID ko subscriptions, code uses aur commission nazar nahi aayega. Server par bhi yehi check hai.</div></div>';
+      el.innerHTML='<div class="card"><h3>'+T().ownerLocked+'</h3>'+
+        '<div class="sub">'+T().ownerLockedNote(email?esc(email):"")+'</div></div>';
       return;
     }
     var sum=gate, t=sum.totals;
-    var h='<div class="card"><h3>Owner list (sirf Sir)</h3><div class="sub">Candidate/sample hisaab. Sirf Sir ka email trust28493@gmail.com — server rules ke saath.</div>'+
-      '<div class="row"><span>Kul customers</span><b>'+t.customers+'</b></div>'+
-      '<div class="row"><span>Code laga, paid nahi</span><b>'+t.unpaidCustomers+'</b></div>'+
-      '<div class="row"><span>Paid customers</span><b>'+t.paidCustomers+'</b></div>'+
-      '<div class="row"><span>20% discount wale (saal wala)</span><b>'+t.discountCustomers+'</b></div>'+
-      '<div class="row"><span>Kul discount diya</span><b>AED '+t.discountGiven.toLocaleString()+'</b></div>'+
-      '<div class="row"><span>Commission dena hai (15%)</span><b class="big">AED '+t.commissionDue.toLocaleString()+'</b></div>'+
-      '<div class="row"><span>Commission de diya</span><b>AED '+t.commissionPaid.toLocaleString()+'</b></div></div>';
+    var L=T();
+    var h='<div class="card"><h3>'+L.ownerTitle+'</h3><div class="sub">'+L.ownerNote+'</div>'+
+      '<div class="row"><span>'+L.totalCustomers+'</span><b>'+t.customers+'</b></div>'+
+      '<div class="row"><span>'+L.codeNoPay+'</span><b>'+t.unpaidCustomers+'</b></div>'+
+      '<div class="row"><span>'+L.paidCustomers+'</span><b>'+t.paidCustomers+'</b></div>'+
+      '<div class="row"><span>'+L.discountCustomers+'</span><b>'+t.discountCustomers+'</b></div>'+
+      '<div class="row"><span>'+L.discountGiven+'</span><b>AED '+t.discountGiven.toLocaleString()+'</b></div>'+
+      '<div class="row"><span>'+L.commissionDue+'</span><b class="big">AED '+t.commissionDue.toLocaleString()+'</b></div>'+
+      '<div class="row"><span>'+L.commissionPaid+'</span><b>AED '+t.commissionPaid.toLocaleString()+'</b></div></div>';
     sum.rows.forEach(function(r){
       h+='<div class="card"><h3>'+esc(r.name)+' · '+esc(r.code)+'</h3>'+
-        '<div class="row"><span>Customers</span><b>'+r.customers+'</b></div>'+
-        '<div class="row"><span>Code laga, paid nahi</span><b>'+r.unpaidCustomers+'</b></div>'+
-        '<div class="row"><span>Paid customers</span><b>'+r.paidCustomers+'</b></div>'+
-        '<div class="row"><span>20% discount wale</span><b>'+r.discountCustomers+'</b></div>'+
-        '<div class="row"><span>Commission due</span><b>AED '+r.commissionDue.toLocaleString()+'</b></div>'+
-        (r.commissionDue>0?'<button data-markpaid="'+r.resellerId+'">Commission de diya — nishan lagao</button>':'<div class="sub">Koi commission baaki nahi.</div>')+
+        '<div class="row"><span>'+L.totalCustomers+'</span><b>'+r.customers+'</b></div>'+
+        '<div class="row"><span>'+L.codeNoPay+'</span><b>'+r.unpaidCustomers+'</b></div>'+
+        '<div class="row"><span>'+L.paidCustomers+'</span><b>'+r.paidCustomers+'</b></div>'+
+        '<div class="row"><span>'+L.discountCustomers+'</span><b>'+r.discountCustomers+'</b></div>'+
+        '<div class="row"><span>'+L.commissionDueRow+'</span><b>AED '+r.commissionDue.toLocaleString()+'</b></div>'+
+        (r.commissionDue>0?'<button data-markpaid="'+r.resellerId+'">'+L.markPaid+'</button>':'<div class="sub">'+L.noCommissionDue+'</div>')+
         '</div>';
     });
     el.innerHTML=h;
@@ -19992,30 +20060,32 @@ if("serviceWorker" in navigator){
   }
   function viewMine(el){
     var v=SBCommission.resellerView(state,"r1");
-    if(!v){ el.innerHTML='<div class="card">Hisaab nahi mila.</div>'; return; }
+    if(!v){ el.innerHTML='<div class="card">'+T().notFoundAccount+'</div>'; return; }
     var r=v.summary;
-    el.innerHTML='<div class="card"><h3>Mera hisaab — '+esc(r.name)+'</h3>'+
-      '<div class="sub">Har advertisement wala sirf apna hisaab dekhega. Bank/IBAN doosron ko nazar nahi aayega.</div>'+
-      '<div class="row"><span>Mera code</span><b>'+esc(r.code)+'</b></div>'+
-      '<div class="row"><span>Mere customers</span><b>'+r.customers+'</b></div>'+
-      '<div class="row"><span>Code laga, paid nahi</span><b>'+r.unpaidCustomers+'</b></div>'+
-      '<div class="row"><span>Paid customers</span><b>'+r.paidCustomers+'</b></div>'+
-      '<div class="row"><span>20% discount wale</span><b>'+r.discountCustomers+'</b></div>'+
-      '<div class="row"><span>Mera commission (15%)</span><b class="big">AED '+r.commissionDue.toLocaleString()+'</b></div>'+
-      '<div class="sub">Commission sirf paid amount par 15% banta hai — saal wala AED 399 par AED 59.85. Mahine ke aakhir me bank account me milega.</div></div>';
+    var L=T();
+    el.innerHTML='<div class="card"><h3>'+L.mineTitle+' — '+esc(r.name)+'</h3>'+
+      '<div class="sub">'+L.mineNote+'</div>'+
+      '<div class="row"><span>'+L.myCode+'</span><b>'+esc(r.code)+'</b></div>'+
+      '<div class="row"><span>'+L.myCustomers+'</span><b>'+r.customers+'</b></div>'+
+      '<div class="row"><span>'+L.codeNoPay+'</span><b>'+r.unpaidCustomers+'</b></div>'+
+      '<div class="row"><span>'+L.paidCustomers+'</span><b>'+r.paidCustomers+'</b></div>'+
+      '<div class="row"><span>'+L.discountCustomers+'</span><b>'+r.discountCustomers+'</b></div>'+
+      '<div class="row"><span>'+L.myCommission+'</span><b class="big">AED '+r.commissionDue.toLocaleString()+'</b></div>'+
+      '<div class="sub">'+L.mineFoot+'</div></div>';
   }
   function viewCard(el){
     var r=state.resellers[0];
     var link="https://smartbookapp.github.io/?code="+encodeURIComponent(r.code);
     el.innerHTML='<div class="card" style="text-align:center"><h2>Smart Book</h2>'+
-      '<div class="sub">Dukaan ka hisaab phone par — udhaar, bill, stock, roz ka hisaab.</div>'+
+      '<div class="sub">'+T().cardSub+'</div>'+
       '<div class="qr">'+qrSvg(link)+'</div>'+
-      '<div class="sub">App download karo, phir ye code dalo:</div>'+
+      '<div class="sub">'+T().cardEnter+'</div>'+
       '<div class="code">'+esc(r.code)+'</div>'+
-      '<div class="pill free" style="margin-top:8px">Code se saal wale plan par 20% discount — AED 499 → AED 399</div></div>';
+      '<div class="pill free" style="margin-top:8px">'+T().cardPill+'</div></div>';
   }
   var views={code:viewCode,owner:viewOwner,mine:viewMine,card:viewCard};
   function open(tab){
+    applyHeader();
     document.getElementById("sbResellerPage").style.display="block";
     views[tab||"code"](document.getElementById("sbResBody"));
   }
@@ -20027,7 +20097,7 @@ if("serviceWorker" in navigator){
     if(!ref||document.getElementById("sbResMenu")) return;
     var b=document.createElement("button");
     b.className="menuitem"; b.id="sbResMenu"; b.type="button";
-    b.innerHTML='<span class="ic">🎟️</span><span>Reseller Code — 20% Discount</span><span class="arr">›</span>';
+    b.innerHTML='<span class="ic">🎟️</span><span>'+T().menu+'</span><span class="arr">›</span>';
     b.onclick=function(){ open("code"); };
     ref.parentNode.insertBefore(b,ref.nextSibling);
   }
@@ -20038,6 +20108,6 @@ if("serviceWorker" in navigator){
   if(m) setTimeout(function(){ open(m[1]); },600);
 })();
 </script>
-<!-- ===== /Reseller commission CANDIDATE ===== -->
+<!-- ===== /Reseller commission ===== -->
 </body>
 </html>
