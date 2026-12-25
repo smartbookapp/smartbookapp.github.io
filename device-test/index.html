@@ -40,7 +40,7 @@
   }
 })();
 </script>
-<title>DEVICE TEST BUILD — NOT LIVE | Smart Book Voice Test</title>
+<title>STAGING TEST BUILD — NOT LIVE | Smart Book</title>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Smart Book","url":"https://smartbookapp.github.io/","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android","inLanguage":["en","ur"],"description":"Simple bookkeeping app for small business owners: customer credit ledger (udhaar khata), bills with WhatsApp PDF sending, stock tracking, PIN lock and password-protected backup. Works offline on the phone.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
@@ -883,7 +883,7 @@
       <button class="menuitem" data-kw="backup restore data export" data-go="backup" type="button"><span class="ic">💾</span><span data-t="backup"></span><span class="arr">›</span></button>
       <button class="menuitem" data-kw="settings setting language zaban pin lock" data-go="settings" type="button"><span class="ic">⚙️</span><span data-t="settings"></span><span class="arr">›</span></button>
       <div id="moreNoResult" class="empty" style="display:none"></div>
-      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · DEVICE TEST BUILD — NOT LIVE · Smart Book AI Voice Test · 24 Dec 2026 · Dummy data only</div>
+      <div id="sbVersion" style="text-align:center;color:#64748b;font-size:12.5px;padding:14px 0 6px">Smart Book · STAGING TEST BUILD — NOT LIVE · 25 Dec 2026 · Test data only · Google sign-in staging only</div>
     </div>
 
     <div class="subview" id="sub-referral" style="display:none">
@@ -1142,7 +1142,7 @@ var L = {
     limitCustMsg:"Aap ke {n} customer poore ho gaye hain — ye aap ke plan ki limit hai.", limitItemMsg:"Aap ke {n} stock item poore ho gaye hain — ye aap ke plan ki limit hai.",
     limitNote:"Ghabrayein nahi: purana hisaab, bill banana aur sab kaam waisa hi chalta rahega. Sirf naya add karne ke liye plan barhana hoga.", seePlans:"Plans dekhein / Upgrade karein",
     warnCust:"⚠ Sirf {n} customer baqi hain ({used}/{limit}) — limit qareeb hai", warnItem:"⚠ Sirf {n} item baqi hain ({used}/{limit}) — limit qareeb hai",
-    actTitle:"🔑 Activation code", actHelp:"Agar aap ko activation code mila hai to woh yahan daalein. Code aap ke dukaan phone number se banta hai — Settings mein wahi number hona chahiye. Coming Soon: plan Google sign-in aur server check ke baad hi chalu hoga; is test build mein sign-in band hai, is liye code se plan abhi chalu nahi hoga.", actPh:"Code likhein (maslan SB-B-01-1234-56)", actBtn:"Code laga kar plan chalu karein",
+    actTitle:"🔑 Activation code", actHelp:"Agar aap ko activation code mila hai to woh yahan daalein. Code aap ke dukaan phone number se banta hai — Settings mein wahi number hona chahiye. Coming Soon: plan Google sign-in aur server check ke baad hi chalu hoga; is staging test build mein sign-in sirf staging server par hai, asal plan yahan chalu nahi hoga.", actPh:"Code likhein (maslan SB-B-01-1234-56)", actBtn:"Code laga kar plan chalu karein",
     actOk:"Mubarak! {plan} plan chalu ho gaya ✓ Expiry: {date}", actBad:"Ye code sahi nahi hai — code aur Settings wala dukaan phone number check karein", actUsed:"Ye code pehle istemaal ho chuka hai", actAlready:"Aap ke paas pehle se is se bara plan chalu hai",
     planNoteStore:"Free plan mein 3,000 customer aur 10,000 item tak saara basic hisaab khula hai, sirf owner ke liye. Business plan mein 15,000 customer, 50,000 item aur owner ke saath 5 staff hain. Cloud backup dono plan mein FREE hai.", storeSoon:"Business plan jald aa raha hai — abhi Free plan sab ke liye khula hai.", manualActStore:"Paid plan jald aa raha hai. Tab tak Free plan mein poora hisaab chalta rahega, aur cloud backup har kisi ke liye FREE hai — hamesha.", manualAct:"Abhi app mein koi payment nahi li jati. Business ki maloomat ke liye WhatsApp karein. Staff profit nahi dekh sakta.",
     csvTitle:"📊 Excel / CSV Export", csvHelp:"Excel me khulne wali file download karein — customer khata, stock list, ya sales/bills.", csvCust:"Customer khata (CSV)", csvStock:"Stock list (CSV)", csvSales:"Sales / Bills (CSV)", csvDone:"CSV file download ho gayi ✓",
@@ -1333,7 +1333,7 @@ var L = {
     limitCustMsg:"You have reached {n} customers — that is your plan limit.", limitItemMsg:"You have reached {n} stock items — that is your plan limit.",
     limitNote:"Do not worry: your old data, making bills and everything else keeps working. Only adding new ones needs a bigger plan.", seePlans:"See plans / Upgrade",
     warnCust:"⚠ Only {n} customers left ({used}/{limit}) — limit is near", warnItem:"⚠ Only {n} items left ({used}/{limit}) — limit is near",
-    actTitle:"🔑 Activation code", actHelp:"If you have received an activation code, enter it here. The code is made from your shop phone number — Settings must have the same number. Coming Soon: the plan starts only after Google sign-in and a server check; sign-in is off in this test build, so a code cannot start the plan yet.", actPh:"Enter code (e.g. SB-B-01-1234-56)", actBtn:"Apply code & start plan",
+    actTitle:"🔑 Activation code", actHelp:"If you have received an activation code, enter it here. The code is made from your shop phone number — Settings must have the same number. Coming Soon: the plan starts only after Google sign-in and a server check; sign-in in this staging test build goes to the staging server only, so a code cannot start a real plan here.", actPh:"Enter code (e.g. SB-B-01-1234-56)", actBtn:"Apply code & start plan",
     actOk:"Congratulations! {plan} plan is now active ✓ Expiry: {date}", actBad:"This code is not correct — check the code and the shop phone number in Settings", actUsed:"This code has already been used", actAlready:"You already have a bigger plan active",
     planNoteStore:"The Free plan includes all basic accounting for up to 3,000 customers and 10,000 items, for the owner only. The Business plan has 15,000 customers, 50,000 items and the owner plus 5 staff. Cloud backup is FREE on both plans.", storeSoon:"The Business plan is coming soon — the Free plan is open for everyone right now.", manualActStore:"Paid plans are coming soon. Until then the Free plan keeps your full accounting running, and cloud backup is FREE for everyone — always.", manualAct:"No payment is taken in the app right now. Message on WhatsApp for Business plan information. Staff cannot see profit.",
     csvTitle:"📊 Excel / CSV Export", csvHelp:"Download a file that opens in Excel — customer ledger, stock list, or sales/bills.", csvCust:"Customer ledger (CSV)", csvStock:"Stock list (CSV)", csvSales:"Sales / Bills (CSV)", csvDone:"CSV file downloaded ✓",
@@ -2638,10 +2638,10 @@ Object.assign(L.ru,{footSafe:"Aap ke accounts Smart Book app mein mehfooz hain",
 Object.assign(L.en,{footSafe:"Your accounts are safe in your Smart Book app",footCloud:"Sign in with Google for free cloud backup — always keep a backup file too."});
 Object.assign(L.ur,{quick:"فوری کام",footSafe:"آپ کے حساب Smart Book ایپ میں محفوظ ہیں",footCloud:"گوگل سے سائن اِن کریں، مفت کلاؤڈ بیک اپ کے لیے — بیک اپ فائل بھی ہمیشہ رکھیں۔"});
 Object.assign(L.ar,{quick:"عمل سريع",footSafe:"حساباتك آمنة في تطبيق Smart Book",footCloud:"سجّل الدخول بجوجل للنسخ الاحتياطي السحابي المجاني — واحتفظ دائمًا بملف نسخة احتياطية أيضًا."});
-Object.assign(L.ru,{mdTitle:"Multi Devices",mdMore:"MORE",mdHomeSub:"Doosre phone par wahi hisaab",mdIntro:"Google sign-in ke baad wahi hisaab doosre phone par bhi khul jata hai. Ek phone par entry karo, doosre par khud aa jati hai. Is test build mein Google sign-in aur sync band hai — asal app mein sign-in ke baad chalega.",mdStep1:"Is phone par Google se sign in karein.",mdStep2:"Doosre phone par Smart Book kholein aur usi Google se sign in karein.",mdStep3:"Hisaab khud sync ho jayega. Chaahein to Sync now dabayein.",mdStatusOut:"Abhi sign in nahi hai",mdLastSync:"Aakhri sync"});
-Object.assign(L.en,{mdTitle:"Multi Devices",mdMore:"More",mdHomeSub:"Same accounts on another phone",mdIntro:"After Google sign-in, the same accounts open on another phone too. Enter on one phone, it appears on the other. In this test build Google sign-in and sync are off — they work in the real app after sign-in.",mdStep1:"Sign in with Google on this phone.",mdStep2:"Open Smart Book on the other phone and sign in with the same Google account.",mdStep3:"Your accounts sync automatically. Tap Sync now any time.",mdStatusOut:"Not signed in yet",mdLastSync:"Last sync"});
-Object.assign(L.ur,{mdTitle:"ایک سے زیادہ فون",mdMore:"مزید",mdHomeSub:"دوسرے فون پر وہی حساب",mdIntro:"گوگل سائن اِن کے بعد وہی حساب دوسرے فون پر بھی کھل جاتا ہے۔ ایک فون پر انٹری کریں، دوسرے پر خود آ جاتی ہے۔ اس ٹیسٹ بلڈ میں گوگل سائن اِن اور سنک بند ہے — اصل ایپ میں سائن اِن کے بعد چلے گا۔",mdStep1:"اس فون پر گوگل سے سائن اِن کریں۔",mdStep2:"دوسرے فون پر Smart Book کھولیں اور اسی گوگل سے سائن اِن کریں۔",mdStep3:"حساب خود سنک ہو جائے گا۔ چاہیں تو Sync now دبائیں۔",mdStatusOut:"ابھی سائن اِن نہیں ہے",mdLastSync:"آخری سنک"});
-Object.assign(L.ar,{mdTitle:"أجهزة متعددة",mdMore:"المزيد",mdHomeSub:"نفس الحسابات على هاتف آخر",mdIntro:"بعد تسجيل الدخول بجوجل تفتح نفس الحسابات على هاتف آخر أيضًا. أدخل على هاتف وتظهر على الآخر. في نسخة الاختبار هذه تسجيل الدخول والمزامنة متوقفان — يعملان في التطبيق الحقيقي بعد تسجيل الدخول.",mdStep1:"سجّل الدخول بجوجل على هذا الهاتف.",mdStep2:"افتح Smart Book على الهاتف الآخر وسجّل الدخول بنفس حساب جوجل.",mdStep3:"تتم مزامنة حساباتك تلقائيًا. اضغط Sync now في أي وقت.",mdStatusOut:"لم يتم تسجيل الدخول بعد",mdLastSync:"آخر مزامنة"});
+Object.assign(L.ru,{mdTitle:"Multi Devices",mdMore:"MORE",mdHomeSub:"Doosre phone par wahi hisaab",mdIntro:"Google sign-in ke baad wahi hisaab doosre phone par bhi khul jata hai. Ek phone par entry karo, doosre par khud aa jati hai. Is staging test build mein Google sign-in aur sync sirf staging server par chalta hai.",mdStep1:"Is phone par Google se sign in karein.",mdStep2:"Doosre phone par Smart Book kholein aur usi Google se sign in karein.",mdStep3:"Hisaab khud sync ho jayega. Chaahein to Sync now dabayein.",mdStatusOut:"Abhi sign in nahi hai",mdLastSync:"Aakhri sync"});
+Object.assign(L.en,{mdTitle:"Multi Devices",mdMore:"More",mdHomeSub:"Same accounts on another phone",mdIntro:"After Google sign-in, the same accounts open on another phone too. Enter on one phone, it appears on the other. In this staging test build Google sign-in and sync run on the staging server only.",mdStep1:"Sign in with Google on this phone.",mdStep2:"Open Smart Book on the other phone and sign in with the same Google account.",mdStep3:"Your accounts sync automatically. Tap Sync now any time.",mdStatusOut:"Not signed in yet",mdLastSync:"Last sync"});
+Object.assign(L.ur,{mdTitle:"ایک سے زیادہ فون",mdMore:"مزید",mdHomeSub:"دوسرے فون پر وہی حساب",mdIntro:"گوگل سائن اِن کے بعد وہی حساب دوسرے فون پر بھی کھل جاتا ہے۔ ایک فون پر انٹری کریں، دوسرے پر خود آ جاتی ہے۔ اس اسٹیجنگ ٹیسٹ بلڈ میں گوگل سائن اِن اور سنک صرف اسٹیجنگ سرور پر چلتا ہے۔",mdStep1:"اس فون پر گوگل سے سائن اِن کریں۔",mdStep2:"دوسرے فون پر Smart Book کھولیں اور اسی گوگل سے سائن اِن کریں۔",mdStep3:"حساب خود سنک ہو جائے گا۔ چاہیں تو Sync now دبائیں۔",mdStatusOut:"ابھی سائن اِن نہیں ہے",mdLastSync:"آخری سنک"});
+Object.assign(L.ar,{mdTitle:"أجهزة متعددة",mdMore:"المزيد",mdHomeSub:"نفس الحسابات على هاتف آخر",mdIntro:"بعد تسجيل الدخول بجوجل تفتح نفس الحسابات على هاتف آخر أيضًا. أدخل على هاتف وتظهر على الآخر. في نسخة اختبار الخادم التجريبي هذه يعمل تسجيل الدخول والمزامنة على الخادم التجريبي فقط.",mdStep1:"سجّل الدخول بجوجل على هذا الهاتف.",mdStep2:"افتح Smart Book على الهاتف الآخر وسجّل الدخول بنفس حساب جوجل.",mdStep3:"تتم مزامنة حساباتك تلقائيًا. اضغط Sync now في أي وقت.",mdStatusOut:"لم يتم تسجيل الدخول بعد",mdLastSync:"آخر مزامنة"});
 Object.assign(L.en,{purchaseVoucher:"Purchase Bill",puVoucherNo:"Purchase Bill Number",puSupplierBillNo:"Supplier Bill Number",puBillNoHelp:"Write the bill number printed on the supplier's bill (optional).",billRefNo:"Sale Invoice Number (Reference)",billNoDup:"This number is already used on another bill. Save with the same number anyway?",dupLedgerTitle:"⚠️ Duplicate Ledger",dupLedgerMsg:"A ledger with this name/phone already exists:",dupUseExisting:"Use existing ledger",dupCreateAnyway:"Create duplicate anyway",muTitle:"Multi User",muIntro:"Staff can log in with their own PIN and do daily work. Staff cannot see profit, reports or settings. Only the owner can exit staff mode with the Owner PIN.",muOwnerPin:"Owner PIN",muSetOwnerPin:"Set Owner PIN",muChangeOwnerPin:"Change Owner PIN",muStaffLogin:"Staff Login",muSelectStaff:"Select staff",muPin:"PIN (4-6 digits)",muLoginBtn:"Login",muWrongPin:"Wrong PIN. Try again.",muLockWait:"Too many wrong tries — wait {s}s",muNoLoginStaff:"No staff login is enabled yet. Owner: tap Login / Invite on a staff member first.",muInvite:"Login / Invite",muInviteTitle:"Staff Login & Invite",muInviteCode:"Invite Code",muInviteShare:"Send Invite (WhatsApp / Share)",muInviteCopy:"Copy Invite",muInviteHelp:"Send this invite to the staff member. On their phone they open Smart Book, sign in with the shop Google account (same hisaab sync), then use Staff Login with their PIN. Staff cannot see profit.",muEnableLogin:"Enable staff login",muDisableLogin:"Disable staff login",muSetStaffPin:"Set / Reset Staff PIN",muStaffMode:"Staff",muOwnerMode:"Owner Mode",muExitStaff:"Exit (Owner)",muProfitHidden:"Profit and reports are only for the owner.",muLoginOn:"Login ON",muLoginOff:"Login OFF",muPinHelp:"PIN 4 to 6 digits. PIN is saved safely (hashed), never shown.",muSaved:"Saved ✓",muOwnerPinWrong:"Wrong Owner PIN.",muNeedOwnerPin:"First set the Owner PIN. Without it staff mode cannot be exited safely.",muCopied:"Invite copied ✓",muInviteMsg:"Assalam-o-Alaikum {name}, you are invited to Smart Book of {shop}. Open this link: {link} — sign in with the shop Google account so the same hisaab syncs, then tap Staff Login and enter your PIN. Your invite code: {code}"});
 Object.assign(L.ru,{purchaseVoucher:"Purchase Bill",puVoucherNo:"Purchase Bill Number",puSupplierBillNo:"Supplier Bill Number",puBillNoHelp:"Supplier ke bill par chhapa bill number likhein (optional).",billRefNo:"Sale Invoice Number (Reference)",billNoDup:"Ye number pehle se doosre bill par hai. Phir bhi isi number se save karein?",dupLedgerTitle:"⚠️ Duplicate Ledger",dupLedgerMsg:"Is naam/phone ka ledger pehle se bana hua hai:",dupUseExisting:"Purana ledger istemal karein",dupCreateAnyway:"Phir bhi naya bana dein",muTitle:"Multi User",muIntro:"Staff apne PIN se login karke roz ka kaam kar sakta hai. Staff profit, reports aur settings nahi dekh sakta. Staff mode se sirf owner apne Owner PIN se bahar aa sakta hai.",muOwnerPin:"Owner PIN",muSetOwnerPin:"Owner PIN lagayein",muChangeOwnerPin:"Owner PIN badlein",muStaffLogin:"Staff Login",muSelectStaff:"Staff chunein",muPin:"PIN (4-6 digits)",muLoginBtn:"Login karein",muWrongPin:"PIN ghalat hai. Dobara koshish karein.",muLockWait:"Bohat galat koshishein — {s}s intezaar karein",muNoLoginStaff:"Abhi kisi staff ka login on nahi hai. Owner pehle staff par Login / Invite dabaye.",muInvite:"Login / Invite",muInviteTitle:"Staff Login aur Invite",muInviteCode:"Invite Code",muInviteShare:"Invite bhejein (WhatsApp / Share)",muInviteCopy:"Invite copy karein",muInviteHelp:"Ye invite staff ko bhejein. Woh apne phone par Smart Book khole, dukaan ke Google account se sign in kare (wahi hisaab sync hoga), phir Staff Login mein apna PIN lagaye. Staff profit nahi dekh sakta.",muEnableLogin:"Staff login on karein",muDisableLogin:"Staff login band karein",muSetStaffPin:"Staff PIN lagayein / badlein",muStaffMode:"Staff",muOwnerMode:"Owner Mode",muExitStaff:"Bahar (Owner)",muProfitHidden:"Profit aur reports sirf owner ke liye hain.",muLoginOn:"Login ON",muLoginOff:"Login OFF",muPinHelp:"PIN 4 se 6 digits. PIN mehfooz (hashed) save hota hai, kabhi dikhta nahi.",muSaved:"Save ho gaya ✓",muOwnerPinWrong:"Owner PIN ghalat hai.",muNeedOwnerPin:"Pehle Owner PIN lagayein. Us ke baghair staff mode se mehfooz bahar nahi aaya ja sakta.",muCopied:"Invite copy ho gaya ✓",muInviteMsg:"Assalam-o-Alaikum {name}, aap ko {shop} ke Smart Book mein invite kiya gaya hai. Ye link kholein: {link} — dukaan ke Google account se sign in karein taake wahi hisaab sync ho, phir Staff Login dabakar apna PIN lagayein. Aap ka invite code: {code}"});
 Object.assign(L.ur,{purchaseVoucher:"خریداری بل",puVoucherNo:"خریداری بل نمبر",puSupplierBillNo:"سپلائر بل نمبر",puBillNoHelp:"سپلائر کے بل پر چھپا بل نمبر لکھیں (اختیاری)۔",billRefNo:"سیل انوائس نمبر (حوالہ)",billNoDup:"یہ نمبر پہلے سے دوسرے بل پر ہے۔ پھر بھی اسی نمبر سے محفوظ کریں؟",dupLedgerTitle:"⚠️ ڈپلیکیٹ کھاتہ",dupLedgerMsg:"اس نام/فون کا کھاتہ پہلے سے بنا ہوا ہے:",dupUseExisting:"پرانا کھاتہ استعمال کریں",dupCreateAnyway:"پھر بھی نیا بنا دیں",muTitle:"ملٹی یوزر",muIntro:"عملہ اپنے PIN سے لاگ اِن کر کے روز کا کام کر سکتا ہے۔ عملہ منافع، رپورٹس اور سیٹنگز نہیں دیکھ سکتا۔ اسٹاف موڈ سے صرف مالک اپنے Owner PIN سے باہر آ سکتا ہے۔",muOwnerPin:"مالک کا PIN",muSetOwnerPin:"مالک کا PIN لگائیں",muChangeOwnerPin:"مالک کا PIN بدلیں",muStaffLogin:"اسٹاف لاگ اِن",muSelectStaff:"اسٹاف چنیں",muPin:"PIN (4-6 ہندسے)",muLoginBtn:"لاگ اِن کریں",muWrongPin:"PIN غلط ہے۔ دوبارہ کوشش کریں۔",muLockWait:"بہت غلط کوششیں — {s} سیکنڈ انتظار کریں",muNoLoginStaff:"ابھی کسی اسٹاف کا لاگ اِن آن نہیں ہے۔ مالک پہلے اسٹاف پر Login / Invite دبائے۔",muInvite:"لاگ اِن / دعوت",muInviteTitle:"اسٹاف لاگ اِن اور دعوت",muInviteCode:"دعوت کوڈ",muInviteShare:"دعوت بھیجیں (واٹس ایپ / شیئر)",muInviteCopy:"دعوت کاپی کریں",muInviteHelp:"یہ دعوت اسٹاف کو بھیجیں۔ وہ اپنے فون پر Smart Book کھولے، دکان کے گوگل اکاؤنٹ سے سائن اِن کرے (وہی حساب سنک ہوگا)، پھر اسٹاف لاگ اِن میں اپنا PIN لگائے۔ اسٹاف منافع نہیں دیکھ سکتا۔",muEnableLogin:"اسٹاف لاگ اِن آن کریں",muDisableLogin:"اسٹاف لاگ اِن بند کریں",muSetStaffPin:"اسٹاف PIN لگائیں / بدلیں",muStaffMode:"اسٹاف",muOwnerMode:"مالک موڈ",muExitStaff:"باہر (مالک)",muProfitHidden:"منافع اور رپورٹس صرف مالک کے لیے ہیں۔",muLoginOn:"لاگ اِن آن",muLoginOff:"لاگ اِن بند",muPinHelp:"PIN 4 سے 6 ہندسے۔ PIN محفوظ (hashed) محفوظ ہوتا ہے، کبھی دکھتا نہیں۔",muSaved:"محفوظ ہو گیا ✓",muOwnerPinWrong:"مالک کا PIN غلط ہے۔",muNeedOwnerPin:"پہلے مالک کا PIN لگائیں۔ اس کے بغیر اسٹاف موڈ سے محفوظ باہر نہیں آیا جا سکتا۔",muCopied:"دعوت کاپی ہو گئی ✓",muInviteMsg:"السلام علیکم {name}، آپ کو {shop} کے Smart Book میں دعوت دی گئی ہے۔ یہ لنک کھولیں: {link} — دکان کے گوگل اکاؤنٹ سے سائن اِن کریں تاکہ وہی حساب سنک ہو، پھر اسٹاف لاگ اِن دبا کر اپنا PIN لگائیں۔ آپ کا دعوت کوڈ: {code}"});
@@ -3740,7 +3740,7 @@ function sbOpenStaffInvite(staffId){
   openSheet(
     "<h3>👥 "+esc(t("muInviteTitle"))+" — "+esc(st.name)+"</h3>"+
     "<p class='sub'>"+esc(t("muIntro"))+"</p>"+
-    "<div class='note'>"+esc(DB.settings.lang==="en" ? "Coming Soon: staff sync on another phone works after Google sign-in in the real app. In this test build sign-in and sync are off, so the invite will not sync yet." : DB.settings.lang==="ur" ? "جلد آ رہا ہے: دوسرے فون پر اسٹاف سنک اصل ایپ میں گوگل سائن اِن کے بعد چلے گا۔ اس ٹیسٹ بلڈ میں سائن اِن اور سنک بند ہے، اس لیے دعوت ابھی سنک نہیں ہوگی۔" : DB.settings.lang==="ar" ? "قادم قريبًا: مزامنة الموظف على هاتف آخر تعمل بعد تسجيل الدخول بجوجل في التطبيق الحقيقي. في نسخة الاختبار تسجيل الدخول والمزامنة متوقفان، فلن تتم مزامنة الدعوة بعد." : "Coming Soon: doosre phone par staff sync asal app mein Google sign-in ke baad chalega. Is test build mein sign-in aur sync band hai, is liye invite abhi sync nahi hoga.")+"</div>"+
+    "<div class='note'>"+esc(DB.settings.lang==="en" ? "Coming Soon: staff sync on another phone works after Google sign-in in the real app. In this staging test build sign-in and sync run on the staging server only." : DB.settings.lang==="ur" ? "جلد آ رہا ہے: دوسرے فون پر اسٹاف سنک اصل ایپ میں گوگل سائن اِن کے بعد چلے گا۔ اس اسٹیجنگ ٹیسٹ بلڈ میں سائن اِن اور سنک صرف اسٹیجنگ سرور پر چلتا ہے۔" : DB.settings.lang==="ar" ? "قادم قريبًا: مزامنة الموظف على هاتف آخر تعمل بعد تسجيل الدخول بجوجل في التطبيق الحقيقي. في نسخة اختبار الخادم التجريبي يعمل تسجيل الدخول والمزامنة على الخادم التجريبي فقط." : "Coming Soon: doosre phone par staff sync asal app mein Google sign-in ke baad chalega. Is staging test build mein sign-in aur sync sirf staging server par chalta hai.")+"</div>"+
     "<div class='card' style='margin:10px 0'><div class='nm'>"+esc(st.canLogin&&st.pinHash?t("muLoginOn"):t("muLoginOff"))+"</div>"+
     "<div class='sub'>"+esc(t("muInviteCode"))+": <b>"+esc(st.inviteCode)+"</b></div></div>"+
     sbPinToggleHtml("muPinToggle",!!(st.canLogin&&st.pinHash),t("staffPinOnOff"))+
@@ -4554,7 +4554,7 @@ function renderMultiDevice(){
     "<button class='btn " + (signedIn ? "block" : "ghost block") + "' id='mdSyncBtn' type='button' style='margin-top:8px'>" + esc(t("sb2SyncNow")) + "</button>" +
     (signedIn ? "<button class='btn ghost block' id='mdSignOutBtn' type='button' style='margin-top:8px'>" + esc(t("sb2SignOut")) + "</button>" : "") +
     "</div>" +
-    "<div class='note'>☁️ " + esc(DB.settings.lang==="en" ? "Cloud backup is FREE on every plan — after Google sign-in in the real app. Sign-in and sync are off in this test build." : DB.settings.lang==="ur" ? "کلاؤڈ بیک اپ ہر پلان پر مفت ہے — اصل ایپ میں گوگل سائن اِن کے بعد۔ اس ٹیسٹ بلڈ میں سائن اِن اور سنک بند ہے۔" : DB.settings.lang==="ar" ? "النسخ الاحتياطي السحابي مجاني في كل باقة — بعد تسجيل الدخول بجوجل في التطبيق الحقيقي. تسجيل الدخول والمزامنة متوقفان في نسخة الاختبار." : "Cloud backup har plan par FREE hai — asal app mein Google sign-in ke baad. Is test build mein sign-in aur sync band hai.") + "</div>";
+    "<div class='note'>☁️ " + esc(DB.settings.lang==="en" ? "Cloud backup is FREE on every plan — after Google sign-in in the real app. In this staging test build sign-in and sync run on the staging server only." : DB.settings.lang==="ur" ? "کلاؤڈ بیک اپ ہر پلان پر مفت ہے — اصل ایپ میں گوگل سائن اِن کے بعد۔ اس اسٹیجنگ ٹیسٹ بلڈ میں سائن اِن اور سنک صرف اسٹیجنگ سرور پر چلتا ہے۔" : DB.settings.lang==="ar" ? "النسخ الاحتياطي السحابي مجاني في كل باقة — بعد تسجيل الدخول بجوجل في التطبيق الحقيقي. يعمل تسجيل الدخول والمزامنة على الخادم التجريبي فقط في نسخة الاختبار." : "Cloud backup har plan par FREE hai — asal app mein Google sign-in ke baad. Is staging test build mein sign-in aur sync sirf staging server par chalta hai.") + "</div>";
   if($("mdGoogleBtn")) $("mdGoogleBtn").onclick = function(){ if(typeof sb2GoogleSignIn==="function") sb2GoogleSignIn(); };
   if($("mdSignOutBtn")) $("mdSignOutBtn").onclick = function(){ if(typeof sb2GoogleSignOut==="function") sb2GoogleSignOut(); setTimeout(renderMultiDevice, 300); };
   $("mdSyncBtn").onclick = function(){
@@ -29917,15 +29917,17 @@ function sb2OpenDeleteFlow(){
   };
 }
 function sb2GoogleSignIn(){
-  /* DEVICE TEST BUILD: sign-in band hai, dummy data cloud mein kabhi nahi. */
-  toast("DEVICE TEST BUILD \u2014 Google sign-in band hai (NOT LIVE)", true); return;
+  /* STAGING LOGIN CANDIDATE 2026-12-25: sign-in sirf staging Supabase
+     (attnbupnomhgoqwtpuna) par. SB2_CLOUD staging hai aur all-cloud guard
+     production/malformed host ko navigation se pehle reject karta hai.
+     Local hisaab alag devtest key (smartbook_devtest_public_v1) par hai,
+     live key smartbook_public_v1 ko ye build haath nahi lagata. */
   if(!sb2CloudConfigured()){ toast(t("sb2SyncNotReady"), true); return; }
   var redirect = encodeURIComponent(location.origin + location.pathname);
   sbCloudNavigate(SB2_CLOUD.supabaseUrl + "/auth/v1/authorize?provider=google&redirect_to=" + redirect);
 }
 function sb2SyncNow(){
-  /* DEVICE TEST BUILD: cloud sync band hai, production DB write kabhi nahi. */
-  return Promise.resolve({ ok:false, reason:"device-test-disabled" });
+  /* STAGING LOGIN CANDIDATE: sync sirf staging par (guard fail-closed). */
   if(!sb2CloudConfigured() || !sb2CloudToken()){
     toast(t("sb2SyncNotReady"), true);
     return Promise.resolve({ ok:false, reason:"not-configured" });
@@ -29944,8 +29946,17 @@ function sb2SyncWithToken(freshTok){
     if(!u || !u.id) throw new Error("no-user-id");
     DB.settings.cloud = DB.settings.cloud || {};
     if(DB.settings.cloud.ownerId && DB.settings.cloud.ownerId !== u.id){
+      /* STAGING ISOLATION GUARD: account badal gaya — purane account ka
+         local test hisaab naye account mein upload NAHI hoga. Sirf is
+         staging build ki alag devtest key saaf hoti hai (live key
+         smartbook_public_v1 mehfooz), phir naye account ka apna data
+         pull hota hai. Language/setting ki bunyadi pasand reh jati hai. */
+      var _lang = DB.settings.lang || "en";
+      DB = blankDB(); DB.settings.lang = _lang; DB.settings.setupDone = true;
+      DB.settings.shopName = "STAGING TEST SHOP"; DB.settings.country = "UAE"; DB.settings.currency = "AED";
+      sb2Ensure();
       DB.syncQueue = []; try{ localStorage.removeItem("smartbook_devtest_sync_shadow_v1"); }catch(e){}
-      sb2DiffQueue(); /* naya account: is phone ka hisaab wahan upload */
+      save();
     }
     DB.settings.cloud.ownerId = u.id; DB.settings.cloud.email = u.email || DB.settings.cloud.email || "";
     var queue = DB.syncQueue.slice();
@@ -30096,7 +30107,7 @@ function sb2RenderCloud(){
   showSub = function(name, origin){ _showSub(name, origin); if(name==="cloud") sb2RenderCloud(); };
   /* OAuth return: save the full session (access + refresh) so sign-in
      survives closing the app; then sync right away. */
-  if(false && sb2CloudConfigured() && location.hash && location.hash.indexOf("access_token=") >= 0){ /* DEVICE TEST: OAuth capture band */
+  if(sb2CloudConfigured() && location.hash && location.hash.indexOf("access_token=") >= 0){ /* DEVICE TEST: OAuth capture band */
     try{
       var hp = new URLSearchParams(location.hash.slice(1));
       var tok = hp.get("access_token");
@@ -30169,7 +30180,7 @@ var gemState = { status:"idle", ws:null, stream:null, ctx:null, proc:null, src:n
 function gemStatusText(){
   var lg = DB.settings.lang || "ru";
   if(!gemOnline()) return isEn() ? "No internet" : (lg==="ur" ? "انٹرنیٹ نہیں ہے" : (lg==="ar" ? "لا يوجد إنترنت" : "Internet nahi hai"));
-  if(!gemConfigured()) return isEn() ? "Test build: sign-in is off here — use Voice Entry, Receive or Give" : (lg==="ur" ? "ٹیسٹ بلڈ: یہاں سائن اِن بند ہے — وائس انٹری، وصولی یا ادائیگی استعمال کریں" : (lg==="ar" ? "نسخة اختبار: تسجيل الدخول متوقف هنا — استخدم الإدخال الصوتي أو الاستلام أو الدفع" : "Test build: yahan sign-in band hai — Voice Entry, Receive ya Give istemal karein"));
+  if(!gemConfigured()) return isEn() ? "Staging test build: sign in with Google (staging only), or use Voice Entry, Receive or Give" : (lg==="ur" ? "اسٹیجنگ ٹیسٹ بلڈ: گوگل سے سائن اِن کریں (صرف اسٹیجنگ)، یا وائس انٹری، وصولی یا ادائیگی استعمال کریں" : (lg==="ar" ? "نسخة اختبار الخادم التجريبي: سجّل الدخول بجوجل (تجريبي فقط)، أو استخدم الإدخال الصوتي أو الاستلام أو الدفع" : "Staging test build: Google sign-in karein (sirf staging), ya Voice Entry, Receive ya Give istemal karein"));
   return "";
 }
 function gemSetStatus(s, detail){
@@ -31289,7 +31300,7 @@ if("serviceWorker" in navigator){
 </script>
 
 <div id="devTestBanner" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;text-align:center;font:700 13px/1.35 system-ui,sans-serif;padding:8px 10px;letter-spacing:.02em">
-DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">Dummy data only · Google sign-in MAT karein · Bill/Payment sirf Save button se</span>
+STAGING TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">Test data only · Google sign-in sirf STAGING par · Bill/Payment sirf Save button se</span>
 </div>
 <style>body{padding-top:52px !important}</style>
 
@@ -32148,10 +32159,13 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
   }
   function testSignInMsg(){
     var lg=sbLang();
-    return lg==="ar" ? "رابط الاختبار: تسجيل الدخول متوقف هنا. في التطبيق الحقيقي سيُفتح ببريدك الخاص."
-      : lg==="ur" ? "ٹیسٹ لنک میں سائن ان بند ہے۔ اصل ایپ میں یہ آپ کے اپنے ای میل سے کھلے گا۔"
-      : lg==="ru" ? "Test link mein sign-in band hai. Asal app mein ye aap ke apne email se khulega."
-      : "Sign-in is off in this test link. In the real app this opens with your own email.";
+    return lg==="ar" ? "رابط الاختبار: تسجيل الدخول بجوجل يعمل على خادم الاختبار فقط."
+      : lg==="ur" ? "ٹیسٹ لنک: گوگل سائن ان صرف اسٹیجنگ سرور پر چلتا ہے۔"
+      : lg==="ru" ? "Test link: Google sign-in sirf staging server par chalta hai."
+      : "Test link: Google sign-in works on the staging server only.";
+  }
+  function stagingSignIn(){
+    if(typeof sb2GoogleSignIn==="function") sb2GoogleSignIn();
   }
   function signInCard(el,title,note,previewHtml){
     var L=T();
@@ -32161,9 +32175,8 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       (previewHtml||"");
     var b=el.querySelector("#sbResSignIn");
     if(b) b.onclick=function(){
-      /* Toast reseller page (z-index 9999) ke peeche chhup jata tha — message yahin card par. */
       var m=el.querySelector("#sbResSignInMsg"); if(m) m.textContent=testSignInMsg();
-      if(typeof toast==="function") toast("DEVICE TEST — sign-in band hai", true);
+      stagingSignIn();
     };
   }
   function dummyCardPreview(){
@@ -32262,11 +32275,15 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
           ? '<button id="sbOwnerSwitch">'+(arL?"تسجيل الخروج ثم الدخول ببريد المالك":sbLang()==="ur"?"سائن آؤٹ کر کے مالک کے ای میل سے سائن ان کریں":(en?"Sign out and sign in with owner email":"Sign out karke owner email se sign in karein"))+'</button>'
           : '<button id="sbOwnerSignIn">'+(arL?"تسجيل الدخول ببريد المالك":sbLang()==="ur"?"مالک کے ای میل سے سائن ان کریں":(en?"Sign in with owner email":"Owner email se sign in karein"))+'</button>')+
         '<div class="sub" id="sbOwnerSignInMsg" role="status" style="margin-top:10px;font-weight:700"></div></div>';
-      var ownerMsg=function(){ var m=el.querySelector("#sbOwnerSignInMsg"); if(m) m.textContent=testSignInMsg(); if(typeof toast==="function") toast("DEVICE TEST — sign-in band hai", true); };
+      var ownerMsg=function(){ var m=el.querySelector("#sbOwnerSignInMsg"); if(m) m.textContent=testSignInMsg(); stagingSignIn(); };
       var si=el.querySelector("#sbOwnerSignIn");
       if(si) si.onclick=ownerMsg;
       var sw=el.querySelector("#sbOwnerSwitch");
-      if(sw) sw.onclick=ownerMsg;
+      if(sw) sw.onclick=function(){
+        /* Pehle staging session sign-out, phir owner email se sign-in. */
+        if(typeof sb2GoogleSignOut==="function") sb2GoogleSignOut();
+        setTimeout(ownerMsg, 400);
+      };
       return;
     }
     var sum=gate, t=sum.totals;
