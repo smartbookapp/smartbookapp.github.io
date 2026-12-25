@@ -22399,45 +22399,84 @@ STAGING TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">
       syncing = false;
     }
   }
-  /* Teeno field aapas mein: jo likha, baqi do usi hisaab se.
-     Source field ko haath nahi lagta — aadmi ki apni value rehti hai. */
+  /* Manual/auto pehchan: aadmi khud likhe to manual, sync bhare to auto.
+     Auto sirf khaali ya auto field ko badalta hai — manual value
+     (masalan pcs 10, meter 250) kabhi zabardasti nahi badalti. */
+  function isManual(el){ return !!(el && el._sbManual && String(el.value || "").trim() !== ""); }
+  function setAuto(el, v){
+    if(!el || isManual(el)) return;
+    setVal(el, v);
+    el._sbManual = false;
+  }
+  function clearAuto(el){
+    if(!el || isManual(el)) return;
+    setVal(el, "");
+    el._sbManual = false;
+  }
+  /* Teeno field aapas mein: jo likha woh manual aur waisa hi rehta hai,
+     baqi sirf khaali/auto hon to bharte hain. Pcs aur auto carton
+     hamesha poora number — point wala piece kabhi nahi. */
   function wireTrio(cartonEl, pcsEl, mtsEl){
     if(!cartonEl || cartonEl._sbCartonWired) return;
     cartonEl._sbCartonWired = true;
     function fromCarton(){
       if(syncing) return;
       var raw = String(cartonEl.value || "").trim();
-      if(raw === ""){ setVal(pcsEl, ""); setVal(mtsEl, ""); return; }
+      cartonEl._sbManual = raw !== "";
+      if(raw === ""){ clearAuto(pcsEl); clearAuto(mtsEl); return; }
       var c = num(raw);
-      setVal(pcsEl, c * PER_CARTON);
-      setVal(mtsEl, c * PER_CARTON * METER_PER_PIECE);
+      setAuto(pcsEl, Math.round(c * PER_CARTON));
+      setAuto(mtsEl, c * PER_CARTON * METER_PER_PIECE);
     }
     function fromPcs(){
       if(syncing || !pcsEl) return;
       var raw = String(pcsEl.value || "").trim();
-      if(raw === ""){ setVal(cartonEl, ""); setVal(mtsEl, ""); return; }
+      pcsEl._sbManual = raw !== "";
+      if(raw === ""){ clearAuto(cartonEl); clearAuto(mtsEl); return; }
       var p = num(raw);
-      setVal(cartonEl, p / PER_CARTON);
-      setVal(mtsEl, p * METER_PER_PIECE);
+      /* Pcs asal ginti hai — carton hamesha usi hisaab se poora number.
+         Meter manual ho (250) to woh nahi badalta. */
+      setVal(cartonEl, Math.round(p / PER_CARTON));
+      cartonEl._sbManual = false;
+      setAuto(mtsEl, p * METER_PER_PIECE);
     }
     function fromMts(){
       if(syncing || !mtsEl) return;
       var raw = String(mtsEl.value || "").trim();
-      if(raw === ""){ setVal(cartonEl, ""); setVal(pcsEl, ""); return; }
+      mtsEl._sbManual = raw !== "";
+      if(raw === ""){ clearAuto(cartonEl); clearAuto(pcsEl); return; }
       var m = num(raw);
-      setVal(pcsEl, m / METER_PER_PIECE);
-      setVal(cartonEl, m / (PER_CARTON * METER_PER_PIECE));
+      /* Meter khud likha hai (235, 250...) — pcs/carton pehle se bhare
+         hon to waisay hi rahein, point wala piece na bane. Sirf khaali
+         pcs/carton auto bharte hain, woh bhi poora number. */
+      if(pcsEl && String(pcsEl.value || "").trim() === "")
+        setAuto(pcsEl, Math.max(1, Math.round(m / METER_PER_PIECE)));
+      if(String(cartonEl.value || "").trim() === "")
+        setAuto(cartonEl, Math.max(1, Math.round(m / (PER_CARTON * METER_PER_PIECE))));
     }
     cartonEl.addEventListener("input", fromCarton);
     if(pcsEl) pcsEl.addEventListener("input", fromPcs);
     if(mtsEl) mtsEl.addEventListener("input", fromMts);
-    /* Pehle se bhara pcs/meter ho (edit/preset) to carton khud dikhe,
-       lekin pcs/meter ki maujooda value zabardasti na badle. */
+    /* Pcs poora number: point likha jaye to field chhodne par round */
+    if(pcsEl) pcsEl.addEventListener("change", function(){
+      var raw = String(pcsEl.value || "").trim();
+      if(raw !== "" && num(raw) !== Math.round(num(raw))){
+        pcsEl.value = String(Math.round(num(raw)));
+        pcsEl.dispatchEvent(new Event("input", { bubbles:true }));
+      }
+    });
+    /* Pehle se bhara pcs/meter ho (edit/preset) to woh manual hai,
+       carton khud dikhe poora number, pcs/meter zabardasti na badlein. */
+    if(pcsEl && String(pcsEl.value || "").trim() !== "") pcsEl._sbManual = true;
+    if(mtsEl && String(mtsEl.value || "").trim() !== "") mtsEl._sbManual = true;
     if(String(cartonEl.value || "").trim() === ""){
       var p = pcsEl ? num(pcsEl.value) : 0;
       var m = mtsEl ? num(mtsEl.value) : 0;
-      if(p > 0) cartonEl.value = fmt(p / PER_CARTON);
-      else if(m > 0) cartonEl.value = fmt(m / (PER_CARTON * METER_PER_PIECE));
+      if(p > 0) cartonEl.value = fmt(Math.round(p / PER_CARTON));
+      else if(m > 0) cartonEl.value = fmt(Math.max(1, Math.round(m / (PER_CARTON * METER_PER_PIECE))));
+      cartonEl._sbManual = false;
+    } else {
+      cartonEl._sbManual = true;
     }
   }
   function makeField(label, cls){
