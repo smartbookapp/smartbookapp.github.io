@@ -7058,7 +7058,7 @@ function openMoneyForm(kind, preset, partyFilter){
        Stop = audio staging Edge Function voice-transcribe ko, Gemini
        transcript wapas, phir wahi purana finishWith -> manual form,
        confirm banner, Save hamesha user khud dabata hai. */
-    var listening = false, heard = "", done = false, voiceLangSel = "ur-PK";
+    var listening = false, heard = "", done = false, voiceLangSel = DB.settings.lang==="en" ? "en-US" : (DB.settings.lang==="ar" ? "ar-SA" : "ur-PK"); /* Sir 2026-12-25: ledger voice language option English/Urdu/Arabic, default app language */
     var stream = null, recorder = null, chunks = [], recMime = "", maxTimer = null, busy = false;
     var onstopTimer = null, txTimer = null, txGen = 0, stopHandled = true;
     if($("sheet")&&$("sheet").classList.contains("open")){ sbSheetReplacing=true; sbSheetReplaceHist=false; }
@@ -7069,7 +7069,7 @@ function openMoneyForm(kind, preset, partyFilter){
       "<div class='ef-voice-wrap'>"+
         "<button class='ef-startbtn' id='efVoiceStart' type='button'><span class='mic'>"+EF_ICONS.voi+"</span><span class='lbl' id='efVoiceLbl'>"+esc(t("efStart"))+"</span></button>"+
         "<div class='ef-voice-status' id='efVoiceStatus'>"+esc(t("efVoiceReady"))+"</div>"+
-        "<div class='ef-voice-heard' id='efVoiceHeard'></div>"+"<div class='btnrow' style='justify-content:center;margin-top:10px'><button class='btn' id='efVoiceUr' type='button'>اردو Urdu</button><button class='btn ghost' id='efVoiceEn' type='button'>English</button></div><div class='sub' style='text-align:center;margin-top:6px'>"+(DB.settings.lang==='en'?'Speak in the selected language, then press Stop.':'Jis language mein bolna hai wo select karein, bol kar Stop dabayein.')+"</div>"+
+        "<div class='ef-voice-heard' id='efVoiceHeard'></div>"+"<div class='btnrow' style='justify-content:center;margin-top:10px'><button class='btn' id='efVoiceUr' type='button'>اردو</button><button class='btn ghost' id='efVoiceEn' type='button'>English</button><button class='btn ghost' id='efVoiceAr' type='button'>العربية</button></div><div class='sub' style='text-align:center;margin-top:6px'>"+(DB.settings.lang==='en'?'Speak in the selected language, then press Stop.':DB.settings.lang==='ur'?'منتخب زبان میں بولیں، پھر Stop دبائیں۔':DB.settings.lang==='ar'?'تحدث باللغة المختارة ثم اضغط Stop.':'Jis language mein bolna hai wo select karein, bol kar Stop dabayein.')+"</div>"+
       "</div>"
     );
     function setStatus(msg, isErr){
@@ -7285,9 +7285,10 @@ function openMoneyForm(kind, preset, partyFilter){
       if(recorder && recorder.state !== "inactive"){ recorder.onstop = null; recorder.ondataavailable = null; try{ recorder.stop(); }catch(e){} }
       stopTracks(); renderChoose();
     };
-    function efVoiceLangPaint(){ var u=$("efVoiceUr"),e=$("efVoiceEn"); if(u)u.className='btn'+(voiceLangSel==='ur-PK'?'':' ghost'); if(e)e.className='btn'+(voiceLangSel==='en-US'?'':' ghost'); }
+    function efVoiceLangPaint(){ var u=$("efVoiceUr"),e=$("efVoiceEn"),a=$("efVoiceAr"); if(u)u.className='btn'+(voiceLangSel==='ur-PK'?'':' ghost'); if(e)e.className='btn'+(voiceLangSel==='en-US'?'':' ghost'); if(a)a.className='btn'+(voiceLangSel==='ar-SA'?'':' ghost'); }
     if($("efVoiceUr")) $("efVoiceUr").onclick=function(){ voiceLangSel='ur-PK'; efVoiceLangPaint(); };
     if($("efVoiceEn")) $("efVoiceEn").onclick=function(){ voiceLangSel='en-US'; efVoiceLangPaint(); };
+    if($("efVoiceAr")) $("efVoiceAr").onclick=function(){ voiceLangSel='ar-SA'; efVoiceLangPaint(); };
     efVoiceLangPaint();
     $("efVoiceStart").onclick = function(){
       if(done || busy) return;
