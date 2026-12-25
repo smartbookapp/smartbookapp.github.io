@@ -3040,6 +3040,10 @@ Object.assign(L.ru,{efStart:"Start",efStop:"Stop",efVoiceReady:"Start dabayein a
 Object.assign(L.en,{efStart:"Start",efStop:"Stop",efVoiceReady:"Press Start and say the amount clearly",efVoiceListening:"Listening… speak, then press Stop",efVoiceNoSpeech:"No voice was heard — press Start and speak clearly near the phone. Nothing was saved.",efVoiceNetwork:"Voice could not run because of the internet — check your connection and press Start again, or press X and type in Manual.",efVoiceUnsupported:"Voice entry does not work in this phone/browser — press X and type in Manual.",efVoiceLangRetry:"Urdu voice does not work on this phone — listening in English, say the amount",efVoiceGeneric:"Voice did not work — press Start again, or press X and type in Manual. Nothing was saved."});
 Object.assign(L.ur,{efStart:"شروع کریں",efStop:"روکیں",efVoiceReady:"Start دبائیں اور رقم صاف بولیں",efVoiceListening:"سن رہا ہوں… بول کر Stop دبائیں",efVoiceNoSpeech:"آواز سنائی نہیں دی — Start دبا کر فون کے قریب زور سے بولیں۔ کچھ محفوظ نہیں ہوا۔",efVoiceNetwork:"انٹرنیٹ کی وجہ سے آواز نہیں چلی — انٹرنیٹ دیکھ کر دوبارہ Start دبائیں، یا X دبا کر خود لکھیں۔",efVoiceUnsupported:"اس فون/براؤزر میں آواز سے اندراج نہیں چلتا — X دبا کر خود لکھیں۔",efVoiceLangRetry:"اردو آواز اس فون پر نہیں چلی — انگریزی میں سن رہا ہوں، رقم بولیں",efVoiceGeneric:"آواز نہیں چلی — دوبارہ Start دبائیں، یا X دبا کر خود لکھیں۔ کچھ محفوظ نہیں ہوا۔"});
 Object.assign(L.ar,{efStart:"ابدأ",efStop:"أوقف",efVoiceReady:"اضغط Start وقل المبلغ بوضوح",efVoiceListening:"أستمع… تحدث ثم اضغط Stop",efVoiceNoSpeech:"لم يُسمع صوت — اضغط Start وتحدث بوضوح قرب الهاتف. لم يُحفظ شيء.",efVoiceNetwork:"تعذر تشغيل الصوت بسبب الإنترنت — تحقق من الاتصال واضغط Start مجددًا، أو اضغط X واكتب يدويًا.",efVoiceUnsupported:"القيد الصوتي لا يعمل في هذا الهاتف/المتصفح — اضغط X واكتب يدويًا.",efVoiceLangRetry:"الصوت بالأردية لا يعمل على هذا الهاتف — أستمع بالإنجليزية، قل المبلغ",efVoiceGeneric:"لم يعمل الصوت — اضغط Start مجددًا، أو اضغط X واكتب يدويًا. لم يُحفظ شيء."});
+Object.assign(L.ru,{efVoiceTranscribing:"Awaz likhi ja rahi hai… thodi der rukain",efVoiceSignIn:"Voice entry ke liye pehle Google sign-in karein, phir Start dabayein. Kuch save nahi hua.",efVoiceServiceOff:"Voice service abhi band hai — X daba kar Manual mein likhein. Kuch save nahi hua.",efVoiceNoMic:"Is phone par mic nahi mila ya mic kisi aur app mein chal raha hai — doosri app band karke dobara Start dabayein."});
+Object.assign(L.en,{efVoiceTranscribing:"Writing down your voice… please wait",efVoiceSignIn:"Sign in with Google first for voice entry, then press Start. Nothing was saved.",efVoiceServiceOff:"The voice service is off right now — press X and type in Manual. Nothing was saved.",efVoiceNoMic:"No microphone was found on this phone, or the mic is busy in another app — close that app and press Start again."});
+Object.assign(L.ur,{efVoiceTranscribing:"آواز لکھی جا رہی ہے… تھوڑی دیر رکیں",efVoiceSignIn:"آواز سے اندراج کے لیے پہلے گوگل سائن اِن کریں، پھر Start دبائیں۔ کچھ محفوظ نہیں ہوا۔",efVoiceServiceOff:"آواز کی سروس ابھی بند ہے — X دبا کر خود لکھیں۔ کچھ محفوظ نہیں ہوا۔",efVoiceNoMic:"اس فون پر مائیک نہیں ملا یا مائیک کسی اور ایپ میں چل رہا ہے — وہ ایپ بند کر کے دوبارہ Start دبائیں۔"});
+Object.assign(L.ar,{efVoiceTranscribing:"جارٍ كتابة صوتك… انتظر قليلًا",efVoiceSignIn:"سجّل الدخول بجوجل أولًا للقيد الصوتي، ثم اضغط Start. لم يُحفظ شيء.",efVoiceServiceOff:"خدمة الصوت متوقفة الآن — اضغط X واكتب يدويًا. لم يُحفظ شيء.",efVoiceNoMic:"لم يُعثر على ميكروفون في هذا الهاتف، أو الميكروفون مشغول في تطبيق آخر — أغلقه واضغط Start مجددًا."});
 var BP_MAX=3, BP_MAX_CHARS=420000;
 function sanitizeBillPhotos(arr){
   if(!Array.isArray(arr)) return [];
@@ -7019,8 +7023,14 @@ function openMoneyForm(kind, preset, partyFilter){
      Now interim text is kept and Stop uses it; silence ends with a clear
      message, never a silent hang. */
   function renderVoice(){
-    var listening = false, heard = "", interim = "", rec = null;
-    var watchdog = null, restarts = 0, langOverride = "", startedAt = 0, done = false, voiceLangSel = "ur-PK";
+    /* 2026-12-25 fix (Sir approved): SpeechRecognition iPhone in-app
+       browser (WKWebView) mein service-not-allowed deta hai, mic theek
+       hone par bhi. Ab Start = getUserMedia + MediaRecorder recording,
+       Stop = audio staging Edge Function voice-transcribe ko, Gemini
+       transcript wapas, phir wahi purana finishWith -> manual form,
+       confirm banner, Save hamesha user khud dabata hai. */
+    var listening = false, heard = "", done = false, voiceLangSel = "ur-PK";
+    var stream = null, recorder = null, chunks = [], recMime = "", maxTimer = null, busy = false;
     openSheet(
       "<div class='ef-grab'></div>"+
       "<div class='ef-voice-top'><h3 style='font-size:22px;margin:0'>"+esc(t("efVoiceTitle"))+"</h3>"+
@@ -7028,7 +7038,7 @@ function openMoneyForm(kind, preset, partyFilter){
       "<div class='ef-voice-wrap'>"+
         "<button class='ef-startbtn' id='efVoiceStart' type='button'><span class='mic'>"+EF_ICONS.voi+"</span><span class='lbl' id='efVoiceLbl'>"+esc(t("efStart"))+"</span></button>"+
         "<div class='ef-voice-status' id='efVoiceStatus'>"+esc(t("efVoiceReady"))+"</div>"+
-        "<div class='ef-voice-heard' id='efVoiceHeard'></div>"+"<div class='btnrow' style='justify-content:center;margin-top:10px'><button class='btn' id='efVoiceUr' type='button'>اردو Urdu</button><button class='btn ghost' id='efVoiceEn' type='button'>English</button></div><div class='sub' style='text-align:center;margin-top:6px'>"+(DB.settings.lang==='en'?'Speak in the selected language. If voice does not work in this in-app browser, open this link in Safari.':'Jis language mein bolna hai wo select karein. Agar is in-app browser mein awaaz na chale to link Safari mein kholein.')+"</div>"+
+        "<div class='ef-voice-heard' id='efVoiceHeard'></div>"+"<div class='btnrow' style='justify-content:center;margin-top:10px'><button class='btn' id='efVoiceUr' type='button'>اردو Urdu</button><button class='btn ghost' id='efVoiceEn' type='button'>English</button></div><div class='sub' style='text-align:center;margin-top:6px'>"+(DB.settings.lang==='en'?'Speak in the selected language, then press Stop.':'Jis language mein bolna hai wo select karein, bol kar Stop dabayein.')+"</div>"+
       "</div>"
     );
     function setStatus(msg, isErr){
@@ -7040,19 +7050,20 @@ function openMoneyForm(kind, preset, partyFilter){
       btn.classList.toggle("listening", listening);
       $("efVoiceLbl").textContent = listening ? t("efStop") : t("efStart");
       var h = $("efVoiceHeard");
-      if(h) h.textContent = (heard || interim) ? t("efHeard")+": "+(heard || interim) : "";
+      if(h) h.textContent = heard ? t("efHeard")+": "+heard : "";
     }
-    function clearWatch(){ if(watchdog){ clearTimeout(watchdog); watchdog = null; } }
-    function killRec(){
-      if(rec){ try{ rec._aiCancelled = true; rec.stop(); }catch(e){} rec = null; }
+    function stopTracks(){
+      if(maxTimer){ clearTimeout(maxTimer); maxTimer = null; }
+      if(stream){ try{ stream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e){} stream = null; }
+      recorder = null;
     }
     function fail(msg){
-      listening = false; clearWatch(); killRec(); sync(); setStatus(msg, true);
+      listening = false; busy = false; stopTracks(); sync(); setStatus(msg, true);
     }
     /* Transcript -> manual form (amount+note), confirm banner, manual Save. */
     function finishWith(text){
       if(done) return; done = true;
-      listening = false; clearWatch(); killRec();
+      listening = false; busy = false; stopTracks();
       heard = String(text||"").trim();
       var norm = (typeof aiNorm==="function") ? aiNorm(heard) : heard.toLowerCase();
       var parsed = (typeof aiParseAmount==="function") ? aiParseAmount(norm) : { amount:0, rest:norm };
@@ -7072,84 +7083,107 @@ function openMoneyForm(kind, preset, partyFilter){
       st.banner = t("efVoiceConfirm") + " ("+t("efHeard")+": "+heard+")";
       renderManual();
     }
-    function armWatchdog(){
-      clearWatch();
-      /* No result at all within 10s = silence / stuck recognizer.
-         If interim words arrived, use them; otherwise say so plainly. */
-      watchdog = setTimeout(function(){
-        if(!listening || done) return;
-        if(interim || heard){ finishWith(heard || interim); return; }
-        fail(t("efVoiceNoSpeech"));
-      }, 10000);
+    function pickMime(){
+      var cands = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", ""];
+      for(var i=0;i<cands.length;i++){
+        try{ if(!cands[i] || (window.MediaRecorder && MediaRecorder.isTypeSupported(cands[i]))) return cands[i]; }catch(e){}
+      }
+      return "";
     }
-    function startListening(){
-      if(!(window.SpeechRecognition || window.webkitSpeechRecognition)){
+    function blobToBase64(blob){
+      return new Promise(function(resolve, reject){
+        var r = new FileReader();
+        r.onload = function(){ resolve(String(r.result||"").split(",")[1] || ""); };
+        r.onerror = function(){ reject(new Error("read_failed")); };
+        r.readAsDataURL(blob);
+      });
+    }
+    function transcribe(blob){
+      busy = true; setStatus(t("efVoiceTranscribing"), false);
+      var endpoint = (typeof sb2CloudConfigured==="function" && sb2CloudConfigured())
+        ? SB2_CLOUD.supabaseUrl.replace(/\/$/,"") + "/functions/v1/voice-transcribe" : "";
+      if(!endpoint){ fail(t("efVoiceServiceOff")); return; }
+      var tokenP = (typeof sb2EnsureFreshToken==="function")
+        ? sb2EnsureFreshToken() : Promise.resolve((typeof sb2CloudToken==="function") ? sb2CloudToken() : "");
+      tokenP.then(function(tok){
+        if(!tok){ fail(t("efVoiceSignIn")); return null; }
+        return blobToBase64(blob).then(function(b64){
+          if(!b64){ fail(t("efVoiceNoSpeech")); return null; }
+          return fetch(endpoint, {
+            method: "POST",
+            headers: { "apikey": SB2_CLOUD.anonKey, "Authorization": "Bearer " + tok, "Content-Type": "application/json" },
+            body: JSON.stringify({ audio: b64, mimeType: recMime || blob.type || "audio/mp4", lang: voiceLangSel })
+          });
+        });
+      }).then(function(res){
+        if(!res) return null;
+        if(res.status === 401 || res.status === 403){ fail(t("efVoiceSignIn")); return null; }
+        if(res.status === 404){ fail(t("efVoiceServiceOff")); return null; }
+        if(!res.ok){ fail(t("efVoiceNetwork")); return null; }
+        return res.json();
+      }).then(function(data){
+        if(!data) return;
+        var text = String((data && data.text) || "").trim();
+        if(!text){ fail(t("efVoiceNoSpeech")); return; }
+        finishWith(text);
+      }).catch(function(){
+        if(!done) fail(t("efVoiceNetwork"));
+      });
+    }
+    function startRecording(){
+      if(busy || done) return;
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
         setStatus(t("efVoiceUnsupported"), true); return;
       }
       try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
-      listening = true; heard = ""; interim = ""; restarts = 0; startedAt = Date.now();
-      sync(); setStatus(langOverride ? t("efVoiceLangRetry") : t("efVoiceListening"), false);
-      armWatchdog();
-      launch();
+      busy = true; setStatus(t("efVoiceReady"), false);
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(s){
+        if(done){ try{ s.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e){} return; }
+        stream = s; chunks = []; recMime = pickMime();
+        try{
+          recorder = recMime ? new MediaRecorder(s, { mimeType: recMime }) : new MediaRecorder(s);
+        }catch(e){ fail(t("efVoiceUnsupported")); return; }
+        recMime = recorder.mimeType || recMime;
+        recorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+        recorder.onerror = function(){ if(!done) fail(t("efVoiceGeneric")); };
+        recorder.onstop = function(){
+          var blob = new Blob(chunks, { type: recMime || "audio/mp4" });
+          listening = false; sync();
+          if(!blob.size){ fail(t("efVoiceNoSpeech")); return; }
+          transcribe(blob);
+        };
+        recorder.start();
+        busy = false; listening = true; heard = "";
+        sync(); setStatus(t("efVoiceListening"), false);
+        /* 60 second par khud Stop — lambi recording nahi. */
+        maxTimer = setTimeout(function(){ if(listening) stopRecording(); }, 60000);
+      }).catch(function(err){
+        var name = String((err && err.name) || "");
+        if(name === "NotAllowedError" || name === "SecurityError") fail(t("efAudioDenied"));
+        else if(name === "NotFoundError" || name === "NotReadableError" || name === "OverconstrainedError") fail(t("efVoiceNoMic"));
+        else fail(t("efVoiceGeneric"));
+      });
     }
-    function launch(){
-      rec = aiTranscribe(
-        function(text){
-          if(done || !listening) return;
-          text = String(text||"").trim();
-          if(text){ finishWith(text); return; }
-          /* Ended with nothing (silence / recognizer gave up early):
-             restart a couple of times inside the watchdog window —
-             Samsung Chrome often ends the first session instantly. */
-          if(interim){ finishWith(interim); return; }
-          if(restarts < 2 && Date.now() - startedAt < 9000){
-            restarts++; launch(); return;
-          }
-          fail(t("efVoiceNoSpeech"));
-        },
-        function(err){
-          if(done || !listening) return;
-          if(err === "language-not-supported" && !langOverride){
-            /* ur-PK not available on this phone: retry once in English
-               automatically — numbers/names still parse. */
-            langOverride = "en-US"; killRec();
-            setStatus(t("efVoiceLangRetry"), false);
-            armWatchdog(); launch(); return;
-          }
-          if(err === "no-speech" && !interim && restarts < 2 && Date.now() - startedAt < 9000){
-            restarts++; launch(); return;
-          }
-          if(interim){ finishWith(interim); return; }
-          if(err === "not-allowed" || err === "service-not-allowed") fail(t("efAudioDenied"));
-          else if(err === "network") fail(t("efVoiceNetwork"));
-          else if(err === "unsupported") fail(t("efVoiceUnsupported"));
-          else if(err === "no-speech") fail(t("efVoiceNoSpeech"));
-          else fail(t("efVoiceGeneric"));
-        },
-        function(txt){
-          if(done || !listening) return;
-          interim = String(txt||"").trim();
-          sync();
-          if(interim) armWatchdog(); /* words are coming: give more time */
-        },
-        { lang: langOverride || voiceLangSel, continuous: true }
-      );
-      if(!rec && listening && !done){ fail(t("efVoiceUnsupported")); }
+    function stopRecording(){
+      if(maxTimer){ clearTimeout(maxTimer); maxTimer = null; }
+      if(recorder && recorder.state !== "inactive"){
+        try{ recorder.stop(); }catch(e){ fail(t("efVoiceGeneric")); }
+      }
+      if(stream){ try{ stream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e){} stream = null; }
     }
     $("efVoiceX").onclick = function(){
-      done = true; listening = false; clearWatch(); killRec(); renderChoose();
+      done = true; listening = false; busy = false;
+      if(recorder && recorder.state !== "inactive"){ recorder.onstop = null; try{ recorder.stop(); }catch(e){} }
+      stopTracks(); renderChoose();
     };
     function efVoiceLangPaint(){ var u=$("efVoiceUr"),e=$("efVoiceEn"); if(u)u.className='btn'+(voiceLangSel==='ur-PK'?'':' ghost'); if(e)e.className='btn'+(voiceLangSel==='en-US'?'':' ghost'); }
-    if($("efVoiceUr")) $("efVoiceUr").onclick=function(){ voiceLangSel='ur-PK'; langOverride=''; efVoiceLangPaint(); };
-    if($("efVoiceEn")) $("efVoiceEn").onclick=function(){ voiceLangSel='en-US'; langOverride=''; efVoiceLangPaint(); };
+    if($("efVoiceUr")) $("efVoiceUr").onclick=function(){ voiceLangSel='ur-PK'; efVoiceLangPaint(); };
+    if($("efVoiceEn")) $("efVoiceEn").onclick=function(){ voiceLangSel='en-US'; efVoiceLangPaint(); };
     efVoiceLangPaint();
     $("efVoiceStart").onclick = function(){
-      if(done) return;
-      if(!listening){ startListening(); return; }
-      /* Stop: use whatever was heard (final or interim) — never throw it away. */
-      var text = (heard || interim || "").trim();
-      if(text){ finishWith(text); return; }
-      fail(t("efVoiceNoSpeech"));
+      if(done || busy) return;
+      if(!listening){ startRecording(); return; }
+      stopRecording();
     };
     sync();
   }
