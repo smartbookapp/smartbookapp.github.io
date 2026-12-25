@@ -22199,5 +22199,391 @@ STAGING TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">
   window.SBBillBarcode={code:bbCode,bars:bbBars,html:bbHtml,qrDataUrl:bbQrDataUrl};
 })();
 </script>
+<style id='sbCartonHeadStyle'>#sheet table th,#sbPrintArea table th{font-size:8px!important;padding:8px 1px!important}</style>
+<script>
+/* ===== Bill carton fix (Sir phone test 2026-12-25 21:39) =====
+   Masla: textile bill par QUANTITY 100, PCS 100, MTS 2300 — pcs quantity
+   mein dohra aa raha tha. Purana save bill jahan qty mein pcs (100) ghus
+   gaya ho, us par bhi yahi hota tha.
+   Textile hisaab: 1 carton = 10 pieces = 230 meter (1 piece = 23 meter).
+   100 pcs = 10 carton = 2300 meter.
+   Fix add-only: textile bill mein CARTON column alag judta hai, aur
+   QUANTITY mein pcs dohra nahi likhta. Amount/hisaab bilkul nahi badla:
+   amount pehle ki tarah meter x rate hai. */
+(function(){
+  function cartonOf(l){
+    if(!l) return "";
+    var saved = num(l.cartons != null ? l.cartons : l.carton);
+    if(saved > 0) return saved;
+    var pcs = num(l.pcs), mts = num(l.mts);
+    if(!(pcs > 0)) return "";
+    /* Carton tabhi ginna jab pcs/meter ka taluq textile wala ho:
+       1 piece = 23 meter. Meter na ho to pcs/10 hi carton hai.
+       Meter bilkul alag ho to andaza nahi lagana. */
+    if(mts > 0){
+      var expect = pcs * 23;
+      if(Math.abs(mts - expect) > Math.max(23, expect * 0.05)) return "";
+    }
+    var c = Math.round((pcs / 10) * 1000) / 1000;
+    return c > 0 ? c : "";
+  }
+  function cartonLabel(){
+    return { en:"Carton", ur:"کارٹن", ar:"كرتون", ru:"Carton" }[sbUiLang()] || "Carton";
+  }
+  window.sbLineCarton = cartonOf;
+
+  /* QUANTITY: textile mein pcs dohra nahi. Purana bill qty=pcs ho to
+     quantity khaali — pcs apne PCS column mein hai, carton CARTON mein.
+     Asal alag quantity (masalan 1 ya 12 carton wali qty) waisi hi. */
+  if(typeof sbLineQtyText === "function"){
+    var _qtyOrig = sbLineQtyText;
+    sbLineQtyText = function(l, industry){
+      try{
+        if(sbIndustryOf(industry) === "textile" && l && num(l.pcs) > 0){
+          var c = cartonOf(l);
+          /* qty pcs ke barabar (purana dohra) ya carton ke barabar ho to
+             quantity khaali — woh number PCS/CARTON column mein hai */
+          if(num(l.qty) === num(l.pcs)) return "";
+          if(c !== "" && num(l.qty) === num(c)) return "";
+          if(num(l.mts) > 0 && num(l.qty) === num(l.mts)) return "";
+        }
+      }catch(e){}
+      return _qtyOrig(l, industry);
+    };
+  }
+
+  /* Textile bill columns: CARTON alag column, PCS se pehle.
+     Baqi industries bilkul waisi hi. */
+  if(typeof sbInvoiceCols === "function"){
+    var _colsOrig = sbInvoiceCols;
+    sbInvoiceCols = function(industry, measureUnit){
+      var cols = _colsOrig(industry, measureUnit);
+      try{
+        if(sbIndustryOf(industry) === "textile" &&
+           !cols.some(function(c){ return c[0] === "carton"; })){
+          var out = [];
+          cols.forEach(function(c){
+            if(c[0] === "pcs") out.push(["carton", cartonLabel(), 16]);
+            /* desc thoda chhota taake PDF kul width 186mm hi rahe */
+            out.push(c[0] === "desc" ? [c[0], c[1], Math.max(40, c[2] - 16)] : c);
+          });
+          return out;
+        }
+      }catch(e){}
+      return cols;
+    };
+  }
+
+  if(typeof sbColVal === "function"){
+    var _valOrig = sbColVal;
+    sbColVal = function(key, l, industry){
+      if(key === "carton"){
+        var c = cartonOf(l);
+        return c === "" ? "" : String(c);
+      }
+      return _valOrig(key, l, industry);
+    };
+  }
+})();
+</script>
+<script>
+/* ===== Bill quantity fix (Sir hukm 2026-12-25 21:46) =====
+   Invoice form mein jo Quantity likho, bill QUANTITY column mein bilkul
+   wahi number aaye — khaali na ho, pcs/carton se badla na jaye, chahe
+   quantity pcs ke barabar hi kyun na ho (quantity 100, pcs 100).
+   Wajah: pichla carton fix qty=pcs ya qty=carton dekh kar QUANTITY khaali
+   kar deta tha, chahe aadmi ne wahi quantity khud likhi ho.
+   Fix add-only: save karte waqt form wali quantity alag `formQty` mein
+   mehfooz hoti hai; bill display formQty ko sab se pehle dikhata hai.
+   Purana bill jahan formQty nahi (quantity khaali chhodi thi, qty mein
+   pcs ghus gaya tha) waisa hi rehta hai: QUANTITY khaali, CARTON 10.
+   Amount/hisaab bilkul nahi badla: amount pehle ki tarah meter x rate. */
+(function(){
+  function enteredQty(l){
+    if(!l || l.formQty == null || l.formQty === "") return null;
+    var q = num(l.formQty);
+    return q > 0 ? q : null;
+  }
+  window.sbLineFormQty = enteredQty;
+
+  /* Save capture: bill form (blQty) aur bill edit form (beQty) ki asal
+     likhi quantity line ke saath mehfooz. Quantity khaali ya 0 ho to
+     formQty nahi banta — purana tareeqa (qty fallback) waisa hi.
+     Purchase form ko nahi chhua (wahan blQty/beQty hai hi nahi). */
+  if(typeof sbReadIndExtra === "function"){
+    var _extraOrig = sbReadIndExtra;
+    sbReadIndExtra = function(div){
+      var out = _extraOrig(div);
+      try{
+        var qEl = (div && div.querySelector) ? div.querySelector(".blQty, .beQty") : null;
+        if(qEl){
+          var raw = String(qEl.value == null ? "" : qEl.value).trim();
+          if(raw !== "" && num(raw) > 0) out.formQty = num(raw);
+          else delete out.formQty;
+        }
+      }catch(e){}
+      return out;
+    };
+  }
+
+  /* Display: form wali quantity hamesha waisi hi, pcs/carton/meter ke
+     barabar ho tab bhi. formQty na ho to pichla carton wala tareeqa. */
+  if(typeof sbLineQtyText === "function"){
+    var _qtyOrig = sbLineQtyText;
+    sbLineQtyText = function(l, industry){
+      var q = enteredQty(l);
+      if(q != null) return String(q);
+      return _qtyOrig(l, industry);
+    };
+  }
+
+  /* Cloud pull / backup restore par formQty mehfooz rahe, warna wahan
+     se aaya bill phir QUANTITY khaali dikhayega. */
+  if(typeof sb2CleanRecord === "function"){
+    var _cleanOrig = sb2CleanRecord;
+    sb2CleanRecord = function(coll, o){
+      var out = _cleanOrig(coll, o);
+      try{
+        if(out && Array.isArray(out.lines) && o && Array.isArray(o.lines)){
+          out.lines.forEach(function(l, i){
+            var q = enteredQty(o.lines[i]);
+            if(q != null) l.formQty = q;
+          });
+        }
+      }catch(e){}
+      return out;
+    };
+  }
+})();
+</script>
+<script>
+/* ===== Carton field fix (Sir hukm 2026-12-25 22:38) =====
+   Purchase form mein Pcs se pehle Carton ka option gayab tha — sirf
+   Pcs/Mts tha. Sir ka purana hukm: textile mein Carton / Pieces / Meter
+   teeno enterable hon. 1 carton = 10 pieces = 230 meter,
+   1 piece = 23 meter.
+   Fix add-only: jahan bhi textile item add hota hai (sale invoice,
+   purchase, bill edit, stock/item add) Pcs se pehle Carton field judta
+   hai. Teeno aapas mein sync: carton likho to pcs/meter khud bhar
+   jayein, pcs likho to carton/meter, meter likho to pcs/carton.
+   Jo field aadmi khud likh raha hai woh zabardasti nahi badalta.
+   Amount/hisaab bilkul nahi badla: amount pehle ki tarah meter x rate. */
+(function(){
+  var PER_CARTON = 10;      /* 1 carton = 10 pieces */
+  var METER_PER_PIECE = 23; /* 1 piece = 23 meter, 1 carton = 230 meter */
+  function lbl(stock){
+    var L4 = stock
+      ? { en:"Stock Carton (warehouse)", ur:"اسٹاک کارٹن (گودام)", ar:"كرتون المخزون", ru:"Stock Carton (godam)" }
+      : { en:"Carton (optional)", ur:"کارٹن (اختیاری)", ar:"كرتون (اختياري)", ru:"Carton (optional)" };
+    return L4[sbUiLang()] || L4.en;
+  }
+  function pcsLbl(){
+    return { en:"Pcs (optional)", ur:"Pcs (اختیاری)", ar:"Pcs (اختياري)", ru:"Pcs (optional)" }[sbUiLang()] || "Pcs (optional)";
+  }
+  function mtsLbl(){
+    return { en:"Mts/Yds (optional)", ur:"Mts/Yds (اختیاری)", ar:"Mts/Yds (اختياري)", ru:"Mts/Yds (optional)" }[sbUiLang()] || "Mts/Yds (optional)";
+  }
+  function fmt(v){
+    var r = Math.round(v * 1000) / 1000;
+    return String(r);
+  }
+  var syncing = false;
+  function setVal(el, v){
+    if(!el) return;
+    var nv = v === "" ? "" : fmt(v);
+    if(el.value !== nv){
+      el.value = nv;
+      /* calc() waghera ko khabar mile, lekin apna sync dobara na chale */
+      syncing = true;
+      try{ el.dispatchEvent(new Event("input", { bubbles:true })); }catch(e){}
+      syncing = false;
+    }
+  }
+  /* Teeno field aapas mein: jo likha, baqi do usi hisaab se.
+     Source field ko haath nahi lagta — aadmi ki apni value rehti hai. */
+  function wireTrio(cartonEl, pcsEl, mtsEl){
+    if(!cartonEl || cartonEl._sbCartonWired) return;
+    cartonEl._sbCartonWired = true;
+    function fromCarton(){
+      if(syncing) return;
+      var raw = String(cartonEl.value || "").trim();
+      if(raw === ""){ setVal(pcsEl, ""); setVal(mtsEl, ""); return; }
+      var c = num(raw);
+      setVal(pcsEl, c * PER_CARTON);
+      setVal(mtsEl, c * PER_CARTON * METER_PER_PIECE);
+    }
+    function fromPcs(){
+      if(syncing || !pcsEl) return;
+      var raw = String(pcsEl.value || "").trim();
+      if(raw === ""){ setVal(cartonEl, ""); setVal(mtsEl, ""); return; }
+      var p = num(raw);
+      setVal(cartonEl, p / PER_CARTON);
+      setVal(mtsEl, p * METER_PER_PIECE);
+    }
+    function fromMts(){
+      if(syncing || !mtsEl) return;
+      var raw = String(mtsEl.value || "").trim();
+      if(raw === ""){ setVal(cartonEl, ""); setVal(pcsEl, ""); return; }
+      var m = num(raw);
+      setVal(pcsEl, m / METER_PER_PIECE);
+      setVal(cartonEl, m / (PER_CARTON * METER_PER_PIECE));
+    }
+    cartonEl.addEventListener("input", fromCarton);
+    if(pcsEl) pcsEl.addEventListener("input", fromPcs);
+    if(mtsEl) mtsEl.addEventListener("input", fromMts);
+    /* Pehle se bhara pcs/meter ho (edit/preset) to carton khud dikhe,
+       lekin pcs/meter ki maujooda value zabardasti na badle. */
+    if(String(cartonEl.value || "").trim() === ""){
+      var p = pcsEl ? num(pcsEl.value) : 0;
+      var m = mtsEl ? num(mtsEl.value) : 0;
+      if(p > 0) cartonEl.value = fmt(p / PER_CARTON);
+      else if(m > 0) cartonEl.value = fmt(m / (PER_CARTON * METER_PER_PIECE));
+    }
+  }
+  function makeField(label, cls){
+    var wrap = document.createElement("div");
+    wrap.className = "lf grow1 sbCartonWrap";
+    wrap.innerHTML = "<label>" + label + "</label>" +
+      "<input class='f " + cls + "' type='number' inputmode='decimal' placeholder='' />";
+    return wrap;
+  }
+  /* Pcs wale field se pehle Carton field lagao (ek hi dafa). */
+  function injectBeforePcs(pcsEl, mtsEl, stock){
+    if(!pcsEl || !pcsEl.parentNode) return;
+    var pcsWrap = pcsEl.closest ? (pcsEl.closest(".lf") || pcsEl.parentNode) : pcsEl.parentNode;
+    var host = pcsWrap.parentNode;
+    if(!host) return;
+    var existing = host.querySelector(":scope > .sbCartonWrap .sbCartonIn");
+    if(existing){ wireTrio(existing, pcsEl, mtsEl); return; }
+    var wrap = makeField(lbl(stock), "sbCartonIn");
+    host.insertBefore(wrap, pcsWrap);
+    wireTrio(wrap.querySelector(".sbCartonIn"), pcsEl, mtsEl);
+  }
+  function scan(root){
+    root = root || document;
+    try{
+      /* Purchase / bill edit: indExtra ke andar Pcs, Mts */
+      root.querySelectorAll(".indExtra .indF[data-k='pcs']").forEach(function(pcsEl){
+        var box = pcsEl.closest(".indExtra");
+        injectBeforePcs(pcsEl, box ? box.querySelector(".indF[data-k='mts']") : null, false);
+      });
+      /* Sale invoice: Sale Pcs / Mts */
+      root.querySelectorAll(".blPcs").forEach(function(pcsEl){
+        var line = pcsEl.closest(".billline") || pcsEl.parentNode;
+        injectBeforePcs(pcsEl, line ? line.querySelector(".blMts") : null, false);
+      });
+      /* Sale invoice naya item: Stock Pcs / Stock Mts */
+      root.querySelectorAll(".blNewPcs").forEach(function(pcsEl){
+        if(pcsEl.type === "hidden") return;
+        var line = pcsEl.closest(".billline") || pcsEl.parentNode;
+        injectBeforePcs(pcsEl, line ? line.querySelector(".blNewMts") : null, true);
+      });
+      scanItemForm();
+    }catch(e){}
+  }
+  /* Stock/item add form: Carton / Pcs / Meter teeno enterable.
+     Phase 4 wala itCartons pehle se ho to usi ke saath Pcs/Mts jodo,
+     warna textile item form mein poori trio lagao. */
+  function scanItemForm(){
+    var indEl = document.getElementById("itIndustry");
+    if(!indEl) return;
+    var isTextile = sbIndustryOf(indEl.value) === "textile";
+    var trio = document.getElementById("sbCartonTrio");
+    if(!isTextile){ if(trio) trio.style.display = "none"; return; }
+    if(trio){ trio.style.display = "flex"; return; }
+    var cartonEl = document.getElementById("itCartons");
+    var anchor = document.getElementById("itIndExtra");
+    if(!anchor) return;
+    var box = document.createElement("div");
+    box.id = "sbCartonTrio";
+    box.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;width:100%";
+    if(cartonEl){
+      /* Carton pehle se hai — sirf Pcs aur Meter jodo, sync usi se */
+      box.innerHTML = "";
+      var pw = makeField(pcsLbl(), "sbItemPcsIn");
+      var mw = makeField(mtsLbl(), "sbItemMtsIn");
+      box.appendChild(pw); box.appendChild(mw);
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+      wireTrio(cartonEl, pw.querySelector(".sbItemPcsIn"), mw.querySelector(".sbItemMtsIn"));
+    } else {
+      var cw = makeField(lbl(false), "sbCartonIn");
+      var pw2 = makeField(pcsLbl(), "sbItemPcsIn");
+      var mw2 = makeField(mtsLbl(), "sbItemMtsIn");
+      box.appendChild(cw); box.appendChild(pw2); box.appendChild(mw2);
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+      wireTrio(cw.querySelector(".sbCartonIn"), pw2.querySelector(".sbItemPcsIn"), mw2.querySelector(".sbItemMtsIn"));
+      /* Save par carton/pcs/meter item ke saath mehfooz (hisaab waisa hi) */
+      var saveBtn = document.getElementById("itSave");
+      if(saveBtn && !saveBtn._sbCartonSave){
+        saveBtn._sbCartonSave = true;
+        saveBtn.addEventListener("click", function(){
+          setTimeout(function(){
+            try{
+              var nameEl = document.getElementById("itName");
+              var it = (DB.items || []).filter(function(x){ return x.name === (nameEl && nameEl.value.trim()); }).pop();
+              var cEl = document.querySelector("#sbCartonTrio .sbCartonIn");
+              if(it && cEl){
+                it.cartons = num(cEl.value);
+                it.pcs = num(document.querySelector("#sbCartonTrio .sbItemPcsIn").value) || "";
+                it.mts = num(document.querySelector("#sbCartonTrio .sbItemMtsIn").value) || "";
+                save();
+              }
+            }catch(e){}
+          }, 0);
+        });
+      }
+    }
+  }
+  /* Save: line ke saath carton bhi mehfooz, bill CARTON column wahi
+     dikhayega. Purchase/bill-edit/sale teeno sbReadIndExtra se guzarte
+     hain; sale mein carton blPcsMts wale field se aata hai. */
+  if(typeof sbReadIndExtra === "function"){
+    var _extraOrig2 = sbReadIndExtra;
+    sbReadIndExtra = function(div){
+      var out = _extraOrig2(div);
+      try{
+        /* Sale line mein stock wala Carton bhi hota hai — bhara hua
+           wala chuno, pehle sale/purchase wala, phir koi bhi bhara. */
+        var cands = div && div.querySelectorAll
+          ? div.querySelectorAll(".blPcsMts .sbCartonIn, .indExtra .sbCartonIn, .sbCartonIn") : [];
+        for(var i = 0; i < cands.length; i++){
+          if(String(cands[i].value || "").trim() !== "" && num(cands[i].value) > 0){
+            out.cartons = num(cands[i].value);
+            break;
+          }
+        }
+      }catch(e){}
+      return out;
+    };
+  }
+  /* Cloud pull / backup restore par cartons mehfooz rahe */
+  if(typeof sb2CleanRecord === "function"){
+    var _cleanOrig2 = sb2CleanRecord;
+    sb2CleanRecord = function(coll, o){
+      var out = _cleanOrig2(coll, o);
+      try{
+        if(out && Array.isArray(out.lines) && o && Array.isArray(o.lines)){
+          out.lines.forEach(function(l, i){
+            var c = o.lines[i] && num(o.lines[i].cartons != null ? o.lines[i].cartons : o.lines[i].carton);
+            if(c > 0) l.cartons = c;
+          });
+        }
+      }catch(e){}
+      return out;
+    };
+  }
+  /* Naye bane form/line par bhi field lage — observer halka rakha hai */
+  var pending = false;
+  function schedule(){
+    if(pending) return;
+    pending = true;
+    setTimeout(function(){ pending = false; scan(document); }, 30);
+  }
+  try{
+    new MutationObserver(schedule).observe(document.body, { childList:true, subtree:true });
+  }catch(e){}
+  scan(document);
+})();
+</script>
 </body>
 </html>
