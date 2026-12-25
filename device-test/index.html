@@ -9165,8 +9165,14 @@ function sbIndustryLabel(v){
    Mts/Yds ke neeche 40 automatic dikhega (Zabi audio). */
 function sbIsMeterUnit(u){ return /^(meter|meters|metre|metres|mts?|yard|yards|yds?)$/i.test(String(u||"").trim()); }
 function sbLineQtyText(l, industry){
-  if(sbIndustryOf(industry) === "textile" && sbIsMeterUnit(l.unit))
-    return (l.pcs !== "" && l.pcs != null) ? String(l.pcs) : "";
+  /* Bill QUANTITY = form wali asal Quantity. Pcs apne PCS column mein hai,
+     quantity mein dohra nahi likhna (Sir phone test 2026-12-25: Quantity 1,
+     Pcs 100 par bill quantity 100 aa gaya tha). Purani line jahan Mts alag
+     nahi aur qty hi meters hai, wahan quantity khaali — meters MTS column
+     mein dikhta hai, dohra nahi. */
+  if(sbIndustryOf(industry) === "textile" && sbIsMeterUnit(l.unit) &&
+     (l.mts === "" || l.mts == null))
+    return "";
   return String(l.qty);
 }
 function sbLineMts(l){
@@ -19809,6 +19815,9 @@ function gemArmNoAudioWatch(){
   }, 2000);
 }
 function gemHandleMessage(msg){
+  if(msg.error){ gemState.lastError = "live error " +
+      JSON.stringify(msg.error).slice(0, 200);
+    gemSetStatus("error", "Live band ho gaya — dobara Start dabayein"); return; }
   if(msg.setupComplete){ gemState.setupDone = true; clearTimeout(gemState.setupTimer); gemState.inText=""; gemState.outText=""; gemShowTranscript(); gemArmNoAudioWatch(); gemSetStatus("live"); return; }
   if(msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.newHandle)
     gemState.resumeHandle = msg.sessionResumptionUpdate.newHandle;
@@ -19851,7 +19860,7 @@ function gemHandleMessage(msg){
       gemState.ws.send(JSON.stringify({ toolResponse:{ functionResponses: responses } }));
   }
 }
-function gemStart(){
+function gemStart(isRetry){
   if(gemState.ws){ gemStop("user"); return Promise.resolve({ ok:false, reason:"stopped" }); }
   if(!gemOnline()){ gemSetStatus("offline");
     return Promise.resolve({ ok:false, reason:"offline" }); }
@@ -19928,10 +19937,24 @@ function gemStart(){
         };
         ws.onerror = function(){ gemState.lastError = "websocket"; };
         ws.onclose = function(ev){
-          if(gemState.ws===ws){ gemState.ws = null; gemCleanupAudio();
+          if(gemState.ws===ws){ var wasSetup = gemState.setupDone;
+            gemState.ws = null; gemCleanupAudio();
             clearTimeout(gemState.setupTimer);
+            /* Sir phone test 2026-12-25: Live band ho gaya, wajah screen par
+               nahi thi. Ab close code/reason status mein aata hai, aur setup
+               se pehle band ho to ek dafa fresh token se khud dobara
+               connect hota hai (purana resume handle saaf karke). */
+            gemState.lastError = "live closed " + (ev.code||"") +
+              (ev.reason ? " " + ev.reason : "") + (wasSetup ? " after-setup" : " before-setup");
+            if(!wasSetup && !isRetry && gemState.status !== "error"){
+              gemState.resumeHandle = "";
+              gemSetStatus("connecting");
+              setTimeout(function(){ gemStart(true); }, 600);
+              return;
+            }
             if(gemState.status !== "error")
-              gemSetStatus("error", "Live band ho gaya — dobara Start dabayein");
+              gemSetStatus("error", "Live band ho gaya" +
+                (ev.code ? " (" + ev.code + ")" : "") + " — dobara Start dabayein");
           }
         };
         return { ok:true };
@@ -21370,6 +21393,14 @@ function sbBillBal(b){
         item:l?(l.querySelector(".puItem")||{}).value:null};
     }
     if(b.id==="efBack") efStash={amt:val("efAmount"),note:val("efNote")};
+    /* Sir phone test 2026-12-25: You Gave Save ke baad form wapas khul gaya.
+       Wajah: Choose sheet stack mein thi, closeSheet ne use reopen kar diya.
+       Save/Cancel par stack wahi tak saaf karo jahan form khula tha, taake
+       sheet band hokar peeche wali screen aaye. Hisaab ek hi baar save hota
+       hai (duplicate guard pehle se hai), ye sirf band hone ka fix hai. */
+    if((b.id==="efSave"||b.id==="efCancel")&&efStackBefore!=null&&typeof sbSheetStack!=="undefined"&&sbSheetStack.length>efStackBefore){
+      sbSheetStack.length=efStackBefore;
+    }
     if(b.id==="pfDel") partyStash={name:val("pfName"),phone:val("pfPhone")};
   },true);
   document.addEventListener("click",function(ev){
@@ -21636,6 +21667,537 @@ STAGING TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">
 </script>
 <script>
 (function(){var T={en:["STAGING TEST BUILD \u2014 NOT LIVE<br><span style=\"font-weight:600;font-size:11px\">Test data only \u00b7 Google sign-in on STAGING only \u00b7 Bill/Payment only with the Save button</span>","Smart Book \u00b7 STAGING TEST BUILD \u2014 NOT LIVE \u00b7 25 Dec 2026 \u00b7 Test data only \u00b7 Google sign-in staging only"],ur:["\u0627\u0633\u0679\u06cc\u062c\u0646\u06af \u0679\u06cc\u0633\u0679 \u0628\u0644\u0688 \u2014 \u0644\u0627\u0626\u06cc\u0648 \u0646\u06c1\u06cc\u06ba<br><span style=\"font-weight:600;font-size:11px\">\u0635\u0631\u0641 \u0679\u06cc\u0633\u0679 \u0688\u06cc\u0679\u0627 \u00b7 \u06af\u0648\u06af\u0644 \u0633\u0627\u0626\u0646 \u0627\u0650\u0646 \u0635\u0631\u0641 \u0627\u0633\u0679\u06cc\u062c\u0646\u06af \u067e\u0631 \u00b7 \u0628\u0644/\u0627\u062f\u0627\u0626\u06cc\u06af\u06cc \u0635\u0631\u0641 \u0645\u062d\u0641\u0648\u0638 \u0628\u0679\u0646 \u0633\u06d2</span>","Smart Book \u00b7 \u0627\u0633\u0679\u06cc\u062c\u0646\u06af \u0679\u06cc\u0633\u0679 \u0628\u0644\u0688 \u2014 \u0644\u0627\u0626\u06cc\u0648 \u0646\u06c1\u06cc\u06ba \u00b7 25 \u062f\u0633\u0645\u0628\u0631 2026 \u00b7 \u0635\u0631\u0641 \u0679\u06cc\u0633\u0679 \u0688\u06cc\u0679\u0627 \u00b7 \u06af\u0648\u06af\u0644 \u0633\u0627\u0626\u0646 \u0627\u0650\u0646 \u0635\u0631\u0641 \u0627\u0633\u0679\u06cc\u062c\u0646\u06af"],ar:["\u0646\u0633\u062e\u0629 \u0627\u062e\u062a\u0628\u0627\u0631 \u0627\u0644\u062e\u0627\u062f\u0645 \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a \u2014 \u0644\u064a\u0633\u062a \u0645\u0628\u0627\u0634\u0631\u0629<br><span style=\"font-weight:600;font-size:11px\">\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u062e\u062a\u0628\u0627\u0631 \u0641\u0642\u0637 \u00b7 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u062c\u0648\u062c\u0644 \u0639\u0644\u0649 \u0627\u0644\u062e\u0627\u062f\u0645 \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a \u0641\u0642\u0637 \u00b7 \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629/\u0627\u0644\u062f\u0641\u0639 \u0628\u0632\u0631 \u0627\u0644\u062d\u0641\u0638 \u0641\u0642\u0637</span>","Smart Book \u00b7 \u0646\u0633\u062e\u0629 \u0627\u062e\u062a\u0628\u0627\u0631 \u0627\u0644\u062e\u0627\u062f\u0645 \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a \u2014 \u0644\u064a\u0633\u062a \u0645\u0628\u0627\u0634\u0631\u0629 \u00b7 25 \u062f\u064a\u0633\u0645\u0628\u0631 2026 \u00b7 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u062e\u062a\u0628\u0627\u0631 \u0641\u0642\u0637 \u00b7 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u062c\u0648\u062c\u0644 \u062a\u062c\u0631\u064a\u0628\u064a \u0641\u0642\u0637"],ru:["STAGING TEST BUILD \u2014 NOT LIVE<br><span style=\"font-weight:600;font-size:11px\">Test data only \u00b7 Google sign-in sirf STAGING par \u00b7 Bill/Payment sirf Save button se</span>","Smart Book \u00b7 STAGING TEST BUILD \u2014 NOT LIVE \u00b7 25 Dec 2026 \u00b7 Test data only \u00b7 Google sign-in staging only"]};function v(){var lg=(typeof DB!=="undefined"&&DB.settings&&DB.settings.lang)||"en";var t=T[lg]||T.en;var b=document.getElementById("devTestBanner");if(b&&b.innerHTML!==t[0])b.innerHTML=t[0];var e=document.getElementById("sbVersion");if(e&&e.textContent!==t[1])e.textContent=t[1];}v();new MutationObserver(v).observe(document.body,{childList:true,subtree:true,characterData:true});})();
+</script>
+<script>
+/* Sir 2026-12-25: amount mein pehle zero automatic na aaye.
+   Har amount/number field (invoice, supplier, Day Book, ledger,
+   purchase, item, stock, customer previous balance waghera) par:
+   pehla number wahi jo aadmi dabaye. 5500 likhe to 5500, 05500 nahi.
+   0.5 waisa hi rahega. Phone/TRN/PIN/cheque number ko nahi chhua,
+   wahan pehla zero zaroori ho sakta hai. Hisaab nahi badla. */
+(function(){
+  function sbIsAmountInput(el){
+    if(!el || el.tagName!=="INPUT") return false;
+    var ty=(el.type||"text").toLowerCase();
+    if(ty==="password"||ty==="tel"||ty==="date"||ty==="time"||ty==="month"||ty==="file"||ty==="checkbox"||ty==="radio"||ty==="hidden") return false;
+    var id=(el.id||"")+" "+(typeof el.className==="string"?el.className:"");
+    if(/pin|phone|trn|chNo|chequeNo|barcode|sku/i.test(id)) return false;
+    var im=el.getAttribute("inputmode");
+    return ty==="number" || im==="decimal" || im==="numeric";
+  }
+  function sbCleanLeadingZero(v){
+    if(typeof v!=="string") return v;
+    if(!/^-?0[0-9]/.test(v)) return v;
+    return v.replace(/^(-?)0+(?=[0-9])/, "$1");
+  }
+  /* Field mein pehle se 0 ho to focus par select, taake pehla
+     number usi ki jagah aaye (jahan browser select de). */
+  document.addEventListener("focusin", function(ev){
+    var el=ev.target;
+    if(!sbIsAmountInput(el)) return;
+    if(el.value==="0" || el.value==="0.00"){
+      try{ el.select(); }catch(e){}
+    }
+  }, true);
+  /* Pakka guard: typing/paste se 05500 bane to foran 5500.
+     Capture phase hai, is liye app ki calculation saaf value dekhti hai.
+     0 akela aur 0.5 bilkul waisay hi rehte hain. */
+  document.addEventListener("input", function(ev){
+    var el=ev.target;
+    if(!sbIsAmountInput(el)) return;
+    var c=sbCleanLeadingZero(el.value);
+    if(c!==el.value) el.value=c;
+  }, true);
+})();
+</script>
+<script>
+/* ===== Sir 2026-12-25: Bank + Cheque system sahi karo (add-only) =====
+   Pehle: Bank screen par sirf bank ka naam save hota tha, jama/nikalna
+   ka option nahi tha, balance nahi dikhta tha. Cheque sirf record tha,
+   clear par paisa bank mein nahi jata tha, party khate mein entry nahi
+   thi. All tab mein bank/cheque nazar nahi aate thay.
+   Ab: har bank account ka balance, paisa aaya (jama) / paisa gaya
+   (nikala) form — party naam, amount, date, cash ya cheque — entry
+   list, cheque clear par bank choose karke paisa bank + party khata,
+   bounce/reopen par ulta hisaab, All mein bank + cheque sab dikhein.
+   Hisaab dohra nahi: cheque ki posted entry ka id fix hai, sync dobara
+   chale to doosri entry nahi banti. Bank paisa cash nahi banta. */
+(function(){
+  Object.assign(L.en,{bkIn:"Money In — Deposit to Bank",bkOut:"Money Out — Withdraw from Bank",bkChooseAcc:"Bank account",bkEntries:"Bank entries",bkNoEntries:"No bank entries yet",bkGeneral:"Other bank money (no account chosen)",bkPartyIn:"Customer (who gave the money)",bkPartyOut:"Customer / Supplier (who took the money)",bkPartyNone:"— No party (my own money)",bkHow:"Cash or Cheque",bkByCash:"Cash",bkByCheque:"Cheque",bkChequeNo:"Cheque number (optional)",bkSavedIn:"Money deposited in bank ✓",bkSavedOut:"Money withdrawn from bank ✓",chChooseBank:"Which bank did the cheque money go to?",chChooseBankOut:"Which bank did the cheque money go from?",chClearPost:"Clear cheque and add money to bank",bkAllBank:"Bank accounts",bkCashNote:"Cash: cash decreases, bank increases by the same amount.",bkCashNoteOut:"Cash: bank decreases, cash increases by the same amount."});
+  Object.assign(L.ru,{bkIn:"Paisa Aaya — Bank mein Jama",bkOut:"Paisa Gaya — Bank se Nikala",bkChooseAcc:"Bank account",bkEntries:"Bank entries",bkNoEntries:"Abhi bank entry koi nahi",bkGeneral:"Doosra bank paisa (account nahi chuna)",bkPartyIn:"Customer (kis ne paisa diya)",bkPartyOut:"Customer / Supplier (kaun le kar gaya)",bkPartyNone:"— Koi party nahi (mera apna paisa)",bkHow:"Cash ya Cheque",bkByCash:"Cash",bkByCheque:"Cheque",bkChequeNo:"Cheque number (optional)",bkSavedIn:"Paisa bank mein jama ho gaya ✓",bkSavedOut:"Paisa bank se nikal gaya ✓",chChooseBank:"Cheque ka paisa kis bank mein gaya?",chChooseBankOut:"Cheque ka paisa kis bank se gaya?",chClearPost:"Cheque clear karo, paisa bank mein dalo",bkAllBank:"Bank accounts",bkCashNote:"Cash: cash utna kam, bank utna zyada hoga.",bkCashNoteOut:"Cash: bank utna kam, cash utna zyada hoga."});
+  if(L.ur)Object.assign(L.ur,{bkIn:"پیسہ آیا — بینک میں جمع",bkOut:"پیسہ گیا — بینک سے نکالا",bkChooseAcc:"بینک اکاؤنٹ",bkEntries:"بینک اندراجات",bkNoEntries:"ابھی کوئی بینک اندراج نہیں",bkGeneral:"دیگر بینک رقم (اکاؤنٹ نہیں چنا)",bkPartyIn:"گاہک (کس نے پیسہ دیا)",bkPartyOut:"گاہک / سپلائر (کون لے کر گیا)",bkPartyNone:"— کوئی پارٹی نہیں (میرا اپنا پیسہ)",bkHow:"نقدی یا چیک",bkByCash:"نقدی",bkByCheque:"چیک",bkChequeNo:"چیک نمبر (اختیاری)",bkSavedIn:"پیسہ بینک میں جمع ہو گیا ✓",bkSavedOut:"پیسہ بینک سے نکل گیا ✓",chChooseBank:"چیک کا پیسہ کس بینک میں گیا؟",chChooseBankOut:"چیک کا پیسہ کس بینک سے گیا؟",chClearPost:"چیک کلیئر کریں، پیسہ بینک میں ڈالیں",bkAllBank:"بینک اکاؤنٹس",bkCashNote:"نقدی: نقدی اتنی کم، بینک اتنا زیادہ ہوگا۔",bkCashNoteOut:"نقدی: بینک اتنا کم، نقدی اتنی زیادہ ہوگی۔"});
+  if(L.ar)Object.assign(L.ar,{bkIn:"مال وارد — إيداع في البنك",bkOut:"مال صادر — سحب من البنك",bkChooseAcc:"الحساب البنكي",bkEntries:"حركات البنك",bkNoEntries:"لا توجد حركات بنكية بعد",bkGeneral:"مال بنكي آخر (لم يُختر حساب)",bkPartyIn:"العميل (من أعطى المال)",bkPartyOut:"العميل / المورد (من أخذ المال)",bkPartyNone:"— بدون طرف (مالي الخاص)",bkHow:"نقد أم شيك",bkByCash:"نقد",bkByCheque:"شيك",bkChequeNo:"رقم الشيك (اختياري)",bkSavedIn:"تم إيداع المال في البنك ✓",bkSavedOut:"تم سحب المال من البنك ✓",chChooseBank:"إلى أي بنك ذهب مال الشيك؟",chChooseBankOut:"من أي بنك خرج مال الشيك؟",chClearPost:"صرف الشيك وإضافة المال للبنك",bkAllBank:"الحسابات البنكية",bkCashNote:"النقد: ينقص النقد ويزيد البنك بنفس المبلغ.",bkCashNoteOut:"النقد: ينقص البنك ويزيد النقد بنفس المبلغ."});
+
+  function bkAccLabels(){ return bsAccountOptions().map(function(o){ return o.label; }); }
+  function bkAccBalance(label){
+    var bal=0;
+    (DB.cashEntries||[]).forEach(function(x){
+      if(x.bankAccount!==label) return;
+      if(x.kind==="bankDeposit") bal+=num(x.amount);
+      else if(x.kind==="bankWithdraw") bal-=num(x.amount);
+      else if(x.method==="bank") bal+= (x.kind==="out"?-num(x.amount):num(x.amount));
+    });
+    (DB.entries||[]).forEach(function(e){
+      if(e.bankAccount!==label || e.method!=="bank" || e.type!=="payment") return;
+      bal+= e.partyType==="customer" ? num(e.amount) : -num(e.amount);
+    });
+    return Math.round(bal*100)/100;
+  }
+  function bkBankRows(){
+    var rows=[];
+    (DB.cashEntries||[]).forEach(function(x){
+      if(x.kind==="bankDeposit") rows.push({date:x.date,ts:x.ts,label:"🏦 "+t("bkIn")+(x.partyName?" — "+x.partyName:"")+(x.bankAccount?" · "+x.bankAccount:""),amt:num(x.amount)});
+      else if(x.kind==="bankWithdraw") rows.push({date:x.date,ts:x.ts,label:"🏦 "+t("bkOut")+(x.partyName?" — "+x.partyName:"")+(x.bankAccount?" · "+x.bankAccount:""),amt:-num(x.amount)});
+      else if(x.method==="bank") rows.push({date:x.date,ts:x.ts,label:(x.chequeId?"🧾 ":"🏦 ")+(x.note||t("khBank"))+(x.bankAccount?" · "+x.bankAccount:""),amt:x.kind==="out"?-num(x.amount):num(x.amount)});
+    });
+    (DB.entries||[]).forEach(function(e){
+      if(e.method!=="bank" || e.type!=="payment") return;
+      var nm=partyName(e.partyType,e.partyId);
+      rows.push({date:e.date,ts:e.ts,label:(e.chequeId?"🧾 ":"🏦 ")+(e.note||(e.partyType==="customer"?t("txReceived"):t("txGiven")))+(nm?" — "+nm:"")+(e.bankAccount?" · "+e.bankAccount:""),amt:e.partyType==="customer"?num(e.amount):-num(e.amount)});
+    });
+    rows.sort(function(a,b){ return String(b.date||"").localeCompare(String(a.date||"")) || (num(b.ts)-num(a.ts)); });
+    return rows;
+  }
+  window.sbBankBalanceOf=bkAccBalance;
+
+  /* ---- Cheque posting sync: clear = bank + party khata, bounce/
+         reopen/delete = ulta (posted entry hat jati hai) ---- */
+  function bkFindParty(dir,name){
+    var arr=dir==="issued"?DB.suppliers:DB.customers;
+    var hit=(arr||[]).filter(function(p){ return sbNormName(p.name)===sbNormName(name); })[0];
+    if(hit) return {p:hit,type:dir==="issued"?"supplier":"customer"};
+    var arr2=dir==="issued"?DB.customers:DB.suppliers;
+    hit=(arr2||[]).filter(function(p){ return sbNormName(p.name)===sbNormName(name); })[0];
+    if(hit) return {p:hit,type:dir==="issued"?"customer":"supplier"};
+    return null;
+  }
+  var bkPendingChequeAcc=null;
+  function bkChequeSync(){
+    if(!DB || !Array.isArray(DB.cheques)) return false;
+    var changed=false;
+    if(bkPendingChequeAcc){
+      var m=DB.cheques.filter(function(c){ return sbNormName(c.partyName)===sbNormName(bkPendingChequeAcc.who) && num(c.amount)===num(bkPendingChequeAcc.amt) && c.date===bkPendingChequeAcc.date; }).slice(-1)[0];
+      if(m && !m.bankAccount){ m.bankAccount=bkPendingChequeAcc.acc; changed=true; }
+      bkPendingChequeAcc=null;
+    }
+    var live={};
+    DB.cheques.forEach(function(c){
+      if((c.status||"pending")!=="cleared") return;
+      live[c.id]=c;
+      var pid="chq_"+c.id;
+      var dir=c.direction==="issued"?"issued":"received";
+      var acc=c.bankAccount || bkAccLabels()[0] || "";
+      var party=bkFindParty(dir,c.partyName);
+      var note="🧾 "+t("chTitle")+" "+t("chCleared")+(c.chequeNo?" #"+c.chequeNo:"");
+      var wantParty=!!party;
+      var exE=(DB.entries||[]).filter(function(e){ return e.id===pid; })[0];
+      var exC=(DB.cashEntries||[]).filter(function(e){ return e.id===pid; })[0];
+      var ok = wantParty
+        ? (exE && !exC && num(exE.amount)===num(c.amount) && exE.partyId===party.p.id && exE.bankAccount===acc)
+        : (exC && !exE && num(exC.amount)===num(c.amount) && exC.bankAccount===acc);
+      if(ok) return;
+      if(exE){ DB.entries=DB.entries.filter(function(e){ return e.id!==pid; }); }
+      if(exC){ DB.cashEntries=DB.cashEntries.filter(function(e){ return e.id!==pid; }); }
+      if(wantParty){
+        DB.entries.push({id:pid,ts:Date.now(),date:c.date||todayStr(),type:"payment",
+          partyType:party.type,partyId:party.p.id,amount:num(c.amount),
+          currency:partyCur(party.p),rate:partyRate(party.p),method:"bank",
+          bankAccount:acc,chequeId:c.id,note:note});
+      } else {
+        DB.cashEntries.push({id:pid,ts:Date.now(),date:c.date||todayStr(),
+          kind:dir==="issued"?"out":"in",amount:num(c.amount),method:"bank",
+          bankAccount:acc,chequeId:c.id,partyName:c.partyName||"",note:note+" — "+(c.partyName||"")});
+      }
+      changed=true;
+    });
+    /* bounce / reopen / delete: posted entry ulta hat jaye */
+    var beforeE=(DB.entries||[]).length, beforeC=(DB.cashEntries||[]).length;
+    DB.entries=(DB.entries||[]).filter(function(e){ return !(e.chequeId && !live[e.chequeId]); });
+    DB.cashEntries=(DB.cashEntries||[]).filter(function(e){ return !(e.chequeId && !live[e.chequeId]); });
+    if(DB.entries.length!==beforeE || DB.cashEntries.length!==beforeC) changed=true;
+    if(changed) save();
+    return changed;
+  }
+  window.sbChequeSync=bkChequeSync;
+
+  /* Clear button: pehle bank choose, phir clear + posting */
+  document.addEventListener("click",function(ev){
+    var b=ev.target && ev.target.closest ? ev.target.closest("[data-chclear]") : null;
+    if(!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var id=b.getAttribute("data-chclear");
+    var c=(DB.cheques||[]).filter(function(x){ return x.id===id; })[0]; if(!c) return;
+    var dir=c.direction==="issued"?"issued":"received";
+    openSheet("<h3>🧾 "+esc(t(dir==="issued"?"chChooseBankOut":"chChooseBank"))+"</h3>"+
+      "<div class='note'><b>"+esc(c.partyName||"")+"</b> — "+esc(money(c.amount))+(c.chequeNo?" · #"+esc(c.chequeNo):"")+"</div>"+
+      "<label class='fl'>"+esc(t("bkChooseAcc"))+"</label><select class='f' id='bkChAcc'>"+
+      bkAccLabels().map(function(l){ return "<option value='"+esc(l)+"'"+(l===c.bankAccount?" selected":"")+">"+esc(l)+" · "+esc(money(bkAccBalance(l)))+"</option>"; }).join("")+"</select>"+
+      "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='bkChCancel' type='button'>"+esc(t("cancel"))+"</button>"+
+      "<button class='btn' id='bkChOk' type='button'>"+esc(t("chClearPost"))+"</button></div></div>");
+    $("bkChCancel").onclick=closeSheet;
+    $("bkChOk").onclick=function(){
+      c.bankAccount=$("bkChAcc").value; c.status="cleared"; c.updatedAt=Date.now();
+      save(); bkChequeSync(); closeSheet(); toast(t("chCleared")+" ✓"); render();
+    };
+  },true);
+  /* Cheque form mein bank account select add; save par yaad rakho */
+  document.addEventListener("click",function(ev){
+    if(ev.target && ev.target.id==="chSave"){
+      var sel=document.getElementById("bkChFormAcc");
+      if(sel) bkPendingChequeAcc={who:($("chWho")||{}).value||"",amt:num(($("chAmt")||{}).value),date:($("chDate")||{}).value||"",acc:sel.value};
+      setTimeout(function(){ if(bkChequeSync()) render(); },300);
+    }
+    if(ev.target && ev.target.closest && ev.target.closest("[data-chbounce],[data-chreopen]")){
+      setTimeout(function(){ if(bkChequeSync()) render(); },300);
+    }
+  },true);
+
+  /* ---- Jama / Nikala form ---- */
+  function bkOpenForm(dirIn){
+    var accs=bkAccLabels();
+    var parties=dirIn
+      ? (DB.customers||[]).map(function(p){ return {v:"customer:"+p.id,n:p.name}; })
+      : (DB.suppliers||[]).map(function(p){ return {v:"supplier:"+p.id,n:p.name+" ("+t("suppliers")+")"}; })
+        .concat((DB.customers||[]).map(function(p){ return {v:"customer:"+p.id,n:p.name+" ("+t("customers")+")"}; }));
+    openSheet("<h3>🏦 "+esc(t(dirIn?"bkIn":"bkOut"))+"</h3>"+
+      "<label class='fl'>"+esc(t("bkChooseAcc"))+"</label><select class='f' id='bkAcc'>"+
+      accs.map(function(l){ return "<option value='"+esc(l)+"'>"+esc(l)+" · "+esc(money(bkAccBalance(l)))+"</option>"; }).join("")+"</select>"+
+      "<label class='fl'>"+esc(t(dirIn?"bkPartyIn":"bkPartyOut"))+"</label><select class='f' id='bkParty'><option value=''>"+esc(t("bkPartyNone"))+"</option>"+
+      parties.map(function(p){ return "<option value='"+esc(p.v)+"'>"+esc(p.n)+"</option>"; }).join("")+"</select>"+
+      "<label class='fl'>"+esc(t("amount"))+" *</label><input class='f' id='bkAmt' type='number' inputmode='decimal' />"+
+      "<label class='fl'>"+esc(t("date"))+"</label><input class='f' id='bkDate' type='date' value='"+todayStr()+"' />"+
+      "<label class='fl'>"+esc(t("bkHow"))+"</label><select class='f' id='bkHow'><option value='cash'>"+esc(t("bkByCash"))+"</option><option value='cheque'>"+esc(t("bkByCheque"))+"</option></select>"+
+      "<div id='bkChNoWrap' style='display:none'><label class='fl'>"+esc(t("bkChequeNo"))+"</label><input class='f' id='bkChNo' inputmode='numeric' autocomplete='off' /></div>"+
+      "<div class='note' id='bkHowNote'>"+esc(t(dirIn?"bkCashNote":"bkCashNoteOut"))+"</div>"+
+      "<label class='fl'>"+esc(t("note"))+"</label><input class='f' id='bkNote' />"+
+      "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='bkCancel' type='button'>"+esc(t("cancel"))+"</button>"+
+      "<button class='btn' id='bkSave' type='button'>"+esc(t("save"))+"</button></div></div>");
+    $("bkHow").onchange=function(){ $("bkChNoWrap").style.display=$("bkHow").value==="cheque"?"":"none"; };
+    $("bkCancel").onclick=closeSheet;
+    $("bkSave").onclick=function(){
+      var amt=num($("bkAmt").value); if(amt<=0){ toast(t("amount")+" *",true); return; }
+      var acc=$("bkAcc").value, date=$("bkDate").value||todayStr(), how=$("bkHow").value;
+      var note=$("bkNote").value.trim(), pv=$("bkParty").value;
+      var pType=pv?pv.split(":")[0]:"", pId=pv?pv.slice(pType.length+1):"";
+      var party=pId?((pType==="customer"?DB.customers:DB.suppliers)||[]).filter(function(p){ return p.id===pId; })[0]:null;
+      var gid=uid("bk");
+      if(how==="cheque"){
+        /* Cheque record + clear posting ek hi hisaab (sync party khata
+           aur bank dono mein ek entry dalta hai, dohra nahi) */
+        DB.cheques.push({id:uid("ch"),ts:Date.now(),direction:dirIn?"received":"issued",
+          partyName:party?party.name:note,amount:amt,chequeNo:$("bkChNo").value.trim(),
+          bank:acc,bankAccount:acc,date:date,remindDays:3,status:"cleared",
+          note:note,updatedAt:Date.now()});
+        save(); bkChequeSync();
+      } else if(dirIn){
+        if(party){
+          /* Customer ne cash diya, bank jama: khata payment cash +
+             cash se bank transfer. Net: customer kam, bank zyada,
+             cash waisa hi. Dohra nahi. */
+          DB.entries.push({id:gid+"_e",ts:Date.now(),date:date,type:"payment",partyType:"customer",
+            partyId:party.id,amount:amt,currency:partyCur(party),rate:partyRate(party),
+            method:"cash",note:note||t("bkIn")});
+        }
+        DB.cashEntries.push({id:gid+"_t",ts:Date.now(),date:date,kind:"bankDeposit",amount:amt,
+          method:"bank",bankAccount:acc,partyName:party?party.name:"",note:note});
+        save();
+      } else {
+        /* Paisa gaya cash: bank se cash transfer + party ko cash.
+           Net: bank kam, party khata sahi, cash waisa hi. */
+        DB.cashEntries.push({id:gid+"_t",ts:Date.now(),date:date,kind:"bankWithdraw",amount:amt,
+          method:"cash",bankAccount:acc,partyName:party?party.name:"",note:note});
+        if(party && pType==="supplier"){
+          DB.entries.push({id:gid+"_e",ts:Date.now(),date:date,type:"payment",partyType:"supplier",
+            partyId:party.id,amount:amt,currency:partyCur(party),rate:partyRate(party),
+            method:"cash",note:note||t("bkOut")});
+        } else if(party && pType==="customer"){
+          DB.entries.push({id:gid+"_e",ts:Date.now(),date:date,type:"udhaar",partyType:"customer",
+            partyId:party.id,amount:amt,currency:partyCur(party),rate:partyRate(party),
+            method:"cash",note:note||t("bkOut")});
+          DB.cashEntries.push({id:gid+"_c",ts:Date.now(),date:date,kind:"out",amount:amt,
+            method:"cash",partyName:party.name,note:note||t("bkOut")});
+        }
+        save();
+      }
+      closeSheet(); toast(t(dirIn?"bkSavedIn":"bkSavedOut")); render();
+    };
+  }
+  window.sbBankOpenForm=bkOpenForm;
+
+  /* ---- Bank screen panel + All tab mein bank/cheque ---- */
+  function bkPanelHtml(){
+    var cb=cashBank(), accs=bkAccLabels();
+    var tagged=0;
+    var accHtml=accs.map(function(l){ var b=bkAccBalance(l); tagged+=b;
+      return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:15px'>🏦 "+esc(l)+"</div></div>"+
+        "<div class='bal' style='color:"+(b<0?"var(--red)":"var(--green)")+"'>"+esc(money(b))+"</div></div>"; }).join("");
+    var general=Math.round((cb.bank-tagged)*100)/100;
+    if(general!==0) accHtml+="<div class='listrow'><div class='grow'><div class='nm' style='font-size:14px'>"+esc(t("bkGeneral"))+"</div></div>"+
+      "<div class='bal'>"+esc(money(general))+"</div></div>";
+    var rows=bkBankRows().slice(0,30);
+    return "<div class='card' id='bkPanel' style='margin-bottom:12px'>"+
+      "<div style='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap'>"+
+      "<b>🏦 "+esc(t("bankBal"))+"</b><b style='font-size:20px;color:"+(cb.bank<0?"var(--red)":"var(--green)")+"'>"+esc(money(cb.bank))+"</b></div>"+
+      accHtml+
+      "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'>"+
+      "<button class='btn' type='button' id='bkInBtn'>＋ "+esc(t("bkIn"))+"</button>"+
+      "<button class='btn ghost' type='button' id='bkOutBtn'>－ "+esc(t("bkOut"))+"</button></div>"+
+      "<div class='sub' style='margin-top:12px;font-weight:800'>"+esc(t("bkEntries"))+"</div>"+
+      (rows.length?rows.map(function(r){
+        return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14px;white-space:normal'>"+esc(r.label)+"</div>"+
+          "<div class='sub'>"+esc(r.date||"")+"</div></div>"+
+          "<div class='bal' style='color:"+(r.amt<0?"var(--red)":"var(--green)")+"'>"+(r.amt<0?"− ":"＋ ")+esc(money(Math.abs(r.amt)))+"</div></div>";
+      }).join(""):"<div class='sub'>"+esc(t("bkNoEntries"))+"</div>")+
+      "</div>";
+  }
+  function bkAllHtml(){
+    var cb=cashBank(), accs=bkAccLabels();
+    var html="<div class='card' id='bkAllPanel' style='margin-top:12px'><b>🏦 "+esc(t("bkAllBank"))+" — "+esc(t("bankBal"))+": "+esc(money(cb.bank))+"</b>"+
+      accs.map(function(l){ return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>🏦 "+esc(l)+"</div></div>"+
+        "<div class='bal'>"+esc(money(bkAccBalance(l)))+"</div></div>"; }).join("")+
+      "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px'>"+
+      "<button class='btn' type='button' id='bkInBtn'>＋ "+esc(t("bkIn"))+"</button>"+
+      "<button class='btn ghost' type='button' id='bkOutBtn'>－ "+esc(t("bkOut"))+"</button></div></div>";
+    var chs=(DB.cheques||[]).slice().sort(function(a,b){ return String(b.date||"").localeCompare(String(a.date||"")); });
+    html+="<div class='card' id='bkAllCheques' style='margin-top:12px'><b>🧾 "+esc(t("chTitle"))+" ("+chs.length+")</b>"+
+      (chs.length?chs.map(function(c){
+        var st=c.status||"pending";
+        var stLbl=st==="cleared"?t("chCleared"):st==="bounced"?t("chBounced"):t("chPending");
+        return "<div class='listrow'><div class='grow'><div class='nm' style='font-size:14.5px'>"+esc(c.partyName||"")+
+          " · "+esc(t(c.direction==="issued"?"chIssued":"chReceived"))+"</div>"+
+          "<div class='sub'>"+esc(c.date||"")+(c.chequeNo?" · #"+esc(c.chequeNo):"")+(c.bankAccount?" · "+esc(c.bankAccount):"")+" · "+esc(stLbl)+"</div></div>"+
+          "<div class='bal'>"+esc(money(c.amount))+"</div></div>";
+      }).join(""):"<div class='sub'>"+esc(t("chEmpty"))+"</div>")+"</div>";
+    return html;
+  }
+  function bkSig(){
+    var cb=cashBank();
+    return [khataTab,cb.bank,cb.cash,(DB.cashEntries||[]).length,(DB.entries||[]).length,
+      (DB.cheques||[]).length,(DB.cheques||[]).map(function(c){ return c.status; }).join(","),
+      DB.settings.lang].join("|");
+  }
+  function bkInject(){
+    try{
+      /* Cheque form account select */
+      var chSave=document.getElementById("chSave");
+      if(chSave && !document.getElementById("bkChFormAcc")){
+        var wrap=document.createElement("div");
+        wrap.innerHTML="<label class='fl'>"+esc(t("bkChooseAcc"))+"</label><select class='f' id='bkChFormAcc'>"+
+          bkAccLabels().map(function(l){ return "<option value='"+esc(l)+"'>"+esc(l)+" · "+esc(money(bkAccBalance(l)))+"</option>"; }).join("")+"</select>";
+        var zone=chSave.closest(".savezone");
+        if(zone) zone.parentNode.insertBefore(wrap,zone);
+      }
+      var list=document.getElementById("khataList");
+      if(!list || !list.offsetParent) return;
+      var sig=bkSig();
+      if(khataTab==="bank"){
+        var old=document.getElementById("bkPanel");
+        if(old && old.getAttribute("data-sig")===sig) return;
+        if(old) old.remove();
+        var d=document.createElement("div"); d.innerHTML=bkPanelHtml();
+        var panel=d.firstChild; panel.setAttribute("data-sig",sig);
+        list.parentNode.insertBefore(panel,list);
+        document.getElementById("bkInBtn").onclick=function(){ bkOpenForm(true); };
+        document.getElementById("bkOutBtn").onclick=function(){ bkOpenForm(false); };
+      } else if(khataTab==="all"){
+        var oldA=document.getElementById("bkAllPanel");
+        if(oldA && oldA.getAttribute("data-sig")===sig) return;
+        ["bkAllPanel","bkAllCheques"].forEach(function(id){ var e=document.getElementById(id); if(e) e.remove(); });
+        var d2=document.createElement("div"); d2.innerHTML=bkAllHtml();
+        while(d2.firstChild){ var n=d2.firstChild; n.setAttribute("data-sig",sig); list.appendChild(n); }
+        var bi=document.getElementById("bkInBtn"), bo=document.getElementById("bkOutBtn");
+        if(bi) bi.onclick=function(){ bkOpenForm(true); };
+        if(bo) bo.onclick=function(){ bkOpenForm(false); };
+      } else {
+        ["bkPanel","bkAllPanel","bkAllCheques"].forEach(function(id){ var e=document.getElementById(id); if(e) e.remove(); });
+      }
+    }catch(e){}
+  }
+  new MutationObserver(function(){ bkInject(); }).observe(document.body,{childList:true,subtree:true});
+  setInterval(function(){ try{ if(bkChequeSync() && !document.getElementById("sheet").classList.contains("open")) render(); bkInject(); }catch(e){} },900);
+
+  /* Party ledger mein cheque bhi dikhe (pending/bounce amount 0,
+     clear wali entry pehle se payment ban kar aati hai) */
+  if(typeof partyHistory==="function"){
+    var _bkOrigPH=partyHistory;
+    partyHistory=function(type,id){
+      var rows=_bkOrigPH(type,id);
+      try{
+        var p=(type==="customer"?DB.customers:DB.suppliers).filter(function(x){ return x.id===id; })[0];
+        if(p) (DB.cheques||[]).forEach(function(c){
+          if(sbNormName(c.partyName)!==sbNormName(p.name)) return;
+          if((c.status||"pending")==="cleared") return;
+          rows.push({date:c.date||"",label:"🧾 "+t("chTitle")+" "+money(c.amount)+" — "+
+            t((c.status||"pending")==="bounced"?"chBounced":"chPending")+(c.chequeNo?" #"+c.chequeNo:""),
+            amount:0,ts:c.ts||0,kind:"cheque",part:"Cheque",note:"",vchType:"Cheque",vchNo:String(c.chequeNo||"")});
+        });
+        rows.sort(function(a,b){ return (a.date||"").localeCompare(b.date||"") || (a.ts-b.ts); });
+      }catch(e){}
+      return rows;
+    };
+  }
+})();
+</script>
+<script>
+/* ===== Sir 2026-12-25: Bill ke neeche barcode har phone par (add-only) =====
+   Wajah (saboot): bill ke neeche wala QR sirf tab banta tha jab payment/
+   bank account save ho (payAccountsList khaali ho to qrHtml khaali).
+   iPhone par Habib account save tha, is liye QR aaya; Samsung par account
+   save nahi tha, is liye bill ke neeche kuch nahi aaya. Barcode ki
+   lakeerein (stripes) pehle thi hi nahi.
+   Ab: har bill ke neeche invoice barcode (Code39, bill no) hamesha
+   dikhega — account ho ya na ho, har phone par. Account na ho to invoice
+   QR bhi banega (shop, bill no, amount). Print bill wahi HTML use karta
+   hai; PDF mein barcode + QR neeche draw hota hai; WhatsApp message mein
+   barcode number line judti hai. Purana payment QR waisa hi rehta hai,
+   hisaab bilkul nahi badla. */
+(function(){
+  Object.assign(L.en,{sbBillBarcode:"Invoice Barcode",sbBillQr:"INVOICE QR — SCAN"});
+  Object.assign(L.ru,{sbBillBarcode:"Bill Barcode",sbBillQr:"BILL QR — SCAN KARO"});
+  if(L.ur)Object.assign(L.ur,{sbBillBarcode:"بل بارکوڈ",sbBillQr:"بل QR — اسکین کریں"});
+  if(L.ar)Object.assign(L.ar,{sbBillBarcode:"باركود الفاتورة",sbBillQr:"QR الفاتورة — امسح"});
+
+  /* Code39: har harf 9 hisse (bar/space), 1 = chaura (wide) */
+  var C39={"0":"000110100","1":"100100001","2":"001100001","3":"101100000","4":"000110001",
+    "5":"100110000","6":"001110000","7":"000100101","8":"100100100","9":"001100100",
+    "A":"100001001","B":"001001001","C":"101001000","D":"000011001","E":"100011000",
+    "F":"001011000","G":"000001101","H":"100001100","I":"001001100","J":"000011100",
+    "K":"100000011","L":"001000011","M":"101000010","N":"000010011","O":"100010010",
+    "P":"001010010","Q":"000000111","R":"100000110","S":"001000110","T":"000010110",
+    "U":"110000001","V":"011000001","W":"111000000","X":"010010001","Y":"110010000",
+    "Z":"011010000","-":"010000101",".":"110000100"," ":"011000100","*":"010010100"};
+  function bbCode(b){
+    /* sirf number: har language mein saaf, koi English lafz nahi judta */
+    var raw=String((b&&b.no)!=null?b.no:"0").replace(/[^0-9]/g,"");
+    return raw||"0";
+  }
+  /* stripes ki list: [{x,w}] narrow=2 wide=5, har harf ke beech gap 2 */
+  function bbBars(code){
+    var bars=[],x=0,full="*"+code+"*";
+    for(var i=0;i<full.length;i++){
+      var pat=C39[full[i]]||C39["-"];
+      for(var j=0;j<9;j++){
+        var w=pat[j]==="1"?5:2;
+        if(j%2===0) bars.push({x:x,w:w});
+        x+=w;
+      }
+      x+=2;
+    }
+    return {bars:bars,width:x-2};
+  }
+  function bbSvg(code){
+    var r=bbBars(code);
+    var rects=r.bars.map(function(s){
+      return "<rect x='"+s.x+"' y='0' width='"+s.w+"' height='54' fill='#0f172a'/>";
+    }).join("");
+    return "<svg class='sbBillBarcodeSvg' viewBox='0 0 "+r.width+" 54' preserveAspectRatio='none' "+
+      "style='width:min(280px,92%);height:54px;display:block;margin:0 auto;background:#fff' "+
+      "role='img' aria-label='"+esc(code)+"'>"+rects+"</svg>";
+  }
+  function bbQrDataUrl(b){
+    try{
+      if(typeof qrcode!=="function") return "";
+      var lines=[];
+      if(DB.settings.shopName) lines.push(DB.settings.shopName);
+      lines.push("Invoice No. "+b.no);
+      lines.push("Amount: "+sbFmt2(b.total)+" "+(b.currency||""));
+      if(b.customerName) lines.push(b.customerName);
+      var qr=qrcode(0,"M"); qr.addData(lines.join("\n"),"Byte"); qr.make();
+      return qr.createDataURL(6,12);
+    }catch(e){ return ""; }
+  }
+  function bbHasPayQr(){
+    try{
+      var c=billCfg();
+      if(c.showQr===false) return false;
+      return payAccountsList().some(function(a){
+        return payAccountLines(a).length || safeImgSrc(a.qr);
+      });
+    }catch(e){ return false; }
+  }
+  function bbHtml(b, hasQr){
+    var code=bbCode(b), qr="";
+    if(!hasQr){
+      var u=bbQrDataUrl(b);
+      if(u) qr="<div style='text-align:center;margin-bottom:12px'>"+
+        "<div style='font-size:11px;letter-spacing:1px;color:#64748b;font-weight:800;margin-bottom:8px'>"+esc(t("sbBillQr"))+"</div>"+
+        "<img alt='QR' class='sbBillQrImg' src='"+esc(u)+"' style='width:96px;height:96px;display:block;margin:0 auto' /></div>";
+    }
+    return "<div class='sbBillBarcode' data-code='"+esc(code)+"' style='margin-top:20px;text-align:center;border-top:1px solid #e2e8f0;padding-top:14px'>"+
+      qr+
+      "<div style='font-size:11px;letter-spacing:1px;color:#64748b;font-weight:800;margin-bottom:8px'>"+esc(t("sbBillBarcode"))+"</div>"+
+      bbSvg(code)+
+      "<div style='font-size:13px;font-weight:800;letter-spacing:2px;margin-top:4px'>"+esc(code)+"</div></div>";
+  }
+
+  /* Bill screen + print: dono sbTaxInvoiceHtml use karte hain */
+  if(typeof sbTaxInvoiceHtml==="function"){
+    var _bbOrigHtml=sbTaxInvoiceHtml;
+    sbTaxInvoiceHtml=function(b){
+      var h=_bbOrigHtml(b);
+      try{
+        if(h.indexOf("sbBillBarcode")===-1){
+          var add=bbHtml(b, h.indexOf("alt='QR'")!==-1);
+          var i=h.lastIndexOf("</div>");
+          h=i>0 ? h.slice(0,i)+add+h.slice(i) : h+add;
+        }
+      }catch(e){}
+      return h;
+    };
+  }
+
+  /* PDF: billPDF ke baad sharePDF se pehle aakhri page ke neeche draw */
+  var _bbPendingBill=null;
+  if(typeof billPDF==="function"){
+    var _bbOrigPdf=billPDF;
+    billPDF=function(b){ _bbPendingBill=b; return _bbOrigPdf(b); };
+  }
+  if(typeof sharePDF==="function"){
+    var _bbOrigShare=sharePDF;
+    sharePDF=function(doc,filename){
+      try{
+        if(_bbPendingBill && /^bill-/.test(String(filename||""))){
+          var b=_bbPendingBill, code=bbCode(b), r=bbBars(code);
+          try{ doc.setPage(doc.getNumberOfPages()); }catch(e){}
+          doc.setFillColor(255,255,255); doc.rect(10,256,190,26,"F");
+          if(!bbHasPayQr()){
+            var u=bbQrDataUrl(b);
+            if(u){ try{ doc.addImage(u,"PNG",14,257,24,24); }catch(e){} }
+          }
+          var bw=90, x0=105-bw/2, scale=bw/r.width;
+          doc.setFillColor(15,23,42);
+          r.bars.forEach(function(s){ doc.rect(x0+s.x*scale,258,Math.max(0.25,s.w*scale),15,"F"); });
+          doc.setTextColor(15,23,42); doc.setFont("helvetica","bold"); doc.setFontSize(9);
+          doc.text(code,105,277,{align:"center"});
+          doc.setFont("helvetica","normal"); doc.setTextColor(20,20,20);
+        }
+      }catch(e){}
+      _bbPendingBill=null;
+      return _bbOrigShare(doc,filename);
+    };
+  }
+
+  /* WhatsApp text: barcode number ki line jud jaye */
+  if(typeof billWhatsApp==="function"){
+    var _bbOrigWa=billWhatsApp;
+    billWhatsApp=function(b){
+      var origOpen=window.open, code=bbCode(b);
+      window.open=function(url){
+        try{
+          var u=String(url||"");
+          if(u.indexOf("wa.me")!==-1 && u.indexOf(encodeURIComponent(code))===-1){
+            u+=encodeURIComponent("\n"+t("sbBillBarcode")+": "+code);
+          }
+          return origOpen.call(window,u,"_blank","noopener");
+        }catch(e){ return origOpen.apply(window,arguments); }
+      };
+      try{ return _bbOrigWa(b); }
+      finally{ setTimeout(function(){ window.open=origOpen; },400); }
+    };
+  }
+
+  window.SBBillBarcode={code:bbCode,bars:bbBars,html:bbHtml,qrDataUrl:bbQrDataUrl};
+})();
 </script>
 </body>
 </html>
