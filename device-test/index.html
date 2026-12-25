@@ -4613,14 +4613,15 @@ function openCashForm(kind, editId, draft){ draft = draft || null;
   );
   if(cbEdit){ $("cbAmt").value=cbEdit.amount; $("cbMethod").value=cbEdit.method||"cash"; $("cbDate").value=cbEdit.date||todayStr(); $("cbNote").value=cbEdit.note||""; }
   if(draft){ if(draft.amt!=null) $("cbAmt").value=draft.amt; if(draft.method) $("cbMethod").value=draft.method; if(draft.date) $("cbDate").value=draft.date; if(draft.note!=null) $("cbNote").value=draft.note; }
+  var cbAllocSel = (draft&&draft.allocSel)||{};
   if($("cbNewParty")) $("cbNewParty").onclick = function(){
-    var d = { amt:$("cbAmt").value, method:$("cbMethod").value, date:$("cbDate").value, note:$("cbNote").value, partyId:$("cbParty")?$("cbParty").value:"" };
+    var d = { amt:$("cbAmt").value, method:$("cbMethod").value, date:$("cbDate").value, note:$("cbNote").value, partyId:$("cbParty")?$("cbParty").value:"", allocSel:($("cbAllocWrap")?sbAllocSelMap("cbAlloc"):cbAllocSel), _sbScroll:$("sheet")?$("sheet").scrollTop:0 };
+    sbPendingReopen = function(){ openCashForm(kind, editId, d); };
     openPartyForm(kind==="out"?"supplier":"customer", null, function(created){
-      if(created) d.partyId = created.id;
+      if(created){ d.partyId = created.id; d.allocSel = {}; }
       openCashForm(kind, editId, d);
     });
   };
-  var cbAllocSel = {};
   function drawCbAlloc(){
     var host = $("cbAllocHost"); if(!host) return;
     if($("cbAllocWrap")) cbAllocSel = sbAllocSelMap("cbAlloc");
@@ -4632,6 +4633,7 @@ function openCashForm(kind, editId, draft){ draft = draft || null;
   if($("cbParty")) $("cbParty").addEventListener("change", function(){ cbAllocSel={}; drawCbAlloc(); });
   $("cbAmt").addEventListener("input", function(){ if($("cbAllocWrap")) sbAllocSync("cbAlloc", num($("cbAmt").value)); });
   drawCbAlloc();
+  if(draft&&draft._sbScroll) requestAnimationFrame(function(){ if($("sheet")) $("sheet").scrollTop=draft._sbScroll; });
   $("cbCancel").onclick = closeSheet;
   $("cbSave").onclick = function(){
     var amt = num($("cbAmt").value); if(amt<=0){ toast(t("amount")+" *", true); return; }
@@ -4639,15 +4641,15 @@ function openCashForm(kind, editId, draft){ draft = draft || null;
     var party = partyId ? cbParties.filter(function(p){ return p.id===partyId; })[0] : null;
     if(party){
       /* party wali cash entry = khata payment (ek hi entry, teeno jagah) */
-      if(cbEdit) DB.cashEntries = DB.cashEntries.filter(function(x){ return x.id!==cbEdit.id; });
+      if($("cbAllocWrap") && sbAllocRawTotal("cbAlloc") > amt + 0.005){ toast(t("baOver"), true); return; }
       var _cbEntry = { id:uid("e"), ts:cbEdit&&cbEdit.ts?cbEdit.ts:Date.now(), date:$("cbDate").value||todayStr(),
         type:"payment", partyType:kind==="out"?"supplier":"customer", partyId:party.id, amount:amt,
         currency:partyCur(party), rate:partyRate(party), method:$("cbMethod").value, note:$("cbNote").value.trim() };
       if($("cbAllocWrap")){
-        if(sbAllocRawTotal("cbAlloc") > amt + 0.005){ toast(t("baOver"), true); return; }
         var _cbAlloc = sbAllocRead("cbAlloc", _cbEntry.partyType, party.id, amt, null);
         if(_cbAlloc.length) _cbEntry.alloc = _cbAlloc;
       }
+      if(cbEdit) DB.cashEntries = DB.cashEntries.filter(function(x){ return x.id!==cbEdit.id; });
       DB.entries.push(_cbEntry);
       save(); closeSheet();
       toast(t("dbPostedKhata").replace("{name}", party.name).replace("{bal}",
@@ -5053,6 +5055,8 @@ function openChequeForm(editId, dirArg){
     if(amt<=0){ toast(t("chNeedAmt"), true); return; }
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date||"")){ toast(t("chNeedDate"), true); return; }
     var rec = c || { id: uid("ch"), ts: Date.now() };
+    var _chFoundPre = chAllocParty();
+    if(_chFoundPre && $("chAllocWrap") && sbAllocRawTotal("chAlloc") > amt + 0.005){ toast(t("baOver"), true); return; }
     rec.direction = $("chDirection").value==="issued" ? "issued" : "received";
     rec.partyName = who.slice(0,300); rec.amount = amt;
     rec.chequeNo = $("chNo").value.trim().slice(0,60);
@@ -6352,7 +6356,7 @@ function renderKhata(){
     });
   });
 }
-function openPartyForm(type, existing, onDone){
+function openPartyForm(type, existing, onDone, pfDraft){
   var isC = type==="customer";
   var _pfStackBefore = (typeof sbSheetStack!=="undefined") ? sbSheetStack.length : 0;
   openSheet(
@@ -6386,12 +6390,22 @@ function openPartyForm(type, existing, onDone){
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='pfCancel' type='button'>"+t("cancel")+"</button><button class='btn' id='pfSave' type='button'>"+t("save")+"</button></div>"+
     (existing ? "<button class='btn red block' id='pfDel' type='button' style='margin-top:10px'>"+t("del")+"</button>" : "")+"</div>"
   );
+  var _pfOnDoneRaw = onDone;
   if(onDone && typeof sbSheetDoneWrap==="function") onDone = sbSheetDoneWrap(onDone, _pfStackBefore);
+  function pfCapture(){ return { name:$("pfName").value, opening:$("pfOpening").value, phone:$("pfPhone").value, industry:$("pfIndustry")?$("pfIndustry").value:"", trn:$("pfTrn").value, addr:$("pfAddr").value, emirate:$("pfEmirate").value, cur:$("pfCur").value, rate:$("pfRate").value, photo:pfPhoto, cardPhoto:pfCardPhoto, sticker:pfSticker, dir:pfDirSel, _sbScroll:$("sheet")?$("sheet").scrollTop:0 }; }
+  function pfSetReopen(){ var d=pfCapture(); sbPendingReopen=function(){ openPartyForm(type, existing, _pfOnDoneRaw, d); }; }
   function syncPfRate(){ var c=$("pfCur").value; $("pfRateWrap").style.display = c!==shopCur() ? "block":"none"; $("pfRateLbl").textContent = t("rateLbl").replace("{cur}",c).replace("{shop}",shopCur()); }
   $("pfCur").addEventListener("change", syncPfRate); syncPfRate();
-  var pfPhoto = sanitizePartyPhoto(existing&&existing.photo);
-  var pfCardPhoto = sanitizePartyPhoto(existing&&existing.cardPhoto, true);
-  var pfSticker = sanitizePartySticker(existing&&existing.sticker);
+  var pfPhoto = sanitizePartyPhoto(pfDraft?pfDraft.photo:(existing&&existing.photo));
+  var pfCardPhoto = sanitizePartyPhoto(pfDraft?pfDraft.cardPhoto:(existing&&existing.cardPhoto), true);
+  var pfSticker = sanitizePartySticker(pfDraft?pfDraft.sticker:(existing&&existing.sticker));
+  if(pfDraft){
+    $("pfName").value=pfDraft.name||""; $("pfOpening").value=pfDraft.opening!=null?pfDraft.opening:0; $("pfPhone").value=pfDraft.phone||"";
+    if($("pfIndustry")&&pfDraft.industry!=null) $("pfIndustry").value=pfDraft.industry;
+    $("pfTrn").value=pfDraft.trn||""; $("pfAddr").value=pfDraft.addr||""; if(pfDraft.emirate!=null) $("pfEmirate").value=pfDraft.emirate;
+    if(pfDraft.cur) $("pfCur").value=pfDraft.cur; $("pfRate").value=pfDraft.rate!=null?pfDraft.rate:""; syncPfRate();
+    if(pfDraft._sbScroll) requestAnimationFrame(function(){ if($("sheet")) $("sheet").scrollTop=pfDraft._sbScroll; });
+  }
   function pfPhotoDraw(){
     $("pfAva").innerHTML = pfPhoto ? "<img alt='' src='"+esc(pfPhoto)+"' />" : (pfSticker ? "<span class='pp-sticker'>"+pfSticker+"</span>" : esc(khataInitials($("pfName").value||"?")));
     $("pfStickers").innerHTML = PP_STICKERS.map(function(st){ return "<button type='button' data-pfsticker='"+st+"' class='"+(st===pfSticker&&!pfPhoto?"on":"")+"' aria-label='"+esc(t("ppSticker"))+"'>"+st+"</button>"; }).join("");
@@ -6418,9 +6432,9 @@ function openPartyForm(type, existing, onDone){
   $("pfAva").onclick=function(){ if(pfPhoto) openBillPhoto({src:pfPhoto}); else pfPick("pfPhotoGal", false); };
   $("pfName").addEventListener("input", function(){ if(!pfPhoto&&!pfSticker) pfPhotoDraw(); });
   pfPhotoDraw();
-  var pfDirSel = existing && num(existing.opening)!==0
+  var pfDirSel = (pfDraft&&pfDraft.dir) ? pfDraft.dir : (existing && num(existing.opening)!==0
     ? (isC ? (num(existing.opening)>0?"get":"give") : (num(existing.opening)>0?"give":"get"))
-    : (isC ? "get" : "give");
+    : (isC ? "get" : "give"));
   function pfDirPaint(){ if($("pfDirGet")){ /* Zabi: sirf Receive (red) / Give (green), koi lambi wording nahi */ $("pfDirGet").className = "btn grow1" + (pfDirSel==="get" ? " red" : " ghost"); $("pfDirGet").style.color = pfDirSel==="get" ? "#fff" : "var(--red)"; $("pfDirGet").style.borderColor = "var(--red)"; $("pfDirGive").className = "btn grow1" + (pfDirSel==="give" ? " green" : " ghost"); $("pfDirGive").style.color = pfDirSel==="give" ? "#fff" : "var(--green)"; $("pfDirGive").style.borderColor = "var(--green)"; } }
   if($("pfDirGet")){ $("pfDirGet").onclick = function(){ pfDirSel = "get"; pfDirPaint(); }; $("pfDirGive").onclick = function(){ pfDirSel = "give"; pfDirPaint(); }; pfDirPaint(); }
   $("pfCancel").onclick = function(){ if(onDone) onDone(null); else closeSheet(); };
@@ -6432,12 +6446,12 @@ function openPartyForm(type, existing, onDone){
     if(!validTrn($("pfTrn").value)){ toast(t("trnBad"), true); $("pfTrn").focus(); return; }
     var pcur = $("pfCur").value, prate = pcur===shopCur() ? 1 : num($("pfRate").value);
     if(pcur!==shopCur() && prate<=0){ toast(t("rateLbl").replace("{cur}",pcur).replace("{shop}",shopCur()), true); $("pfRate").focus(); return; }
-    if(!existing && isC && limitReached("customers")){ showUpgrade("customers"); return; }
+    if(!existing && isC && limitReached("customers")){ pfSetReopen(); showUpgrade("customers"); return; }
     if(!forceDup){
       var _dup = sbFindDupParty(type, name, $("pfPhone").value, existing?existing.id:"");
       if(_dup){
         sbDupPopup(type, _dup, function(ex){
-          if(next){ if(isC) openBillForm("normal", ex.id); else openPurchaseForm({ supplierId:ex.id }); }
+          if(next){ sbReturnReplace(_pfStackBefore, function(){ if(isC) openBillForm("normal", ex.id); else openPurchaseForm({ supplierId:ex.id }); }, 0); }
           else if(onDone){ onDone(ex); }
           else { sb2SheetClean=true; closeSheet(); openParty(ex.id, type); }
         }, function(){ pfDoSave(next, true); });
@@ -6465,8 +6479,10 @@ function openPartyForm(type, existing, onDone){
     if(onDone){ onDone(existing || p); return; }
     if(next){
       var _party = existing || p;
-      if(isC) openBillForm("normal", _party.id);
-      else openPurchaseForm({ supplierId:_party.id });
+      sbReturnReplace(_pfStackBefore, function(){
+        if(isC) openBillForm("normal", _party.id);
+        else openPurchaseForm({ supplierId:_party.id });
+      }, 0);
       return;
     }
     closeSheet();
@@ -6476,7 +6492,7 @@ function openPartyForm(type, existing, onDone){
   }
   $("pfSave").onclick = function(){ pfDoSave(false); };
   if($("pfSaveNext")) $("pfSaveNext").onclick = function(){ pfDoSave(true); };
-  if(existing){ $("pfDel").onclick = function(){ confirmDeleteParty(type, existing); }; }
+  if(existing){ $("pfDel").onclick = function(){ pfSetReopen(); confirmDeleteParty(type, existing); }; }
 }
 
 /* ---- Party detail / statement ---- */
@@ -6908,7 +6924,7 @@ function openMoneyForm(kind, preset, partyFilter){
     return (gave?t("pdYouGave"):t("pdYouGot")) + amtTxt + nameTxt;
   }
   /* ---------- choose-option sheet ---------- */
-  function renderChoose(){
+  function renderChoose(){ if($("sheet")&&$("sheet").classList.contains("open")){ sbSheetReplacing=true; sbSheetReplaceHist=false; }
     var gave = isGave();
     openSheet(
       "<div class='ef-grab'></div>"+
@@ -7140,6 +7156,7 @@ function openMoneyForm(kind, preset, partyFilter){
   /* ---------- manual form ---------- */
   function captureManual(){
     if(!$("efAmount")) return;
+    st._sbScroll = $("sheet") ? $("sheet").scrollTop : 0;
     st.partyVal = $("efParty").value;
     st.expr = $("efAmount").value;
     st.note = $("efNote").value;
@@ -7157,7 +7174,7 @@ function openMoneyForm(kind, preset, partyFilter){
       });
     });
   }
-  function renderManual(){
+  function renderManual(){ if($("sheet")&&$("sheet").classList.contains("open")){ sbSheetReplacing=true; sbSheetReplaceHist=false; }
     var gave = isGave();
     var p = partyOf();
     openSheet(
@@ -7207,12 +7224,13 @@ function openMoneyForm(kind, preset, partyFilter){
     );
     function efNewParty(type){
       captureManual();
+      sbPendingReopen = function(){ renderManual(); };
       openPartyForm(type, null, function(created){
         /* doosri type ka party banaya to filter hatao, warna select mein
            naya party dikhega hi nahi aur direction bhi ulta rahega */
         if(created && ((type==="customer"&&partyFilter==="supplier")||(type==="supplier"&&partyFilter==="customer"))) partyFilter = null;
         loadParties();
-        if(created) st.partyVal = type+":"+created.id;
+        if(created){ st.partyVal = type+":"+created.id; st.allocSel = {}; }
         renderManual();
       });
     }
@@ -7264,6 +7282,7 @@ function openMoneyForm(kind, preset, partyFilter){
     }
     $("efBack").onclick = function(){ captureManual(); renderChoose(); };
     $("efCancel").onclick = closeSheet;
+    if(st._sbScroll) requestAnimationFrame(function(){ if($("sheet")) $("sheet").scrollTop=st._sbScroll; });
     $("efParty").addEventListener("change", function(){
       if(kind==="payment"){ captureManual(); st.allocSel = {}; renderManual(); }
       else syncHead();
@@ -7477,12 +7496,14 @@ function openDayBookAdd(draft){
     if($("dbNewParty")) $("dbNewParty").textContent = t(v.charAt(0)==="s" ? "newSupplier" : "newCustomer");
     if(needParty){
       var arr = v.charAt(0)==="c" ? DB.customers : DB.suppliers;
+      var _keepParty = $("dbParty").value;
       $("dbParty").innerHTML = arr.length
         ? "<option value=''>"+esc(t("partyPick"))+"</option>"+arr.map(function(p){ return "<option value='"+esc(p.id)+"'>"+esc(p.name)+"</option>"; }).join("")
         : "<option value=''>"+esc(t("partyPick"))+"</option>";
+      if(_keepParty && arr.some(function(p){ return p.id===_keepParty; })) $("dbParty").value=_keepParty;
     }
   }
-  var dbAllocSel = {};
+  var dbAllocSel = (draft&&draft.allocSel)||{};
   function drawDbAlloc(){
     var host = $("dbAllocHost"); if(!host) return;
     if($("dbAllocWrap")) dbAllocSel = sbAllocSelMap("dbAlloc");
@@ -7504,13 +7525,16 @@ function openDayBookAdd(draft){
     if(draft.date) $("dbDate").value = draft.date;
     if(draft.note!=null) $("dbNote").value = draft.note;
     if(draft.cat && $("dbCat")) $("dbCat").value = draft.cat;
+    drawDbAlloc();
+    if(draft._sbScroll) requestAnimationFrame(function(){ if($("sheet")) $("sheet").scrollTop=draft._sbScroll; });
   }
   if($("dbNewParty")) $("dbNewParty").onclick = function(){
     var v = $("dbType").value;
     var d = { type:v, partyId:$("dbParty")?$("dbParty").value:"", amount:$("dbAmount").value,
-      method:$("dbMethod").value, date:$("dbDate").value, note:$("dbNote").value, cat:$("dbCat")?$("dbCat").value:"" };
+      method:$("dbMethod").value, date:$("dbDate").value, note:$("dbNote").value, cat:$("dbCat")?$("dbCat").value:"", allocSel:($("dbAllocWrap")?sbAllocSelMap("dbAlloc"):dbAllocSel), _sbScroll:$("sheet")?$("sheet").scrollTop:0 };
+    sbPendingReopen = function(){ openDayBookAdd(d); };
     openPartyForm(v.charAt(0)==="s" ? "supplier" : "customer", null, function(created){
-      if(created) d.partyId = created.id;
+      if(created){ d.partyId = created.id; d.allocSel = {}; }
       openDayBookAdd(d);
     });
   };
@@ -7767,12 +7791,14 @@ function openItemForm(existing, draft, onDone){ draft = draft || null;
     $("itPur").value=draft.pur!=null?draft.pur:""; $("itSell").value=draft.sell!=null?draft.sell:""; if($("itWholesale")) $("itWholesale").value=draft.wholesale!=null?draft.wholesale:"";
     $("itMin").value=draft.min!=null?draft.min:5; $("itExp").value=draft.exp||"";
     if(draft.vatCat) $("itVatCat").value=draft.vatCat; if(draft.unit) $("itUnit").value=draft.unit;
+    if(draft.inlineSupName && $("itNewSupName")) $("itNewSupName").value=draft.inlineSupName;
+    if(draft._sbScroll) requestAnimationFrame(function(){ if($("sheet")) $("sheet").scrollTop=draft._sbScroll; });
   }
   if($("itNewSup")) $("itNewSup").onclick = function(){
     var d = { name:$("itName").value, sku:$("itSku").value, cat:$("itCat").value,
       supplierId:$("itSupplier")?$("itSupplier").value:"", qty:$("itQty")?$("itQty").value:null,
       pur:$("itPur").value, sell:$("itSell").value, wholesale:$("itWholesale")?$("itWholesale").value:"", min:$("itMin").value, exp:$("itExp").value,
-      vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:$("itIndustry").value, cartons:$("itCartons")?num($("itCartons").value):0, thaakPerCarton:$("itThaakPerCarton")?num($("itThaakPerCarton").value):0, meterPerCarton:$("itMeterPerCarton")?num($("itMeterPerCarton").value):0, indVals:(function(){ var o={}; document.querySelectorAll(".itIndF").forEach(function(el){ o[el.getAttribute("data-k")]=el.value; }); return o; })(), barcode:$("itBarcode")?$("itBarcode").value:"" };
+      vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:$("itIndustry").value, cartons:$("itCartons")?num($("itCartons").value):0, thaakPerCarton:$("itThaakPerCarton")?num($("itThaakPerCarton").value):0, meterPerCarton:$("itMeterPerCarton")?num($("itMeterPerCarton").value):0, indVals:(function(){ var o={}; document.querySelectorAll(".itIndF").forEach(function(el){ o[el.getAttribute("data-k")]=el.value; }); return o; })(), barcode:$("itSku")?$("itSku").value:"", inlineSupName:$("itNewSupName")?$("itNewSupName").value:"", _sbScroll:$("sheet")?$("sheet").scrollTop:0 };
     if(typeof sbPendingReopen!=="undefined") sbPendingReopen=function(){ openItemForm(existing, d); };
     openPartyForm("supplier", null, function(created){
       if(created) d.supplierId = created.id;
@@ -7785,7 +7811,7 @@ function openItemForm(existing, draft, onDone){ draft = draft || null;
   $("itSave").onclick = function(){
     var name = $("itName").value.trim(); if(!name){ toast(t("itemName")+" *", true); return; }
     if(num($("itPur").value) < 0 || num($("itSell").value) < 0 || num($("itWholesale")?$("itWholesale").value:0) < 0 || num($("itMin").value) < 0 || (!existing && num($("itQty").value) < 0)){ toast(t("invalidAmt"), true); return; }
-    if(!existing && limitReached("items")){ showUpgrade("items"); return; }
+    if(!existing && limitReached("items")){ sbPendingReopen=function(){ openItemForm(existing, { name:$("itName").value, sku:$("itSku").value, cat:$("itCat").value, supplierId:$("itSupplier")?$("itSupplier").value:"", qty:$("itQty")?$("itQty").value:null, pur:$("itPur").value, sell:$("itSell").value, wholesale:$("itWholesale")?$("itWholesale").value:"", min:$("itMin").value, exp:$("itExp").value, vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:$("itIndustry").value, _sbScroll:$("sheet")?$("sheet").scrollTop:0 }, onDone); }; showUpgrade("items"); return; }
     var _supId = $("itSupplier") ? $("itSupplier").value : "";
     var _sup = DB.suppliers.filter(function(x){ return x.id===_supId; })[0];
     var _tx = (typeof window.__itTextileCalc==="function" && sbIndustryOf($("itIndustry").value)==="textile") ? window.__itTextileCalc() : null;
@@ -7802,7 +7828,7 @@ function openItemForm(existing, draft, onDone){ draft = draft || null;
     }
     save(); toast(t("saved")); render(); if(onDone){ onDone(existing || _newItem); return; } if(typeof sbSheetStack!=="undefined") sbSheetStack.length=0; if(typeof sb2SheetClean!=="undefined") sb2SheetClean=true; closeSheet();
   };
-  if(existing){ $("itDel").onclick = function(){ confirmBox(t("confDelBin"), function(){ deleteToBin("items", existing.id); go("stock"); render(); }); }; }
+  if(existing){ $("itDel").onclick = function(){ sbPendingReopen=function(){ openItemForm(existing, { name:$("itName").value, sku:$("itSku").value, cat:$("itCat").value, supplierId:$("itSupplier")?$("itSupplier").value:"", pur:$("itPur").value, sell:$("itSell").value, wholesale:$("itWholesale")?$("itWholesale").value:"", min:$("itMin").value, exp:$("itExp").value, vatCat:$("itVatCat").value, unit:$("itUnit").value, industry:$("itIndustry").value, _sbScroll:$("sheet")?$("sheet").scrollTop:0 }, onDone); }; confirmBox(t("confDelBin"), function(){ if(typeof sbSheetStack!=="undefined") sbSheetStack.length=0; if(typeof sb2SheetClean!=="undefined") sb2SheetClean=true; closeSheet(); deleteToBin("items", existing.id); go("stock"); render(); }); }; }
 }
 var _stockIndFilter = "";
 function renderStock(){
@@ -7915,8 +7941,8 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
   var _showTr = (_ind==="textile"||_ind==="trading"||_ind==="grocery"||_ind==="electronics");
   openSheet(
     "<div style='display:flex;justify-content:space-between;align-items:center'><h3>🧾 "+t("bfCreateBill")+"</h3><button class='btn ghost' id='blCustomizeBtn' type='button' title='Customize Invoice' aria-label='Customize Invoice' style='font-size:18px;padding:6px 12px'>🎨</button></div>"+
-    "<div class='grid2'><div><label class='fl'>"+t("billRefNo")+"</label><input class='f' id='blBillNo' type='text' maxlength='40' value='"+esc(draft&&draft.billNo!=null&&draft.billNo!==""?draft.billNo:DB.seq.bill)+"' /></div>"+
-    "<div><label class='fl'>"+t("date")+"</label><input class='f' id='blDate' type='date' value='"+todayStr()+"' /></div></div>"+
+    "<div class='grid2'><div><label class='fl'>"+t("billRefNo")+"</label><input class='f' id='blBillNo' type='text' maxlength='40' value='"+esc(draft&&draft.billNo!=null?draft.billNo:DB.seq.bill)+"' /></div>"+
+    "<div><label class='fl'>"+t("date")+"</label><input class='f' id='blDate' type='date' value='"+esc(draft&&draft.date!=null?draft.date:todayStr())+"' /></div></div>"+
     "<button class='btn block dk-big' id='blAddParty' type='button'>"+t("dkAddParty")+"</button>"+
     "<label class='fl'>"+t("billFor")+"</label><select class='f' id='blCust'><option value=''>"+t("walkin")+"</option><option value='__new'>"+t("newCustomer")+"</option>"+ DB.customers.map(function(c){ return "<option value='"+esc(c.id)+"'>"+esc(c.name)+"</option>"; }).join("") +"</select>"+
      "<div id='blNewCust' style='display:none'><label class='fl'>"+t("newCustName")+"</label><input class='f' id='blNewName' type='text' placeholder='"+t("name")+"' /><label class='fl'>"+t("phone")+"</label><input class='f' id='blNewPhone' type='tel' placeholder='03xx xxxxxxx' /><label class='fl'>"+t("partyCurrency")+"</label><select class='f' id='blNewCur'>"+curOptions(shopCur())+"</select></div>"+
@@ -7951,6 +7977,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
   var blDiscMode=draft?draft.discMode:"amt", blDiscVal=draft?num(draft.discVal):0;
   var blTaxMode=draft?draft.taxMode:(num(DB.settings.taxRate)>0?"pct":"amt"), blTaxVal=draft?num(draft.taxVal):(num(DB.settings.taxRate)>0?num(DB.settings.taxRate):0);
   var blPaidTouched=draft?!!draft.paidTouched:false;
+  var blWalkinChosen=draft?!!draft.walkinChosen:false;
   function addLine(preset){ preset = preset || {};
     lineId++;
     var div = document.createElement("div"); div.className="billline"; div.id="bll"+lineId;
@@ -8013,6 +8040,11 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
     };
     div.querySelector(".blNewCost").addEventListener("input", calc);
     if(preset.note) div.dataset.note = preset.note; if(preset.pcs!=null) div.querySelector(".blPcs").value=preset.pcs; if(preset.mts!=null) div.querySelector(".blMts").value=preset.mts;
+    if(preset.wholesale!=null) div.querySelector(".blNewWholesale").value=preset.wholesale;
+    if(preset.newStockPcs!=null&&preset.newStockPcs!=="") div.querySelector(".blNewPcs").value=preset.newStockPcs;
+    if(preset.newStockMts!=null&&preset.newStockMts!=="") div.querySelector(".blNewMts").value=preset.newStockMts;
+    if(preset.newUnit){ var _nu=div.querySelector(".blNewUnit"); if(_nu) _nu.value=preset.newUnit; }
+    if(preset.barcode!=null) div.dataset.barcode=preset.barcode;
     sbSeedIndVals(div, preset); sbRenderIndExtra(div, _ind, true);
     div.querySelector(".indExtra").addEventListener("input", calc);
     div.querySelector(".blPcs").addEventListener("input", calc);
@@ -8020,14 +8052,14 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
     if(preset.unit) div.dataset.unit = preset.unit;
     if(preset.category) div.dataset.category = preset.category;
     $("blLines").appendChild(div);
-    if(preset.itemId || preset.newName){
-      div.querySelector(".blItem").value = preset.newName ? "__new" : preset.itemId;
+    if(preset.itemId || preset.newName || preset.itemId==="__new"){
+      div.querySelector(".blItem").value = (preset.newName||preset.itemId==="__new") ? "__new" : preset.itemId;
       div.querySelector(".blItem").dispatchEvent(new Event("change", { bubbles:true }));
-      if(preset.newName){ div.querySelector(".blNewName").value = preset.newName; div.querySelector(".blNewStock").value = preset.newStock!=null?preset.newStock:""; div.querySelector(".blNewCost").value = preset.cost!=null?preset.cost:""; }
-      if(preset.qty!=null) div.querySelector(".blQty").value = preset.qty;
-      if(preset.rate!=null){ div.querySelector(".blRate").value = preset.rate; div.querySelector(".blNewSell").value = preset.rate; }
-      if(preset.rateType) div.dataset.rateType = preset.rateType; sbPaintBillRate(div);
+      if(preset.newName||preset.itemId==="__new"){ div.querySelector(".blNewName").value = preset.newName||""; div.querySelector(".blNewStock").value = preset.newStock!=null?preset.newStock:""; div.querySelector(".blNewCost").value = preset.cost!=null?preset.cost:""; }
     }
+    if(preset.qty!=null) div.querySelector(".blQty").value = preset.qty;
+    if(preset.rate!=null){ div.querySelector(".blRate").value = preset.rate; if(div.querySelector(".blItem").value==="__new") div.querySelector(".blNewSell").value = preset.rate; }
+    if(preset.rateType) div.dataset.rateType = preset.rateType; sbPaintBillRate(div);
   }
   function readLines(){
     var lines=[];
@@ -8064,7 +8096,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
     else if(!blPaidTouched) $("blPaid").value = tt.total;
     $("blBalDue").textContent = money(bfRound2(tt.total - Math.min(num($("blPaid").value), tt.total)), bc);
     if($("blInvoiceAmt")) $("blInvoiceAmt").value = money(tt.total, bc);
-    if($("blAddParty")){ var _pc = DB.customers.filter(function(x){ return x.id===$("blCust").value; })[0]; $("blAddParty").textContent = _pc ? "👤 "+_pc.name : t("dkAddParty"); }
+    if($("blAddParty")){ var _pc = DB.customers.filter(function(x){ return x.id===$("blCust").value; })[0]; var _nn = $("blCust").value==="__new" && $("blNewName") ? $("blNewName").value.trim() : ""; $("blAddParty").textContent = _pc ? "👤 "+_pc.name : (_nn ? "👤 "+_nn : (blWalkinChosen && !$("blCust").value ? "👤 "+t("walkin") : t("dkAddParty"))); }
     $("blTotals").innerHTML = "Subtotal: <b>"+money(tt.sub,bc)+"</b> · "+t("discount")+": <b>-"+money(tt.disc,bc)+"</b> · "+esc(DB.settings.taxName||t("taxLbl"))+": <b>+"+money(tt.taxAmt,bc)+"</b><br>"+t("total")+": <b style='font-size:18px'>"+money(tt.total,bc)+"</b>";
     return { lines:lines, sub:tt.sub, disc:tt.disc, discRaw:tt.discRaw, taxAmt:tt.taxAmt, total:tt.total };
   }
@@ -8108,7 +8140,8 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
   $("blIndustry").addEventListener("change", applyBlIndustry);
   if($("blCustomizeBtn")) $("blCustomizeBtn").onclick = function(){
     var d = captureDraft();
-    openBillCustomize(function(){ openBillForm(d.type, d.custId && d.custId!=="__new" ? d.custId : "", d); });
+    sbPendingReopen = function(){ openBillForm(d.type, d.custId, d); };
+    openBillCustomize(function(){ sbReturnReplace(d._sbMark, function(){ openBillForm(d.type, d.custId, d); }, d._sbScroll); });
   };
   $("blMeasureUnit").addEventListener("change", function(){
     this.dataset.manual = "1";
@@ -8118,7 +8151,8 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
   $("blCur").addEventListener("change", syncBlRate);
   $("blNewCur").addEventListener("change", function(){ $("blCur").value = this.value; syncBlRate(); });
   $("blCust").addEventListener("change", function(){
-    if(this.value==="__new" && limitReached("customers")){ this.value=""; toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers"))+" "+t("limitNote"), true); }
+    blWalkinChosen = (this.value==="");
+    if(this.value==="__new" && limitReached("customers")){ this.value=""; blWalkinChosen=true; toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers"))+" "+t("limitNote"), true); }
     $("blNewCust").style.display = this.value==="__new" ? "block" : "none";
     if(this.value==="__new"){ $("blCur").value = $("blNewCur").value; $("blNewName").focus(); }
     else { var cc = DB.customers.filter(function(x){ return x.id===this.value; }.bind(this))[0]; $("blCur").value = cc ? partyCur(cc) : shopCur(); if(cc && num(cc.rate)>0) $("blRate").value = cc.rate; if(cc && cc.trn && !$("blCustTrn").value) $("blCustTrn").value = cc.trn; }
@@ -8134,13 +8168,13 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
   document.querySelectorAll("input[name='blPay']").forEach(function(r){ r.addEventListener("change", function(){ if(this.value==="unpaid"){ blPaidTouched=true; $("blPaid").value=0; } else if(num($("blPaid").value)===0){ blPaidTouched=false; } calc(); }); });
   function captureDraft(){
     var ls=[]; $("blLines").querySelectorAll(".billline").forEach(function(div){
-      var iid=div.querySelector(".blItem").value; if(!iid) return;
-      ls.push(Object.assign({ itemId:iid==="__new"?"":iid, newName:iid==="__new"?div.querySelector(".blNewName").value.trim():"", newStock:num(div.querySelector(".blNewStock").value), cost:num(div.querySelector(".blNewCost").value), qty:num(div.querySelector(".blQty").value), rate:num(div.querySelector(".blRate").value), note:div.dataset.note||"", unit:div.dataset.unit||"", category:div.dataset.category||"", pcs:div.querySelector(".blPcs").value, mts:div.querySelector(".blMts").value }, sbReadIndExtra(div)));
+      var iid=div.querySelector(".blItem").value;
+      ls.push(Object.assign({ itemId:iid, newName:iid==="__new"?div.querySelector(".blNewName").value:"", newStock:div.querySelector(".blNewStock").value, newStockPcs:div.querySelector(".blNewPcs").value, newStockMts:div.querySelector(".blNewMts").value, wholesale:div.querySelector(".blNewWholesale").value, newUnit:div.querySelector(".blNewUnit")?div.querySelector(".blNewUnit").value:"", cost:div.querySelector(".blNewCost").value, qty:div.querySelector(".blQty").value, rate:div.querySelector(".blRate").value, rateType:div.dataset.rateType||"shop", note:div.dataset.note||"", unit:div.dataset.unit||"", category:div.dataset.category||"", pcs:div.querySelector(".blPcs").value, mts:div.querySelector(".blMts").value }, sbReadIndExtra(div)));
     });
-    return { industry:_ind, measureUnit:$("blMeasureUnit")?$("blMeasureUnit").value:"Mts", billNo:$("blBillNo").value, type:bfBillTypeSel("blType"), custId:$("blCust").value, cur:$("blCur").value, rate:$("blRate").value, date:$("blDate").value, due:$("blDue").value, lines:ls, discMode:blDiscMode, discVal:blDiscVal, taxMode:blTaxMode, taxVal:blTaxVal, paid:$("blPaid").value, paidTouched:blPaidTouched, pay:bfPaySel("blPay"), note:$("blNote").value, challan:$("blChallan").value, broker:$("blBroker").value, custTrn:$("blCustTrn").value, termsPay:$("blTermsPay").value, transport:$("blTransport").value, checkedSign:$("blCheckedSign")?$("blCheckedSign").checked:false, photos:_blPhotos, pdfs:_blPdfs };
+    return { industry:_ind, measureUnit:$("blMeasureUnit")?$("blMeasureUnit").value:"Mts", measureManual:$("blMeasureUnit")?($("blMeasureUnit").dataset.manual||""):"", billNo:$("blBillNo").value, type:bfBillTypeSel("blType"), custId:$("blCust").value, walkinChosen:blWalkinChosen, newCust:{ name:$("blNewName")?$("blNewName").value:"", phone:$("blNewPhone")?$("blNewPhone").value:"", cur:$("blNewCur")?$("blNewCur").value:"" }, cur:$("blCur").value, rate:$("blRate").value, date:$("blDate").value, due:$("blDue").value, lines:ls, discMode:blDiscMode, discVal:blDiscVal, taxMode:blTaxMode, taxVal:blTaxVal, paid:$("blPaid").value, paidTouched:blPaidTouched, pay:bfPaySel("blPay"), note:$("blNote").value, challan:$("blChallan").value, broker:$("blBroker").value, custTrn:$("blCustTrn").value, termsPay:$("blTermsPay").value, transport:$("blTransport").value, checkedSign:$("blCheckedSign")?$("blCheckedSign").checked:false, photos:_blPhotos, pdfs:_blPdfs, itemSearch:$("blItemSearch")?$("blItemSearch").value:"", _sbMark:(typeof sbSheetStack!=="undefined"?sbSheetStack.length:0), _sbScroll:$("sheet")?$("sheet").scrollTop:0 };
   }
-  $("blAddParty").onclick = function(){ dkPartyPicker(captureDraft()); };
-  $("blAddItemBtn").onclick = function(){ dkItemPicker(captureDraft()); };
+  $("blAddParty").onclick = function(){ var d=captureDraft(); sbPendingReopen=function(){ openBillForm(d.type,d.custId,d); }; dkPartyPicker(d); };
+  $("blAddItemBtn").onclick = function(){ var d=captureDraft(); sbPendingReopen=function(){ openBillForm(d.type,d.custId,d); }; dkItemPicker(d); };
   if(draft && draft.lines && draft.lines.length) draft.lines.forEach(function(l){ addLine(l); }); else addLine();
   calc(); bfWireBillType("blType");
   if(draft){
@@ -8157,9 +8191,15 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
     if(draft.transport) $("blTransport").value = draft.transport;
     if(draft.pay){ var _pr2=document.querySelector("input[name='blPay'][value='"+draft.pay+"']"); if(_pr2) _pr2.checked=true; }
     if(draft.paid!=null && draft.paid!=="") $("blPaid").value = draft.paid;
-    syncBlRate();
+    if(draft.custId!=null) $("blCust").value = draft.custId;
+    if(draft.newCust){ if($("blNewName")) $("blNewName").value=draft.newCust.name||""; if($("blNewPhone")) $("blNewPhone").value=draft.newCust.phone||""; if($("blNewCur")&&draft.newCust.cur) $("blNewCur").value=draft.newCust.cur; }
+    $("blNewCust").style.display = $("blCust").value==="__new" ? "block" : "none";
+    if(draft.measureManual && $("blMeasureUnit")) $("blMeasureUnit").dataset.manual=draft.measureManual;
+    if(draft.itemSearch!=null && $("blItemSearch")){ $("blItemSearch").value=draft.itemSearch; if(draft.itemSearch) sbFilterItemSelects("#blLines","blItem",draft.itemSearch); }
+    syncBlRate(); calc();
+    if(draft._sbScroll) requestAnimationFrame(function(){ if($("sheet")) $("sheet").scrollTop=draft._sbScroll; });
   }
-  if(presetCustId && DB.customers.some(function(x){ return x.id===presetCustId; })){
+  if(!draft && presetCustId && DB.customers.some(function(x){ return x.id===presetCustId; })){
     $("blCust").value = presetCustId;
     $("blCust").dispatchEvent(new Event("change", { bubbles:true }));
   }
@@ -8256,7 +8296,7 @@ function openBillForm(presetType, presetCustId, draft){ draft = draft || null;
 }
 
 /* ================= DIGIKHATA-STYLE BILL PICKERS (v49) ================= */
-function dkBackToBill(draft){ openBillForm(draft.type, draft.custId && draft.custId!=="__new" ? draft.custId : "", draft); }
+function dkBackToBill(draft){ sbReturnReplace(draft._sbMark, function(){ openBillForm(draft.type, draft.custId, draft); }, draft._sbScroll); }
 function dkPartyPicker(draft){
   openSheet(
     "<h3>"+t("dkSelectParty")+"</h3>"+
@@ -8273,28 +8313,29 @@ function dkPartyPicker(draft){
         return "<div class='listrow dk-row' data-party='"+esc(c.id)+"'>"+partyAvaHtml(c)+"<div class='grow'><div class='nm'>"+esc(c.name)+"</div>"+(c.phone?"<div class='sub'>"+esc(c.phone)+"</div>":"")+"</div><div class='bal' style='color:"+balColor(true,bal)+"'>"+money(Math.abs(bal),partyCur(c))+"<small>"+balLabel(true,bal)+"</small></div></div>";
       }).join("")+"</div>";
     $("dkPartyList").innerHTML=rows;
-    $("dkPartyList").querySelectorAll("[data-party]").forEach(function(r){ r.onclick=function(){ draft.custId=r.getAttribute("data-party"); dkBackToBill(draft); }; });
+    $("dkPartyList").querySelectorAll("[data-party]").forEach(function(r){ r.onclick=function(){ draft.custId=r.getAttribute("data-party"); draft.walkinChosen=(draft.custId===""); if(draft.custId){ var _c=DB.customers.filter(function(x){return x.id===draft.custId;})[0]; if(_c){ draft.cur=partyCur(_c); if(num(_c.rate)>0) draft.rate=_c.rate; } } dkBackToBill(draft); }; });
   }
   $("dkPartySearch").addEventListener("input", draw); draw();
   $("dkPartyBack").onclick=function(){ dkBackToBill(draft); };
   $("dkPartyNew").onclick=function(){
+    var _nc0=draft._newCust||{};
     openSheet(
       "<h3>＋ "+t("dkAddNewCust")+"</h3>"+
-      "<label class='fl'>"+t("name")+" *</label><input class='f' id='dkNCName' type='text' />"+
-      "<label class='fl'>"+t("phone")+"</label><input class='f' id='dkNCPhone' type='tel' />"+
-      "<label class='fl'>"+t("partyCurrency")+"</label><select class='f' id='dkNCCur'>"+curOptions(shopCur())+"</select>"+
+      "<label class='fl'>"+t("name")+" *</label><input class='f' id='dkNCName' type='text' value='"+esc(_nc0.name||"")+"' />"+
+      "<label class='fl'>"+t("phone")+"</label><input class='f' id='dkNCPhone' type='tel' value='"+esc(_nc0.phone||"")+"' />"+
+      "<label class='fl'>"+t("partyCurrency")+"</label><select class='f' id='dkNCCur'>"+curOptions(_nc0.cur||shopCur())+"</select>"+
       "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='dkNCBack' type='button'>"+t("dkBack")+"</button><button class='btn' id='dkNCSave' type='button'>"+t("save")+"</button></div></div>"
     );
-    $("dkNCBack").onclick=function(){ dkPartyPicker(draft); };
+    $("dkNCBack").onclick=function(){ draft._newCust={name:$("dkNCName").value,phone:$("dkNCPhone").value,cur:$("dkNCCur").value}; dkPartyPicker(draft); };
     $("dkNCSave").onclick=function(){
       var nn=$("dkNCName").value.trim(); if(!nn){ toast(t("name")+" *", true); return; }
       function dkCreate(){
         if(limitReached("customers")){ toast(t("limitCustMsg").replace("{n}",planLimit(curPlan(),"customers"))+" "+t("limitNote"), true); return; }
         var nc={ id:uid("p"), name:nn, phone:$("dkNCPhone").value.trim(), opening:0, created:todayStr(), currency:$("dkNCCur").value, rate:$("dkNCCur").value===shopCur()?1:0 };
-        DB.customers.push(nc); save(); draft.custId=nc.id; draft.cur=nc.currency; dkBackToBill(draft);
+        DB.customers.push(nc); save(); draft.custId=nc.id; draft.walkinChosen=false; draft.cur=nc.currency; dkBackToBill(draft);
       }
       var ex=sbFindDupParty("customer", nn, $("dkNCPhone").value, "");
-      if(ex){ sbDupPopup("customer", ex, function(e2){ draft.custId=e2.id; dkBackToBill(draft); }, dkCreate); return; }
+      if(ex){ sbDupPopup("customer", ex, function(e2){ draft.custId=e2.id; draft.walkinChosen=false; dkBackToBill(draft); }, dkCreate); return; }
       dkCreate();
     };
   };
@@ -8316,20 +8357,21 @@ function dkItemPicker(draft){
   }
   $("dkItemSearch").addEventListener("input", draw); draw();
   $("dkItemBack").onclick=function(){ dkBackToBill(draft); };
-  $("dkItemNew").onclick=function(){ dkNewItemForm(draft, {}); };
+  $("dkItemNew").onclick=function(){ dkNewItemForm(draft, draft._newItemVals||{}); };
 }
 function dkQtyRate(draft, it){
+  var _pk=(draft._pick&&draft._pick.itemId===it.id)?draft._pick:{};
   openSheet(
     "<h3>"+esc(it.name)+"</h3><div class='sub'>"+t("dkStock")+": "+itemQty(it)+" "+esc(sbUnitLabel(it.unit||"piece"))+"</div>"+
-    "<label class='fl'>"+t("qty")+" ("+esc(it.unit||"piece")+")</label><input class='f' id='dkPickQty' type='number' inputmode='decimal' value='1' />"+
-    "<label class='fl'>"+t("dkRate")+" *</label><input class='f' id='dkPickRate' type='number' inputmode='decimal' value='"+num(it.sellingPrice)+"' />"+
-    "<label class='fl'>"+t("note")+"</label><input class='f' id='dkPickNote' type='text' />"+
+    "<label class='fl'>"+t("qty")+" ("+esc(it.unit||"piece")+")</label><input class='f' id='dkPickQty' type='number' inputmode='decimal' value='"+esc(_pk.qty!=null?_pk.qty:1)+"' />"+
+    "<label class='fl'>"+t("dkRate")+" *</label><input class='f' id='dkPickRate' type='number' inputmode='decimal' value='"+esc(_pk.rate!=null?_pk.rate:num(it.sellingPrice))+"' />"+
+    "<label class='fl'>"+t("note")+"</label><input class='f' id='dkPickNote' type='text' value='"+esc(_pk.note||"")+"' />"+
     "<div class='dk-total'>"+t("dkTotal")+": <span id='dkPickTotal'>"+money(num(it.sellingPrice))+"</span></div>"+
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='dkPickBack' type='button'>"+t("dkBack")+"</button><button class='btn' id='dkPickAdd' type='button'>"+t("dkAddToBill")+"</button></div></div>"
   );
   function upd(){ $("dkPickTotal").textContent=money(num($("dkPickQty").value)*num($("dkPickRate").value), draft.cur||shopCur()); }
   $("dkPickQty").addEventListener("input", upd); $("dkPickRate").addEventListener("input", upd); upd();
-  $("dkPickBack").onclick=function(){ dkItemPicker(draft); };
+  $("dkPickBack").onclick=function(){ draft._pick={itemId:it.id,qty:$("dkPickQty").value,rate:$("dkPickRate").value,note:$("dkPickNote").value}; dkItemPicker(draft); };
   $("dkPickAdd").onclick=function(){
     var q=num($("dkPickQty").value), r=num($("dkPickRate").value);
     if(!(q>0)){ toast(t("qty")+" *", true); return; }
@@ -8358,7 +8400,7 @@ function dkNewItemForm(draft, vals){
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='dkNIBack' type='button'>"+t("dkBack")+"</button><button class='btn dk-big' id='dkNINext' type='button' style='margin:0'>"+t("dkNext")+" →</button></div></div>"
   );
   function grab(){ return { name:$("dkNIName").value.trim(), unit:vals.unit||"Pieces", category:vals.category||"", barcode:$("dkNIBarcode").value.trim(), supplierId:$("dkNISupplier")?$("dkNISupplier").value:"", sell:$("dkNISell").value, cost:$("dkNICost").value, stock:$("dkNIStock").value }; }
-  $("dkNIBack").onclick=function(){ dkItemPicker(draft); };
+  $("dkNIBack").onclick=function(){ draft._newItemVals=grab(); dkItemPicker(draft); };
   if($("dkNINewSup")) $("dkNINewSup").onclick=function(){
     var v=grab();
     openPartyForm("supplier", null, function(created){
@@ -8402,8 +8444,8 @@ function openPurchaseForm(draft){ draft = draft || {};
   var _puInd = sbIndustryOf(draft.industry || DB.settings.industry);
   openSheet(
     "<h3>📦 "+(draft.editId ? "✏️ "+t("puEditTitle")+" #"+esc(draft.no) : t("purchaseVoucher"))+"</h3>"+
-    "<div class='grid2'><div><label class='fl'>"+t("puVoucherNo")+"</label><input class='f' id='puVoucherNo' type='text' maxlength='40' value='"+esc(draft.no!=null&&draft.no!==""?draft.no:DB.seq.purchase)+"' /></div>"+
-    "<div><label class='fl'>"+t("date")+"</label><input class='f' id='puDate' type='date' value='"+esc(draft.date||todayStr())+"' /></div></div>"+
+    "<div class='grid2'><div><label class='fl'>"+t("puVoucherNo")+"</label><input class='f' id='puVoucherNo' type='text' maxlength='40' value='"+esc(draft.no!=null?draft.no:DB.seq.purchase)+"' /></div>"+
+    "<div><label class='fl'>"+t("date")+"</label><input class='f' id='puDate' type='date' value='"+esc(draft.date!=null?draft.date:todayStr())+"' /></div></div>"+
     "<label class='fl'>"+t("puSupplierBillNo")+"</label><input class='f' id='puBillNo' type='text' maxlength='40' value='"+esc(draft.billNo||"")+"' />"+
     "<div class='sub' style='margin:-4px 0 10px'>"+esc(t("puBillNoHelp"))+"</div>"+
     "<label class='fl'>"+t("supplierPick")+"</label><select class='f' id='puSup'><option value=''>"+t("supplierPick")+"</option><option value='__new'>"+t("newSupplier")+"</option>"+ DB.suppliers.map(function(s){ return "<option value='"+esc(s.id)+"'"+(s.id===draft.supplierId?" selected":"")+">"+esc(s.name)+"</option>"; }).join("") +"</select>"+
@@ -8430,7 +8472,7 @@ function openPurchaseForm(draft){ draft = draft || {};
       "<div class='indExtra' style='display:none;gap:8px;width:100%;flex-wrap:wrap'></div><div class='blTotal'></div>";
     sbSeedIndVals(div, preset); sbRenderIndExtra(div, _puInd);
     div.querySelector(".indExtra").addEventListener("input", calc);
-    if(preset.newName){ div.querySelector(".puItem").value = "__new"; div.querySelector(".puNewItem").style.display = "block"; div.querySelector(".puNewName").value = preset.newName; if(preset.sell!=null) div.querySelector(".puNewSell").value = preset.sell; }
+    if(preset.newName||preset.itemId==="__new"){ div.querySelector(".puItem").value = "__new"; div.querySelector(".puNewItem").style.display = "block"; div.querySelector(".puNewName").value = preset.newName||""; if(preset.sell!=null) div.querySelector(".puNewSell").value = preset.sell; if(preset.unit) div.querySelector(".puNewUnit").value=preset.unit; if(preset.category!=null) div.querySelector(".puNewCat").value=preset.category; if(preset.barcode!=null) div.querySelector(".puNewBarcode").value=preset.barcode; }
     div.querySelector(".del").onclick = function(){ div.remove(); calc(); };
     div.querySelector(".puItem").addEventListener("change", function(){
       var isNew = this.value==="__new";
@@ -8511,19 +8553,32 @@ function openPurchaseForm(draft){ draft = draft || {};
   });
   $("puCur").addEventListener("change", syncPuRate);
   if($("puVatPct")) $("puVatPct").addEventListener("input", calc);
-  $("puSup").addEventListener("change", syncPuSup);
+  $("puSup").addEventListener("change", function(){ if(this.value!=="__new") puLastRealSupplier=this.value; syncPuSup(); });
   $("puAddLine").onclick = function(){ addLine(); };
   $("puItemSearch").addEventListener("input", sbDebounce(function(){ sbFilterItemSelects("#puLines","puItem",this.value); }, 150));
   if(draft.lines && draft.lines.length) draft.lines.forEach(addLine); else addLine();
-  if(draft.rate) $("puRate").value = draft.rate;
+  if(draft.rate!=null) $("puRate").value = draft.rate;
   if(draft.method) $("puMethod").value = draft.method;
-  if(!draft.supplierId && DB.suppliers.length) $("puSup").value = DB.suppliers[0].id;
-  calc(); if(draft.editId) syncPuRate(); else syncPuSup();
+  if(draft.supplierId!=null) $("puSup").value = draft.supplierId;
+  else if(DB.suppliers.length) $("puSup").value = DB.suppliers[0].id;
+  var puLastRealSupplier = $("puSup").value && $("puSup").value!=="__new" ? $("puSup").value : "";
+  if(draft.measureManual && $("puMeasureUnit")) $("puMeasureUnit").dataset.manual=draft.measureManual;
+  if(draft.itemSearch!=null && $("puItemSearch")){ $("puItemSearch").value=draft.itemSearch; if(draft.itemSearch) sbFilterItemSelects("#puLines","puItem",draft.itemSearch); }
+  calc(); if(draft.editId || (draft._resume && !draft._applySupplier)) syncPuRate(); else syncPuSup();
+  if(draft._sbScroll) requestAnimationFrame(function(){ if($("sheet")) $("sheet").scrollTop=draft._sbScroll; });
+  function puCaptureLines(){
+    var ls=[]; $("puLines").querySelectorAll(".billline").forEach(function(div){
+      var iid=div.querySelector(".puItem").value;
+      ls.push(Object.assign({ itemId:iid, newName:iid==="__new"?div.querySelector(".puNewName").value:"", sell:div.querySelector(".puNewSell").value, unit:iid==="__new"?div.querySelector(".puNewUnit").value:(div.dataset.unit||""), category:div.querySelector(".puNewCat").value, barcode:div.querySelector(".puNewBarcode").value, qty:div.querySelector(".puQty").value, rate:div.querySelector(".puRate").value }, sbReadIndExtra(div)));
+    }); return ls;
+  }
   function puNewSupplier(){
-    var prev = $("puSup").value && $("puSup").value!=="__new" ? $("puSup").value : (draft.supplierId || "");
-    var d = { industry: _puInd, measureUnit: $("puMeasureUnit") ? $("puMeasureUnit").value : "Mts", lines: readLines(), taxRate: $("puVatPct") ? $("puVatPct").value : 0, paid: $("puPaid").value, date: $("puDate").value, cur: $("puCur").value, rate: $("puRate").value, method: $("puMethod").value, editId: draft.editId, no: $("puVoucherNo").value, billNo: $("puBillNo").value };
+    var prev = puLastRealSupplier;
+    var d = { industry: _puInd, measureUnit: $("puMeasureUnit") ? $("puMeasureUnit").value : "Mts", measureManual:$("puMeasureUnit")?($("puMeasureUnit").dataset.manual||""):"", lines: puCaptureLines(), taxRate: $("puVatPct") ? $("puVatPct").value : 0, paid: $("puPaid").value, date: $("puDate").value, cur: $("puCur").value, rate: $("puRate").value, method: $("puMethod").value, editId: draft.editId, no: $("puVoucherNo").value, billNo: $("puBillNo").value, supplierId: prev, _resume:1, itemSearch:$("puItemSearch")?$("puItemSearch").value:"", _sbScroll:$("sheet")?$("sheet").scrollTop:0 };
+    sbPendingReopen = function(){ openPurchaseForm(d); };
     openPartyForm("supplier", null, function(created){
-      d.supplierId = created ? created.id : (prev || (DB.suppliers[0] ? DB.suppliers[0].id : ""));
+      d.supplierId = created ? created.id : prev;
+      d._applySupplier = created ? 1 : 0;
       openPurchaseForm(d);
     });
   }
@@ -9427,7 +9482,7 @@ function renderPlans(){
     einvAddonPriceHtml+
     "<ul>"+t("einvAddonF").map(function(f){ return "<li>"+esc(f)+"</li>"; }).join("")+"</ul>"+
     "<p class='sub' style='margin:8px 0 0'>"+esc(t("einvAddonNote"))+"</p></div>";
-  var launchCard = "<div class='card' id='launchPlanCard' style='border:2.5px solid var(--sky,#0284c7);text-align:center;padding:18px 14px'><div class='sub' style='font-weight:900;letter-spacing:1px'>"+esc(DB.settings.lang==="ar"?"خطة الإطلاق":DB.settings.lang==="ur"?"لانچ پلان":"LAUNCH PLAN")+"</div><div class='nm' style='font-size:22px;margin:6px 0'>Smart Book "+esc(planName("business"))+"</div>"+(_priceKnown ? "<div class='amt' style='font-size:30px;font-weight:900'>"+(_resDiscount?"<span style='text-decoration:line-through;color:var(--muted);font-size:19px'>"+esc(fmtPrice(pp.cur, base.y))+"</span> ":"")+esc(fmtPrice(pp.cur, _resAnnual))+" <span style='font-size:15px'>/ "+esc(t("premSoonYear"))+"</span></div>"+(_resDiscount?"<div class='save' style='background:#e6f6ec;color:#137333;border-radius:999px;padding:2px 8px;display:inline-block;font-weight:800'>AED 100 off — code "+esc(_resCode)+"</div>":"") : "<p class='sub' style='margin:6px 0'>"+esc(t("addonPriceLater"))+"</p>")+"<p class='sub' style='margin:8px 0 0'>"+esc(t("benBizLimits"))+" · "+esc(t("benTeam"))+"</p></div>";
+  var launchCard = "<div class='card' id='launchPlanCard' style='border:2.5px solid var(--sky,#0284c7);text-align:center;padding:18px 14px'><div class='sub' style='font-weight:900;letter-spacing:1px'>"+esc(DB.settings.lang==="ar"?"خطة الإطلاق":DB.settings.lang==="ur"?"لانچ پلان":"LAUNCH PLAN")+"</div><div class='nm' style='font-size:22px;margin:6px 0'>Smart Book "+esc(planName("business"))+"</div>"+(_priceKnown ? "<div class='amt' style='font-size:30px;font-weight:900'>"+(_resDiscount?"<span style='text-decoration:line-through;color:var(--muted);font-size:19px'>"+esc(fmtPrice(pp.cur, base.y))+"</span> ":"")+esc(fmtPrice(pp.cur, _resAnnual))+" <span style='font-size:15px'>/ "+esc(t("premSoonYear"))+"</span></div>"+(_resDiscount?"<div class='save' style='background:#e6f6ec;color:#137333;border-radius:999px;padding:2px 8px;display:inline-block;font-weight:800'>AED 100 off — code "+esc(_resCode)+"</div>":"")+sbPerDayHtml(pp.cur,_resAnnual) : "<p class='sub' style='margin:6px 0'>"+esc(t("addonPriceLater"))+"</p>")+"<p class='sub' style='margin:8px 0 0'>"+esc(t("benBizLimits"))+" · "+esc(t("benTeam"))+"</p></div>";
   $("planCards").innerHTML = launchCard + head + hero + freeCard + premSoonCard + waAddonCard + einvAddonCard + (storeMode ? "" :
     "<div class='card'><h3 style='margin-top:0'>"+esc(t("actTitle"))+"</h3><p class='sub'>"+esc(t("actHelp"))+"</p>"+
     "<input class='f' id='actCodeInp' autocomplete='off' autocapitalize='characters' placeholder='"+esc(t("actPh"))+"' />"+
@@ -10264,13 +10319,20 @@ function openEInvoicePage(){
 }
 function openBillCustomize(onDone){
   var st = DB.settings;
+  var _bcStackBefore = (typeof sbSheetStack!=="undefined") ? sbSheetStack.length : 0;
+  if(onDone && typeof sbSheetDoneWrap==="function") onDone = sbSheetDoneWrap(onDone, _bcStackBefore);
   openSheet(
     "<div id='billCustBox'></div>" +
     "<div class='savezone'><div class='btnrow'><button class='btn ghost' id='bcCancel' type='button'>" + t("cancel") + "</button>" +
     "<button class='btn' id='bcSave' type='button'>" + t("save") + "</button></div></div>"
   );
   renderBillCustomize();
-  $("bcCancel").onclick = function(){ if(onDone) onDone(); else closeSheet(); };
+  if(typeof sb2SheetSnapshot==="function"){ sb2SheetClean=false; sb2SheetSnap=sb2SheetSnapshot(); }
+  $("bcCancel").onclick = function(){
+    var _go = function(){ _billLogoPending = undefined; if(typeof _sigPending!=="undefined") _sigPending = {}; if(onDone) onDone(); else closeSheet(); };
+    if(typeof sb2SheetDirty==="function" && sb2SheetDirty()){ sb2Confirm(t("sb2Unsaved"), t("sb2Discard"), function(){ sb2SheetClean=true; _go(); }); return; }
+    _go();
+  };
   $("bcSave").onclick = function(){
     var s2 = DB.settings;
     readBillCustomizeInto(s2);
@@ -28895,7 +28957,8 @@ function sb2AddScannedToBill(it, qty){
     var lines = $("blLines").querySelectorAll(".billline"), div = null;
     for(var i=0;i<lines.length;i++){
       var s0 = lines[i].querySelector(".blItem");
-      if(s0 && !s0.value){ div = lines[i]; break; }
+      var _q0=lines[i].querySelector(".blQty"), _r0=lines[i].querySelector(".blRate");
+      if(s0 && !s0.value && (!_q0||_q0.value===""||_q0.value==="1") && (!_r0||_r0.value==="")){ div = lines[i]; break; }
     }
     if(!div){
       if(window.__blAddLine) window.__blAddLine();
@@ -28925,7 +28988,8 @@ function sb2AddScannedToPurchase(it, qty){
   var lines = $("puLines").querySelectorAll(".billline"), div = null;
   for(var i=0;i<lines.length;i++){
     var s0 = lines[i].querySelector(".puItem");
-    if(s0 && !s0.value){ div = lines[i]; break; }
+    var _q0=lines[i].querySelector(".puQty"), _r0=lines[i].querySelector(".puRate");
+    if(s0 && !s0.value && (!_q0||_q0.value===""||_q0.value==="1") && (!_r0||_r0.value==="")){ div = lines[i]; break; }
   }
   if(!div){
     if($("puAddLine")) $("puAddLine").click();
@@ -29281,8 +29345,11 @@ function sb2SheetSnapshot(){
   var parts = [];
   s.querySelectorAll("input,select,textarea").forEach(function(el){
     if(el.type==="file") return;
-    parts.push((el.id||el.className) + "=" + el.value);
+    parts.push((el.id||el.className) + "=" + el.value + ((el.type==="checkbox"||el.type==="radio") ? (el.checked?":1":":0") : ""));
   });
+  var _th=s.querySelector("[data-theme]"); if(_th) parts.push("theme="+_th.getAttribute("data-theme"));
+  if(typeof _billLogoPending!=="undefined" && _billLogoPending!==undefined) parts.push("logoPending=1");
+  if(typeof _sigPending!=="undefined" && _sigPending && Object.keys(_sigPending).length) parts.push("sigPending=1");
   return parts.join("|");
 }
 function sb2SheetDirty(){
@@ -29301,7 +29368,10 @@ openSheet = function(html){
       sb2SheetHist--; sb2SuppressPop = true;
       try{ history.back(); }catch(e){ sb2SuppressPop = false; }
     }
-  } else if(wasOpen && !sbRestoringSheet){
+  }
+  var _wasReplacing = sbSheetReplacing; sbSheetReplacing = false;
+  if(wasOpen && _wasReplacing){ /* handled above */ }
+  else if(wasOpen && !sbRestoringSheet){
     sbSheetStack.push({ reopen: sbPendingReopen, html: $("sheet").innerHTML, sheetScroll: $("sheet").scrollTop, vals: Array.prototype.map.call($("sheet").querySelectorAll("input,select,textarea"),function(el){return {v:el.value,c:!!el.checked};}) });
     sbPendingReopen = null;
     sb2SheetHist++;
@@ -29347,16 +29417,27 @@ closeSheet = function(){
   sb2DoClose(false);
 };
 /* Nested form (supplier/item) Save/Cancel par parent form wapas: stack parent se pehle wali halat par, parent dobara khulne par child snapshot push nahi hoti — back par murda form nahi aata. */
+function sbReturnReplace(mark, fn, scroll){
+  var popped = false;
+  if(typeof sbSheetStack !== "undefined" && mark != null && sbSheetStack.length > mark){
+    sbSheetStack.length = mark; popped = true;
+  }
+  sbSheetReplacing = true; sbSheetReplaceHist = popped;
+  try{ fn(); } finally { sbSheetReplacing = false; sbSheetReplaceHist = false; }
+  if(scroll) requestAnimationFrame(function(){ if($("sheet")) $("sheet").scrollTop = scroll; });
+}
 function sbSheetDoneWrap(onDone, stackBefore){
   if(!onDone) return null;
   return function(created){
-    var popped = false;
+    var popped = false, _scroll = 0;
     if(typeof sbSheetStack !== "undefined" && stackBefore != null && sbSheetStack.length > stackBefore){
+      _scroll = sbSheetStack[stackBefore] ? (sbSheetStack[stackBefore].sheetScroll||0) : 0;
       sbSheetStack.length = stackBefore; popped = true;
     }
     var opensBefore = sbSheetOpenCount;
     sbSheetReplacing = true; sbSheetReplaceHist = popped;
     try{ onDone(created); } finally { sbSheetReplacing = false; sbSheetReplaceHist = false; }
+    if(_scroll) requestAnimationFrame(function(){ if($("sheet") && $("sheet").classList.contains("open")) $("sheet").scrollTop = _scroll; });
     if(sbSheetOpenCount === opensBefore && $("sheet").classList.contains("open")){
       sb2SheetClean = true; sb2DoClose(false);
     }
@@ -32189,7 +32270,7 @@ STAGING TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">
       '<h2>Smart Book</h2><div class="sub">'+name+'</div><div class="sub">'+L.cardSub+'</div>'+
       '<div class="qr">'+qrSvg(link)+'</div><div class="sub">'+L.cardEnter+'</div>'+
       '<div class="code">SB-TEST123</div>'+
-      '<div class="pill free" style="margin-top:8px">'+L.cardPill+'</div>'+
+      '<div class="pill free" style="margin-top:8px">'+L.cardPill+'</div>'+(typeof sbPerDayHtml==="function"?sbPerDayHtml("AED",399):"")+
       '<div class="sub" style="margin-top:8px"><b>'+L.cardCommission+'</b></div>'+
       '<div class="sub" style="margin-top:8px">'+note+'</div></div>';
   }
@@ -32452,7 +32533,7 @@ STAGING TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">
       '<div class="qr">'+qrSvg(link)+'</div>'+
       '<div class="sub">'+T().cardEnter+'</div>'+
       '<div class="code">'+esc(r.code)+'</div>'+
-      '<div class="pill free" style="margin-top:8px">'+T().cardPill+'</div>'+
+      '<div class="pill free" style="margin-top:8px">'+T().cardPill+'</div>'+(typeof sbPerDayHtml==="function"?sbPerDayHtml("AED",399):"")+
       '<div class="sub" style="margin-top:8px"><b>'+T().cardCommission+'</b></div>'+
       '<div class="sub" style="margin-top:8px;overflow-wrap:anywhere" id="sbCardLink">'+esc(link)+'</div>'+
       '<button id="sbCardCopy" type="button">Copy link</button>'+
