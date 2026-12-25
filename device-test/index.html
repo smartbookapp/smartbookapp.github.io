@@ -7109,11 +7109,30 @@ function openMoneyForm(kind, preset, partyFilter){
         if(!tok){ fail(t("efVoiceSignIn")); return null; }
         return blobToBase64(blob).then(function(b64){
           if(!b64){ fail(t("efVoiceNoSpeech")); return null; }
-          return fetch(endpoint, {
-            method: "POST",
-            headers: { "apikey": SB2_CLOUD.anonKey, "Authorization": "Bearer " + tok, "Content-Type": "application/json" },
-            body: JSON.stringify({ audio: b64, mimeType: recMime || blob.type || "audio/mp4", lang: voiceLangSel })
-          });
+          /* 2026-12-25 timeout fix (Sir approved): request atak jaye to
+             screen "Writing down" par na ruke. 30 second AbortController
+             timeout, network fail/timeout par ek automatic retry, phir
+             efVoiceNetwork message. HTTP status (401/404/5xx) par retry
+             nahi — purana message waisa hi. */
+          var payload = JSON.stringify({ audio: b64, mimeType: recMime || blob.type || "audio/mp4", lang: voiceLangSel });
+          function attempt(){
+            var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+            var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 30000) : null;
+            var opts = {
+              method: "POST",
+              headers: { "apikey": SB2_CLOUD.anonKey, "Authorization": "Bearer " + tok, "Content-Type": "application/json" },
+              body: payload
+            };
+            if(ctrl) opts.signal = ctrl.signal;
+            return fetch(endpoint, opts).then(function(res){
+              if(timer) clearTimeout(timer);
+              return res;
+            }, function(err){
+              if(timer) clearTimeout(timer);
+              throw err;
+            });
+          }
+          return attempt().catch(function(){ return attempt(); });
         });
       }).then(function(res){
         if(!res) return null;
@@ -7141,7 +7160,13 @@ function openMoneyForm(kind, preset, partyFilter){
         if(done){ try{ s.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e){} return; }
         stream = s; chunks = []; recMime = pickMime();
         try{
-          recorder = recMime ? new MediaRecorder(s, { mimeType: recMime }) : new MediaRecorder(s);
+          /* 2026-12-25 timeout fix: chhoti audio file (32 kbps) taake
+             slow internet par upload na atke. Bitrate qabool na ho to
+             purane tareeqe par wapas. */
+          var recOpts = { audioBitsPerSecond: 32000 };
+          if(recMime) recOpts.mimeType = recMime;
+          try{ recorder = new MediaRecorder(s, recOpts); }
+          catch(e2){ recorder = recMime ? new MediaRecorder(s, { mimeType: recMime }) : new MediaRecorder(s); }
         }catch(e){ fail(t("efVoiceUnsupported")); return; }
         recMime = recorder.mimeType || recMime;
         recorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
