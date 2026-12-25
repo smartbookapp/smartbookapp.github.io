@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#0284c7" />
 <meta name="referrer" content="no-referrer" />
 <meta name="robots" content="noindex, nofollow" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/; worker-src 'self' blob: https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/ https://tessdata.projectnaptha.com https://*.supabase.co wss://*.supabase.co wss://generativelanguage.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/; worker-src 'self' blob: https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0/ https://tessdata.projectnaptha.com https://attnbupnomhgoqwtpuna.supabase.co wss://attnbupnomhgoqwtpuna.supabase.co wss://generativelanguage.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <script>
 /* Clickjacking guard: frame-ancestors is ignored in a <meta> CSP, so bust out
    of frames in JS. Never bust the installed app: PWA standalone / iOS
@@ -9326,7 +9326,7 @@ function renderPlans(){
   var now = curPlan();
   var tier = "business"; /* Sir 2026-12-22: Premium/Ultra baad mein, plan page par sirf Free + Business */
   var base = { m:pp.bizM, q:pp.bizQ, y:pp.bizY };
-  /* Reseller code: sirf UAE/AED annual par 20% (499 -> 399), monthly/Premium/Gulf haath nahi */
+  /* Reseller code: sirf UAE/AED annual par AED 100 (499 -> 399), monthly/Premium/Gulf haath nahi */
   var _resCode = "";
   try{ var _rs = JSON.parse(localStorage.getItem("smartbook_devtest_reseller_v2")||"null");
     if(_rs){ var _rf = (_rs.referrals||[])[0]; _resCode = String((_rf&&_rf.code)||(_rs.devicePreview&&_rs.devicePreview.code)||"").trim().toUpperCase(); } }catch(e){}
@@ -9355,7 +9355,7 @@ function renderPlans(){
     return "<button class='cycle-card"+(sel?" sel":"")+"' data-cycle-card='"+c.key+"' type='button'>"+
       "<div class='old'>"+(c.old>c.amt ? esc(fmtPrice(pp.cur, c.old)) : "")+"</div>"+
       "<div class='amt'>"+esc(fmtPrice(pp.cur, c.amt))+"</div>"+
-      (c.key==="annual" && _resDiscount ? "<div class='save' style='background:#e6f6ec;color:#137333;border-radius:999px;padding:2px 8px;display:inline-block'>20% off — code "+esc(_resCode)+"</div>" : "")+
+      (c.key==="annual" && _resDiscount ? "<div class='save' style='background:#e6f6ec;color:#137333;border-radius:999px;padding:2px 8px;display:inline-block'>AED 100 off — code "+esc(_resCode)+"</div>" : "")+
       (c.key==="annual" ? sbPerDayHtml(pp.cur, c.amt) : "")+
       "<div class='save'>"+(savePct ? esc(t("saveWord"))+" "+savePct+"%"+(c.key==="annual" ? " · "+esc(t("bestValue")) : "") : "")+"</div>"+
       "<span class='badge-c'>"+esc(c.label)+"</span></button>";
@@ -9427,7 +9427,7 @@ function renderPlans(){
     einvAddonPriceHtml+
     "<ul>"+t("einvAddonF").map(function(f){ return "<li>"+esc(f)+"</li>"; }).join("")+"</ul>"+
     "<p class='sub' style='margin:8px 0 0'>"+esc(t("einvAddonNote"))+"</p></div>";
-  var launchCard = "<div class='card' id='launchPlanCard' style='border:2.5px solid var(--sky,#0284c7);text-align:center;padding:18px 14px'><div class='sub' style='font-weight:900;letter-spacing:1px'>"+esc(DB.settings.lang==="ar"?"خطة الإطلاق":DB.settings.lang==="ur"?"لانچ پلان":"LAUNCH PLAN")+"</div><div class='nm' style='font-size:22px;margin:6px 0'>Smart Book "+esc(planName("business"))+"</div>"+(_priceKnown ? "<div class='amt' style='font-size:30px;font-weight:900'>"+(_resDiscount?"<span style='text-decoration:line-through;color:var(--muted);font-size:19px'>"+esc(fmtPrice(pp.cur, base.y))+"</span> ":"")+esc(fmtPrice(pp.cur, _resAnnual))+" <span style='font-size:15px'>/ "+esc(t("premSoonYear"))+"</span></div>"+(_resDiscount?"<div class='save' style='background:#e6f6ec;color:#137333;border-radius:999px;padding:2px 8px;display:inline-block;font-weight:800'>20% off — code "+esc(_resCode)+"</div>":"") : "<p class='sub' style='margin:6px 0'>"+esc(t("addonPriceLater"))+"</p>")+"<p class='sub' style='margin:8px 0 0'>"+esc(t("benBizLimits"))+" · "+esc(t("benTeam"))+"</p></div>";
+  var launchCard = "<div class='card' id='launchPlanCard' style='border:2.5px solid var(--sky,#0284c7);text-align:center;padding:18px 14px'><div class='sub' style='font-weight:900;letter-spacing:1px'>"+esc(DB.settings.lang==="ar"?"خطة الإطلاق":DB.settings.lang==="ur"?"لانچ پلان":"LAUNCH PLAN")+"</div><div class='nm' style='font-size:22px;margin:6px 0'>Smart Book "+esc(planName("business"))+"</div>"+(_priceKnown ? "<div class='amt' style='font-size:30px;font-weight:900'>"+(_resDiscount?"<span style='text-decoration:line-through;color:var(--muted);font-size:19px'>"+esc(fmtPrice(pp.cur, base.y))+"</span> ":"")+esc(fmtPrice(pp.cur, _resAnnual))+" <span style='font-size:15px'>/ "+esc(t("premSoonYear"))+"</span></div>"+(_resDiscount?"<div class='save' style='background:#e6f6ec;color:#137333;border-radius:999px;padding:2px 8px;display:inline-block;font-weight:800'>AED 100 off — code "+esc(_resCode)+"</div>":"") : "<p class='sub' style='margin:6px 0'>"+esc(t("addonPriceLater"))+"</p>")+"<p class='sub' style='margin:8px 0 0'>"+esc(t("benBizLimits"))+" · "+esc(t("benTeam"))+"</p></div>";
   $("planCards").innerHTML = launchCard + head + hero + freeCard + premSoonCard + waAddonCard + einvAddonCard + (storeMode ? "" :
     "<div class='card'><h3 style='margin-top:0'>"+esc(t("actTitle"))+"</h3><p class='sub'>"+esc(t("actHelp"))+"</p>"+
     "<input class='f' id='actCodeInp' autocomplete='off' autocapitalize='characters' placeholder='"+esc(t("actPh"))+"' />"+
@@ -9441,7 +9441,7 @@ function renderPlans(){
     var c = cycles.filter(function(x){ return x.key===planSelCycle; })[0] || cycles[0];
     var cycleName = !c ? "" : c.key==="annual" ? "Annual" : (c.key==="quarterly" ? "Quarterly" : "Monthly");
     var priceTxt = _priceKnown && c ? fmtPrice(pp.cur, c.amt) : t("addonPriceLater");
-    var _codeTxt = (_resDiscount && c && c.key==="annual") ? " Reseller code: " + _resCode + " (20% off, AED " + _resAnnual + ")." : "";
+    var _codeTxt = (_resDiscount && c && c.key==="annual") ? " Reseller code: " + _resCode + " (AED 100 off, AED " + _resAnnual + ")." : "";
     var msg = isEn() ? "Hi! I want information about the Smart Book " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + ")." + _codeTxt + " My shop: " + (DB.settings.shopName||"—") + ". My shop phone: " + (DB.settings.phone||"—")
       : "Assalam o Alaikum! Mujhe Smart Book ke " + planName(tier) + " plan (" + cycleName + ", " + priceTxt + ") ki maloomat chahiye." + _codeTxt + " Meri dukaan: " + (DB.settings.shopName||"—") + ". Mera dukaan phone: " + (DB.settings.phone||"—");
     sbSupportOpen(msg);
@@ -18040,10 +18040,118 @@ setInterval(function(){
    protects data. Google auth provider enabled 2026-12-12; GEMINI_API_KEY secret is the
    last owner step — UI stays honest until sign-in actually works. */
 var SB2_CLOUD = {
-  supabaseUrl: "https://epwjmstsbqwalsygkvic.supabase.co",
-  anonKey: "sb_publishable_S2I31Y4g9UBoKbhEa4F3rA_7_kIOrEX"
+  supabaseUrl: "https://attnbupnomhgoqwtpuna.supabase.co",
+  anonKey: "sb_publishable_imi0IHPxJ17l5l-VgQGCBA_ikuQj4sr"
 };
-function sb2CloudConfigured(){ return !!(SB2_CLOUD.supabaseUrl && SB2_CLOUD.anonKey); }
+function sb2CloudConfigured(){ return !!(SB2_CLOUD.supabaseUrl && SB2_CLOUD.anonKey) && (!SB_STAGING_ONLY_BUILD || sbCloudRoutingGuard(SB2_CLOUD.supabaseUrl).ok); }
+/* Phase 9.2 ALL-cloud routing guard (separate audit copy, additive).
+   Staging test build: har Supabase request sirf staging host par jayegi.
+   Production/malformed/HTTP/unexpected host fetch se pehle reject. */
+var SB_STAGING_ONLY_BUILD = true;
+function sbCloudRoutingGuard(url){
+  try{
+    var u = new URL(String(url||""));
+    if(u.protocol !== "https:") return {ok:false,error:"routing_blocked_not_https"};
+    if(u.host !== "attnbupnomhgoqwtpuna.supabase.co")
+      return {ok:false,error:"routing_blocked_non_staging",host:u.host};
+  }catch(e){ return {ok:false,error:"routing_blocked_bad_url"}; }
+  return {ok:true,environment:"staging"};
+}
+(function(){
+  if(typeof window==="undefined" || !window.fetch || window.__sbCloudGuardInstalled) return;
+  window.__sbCloudGuardInstalled = true;
+  var _fetch = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    var url = (typeof input==="string") ? input : (input && input.url) || "";
+    if(/supabase\.co/i.test(url)){
+      var g = sbCloudRoutingGuard(url);
+      if(!g.ok) return Promise.reject(new Error(g.error));
+    }
+    return _fetch(input, init);
+  };
+})();
+/* Phase 9.3 all-cloud guard hardening (additive, separate candidate).
+   9.2 fetch wrapper ke bypass band: XHR, WebSocket, sendBeacon,
+   Google authorize navigation, redirect-follow. Sirf exact staging host. */
+(function(){
+  if(typeof window==="undefined" || window.__sbCloudGuard93Installed) return;
+  window.__sbCloudGuard93Installed = true;
+  function isSupabaseUrl(url){ return /supabase\.co/i.test(String(url||"")); }
+  function blocked(url){
+    if(!isSupabaseUrl(url)) return false;
+    return !sbCloudRoutingGuard(url).ok;
+  }
+  window.sbCloudUrlBlocked = blocked;
+  /* fetch: redirect follow se production par jaana band (manual) */
+  var _f = window.fetch;
+  window.fetch = function(input, init){
+    var url = (typeof input==="string") ? input : (input && input.url) || "";
+    if(isSupabaseUrl(url)){
+      if(blocked(url)) return Promise.reject(new Error("routing_blocked_non_staging"));
+      init = Object.assign({}, init||{}, {redirect:"manual"});
+      if(input && typeof input==="object" && input.url){
+        try{ input = new Request(input, init); }catch(e){}
+      }
+    }
+    return _f.call(window, input, init);
+  };
+  /* XMLHttpRequest */
+  if(window.XMLHttpRequest){
+    var _open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function(method, url){
+      if(blocked(url)) throw new Error("routing_blocked_non_staging");
+      return _open.apply(this, arguments);
+    };
+  }
+  /* WebSocket: wss staging hi, production wss band */
+  if(window.WebSocket){
+    var _WS = window.WebSocket;
+    var GuardedWS = function(url, protocols){
+      var u = String(url||"").replace(/^wss:/i,"https:").replace(/^ws:/i,"http:");
+      if(isSupabaseUrl(u) && blocked(u)) throw new Error("routing_blocked_non_staging");
+      return protocols ? new _WS(url, protocols) : new _WS(url);
+    };
+    GuardedWS.prototype = _WS.prototype;
+    GuardedWS.CONNECTING=_WS.CONNECTING; GuardedWS.OPEN=_WS.OPEN;
+    GuardedWS.CLOSING=_WS.CLOSING; GuardedWS.CLOSED=_WS.CLOSED;
+    window.WebSocket = GuardedWS;
+  }
+  /* sendBeacon */
+  if(navigator && navigator.sendBeacon){
+    var _beacon = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = function(url, data){
+      if(blocked(url)) return false;
+      return _beacon(url, data);
+    };
+  }
+  /* Navigation (Google authorize location.href) guard helper */
+  window.sbCloudNavigate = function(url){
+    if(blocked(url)){ try{ toast("Staging test build: production cloud band hai.", true); }catch(e){} return false; }
+    location.href = url; return true;
+  };
+})();
+/* Phase 9.2 concurrency: revision + stale reject + conflict preserve.
+   Server conditional update SQL alag file mein hai; client stale baseRev
+   par silent overwrite nahi karega, dono version conflictLog mein rakhega. */
+function sbRevOf(rec){ return (rec && typeof rec._rev==="number") ? rec._rev : 0; }
+function sbRevBump(rec){ if(rec) rec._rev = sbRevOf(rec)+1; return rec; }
+function sbConditionalApply(serverRec, incoming, baseRev){
+  var serverRev = sbRevOf(serverRec);
+  if(serverRec && serverRev !== baseRev){
+    return {ok:false,error:"stale_revision",serverRev:serverRev,baseRev:baseRev,
+      conflict:{server:JSON.parse(JSON.stringify(serverRec)),
+                incoming:JSON.parse(JSON.stringify(incoming||{})),
+                warning:"Conflict: ye record doosri jagah badal gaya hai. Dono version mehfooz hain, pehle mila kar check karein, phir save karein."}};
+  }
+  var next = JSON.parse(JSON.stringify(incoming||{}));
+  next._rev = serverRev + 1;
+  return {ok:true,record:next,rev:next._rev};
+}
+if(typeof window!=="undefined"){
+  window.sbCloudRoutingGuard = sbCloudRoutingGuard;
+  window.sbConditionalApply = sbConditionalApply;
+}
+
 
 /* ---------- B-12 reseller server wiring (2026-12-24, additive) ----------
    Feature flag OFF default: jab tak Sir alag ijazat se ON na karein,
@@ -18053,10 +18161,27 @@ function sb2CloudConfigured(){ return !!(SB2_CLOUD.supabaseUrl && SB2_CLOUD.anon
    NOTE: SB2_CLOUD abhi production project ki taraf hai — flag ON karne
    se pehle staging/production functions aur Sir ki ijazat lazmi hai. */
 var SB_RESELLER_SERVER_ENABLED = false;
-function sbResellerServerEnabled(){ return SB_RESELLER_SERVER_ENABLED === true; }
+/* Phase 9.1 routing guard (fail-closed, sirf comment nahi):
+   staging test build mein reseller server tab hi chalega jab Supabase URL
+   bilkul staging project attnbupnomhgoqwtpuna ka ho. Production ya koi aur
+   URL ho to enabled flag ke bawajood har reseller RPC reject hoga. */
+var SB_STAGING_SUPABASE_HOST = "attnbupnomhgoqwtpuna.supabase.co";
+function sbResellerRoutingGuard(url, enabled){
+  if(enabled !== true) return { ok:false, error:"server_disabled" };
+  try{
+    var u = new URL(String(url || ""));
+    if(u.protocol !== "https:" || u.host !== SB_STAGING_SUPABASE_HOST)
+      return { ok:false, error:"routing_blocked_non_staging" };
+  }catch(e){ return { ok:false, error:"routing_blocked_bad_url" }; }
+  return { ok:true };
+}
+function sbResellerServerEnabled(){
+  return sbResellerRoutingGuard(SB2_CLOUD.supabaseUrl, SB_RESELLER_SERVER_ENABLED).ok;
+}
 function sbResellerRpc(name, body){
-  if(!sbResellerServerEnabled())
-    return Promise.resolve({ ok:false, error:"server_disabled" });
+  var _guard = sbResellerRoutingGuard(SB2_CLOUD.supabaseUrl, SB_RESELLER_SERVER_ENABLED);
+  if(!_guard.ok)
+    return Promise.resolve({ ok:false, error:_guard.error });
   if(typeof sb2CloudConfigured !== "function" || !sb2CloudConfigured())
     return Promise.resolve({ ok:false, error:"not_configured" });
   if(typeof sb2EnsureFreshToken !== "function")
@@ -18087,6 +18212,7 @@ function sbResellerServerMyAccount(){
 }
 if(typeof window !== "undefined"){
   window.SB_RESELLER_SERVER_ENABLED = SB_RESELLER_SERVER_ENABLED;
+  window.sbResellerRoutingGuard = sbResellerRoutingGuard;
   window.sbResellerServerClaim = sbResellerServerClaim;
   window.sbResellerServerMyAccount = sbResellerServerMyAccount;
 }
@@ -29795,7 +29921,7 @@ function sb2GoogleSignIn(){
   toast("DEVICE TEST BUILD \u2014 Google sign-in band hai (NOT LIVE)", true); return;
   if(!sb2CloudConfigured()){ toast(t("sb2SyncNotReady"), true); return; }
   var redirect = encodeURIComponent(location.origin + location.pathname);
-  location.href = SB2_CLOUD.supabaseUrl + "/auth/v1/authorize?provider=google&redirect_to=" + redirect;
+  sbCloudNavigate(SB2_CLOUD.supabaseUrl + "/auth/v1/authorize?provider=google&redirect_to=" + redirect);
 }
 function sb2SyncNow(){
   /* DEVICE TEST BUILD: cloud sync band hai, production DB write kabhi nahi. */
@@ -31204,7 +31330,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
 /* Smart Book — Reseller / advertisement commission logic (candidate, 2026-12-24)
    Sir's model (updated 2026-12-24 voice): field advertiser goes shop to shop
    with QR/code card. Shopkeeper enters code -> linked to that reseller and
-   gets 20% DISCOUNT on the YEARLY plan only (Business AED 499/year ->
+   gets AED 100 DISCOUNT on the YEARLY plan only (Business AED 499/year ->
    customer pays AED 399). Monthly plan par koi discount nahi.
    1 month FREE wala model Sir ne hata diya — discount behtar hai.
    Commission (Sir, 2026-12-24 13:12): FIRST subscription 15% of amount
@@ -31292,7 +31418,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       : (typeof rateOrKind === "string" ? commissionRateFor(rateOrKind) : rateOrKind);
     return round2(amt * rate);
   }
-  /* Link shopkeeper to reseller. Code = yearly plan par 20% discount ka haq.
+  /* Link shopkeeper to reseller. Code = yearly plan par AED 100 discount ka haq.
      One shopkeeper = one reseller, first code wins; dobara code dalne se
      link nahi badalta. Koi free month nahi hai. */
   function claimCode(state, shopkeeperId, code, nowISO) {
@@ -31511,7 +31637,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
     audit(state, "withdrawal_approved_paid", { withdrawalId: w.id, amount: w.amount }, w.decidedAt);
     return { ok: true, withdrawal: w };
   }
-  /* Owner summary: totals + per-reseller. Discount wale (yearly paid, 20%
+  /* Owner summary: totals + per-reseller. Discount wale (yearly paid, AED 100
      off) aur paid customers alag nazar aate hain; code laga kar abhi paid
      nahi kiya wo unpaid me hai. Koi free month nahi. */
   function summarize(state) {
@@ -31847,14 +31973,14 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
   function sbLang(){ try{ return (window.DB&&DB.settings&&DB.settings.lang)||"en"; }catch(e){ return "en"; } }
   var SB_T={
     en:{title:"Reseller Code",
-      intro:'Enter a reseller code to get <b>20% off the yearly plan</b> (AED 499 → AED 399). No discount on the monthly plan. Reseller commission: <b>first sale 15%</b> of the amount paid, <b>renewal 5% every year</b> of the eligible net actually received after store fees (not on AED 499).',
+      intro:'Enter a reseller code to get <b>AED 100 off the yearly plan</b> (AED 499 → AED 399). No discount on the monthly plan. Reseller commission: <b>first sale 15%</b> of the amount paid, <b>renewal 5% every year</b> of the eligible net actually received after store fees (not on AED 499).',
       tabCode:"Enter Code",tabOwner:"Owner List",tabMine:"My Account",tabCard:"Code Card",back:"← Back",
       applied:"Your code is applied",code:"Code",appliedOn:"Applied on",discount:"Discount",
-      yearlyOff:"20% off the yearly plan",businessYearly:"Business yearly",
-      appliedNote:"No discount on the monthly plan. The 20% discount applies automatically when you choose the yearly plan.",
+      yearlyOff:"AED 100 off the yearly plan",businessYearly:"Business yearly",
+      appliedNote:"No discount on the monthly plan. The AED 100 discount applies automatically when you choose the yearly plan.",
       enterTitle:"Enter Reseller Code",
-      enterNote:'Enter the code given by the person who visited your shop. The code gives <b>20% off the yearly plan</b> — AED 399 instead of AED 499. No discount on the monthly plan.',
-      applyBtn:"Apply Code — 20% Off (Yearly Plan)",
+      enterNote:'Enter the code given by the person who visited your shop. The code gives <b>AED 100 off the yearly plan</b> — AED 399 instead of AED 499. No discount on the monthly plan.',
+      applyBtn:"Apply Code — AED 100 Off (Yearly Plan)",
       notFound:"This code was not found. Please check the code and try again.",
       badCode:"Please enter a valid code, for example SB-XXXXXX",
       ownCode:"This is your own code. A shopkeeper must enter it on their own phone.",
@@ -31864,7 +31990,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       ownerTitle:"Owner List (Owner Only)",
       ownerNote:"Only the owner email trust28493@gmail.com, signed in, can open this list.",
       totalCustomers:"Total customers",codeNoPay:"Code applied, not paid",paidCustomers:"Paid customers",
-      discountCustomers:"20% discount (yearly)",discountGiven:"Total discount given",
+      discountCustomers:"AED 100 discount (yearly)",discountGiven:"Total discount given",
       commissionDue:"Commission to pay (first 15% · renewal 5%)",commissionPaid:"Commission paid",
       commissionDueRow:"Commission due",markPaid:"Mark Commission Paid",noCommissionDue:"No commission due.",
       mineTitle:"My Account",mineNote:"Each reseller sees only their own account. Bank/IBAN details are never shown to others.",
@@ -31881,17 +32007,17 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       createdCode:"Reseller created. Their code is",emptyOwner:"No reseller added yet. Add the first reseller above.",
       cardSub:"Your shop accounts on your phone — credit ledger, bills, stock and daily accounts.",
       cardEnter:"Download the app, then enter this code:",
-      cardPill:"20% off the yearly plan with this code — AED 499 → AED 399",cardCommission:"First sale 15% · Renewal 5% every year",firstSales:"First sales (15%)",renewals:"Renewals (5%)",firstDue:"First-sale commission due",renewalDue:"Renewal commission due",
-      commissionHistory:"Commission history",availableWithdraw:"Available for withdrawal",requestWithdraw:"Request withdrawal",withdrawNote:"The owner approves first, then it is paid to your bank account.",ibanTitle:"Bank IBAN (for payout)",ibanSave:"Save IBAN",ibanBad:"Please enter a valid IBAN.",ibanSaved:"IBAN saved.",noHistory:"No commission yet.",wdTitle:"Withdrawal requests",approveBtn:"Approve — mark paid",rejectBtn:"Reject",makeAvailable:"Approve commission (make available)",stPending:"Pending",stApprovedPaid:"Approved — paid",stRejected:"Rejected",stAvailable:"Available",stPaid:"Paid",stReversed:"Reversed",stApproved:"Approved",menu:"Reseller Code — 20% Discount"},
+      cardPill:"AED 100 off the yearly plan with this code — AED 499 → AED 399",cardCommission:"First sale 15% · Renewal 5% every year",firstSales:"First sales (15%)",renewals:"Renewals (5%)",firstDue:"First-sale commission due",renewalDue:"Renewal commission due",
+      commissionHistory:"Commission history",availableWithdraw:"Available for withdrawal",requestWithdraw:"Request withdrawal",withdrawNote:"The owner approves first, then it is paid to your bank account.",ibanTitle:"Bank IBAN (for payout)",ibanSave:"Save IBAN",ibanBad:"Please enter a valid IBAN.",ibanSaved:"IBAN saved.",noHistory:"No commission yet.",wdTitle:"Withdrawal requests",approveBtn:"Approve — mark paid",rejectBtn:"Reject",makeAvailable:"Approve commission (make available)",stPending:"Pending",stApprovedPaid:"Approved — paid",stRejected:"Rejected",stAvailable:"Available",stPaid:"Paid",stReversed:"Reversed",stApproved:"Approved",menu:"Reseller Code — AED 100 Discount"},
     ar:{title:"رمز المسوّق",
-      intro:'أدخل رمز المسوّق لتحصل على <b>خصم 20٪ على الباقة السنوية</b> (499 درهم ← 399 درهم). لا يوجد خصم على الباقة الشهرية. عمولة المسوّق: <b>15٪ على أول عملية بيع</b> من المبلغ المدفوع، و<b>5٪ عند التجديد كل سنة</b> من صافي المبلغ المستلم فعليًا بعد رسوم المتجر (وليس على 499 درهم).',
+      intro:'أدخل رمز المسوّق لتحصل على <b>خصم 100 درهم على الباقة السنوية</b> (499 درهم ← 399 درهم). لا يوجد خصم على الباقة الشهرية. عمولة المسوّق: <b>15٪ على أول عملية بيع</b> من المبلغ المدفوع، و<b>5٪ عند التجديد كل سنة</b> من صافي المبلغ المستلم فعليًا بعد رسوم المتجر (وليس على 499 درهم).',
       tabCode:"إدخال الرمز",tabOwner:"قائمة المالك",tabMine:"حسابي",tabCard:"بطاقة الرمز",back:"رجوع ←",
       applied:"تم تطبيق الرمز",code:"الرمز",appliedOn:"تاريخ التطبيق",discount:"الخصم",
-      yearlyOff:"خصم 20٪ على الباقة السنوية",businessYearly:"باقة الأعمال السنوية",
-      appliedNote:"لا يوجد خصم على الباقة الشهرية. يُطبق خصم 20٪ تلقائيًا عند اختيار الباقة السنوية.",
+      yearlyOff:"خصم 100 درهم على الباقة السنوية",businessYearly:"باقة الأعمال السنوية",
+      appliedNote:"لا يوجد خصم على الباقة الشهرية. يُطبق خصم 100 درهم تلقائيًا عند اختيار الباقة السنوية.",
       enterTitle:"إدخال رمز المسوّق",
-      enterNote:'أدخل الرمز الذي أعطاك إياه الشخص الذي زار محلك. يمنحك الرمز <b>خصم 20٪ على الباقة السنوية</b> — 399 درهم بدلًا من 499 درهم. لا يوجد خصم على الباقة الشهرية.',
-      applyBtn:"تطبيق الرمز — خصم 20٪ (الباقة السنوية)",
+      enterNote:'أدخل الرمز الذي أعطاك إياه الشخص الذي زار محلك. يمنحك الرمز <b>خصم 100 درهم على الباقة السنوية</b> — 399 درهم بدلًا من 499 درهم. لا يوجد خصم على الباقة الشهرية.',
+      applyBtn:"تطبيق الرمز — خصم 100 درهم (الباقة السنوية)",
       notFound:"لم يتم العثور على هذا الرمز. تحقق من الرمز وحاول مرة أخرى.",
       badCode:"أدخل رمزًا صحيحًا، مثل SB-XXXXXX",
       ownCode:"هذا رمزك الخاص. يجب على صاحب المحل إدخاله على هاتفه.",
@@ -31901,7 +32027,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       ownerTitle:"قائمة المالك (للمالك فقط)",
       ownerNote:"فقط بريد المالك trust28493@gmail.com، بعد تسجيل الدخول، يمكنه فتح هذه القائمة.",
       totalCustomers:"إجمالي العملاء",codeNoPay:"طُبق الرمز، لم يُدفع",paidCustomers:"العملاء الذين دفعوا",
-      discountCustomers:"خصم 20٪ (سنوي)",discountGiven:"إجمالي الخصم الممنوح",
+      discountCustomers:"خصم 100 درهم (سنوي)",discountGiven:"إجمالي الخصم الممنوح",
       commissionDue:"العمولة المستحقة (أول مرة 15٪ · التجديد 5٪)",commissionPaid:"العمولة المدفوعة",
       commissionDueRow:"العمولة المستحقة",markPaid:"وضع علامة: دُفعت العمولة",noCommissionDue:"لا توجد عمولة مستحقة.",
       mineTitle:"حسابي",mineNote:"يرى كل مسوّق حسابه فقط. لا تُعرض بيانات البنك للآخرين أبدًا.",
@@ -31918,20 +32044,20 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       createdCode:"تم إنشاء المسوّق. رمزه هو",emptyOwner:"لم يُضف أي مسوّق بعد. أضف أول مسوّق أعلاه.",
       cardSub:"حسابات محلك على هاتفك — دفتر الديون والفواتير والمخزون والحسابات اليومية.",
       cardEnter:"نزّل التطبيق ثم أدخل هذا الرمز:",
-      cardPill:"خصم 20٪ على الباقة السنوية بهذا الرمز — 499 درهم ← 399 درهم",cardCommission:"أول عملية بيع 15٪ · التجديد 5٪ كل سنة",firstSales:"أول عمليات البيع (15٪)",renewals:"التجديدات (5٪)",firstDue:"عمولة أول عملية بيع مستحقة",renewalDue:"عمولة التجديد مستحقة",
-      commissionHistory:"سجل العمولة",availableWithdraw:"متاح للسحب",requestWithdraw:"طلب السحب",withdrawNote:"يوافق المالك أولًا، ثم يُدفع إلى حسابك البنكي.",ibanTitle:"رقم IBAN البنكي (للدفع)",ibanSave:"حفظ IBAN",ibanBad:"أدخل رقم IBAN صحيحًا.",ibanSaved:"تم حفظ IBAN.",noHistory:"لا توجد عمولة بعد.",wdTitle:"طلبات السحب",approveBtn:"موافقة — تم الدفع",rejectBtn:"رفض",makeAvailable:"اعتماد العمولة (إتاحتها)",stPending:"قيد الانتظار",stApprovedPaid:"تمت الموافقة — دُفع",stRejected:"مرفوض",stAvailable:"متاح",stPaid:"دُفع",stReversed:"أُلغي",stApproved:"معتمد",menu:"رمز المسوّق — خصم 20٪"},
+      cardPill:"خصم 100 درهم على الباقة السنوية بهذا الرمز — 499 درهم ← 399 درهم",cardCommission:"أول عملية بيع 15٪ · التجديد 5٪ كل سنة",firstSales:"أول عمليات البيع (15٪)",renewals:"التجديدات (5٪)",firstDue:"عمولة أول عملية بيع مستحقة",renewalDue:"عمولة التجديد مستحقة",
+      commissionHistory:"سجل العمولة",availableWithdraw:"متاح للسحب",requestWithdraw:"طلب السحب",withdrawNote:"يوافق المالك أولًا، ثم يُدفع إلى حسابك البنكي.",ibanTitle:"رقم IBAN البنكي (للدفع)",ibanSave:"حفظ IBAN",ibanBad:"أدخل رقم IBAN صحيحًا.",ibanSaved:"تم حفظ IBAN.",noHistory:"لا توجد عمولة بعد.",wdTitle:"طلبات السحب",approveBtn:"موافقة — تم الدفع",rejectBtn:"رفض",makeAvailable:"اعتماد العمولة (إتاحتها)",stPending:"قيد الانتظار",stApprovedPaid:"تمت الموافقة — دُفع",stRejected:"مرفوض",stAvailable:"متاح",stPaid:"دُفع",stReversed:"أُلغي",stApproved:"معتمد",menu:"رمز المسوّق — خصم 100 درهم"},
     ur:{title:"ری سیلر کوڈ",
-      intro:'ری سیلر کوڈ لگائیں اور <b>سالانہ پلان پر 20٪ رعایت</b> لیں (499 درہم ← 399 درہم)۔ ماہانہ پلان پر رعایت نہیں۔ کمیشن: <b>پہلی فروخت پر 15٪</b>، <b>ہر سال تجدید پر 5٪</b> — اسٹور فیس کے بعد اصل موصول شدہ اہل خالص رقم پر (499 درہم پر نہیں)۔',
+      intro:'ری سیلر کوڈ لگائیں اور <b>سالانہ پلان پر 100 درہم رعایت</b> لیں (499 درہم ← 399 درہم)۔ ماہانہ پلان پر رعایت نہیں۔ کمیشن: <b>پہلی فروخت پر 15٪</b>، <b>ہر سال تجدید پر 5٪</b> — اسٹور فیس کے بعد اصل موصول شدہ اہل خالص رقم پر (499 درہم پر نہیں)۔',
       tabCode:"کوڈ لگائیں",tabOwner:"مالک کی فہرست",tabMine:"میرا حساب",tabCard:"کوڈ کارڈ",back:"واپس ←",
-      applied:"آپ کا کوڈ لگ گیا",code:"کوڈ",appliedOn:"کوڈ لگایا",discount:"رعایت",yearlyOff:"سالانہ پلان پر 20٪ رعایت",businessYearly:"کاروباری سالانہ پلان",
-      appliedNote:"ماہانہ پلان پر رعایت نہیں۔ سالانہ پلان لیں گے تو 20٪ رعایت خود لگ جائے گی۔",
-      enterTitle:"ری سیلر کوڈ لگائیں",enterNote:'جو شخص دکان پر آیا تھا اس کا کوڈ لگائیں۔ کوڈ سے <b>سالانہ پلان پر 20٪ رعایت</b> ملے گی — 499 درہم کی جگہ 399 درہم۔ ماہانہ پلان پر رعایت نہیں۔',
-      applyBtn:"کوڈ لگائیں — 20٪ رعایت (سالانہ پلان)",notFound:"یہ کوڈ نہیں ملا۔ کوڈ دوبارہ دیکھیں۔",badCode:"درست کوڈ لکھیں، مثلاً SB-XXXXXX",
+      applied:"آپ کا کوڈ لگ گیا",code:"کوڈ",appliedOn:"کوڈ لگایا",discount:"رعایت",yearlyOff:"سالانہ پلان پر 100 درہم رعایت",businessYearly:"کاروباری سالانہ پلان",
+      appliedNote:"ماہانہ پلان پر رعایت نہیں۔ سالانہ پلان لیں گے تو 100 درہم رعایت خود لگ جائے گی۔",
+      enterTitle:"ری سیلر کوڈ لگائیں",enterNote:'جو شخص دکان پر آیا تھا اس کا کوڈ لگائیں۔ کوڈ سے <b>سالانہ پلان پر 100 درہم رعایت</b> ملے گی — 499 درہم کی جگہ 399 درہم۔ ماہانہ پلان پر رعایت نہیں۔',
+      applyBtn:"کوڈ لگائیں — 100 درہم رعایت (سالانہ پلان)",notFound:"یہ کوڈ نہیں ملا۔ کوڈ دوبارہ دیکھیں۔",badCode:"درست کوڈ لکھیں، مثلاً SB-XXXXXX",
       ownCode:"یہ آپ کا اپنا کوڈ ہے۔ دکاندار اپنے فون پر یہ کوڈ لگائے گا۔",alreadyLinked:"اس دکان پر پہلے سے کوڈ لگا ہے۔ یہ بدلا نہیں جا سکتا۔",
       ownerLocked:"مالک کی فہرست — بند ہے",
       ownerLockedNote:function(email){return 'یہ صفحہ صرف مالک کے ای میل <b>trust28493@gmail.com</b> سے کھلتا ہے — جس حساب سے ایپ بنی ہے۔ '+(email?('آپ کے حساب <b>'+email+'</b> سے یہ نہیں کھلے گا۔'):'پہلے اسی حساب سے سائن ان کریں۔')+' کسی اور حساب کو رکنیت، کوڈ کا استعمال اور کمیشن نظر نہیں آئے گا۔';},
       ownerTitle:"مالک کی فہرست (صرف مالک)",ownerNote:"صرف مالک کا ای میل trust28493@gmail.com، سائن ان ہونے پر، یہ فہرست کھول سکتا ہے۔",
-      totalCustomers:"کل گاہک",codeNoPay:"کوڈ لگا، ادائیگی نہیں",paidCustomers:"ادائیگی کرنے والے گاہک",discountCustomers:"20٪ رعایت والے (سالانہ)",discountGiven:"کل رعایت دی گئی",
+      totalCustomers:"کل گاہک",codeNoPay:"کوڈ لگا، ادائیگی نہیں",paidCustomers:"ادائیگی کرنے والے گاہک",discountCustomers:"100 درہم رعایت والے (سالانہ)",discountGiven:"کل رعایت دی گئی",
       commissionDue:"کمیشن دینا ہے (پہلی 15٪ · تجدید 5٪)",commissionPaid:"کمیشن دے دیا",commissionDueRow:"کمیشن باقی",markPaid:"کمیشن دے دیا — نشان لگائیں",noCommissionDue:"کوئی کمیشن باقی نہیں۔",
       mineTitle:"میرا حساب",mineNote:"ہر ری سیلر صرف اپنا حساب دیکھے گا۔ بینک کی تفصیل دوسروں کو نظر نہیں آئے گی۔",
       myCode:"میرا کوڈ",myCustomers:"میرے گاہک",myCommission:"میرا کمیشن باقی",
@@ -31942,17 +32068,17 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       resellerName:"ری سیلر کا نام",resellerEmail:"ری سیلر کا ای میل (سائن ان والا)",createCode:"ری سیلر کوڈ بنائیں",
       invalidEmail:"ری سیلر کا نام اور درست ای میل لکھیں۔",dupEmail:"اس ای میل کا ری سیلر پہلے سے ہے۔",createdCode:"ری سیلر بن گیا۔ اس کا کوڈ ہے",emptyOwner:"ابھی کوئی ری سیلر شامل نہیں ہوا۔ اوپر پہلا ری سیلر شامل کریں۔",
       cardSub:"دکان کا حساب فون پر — ادھار، بل، اسٹاک، روز کا حساب۔",cardEnter:"ایپ ڈاؤن لوڈ کریں، پھر یہ کوڈ لگائیں:",
-      cardPill:"کوڈ سے سالانہ پلان پر 20٪ رعایت — 499 درہم ← 399 درہم",cardCommission:"پہلی فروخت 15٪ · ہر سال تجدید 5٪",firstSales:"پہلی فروخت (15٪)",renewals:"تجدید (5٪)",firstDue:"پہلی فروخت کمیشن باقی",renewalDue:"تجدید کمیشن باقی",
-      commissionHistory:"کمیشن کی تاریخ",availableWithdraw:"نکالنے کے لیے دستیاب",requestWithdraw:"نکالنے کی درخواست",withdrawNote:"پہلے مالک منظور کرے گا، پھر بینک حساب میں ملے گا۔",ibanTitle:"بینک IBAN (ادائیگی کے لیے)",ibanSave:"IBAN محفوظ کریں",ibanBad:"درست IBAN لکھیں۔",ibanSaved:"IBAN محفوظ ہو گیا۔",noHistory:"ابھی کوئی کمیشن نہیں۔",wdTitle:"نکالنے کی درخواستیں",approveBtn:"منظور — ادائیگی ہو گئی",rejectBtn:"مسترد",makeAvailable:"کمیشن منظور کریں (دستیاب کریں)",stPending:"زیر التوا",stApprovedPaid:"منظور — ادائیگی ہو گئی",stRejected:"مسترد",stAvailable:"دستیاب",stPaid:"ادائیگی ہو گئی",stReversed:"واپس",stApproved:"منظور",menu:"ری سیلر کوڈ — 20٪ رعایت"},
+      cardPill:"کوڈ سے سالانہ پلان پر 100 درہم رعایت — 499 درہم ← 399 درہم",cardCommission:"پہلی فروخت 15٪ · ہر سال تجدید 5٪",firstSales:"پہلی فروخت (15٪)",renewals:"تجدید (5٪)",firstDue:"پہلی فروخت کمیشن باقی",renewalDue:"تجدید کمیشن باقی",
+      commissionHistory:"کمیشن کی تاریخ",availableWithdraw:"نکالنے کے لیے دستیاب",requestWithdraw:"نکالنے کی درخواست",withdrawNote:"پہلے مالک منظور کرے گا، پھر بینک حساب میں ملے گا۔",ibanTitle:"بینک IBAN (ادائیگی کے لیے)",ibanSave:"IBAN محفوظ کریں",ibanBad:"درست IBAN لکھیں۔",ibanSaved:"IBAN محفوظ ہو گیا۔",noHistory:"ابھی کوئی کمیشن نہیں۔",wdTitle:"نکالنے کی درخواستیں",approveBtn:"منظور — ادائیگی ہو گئی",rejectBtn:"مسترد",makeAvailable:"کمیشن منظور کریں (دستیاب کریں)",stPending:"زیر التوا",stApprovedPaid:"منظور — ادائیگی ہو گئی",stRejected:"مسترد",stAvailable:"دستیاب",stPaid:"ادائیگی ہو گئی",stReversed:"واپس",stApproved:"منظور",menu:"ری سیلر کوڈ — 100 درہم رعایت"},
     ru:{title:"Reseller Code",
-      intro:'Code se <b>saal wale plan par 20% discount</b> milega (AED 499 → AED 399). Mahine wale plan par discount nahi. Commission: <b>pehli sale par 15%</b>, <b>har saal renewal par 5%</b> — store fees ke baad asal eligible net par (AED 499 par nahi).',
+      intro:'Code se <b>saal wale plan par AED 100 discount</b> milega (AED 499 → AED 399). Mahine wale plan par discount nahi. Commission: <b>pehli sale par 15%</b>, <b>har saal renewal par 5%</b> — store fees ke baad asal eligible net par (AED 499 par nahi).',
       tabCode:"Code dalo",tabOwner:"Owner list",tabMine:"Mera hisaab",tabCard:"Code card",back:"← Back",
       applied:"Aap ka code lag gaya",code:"Code",appliedOn:"Code lagaya",discount:"Discount",
-      yearlyOff:"Saal wale plan par 20%",businessYearly:"Business saal wala",
-      appliedNote:"Mahine wale plan par discount nahi hai. Saal wala plan lein ge to 20% discount khud lag jayega.",
+      yearlyOff:"Saal wale plan par AED 100",businessYearly:"Business saal wala",
+      appliedNote:"Mahine wale plan par discount nahi hai. Saal wala plan lein ge to AED 100 discount khud lag jayega.",
       enterTitle:"Reseller code dalo",
-      enterNote:'Jo aadmi dukaan par aaya tha, us ka code dalo. Code se <b>saal wale plan par 20% discount</b> milega — AED 499 ki jagah AED 399. Mahine wale plan par discount nahi.',
-      applyBtn:"Code lagao — 20% discount (saal wala plan)",
+      enterNote:'Jo aadmi dukaan par aaya tha, us ka code dalo. Code se <b>saal wale plan par AED 100 discount</b> milega — AED 499 ki jagah AED 399. Mahine wale plan par discount nahi.',
+      applyBtn:"Code lagao — AED 100 discount (saal wala plan)",
       notFound:"Ye code nahi mila. Code dobara check karo.",
       badCode:"Code sahi likho, maslan SB-XXXXXX",
       ownCode:"Ye aap ka apna code hai. Dukaandaar apne phone par ye code dalega.",
@@ -31962,7 +32088,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       ownerTitle:"Owner list (sirf Sir)",
       ownerNote:"Sirf Sir ka email trust28493@gmail.com, signed in, ye list khol sakta hai.",
       totalCustomers:"Kul customers",codeNoPay:"Code laga, paid nahi",paidCustomers:"Paid customers",
-      discountCustomers:"20% discount wale (saal wala)",discountGiven:"Kul discount diya",
+      discountCustomers:"AED 100 discount wale (saal wala)",discountGiven:"Kul discount diya",
       commissionDue:"Commission dena hai (pehli 15% · renewal 5%)",commissionPaid:"Commission de diya",
       commissionDueRow:"Commission due",markPaid:"Commission de diya — nishan lagao",noCommissionDue:"Koi commission baaki nahi.",
       mineTitle:"Mera hisaab",mineNote:"Har advertisement wala sirf apna hisaab dekhega. Bank/IBAN doosron ko nazar nahi aayega.",
@@ -31979,8 +32105,8 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       createdCode:"Reseller ban gaya. Us ka code hai",emptyOwner:"Abhi koi reseller add nahi hua. Upar pehla reseller add karein.",
       cardSub:"Dukaan ka hisaab phone par — udhaar, bill, stock, roz ka hisaab.",
       cardEnter:"App download karo, phir ye code dalo:",
-      cardPill:"Code se saal wale plan par 20% discount — AED 499 → AED 399",cardCommission:"Pehli sale 15% · har saal renewal 5%",firstSales:"Pehli sales (15%)",renewals:"Renewals (5%)",firstDue:"Pehli sale commission due",renewalDue:"Renewal commission due",
-      commissionHistory:"Commission history",availableWithdraw:"Withdrawal ke liye available",requestWithdraw:"Withdrawal request karein",withdrawNote:"Pehle owner approve karega, phir bank account me milega.",ibanTitle:"Bank IBAN (payout ke liye)",ibanSave:"IBAN save karein",ibanBad:"Sahi IBAN likhein.",ibanSaved:"IBAN save ho gaya.",noHistory:"Abhi koi commission nahi.",wdTitle:"Withdrawal requests",approveBtn:"Approve — paid nishan lagao",rejectBtn:"Reject",makeAvailable:"Commission approve karein (available karein)",stPending:"Pending",stApprovedPaid:"Approved — paid",stRejected:"Rejected",stAvailable:"Available",stPaid:"Paid",stReversed:"Reversed",stApproved:"Approved",menu:"Reseller Code — 20% Discount"}
+      cardPill:"Code se saal wale plan par AED 100 discount — AED 499 → AED 399",cardCommission:"Pehli sale 15% · har saal renewal 5%",firstSales:"Pehli sales (15%)",renewals:"Renewals (5%)",firstDue:"Pehli sale commission due",renewalDue:"Renewal commission due",
+      commissionHistory:"Commission history",availableWithdraw:"Withdrawal ke liye available",requestWithdraw:"Withdrawal request karein",withdrawNote:"Pehle owner approve karega, phir bank account me milega.",ibanTitle:"Bank IBAN (payout ke liye)",ibanSave:"IBAN save karein",ibanBad:"Sahi IBAN likhein.",ibanSaved:"IBAN save ho gaya.",noHistory:"Abhi koi commission nahi.",wdTitle:"Withdrawal requests",approveBtn:"Approve — paid nishan lagao",rejectBtn:"Reject",makeAvailable:"Commission approve karein (available karein)",stPending:"Pending",stApprovedPaid:"Approved — paid",stRejected:"Rejected",stAvailable:"Available",stPaid:"Paid",stReversed:"Reversed",stApproved:"Approved",menu:"Reseller Code — AED 100 Discount"}
   };
   function T(){ return SB_T[sbLang()]||SB_T.en; }
   function applyHeader(){
@@ -31999,7 +32125,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
   var state=load();
   function myShopId(){ var e=signedInEmail(); return e? e.toLowerCase() : "my-shop"; }
   function fmtDate(iso){ return iso? String(iso).slice(0,10):"—"; }
-  function pill(st){ var lg=sbLang(); var m={paid:["paid",lg==="ar"?"دُفع — طُبق خصم 20٪":lg==="ur"?"ادائیگی ہو گئی — 20٪ رعایت لگی":(lg!=="ru"?"Paid — 20% discount applied":"Paid — 20% discount liya")],unpaid:["due",lg==="ar"?"طُبق الرمز، لم يُدفع":lg==="ur"?"کوڈ لگا، ادائیگی نہیں":(lg!=="ru"?"Code applied, not paid":"Code laga, paid nahi")],none:["due","—"]}; var x=m[st]||m.none; return '<span class="pill '+x[0]+'">'+x[1]+'</span>'; }
+  function pill(st){ var lg=sbLang(); var m={paid:["paid",lg==="ar"?"دُفع — طُبق خصم 100 درهم":lg==="ur"?"ادائیگی ہو گئی — 100 درہم رعایت لگی":(lg!=="ru"?"Paid — AED 100 discount applied":"Paid — AED 100 discount liya")],unpaid:["due",lg==="ar"?"طُبق الرمز، لم يُدفع":lg==="ur"?"کوڈ لگا، ادائیگی نہیں":(lg!=="ru"?"Code applied, not paid":"Code laga, paid nahi")],none:["due","—"]}; var x=m[st]||m.none; return '<span class="pill '+x[0]+'">'+x[1]+'</span>'; }
   function curLbl(){ return sbLang()==="ar" ? "درهم" : sbLang()==="ur" ? "درہم" : "AED"; }
   /* Owner page sirf Sir ke email se khulta hai. Live me email signed-in
      Google account se aayega aur server (RLS) bhi yehi check karega —
@@ -32320,7 +32446,7 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
       else if(typeof toast==="function") toast(link);
     };
     var wa=el.querySelector("#sbCardWa");
-    if(wa) wa.onclick=function(){ window.open("https://wa.me/?text="+encodeURIComponent("Smart Book — reseller code "+r.code+" se yearly plan par 20% discount (AED 499 → AED 399): "+link),"_blank","noopener"); };
+    if(wa) wa.onclick=function(){ window.open("https://wa.me/?text="+encodeURIComponent("Smart Book — reseller code "+r.code+" se yearly plan par AED 100 discount (AED 499 → AED 399): "+link),"_blank","noopener"); };
   }
   var views={code:viewCode,owner:viewOwner,mine:viewMine,card:viewCard};
   var currentTab="code";
@@ -32353,5 +32479,69 @@ DEVICE TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">D
 })();
 </script>
 <!-- ===== /Reseller commission ===== -->
+
+<!-- ===== Save-fail fix 2026-12-25: keyboard/banner/mic (sirf add) ===== -->
+<style>
+/* Android Chrome keyboard layout viewport nahi sikodta, neeche dhaanp leta hai:
+   sheet, toast aur confirm popup keyboard ki height jitna upar uth jayein,
+   taake Save button aur ghalti wala message keyboard ke peeche na chhupe. */
+.sheet{ bottom:var(--sb-kb,0px) !important; max-height:calc(92vh - var(--sb-kb,0px)) !important; }
+.toast{ bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px + var(--sb-kb,0px)) !important; }
+#sb2Overlay{ padding-bottom:var(--sb-kb,0px) !important; box-sizing:border-box; }
+/* Device-test banner (agar ho) header ko na kaate: topbar banner ke neeche chipke. */
+.topbar{ top:var(--sb-banner,0px) !important; }
+/* Aakhri card/amount mic button ke peeche na rahe: scroll end par poora clear. */
+body{ padding-bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 92px) !important; }
+</style>
+<script>
+(function(){
+  function sbKbAdjust(){
+    try{
+      var vv = window.visualViewport;
+      var kb = 0;
+      if(vv) kb = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop||0)));
+      if(kb < 80) kb = 0; /* URL bar ki chhoti harkat par sheet na uchle */
+      document.documentElement.style.setProperty("--sb-kb", kb + "px");
+    }catch(e){}
+  }
+  window.sbKbAdjust = sbKbAdjust;
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", sbKbAdjust);
+    window.visualViewport.addEventListener("scroll", sbKbAdjust);
+  }
+  window.addEventListener("resize", sbKbAdjust);
+  window.addEventListener("orientationchange", function(){ setTimeout(sbKbAdjust, 300); });
+  document.addEventListener("focusin", function(ev){
+    setTimeout(sbKbAdjust, 60); setTimeout(sbKbAdjust, 350);
+    var el = ev.target;
+    if(el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)){
+      setTimeout(function(){ try{ el.scrollIntoView({block:"center", behavior:"smooth"}); }catch(e){} }, 380);
+    }
+  });
+  document.addEventListener("focusout", function(){ setTimeout(sbKbAdjust, 120); });
+  sbKbAdjust();
+
+  /* Device-test banner ki asal height: body padding + sticky top usi hisaab se,
+     taake shop ka naam aadha kata na dikhe (Samsung + iPhone dono). */
+  function sbBannerFit(){
+    try{
+      var b = document.getElementById("devTestBanner");
+      if(!b) return;
+      var h = b.offsetHeight;
+      document.documentElement.style.setProperty("--sb-banner", h + "px");
+      document.body.style.setProperty("padding-top", h + "px", "important");
+      var tb = document.querySelector(".topbar");
+      if(tb) document.documentElement.style.setProperty("--sb-top", (h + tb.offsetHeight) + "px");
+    }catch(e){}
+  }
+  window.sbBannerFit = sbBannerFit;
+  window.addEventListener("resize", sbBannerFit);
+  window.addEventListener("orientationchange", function(){ setTimeout(sbBannerFit, 300); });
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", sbBannerFit);
+  sbBannerFit(); setTimeout(sbBannerFit, 400);
+})();
+</script>
+<!-- ===== /Save-fail fix 2026-12-25 ===== -->
+<script src="purchase-bridge.js"></script>
 </body>
 </html>
