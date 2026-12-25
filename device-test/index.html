@@ -6947,7 +6947,7 @@ function openMoneyForm(kind, preset, partyFilter){
     $("efOptImg").onclick = function(){ renderImagePick(); };
   }
   /* ---------- images / OCR ---------- */
-  function renderImagePick(){
+  function renderImagePick(){ if($("sheet")&&$("sheet").classList.contains("open")){ sbSheetReplacing=true; sbSheetReplaceHist=false; }
     openSheet(
       "<div class='ef-grab'></div>"+
       "<div class='ef-title' style='font-size:20px'>"+esc(t("efImgTitle"))+"</div>"+
@@ -7031,6 +7031,8 @@ function openMoneyForm(kind, preset, partyFilter){
        confirm banner, Save hamesha user khud dabata hai. */
     var listening = false, heard = "", done = false, voiceLangSel = "ur-PK";
     var stream = null, recorder = null, chunks = [], recMime = "", maxTimer = null, busy = false;
+    var onstopTimer = null, txTimer = null, txGen = 0, stopHandled = true;
+    if($("sheet")&&$("sheet").classList.contains("open")){ sbSheetReplacing=true; sbSheetReplaceHist=false; }
     openSheet(
       "<div class='ef-grab'></div>"+
       "<div class='ef-voice-top'><h3 style='font-size:22px;margin:0'>"+esc(t("efVoiceTitle"))+"</h3>"+
@@ -7054,11 +7056,13 @@ function openMoneyForm(kind, preset, partyFilter){
     }
     function stopTracks(){
       if(maxTimer){ clearTimeout(maxTimer); maxTimer = null; }
+      if(onstopTimer){ clearTimeout(onstopTimer); onstopTimer = null; }
+      if(txTimer){ clearTimeout(txTimer); txTimer = null; }
       if(stream){ try{ stream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e){} stream = null; }
       recorder = null;
     }
     function fail(msg){
-      listening = false; busy = false; stopTracks(); sync(); setStatus(msg, true);
+      txGen++; listening = false; busy = false; stopTracks(); sync(); setStatus(msg, true);
     }
     /* Transcript -> manual form (amount+note), confirm banner, manual Save. */
     function finishWith(text){
@@ -7092,20 +7096,40 @@ function openMoneyForm(kind, preset, partyFilter){
     }
     function blobToBase64(blob){
       return new Promise(function(resolve, reject){
-        var r = new FileReader();
-        r.onload = function(){ resolve(String(r.result||"").split(",")[1] || ""); };
-        r.onerror = function(){ reject(new Error("read_failed")); };
+        var r = new FileReader(), settled = false;
+        var timer = setTimeout(function(){
+          if(settled) return; settled = true;
+          try{ r.abort(); }catch(e){}
+          reject(new Error("read_timeout"));
+        }, 10000);
+        r.onload = function(){ if(settled) return; settled = true; clearTimeout(timer); resolve(String(r.result||"").split(",")[1] || ""); };
+        r.onerror = function(){ if(settled) return; settled = true; clearTimeout(timer); reject(new Error("read_failed")); };
         r.readAsDataURL(blob);
       });
     }
     function transcribe(blob){
       busy = true; setStatus(t("efVoiceTranscribing"), false);
+      var myGen = ++txGen;
+      if(txTimer) clearTimeout(txTimer);
+      txTimer = setTimeout(function(){
+        txTimer = null;
+        if(!done && myGen === txGen) fail(t("efVoiceNetwork"));
+      }, 45000);
       var endpoint = (typeof sb2CloudConfigured==="function" && sb2CloudConfigured())
         ? SB2_CLOUD.supabaseUrl.replace(/\/$/,"") + "/functions/v1/voice-transcribe" : "";
       if(!endpoint){ fail(t("efVoiceServiceOff")); return; }
-      var tokenP = (typeof sb2EnsureFreshToken==="function")
+      var freshP = (typeof sb2EnsureFreshToken==="function")
         ? sb2EnsureFreshToken() : Promise.resolve((typeof sb2CloudToken==="function") ? sb2CloudToken() : "");
+      /* Token refresh atak jaye to 10 second baad purana token istemal karo;
+         purana bhi na chale to server 401 par saaf sign-in message aayega. */
+      var tokenP = Promise.race([
+        Promise.resolve(freshP).catch(function(){ return (typeof sb2CloudToken==="function") ? sb2CloudToken() : ""; }),
+        new Promise(function(resolve){ setTimeout(function(){
+          resolve((typeof sb2CloudToken==="function") ? sb2CloudToken() : "");
+        }, 10000); })
+      ]);
       tokenP.then(function(tok){
+        if(done || myGen !== txGen) return null;
         if(!tok){ fail(t("efVoiceSignIn")); return null; }
         return blobToBase64(blob).then(function(b64){
           if(!b64){ fail(t("efVoiceNoSpeech")); return null; }
@@ -7135,18 +7159,18 @@ function openMoneyForm(kind, preset, partyFilter){
           return attempt().catch(function(){ return attempt(); });
         });
       }).then(function(res){
-        if(!res) return null;
-        if(res.status === 401 || res.status === 403){ fail(t("efVoiceSignIn")); return null; }
+        if(!res || done || myGen !== txGen) return null;
+        if(res.status === 401 || res.status === 403){ fail(t("efVoiceSignIn")); return null; } /* 401 = sign-in khatam, saaf message */
         if(res.status === 404){ fail(t("efVoiceServiceOff")); return null; }
         if(!res.ok){ fail(t("efVoiceNetwork")); return null; }
         return res.json();
       }).then(function(data){
-        if(!data) return;
+        if(!data || done || myGen !== txGen) return;
         var text = String((data && data.text) || "").trim();
         if(!text){ fail(t("efVoiceNoSpeech")); return; }
         finishWith(text);
       }).catch(function(){
-        if(!done) fail(t("efVoiceNetwork"));
+        if(!done && myGen === txGen) fail(t("efVoiceNetwork"));
       });
     }
     function startRecording(){
@@ -7172,12 +7196,18 @@ function openMoneyForm(kind, preset, partyFilter){
         recorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
         recorder.onerror = function(){ if(!done) fail(t("efVoiceGeneric")); };
         recorder.onstop = function(){
+          if(stopHandled) return; stopHandled = true;
+          if(onstopTimer){ clearTimeout(onstopTimer); onstopTimer = null; }
+          /* Mic tracks sirf onstop ke andar band — pehle band karne se
+             iPhone par onstop kabhi fire nahi hota tha (race). */
+          if(stream){ try{ stream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e){} stream = null; }
           var blob = new Blob(chunks, { type: recMime || "audio/mp4" });
           listening = false; sync();
           if(!blob.size){ fail(t("efVoiceNoSpeech")); return; }
           transcribe(blob);
         };
-        recorder.start();
+        stopHandled = false;
+        try{ recorder.start(250); }catch(e3){ recorder.start(); }
         busy = false; listening = true; heard = "";
         sync(); setStatus(t("efVoiceListening"), false);
         /* 60 second par khud Stop — lambi recording nahi. */
@@ -7191,14 +7221,33 @@ function openMoneyForm(kind, preset, partyFilter){
     }
     function stopRecording(){
       if(maxTimer){ clearTimeout(maxTimer); maxTimer = null; }
-      if(recorder && recorder.state !== "inactive"){
-        try{ recorder.stop(); }catch(e){ fail(t("efVoiceGeneric")); }
+      if(!recorder || recorder.state === "inactive"){
+        listening = false; busy = false; stopTracks(); sync();
+        setStatus(t("efVoiceNoSpeech"), true);
+        return;
       }
-      if(stream){ try{ stream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e){} stream = null; }
+      busy = true; listening = false; sync(); setStatus(t("efVoiceTranscribing"), false);
+      /* onstop watchdog: 3 second mein onstop na aaye to chunks se blob
+         bana kar transcribe karo, warna saaf error — screen kabhi na atke. */
+      if(onstopTimer) clearTimeout(onstopTimer);
+      onstopTimer = setTimeout(function(){
+        onstopTimer = null;
+        if(done || stopHandled) return;
+        stopHandled = true;
+        if(stream){ try{ stream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e){} stream = null; }
+        var blob = new Blob(chunks, { type: recMime || "audio/mp4" });
+        if(!blob.size){ fail(t("efVoiceNoSpeech")); return; }
+        transcribe(blob);
+      }, 3000);
+      try{ recorder.stop(); }catch(e){
+        if(onstopTimer){ clearTimeout(onstopTimer); onstopTimer = null; }
+        stopHandled = true;
+        fail(t("efVoiceGeneric"));
+      }
     }
     $("efVoiceX").onclick = function(){
-      done = true; listening = false; busy = false;
-      if(recorder && recorder.state !== "inactive"){ recorder.onstop = null; try{ recorder.stop(); }catch(e){} }
+      done = true; txGen++; listening = false; busy = false; stopHandled = true;
+      if(recorder && recorder.state !== "inactive"){ recorder.onstop = null; recorder.ondataavailable = null; try{ recorder.stop(); }catch(e){} }
       stopTracks(); renderChoose();
     };
     function efVoiceLangPaint(){ var u=$("efVoiceUr"),e=$("efVoiceEn"); if(u)u.className='btn'+(voiceLangSel==='ur-PK'?'':' ghost'); if(e)e.className='btn'+(voiceLangSel==='en-US'?'':' ghost'); }
