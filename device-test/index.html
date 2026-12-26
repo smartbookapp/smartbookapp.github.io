@@ -22624,5 +22624,543 @@ STAGING TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">
   scan(document);
 })();
 </script>
+<script>
+/* ===== Item Fabric/Textile Carton-Pieces-Meter fix (Sir hukm 2026-12-26) =====
+   Item add/edit mein Industry Fabric/Textile ho to Carton, Pieces, Meter
+   teeno field saaf dikhein. Pehle se trio banta tha lekin: edit par purani
+   value khaali aati thi aur Save par cartons/pcs/mts mit jate thay; dukaan
+   ki industry textile ho to pcs/meter save hi nahi hote thay (manual 250
+   ki jagah totalMeter 230 reh jata tha); item list/detail mein dikhta nahi
+   tha; cloud pull/restore (sb2CleanRecord) industry/cartons/pcs/mts gira
+   deta tha.
+   Fix add-only, hisaab bilkul nahi badla (openingQty/rate waisay hi):
+   - trio ke label saaf: Carton / Pieces / Meter (zabaan ke hisaab se)
+   - edit/draft par purani value bhari aaye; standard hisaab (1=10=230)
+     ho to auto rahe, manual meter (250) ho to pcs/meter manual rahein,
+     point wala piece kabhi nahi (sync purana carton-field wala hi hai)
+   - Save par cartons/pcs/mts item ke saath mehfooz, dono surat mein
+     (item industry textile ho ya dukaan ki); doosri industry par purana
+     form aur purani value waisi hi, kuch minus nahi
+   - item list aur item detail mein Carton/Pieces/Meter line dikhe
+   - cloud pull/restore par industry/cartons/pcs/mts mehfooz rahein */
+(function(){
+  function lang(){ try{ return sbUiLang(); }catch(e){ return "en"; } }
+  function L3(){
+    return { en:["Carton","Pieces","Meter"], ur:["کارٹن","عدد","میٹر"],
+             ar:["كرتون","قطعة","متر"], ru:["Carton","Pieces","Meter"] }[lang()] ||
+           ["Carton","Pieces","Meter"];
+  }
+  function isTextileVal(v){ try{ return sbIndustryOf(v) === "textile"; }catch(e){ return v === "textile"; } }
+  function trioEls(){
+    var trio = document.getElementById("sbCartonTrio");
+    return {
+      trio: trio,
+      carton: (trio && trio.querySelector(".sbCartonIn")) || document.getElementById("itCartons"),
+      pcs: trio ? trio.querySelector(".sbItemPcsIn") : null,
+      mts: trio ? trio.querySelector(".sbItemMtsIn") : null
+    };
+  }
+  /* New Supplier se wapas aane par trio ki value na khoye */
+  var stash = null;
+  function enhance(existing, draft){
+    try{
+      var indEl = document.getElementById("itIndustry");
+      if(!indEl) return;
+      var els = trioEls();
+      if(!isTextileVal(indEl.value)){
+        if(els.trio) els.trio.style.display = "none";
+        return;
+      }
+      if(!els.trio || !els.pcs || !els.mts) return; /* carton-field block bana dega, observer phir bulayega */
+      els.trio.style.display = "flex";
+      /* Saaf label: Carton / Pieces / Meter */
+      var labels = L3();
+      var wraps = els.trio.querySelectorAll(".sbCartonWrap label");
+      var order = els.trio.querySelector(".sbCartonIn") ? [0,1,2] : [1,2];
+      wraps.forEach(function(lb, i){ if(order[i] != null) lb.textContent = labels[order[i]]; });
+      /* Prefill sirf ek dafa is form ke liye, khaali field par */
+      if(els.trio._sbItemPrefilled) return;
+      var src = null;
+      if(existing && (num(existing.cartons) > 0 || num(existing.pcs) > 0 || num(existing.mts) > 0 ||
+                      num(existing.totalThaak) > 0 || num(existing.totalMeter) > 0)){
+        src = { cartons: existing.cartons, pcs: (existing.pcs != null && existing.pcs !== "") ? existing.pcs : existing.totalThaak,
+                mts: (existing.mts != null && existing.mts !== "") ? existing.mts : existing.totalMeter };
+      } else if(draft && stash){
+        src = stash;
+      }
+      els.trio._sbItemPrefilled = true;
+      if(!src) return;
+      var c = num(src.cartons), p = num(src.pcs), m = num(src.mts);
+      if(els.carton && String(els.carton.value || "").trim() === "" && c > 0) els.carton.value = String(c);
+      if(String(els.pcs.value || "").trim() === "" && p > 0) els.pcs.value = String(Math.round(p));
+      if(String(els.mts.value || "").trim() === "" && m > 0) els.mts.value = String(m);
+      /* Standard hisaab ho to auto (carton badlo to pcs/meter badlein),
+         manual meter (250) ho to pcs/meter manual — zabardasti na badlein */
+      var standard = (c > 0 && p === Math.round(c * 10) && m === p * 23);
+      els.pcs._sbManual = !standard && p > 0;
+      els.mts._sbManual = !standard && m > 0;
+      if(els.carton) els.carton._sbManual = c > 0;
+    }catch(e){}
+  }
+  function setup(existing, draft){
+    var indEl = document.getElementById("itIndustry");
+    if(!indEl) return;
+    if(!indEl._sbItemTex){
+      indEl._sbItemTex = true;
+      indEl.addEventListener("change", function(){
+        setTimeout(function(){ enhance(existing, draft); }, 90);
+        setTimeout(function(){ enhance(existing, draft); }, 250);
+      });
+    }
+    /* Save snapshot capture phase mein (sheet par), taake ghalat item
+       par value na lage aur save fail ho to kuch na badle */
+    var sheet = document.getElementById("sheet");
+    if(sheet && !sheet._sbItemTexSave){
+      sheet._sbItemTexSave = true;
+      sheet.addEventListener("click", function(ev){
+        try{
+          if(!ev.target || ev.target.id !== "itSave") return;
+          var ind = document.getElementById("itIndustry");
+          if(!ind || !isTextileVal(ind.value)) return;
+          var els = trioEls();
+          if(!els.pcs || !els.mts) return;
+          var snap = {
+            ids: (DB.items || []).map(function(x){ return x.id; }),
+            editId: sheet._sbItemTexEditId || "",
+            cartons: els.carton ? String(els.carton.value || "").trim() : "",
+            pcs: String(els.pcs.value || "").trim(),
+            mts: String(els.mts.value || "").trim()
+          };
+          setTimeout(function(){
+            try{
+              var it = null;
+              if(snap.editId) it = (DB.items || []).filter(function(x){ return x.id === snap.editId; })[0];
+              if(!it) it = (DB.items || []).filter(function(x){ return snap.ids.indexOf(x.id) < 0; }).pop();
+              if(!it) return; /* save nahi hua — kuch mat badlo */
+              it.cartons = snap.cartons === "" ? "" : num(snap.cartons);
+              it.pcs = snap.pcs === "" ? "" : Math.round(num(snap.pcs));
+              it.mts = snap.mts === "" ? "" : num(snap.mts);
+              /* Phase 4 wale total bhi waisay hi, manual meter ke saath */
+              if(it.pcs !== "") it.totalThaak = it.pcs;
+              if(it.mts !== "") it.totalMeter = it.mts;
+              save();
+              if(typeof renderStock === "function") renderStock();
+            }catch(e){}
+          }, 40); /* purane save handler ke baad, manual meter waisa hi rahe */
+        }catch(e){}
+      }, true);
+    }
+    if(sheet) sheet._sbItemTexEditId = existing ? existing.id : "";
+    /* Trio ki value stash (New Supplier roundtrip) */
+    var trio = document.getElementById("sbCartonTrio");
+    if(trio && !trio._sbItemStash){
+      trio._sbItemStash = true;
+      trio.addEventListener("input", function(){
+        var els = trioEls();
+        stash = { cartons: els.carton ? els.carton.value : "",
+                  pcs: els.pcs ? els.pcs.value : "", mts: els.mts ? els.mts.value : "" };
+      });
+    }
+    enhance(existing, draft);
+    setTimeout(function(){ enhance(existing, draft); }, 90);
+    setTimeout(function(){ enhance(existing, draft); }, 250);
+  }
+  if(typeof openItemForm === "function"){
+    var _oif2 = openItemForm;
+    openItemForm = function(existing, draft){
+      _oif2(existing, draft);
+      try{ setup(existing, draft); }catch(e){}
+    };
+  }
+  /* Trio baad mein bane (observer) to bhi enhance ho jaye */
+  var pending = false;
+  try{
+    new MutationObserver(function(){
+      if(pending) return;
+      pending = true;
+      setTimeout(function(){
+        pending = false;
+        var indEl = document.getElementById("itIndustry");
+        var trio = document.getElementById("sbCartonTrio");
+        if(indEl && trio && isTextileVal(indEl.value) && !trio._sbItemPrefilled){
+          var sheet = document.getElementById("sheet");
+          var editId = sheet ? sheet._sbItemTexEditId : "";
+          var existing = editId ? (DB.items || []).filter(function(x){ return x.id === editId; })[0] : null;
+          enhance(existing, null);
+          setup(existing, null);
+        }
+      }, 60);
+    }).observe(document.body, { childList:true, subtree:true });
+  }catch(e){}
+  /* Item list + detail mein Carton/Pieces/Meter line */
+  function trioLine(it){
+    if(!it) return "";
+    var c = num(it.cartons), p = num(it.pcs) || num(it.totalThaak), m = num(it.mts) || num(it.totalMeter);
+    if(!(c > 0 || p > 0 || m > 0)) return "";
+    if(!isTextileVal(it.industry) && !(c > 0)) return "";
+    var labels = L3(), parts = [];
+    if(c > 0) parts.push(labels[0] + " " + c);
+    if(p > 0) parts.push(labels[1] + " " + Math.round(p));
+    if(m > 0) parts.push(labels[2] + " " + m);
+    return parts.join(" · ");
+  }
+  if(typeof renderStock === "function"){
+    var _rs = renderStock;
+    renderStock = function(){
+      _rs();
+      try{
+        document.querySelectorAll("#stockList [data-item]").forEach(function(row){
+          if(row.querySelector(".sbItemTrioLine")) return;
+          var it = (DB.items || []).filter(function(x){ return x.id === row.getAttribute("data-item"); })[0];
+          var line = trioLine(it);
+          if(!line) return;
+          var sub = row.querySelector(".grow .sub") || row.querySelector(".grow");
+          if(!sub) return;
+          var d = document.createElement("div");
+          d.className = "sbItemTrioLine";
+          d.textContent = line;
+          sub.appendChild(d);
+        });
+      }catch(e){}
+    };
+  }
+  if(typeof renderItem === "function"){
+    var _ri = renderItem;
+    renderItem = function(){
+      _ri();
+      try{
+        var body = document.getElementById("itemBody");
+        if(!body || body.querySelector(".sbItemTrioLine")) return;
+        var it = (DB.items || []).filter(function(x){ return x.id === curItem; })[0];
+        var line = trioLine(it);
+        if(!line) return;
+        var sub = body.querySelector(".card .sub") || body.querySelector(".card");
+        if(!sub) return;
+        var d = document.createElement("div");
+        d.className = "sbItemTrioLine";
+        d.textContent = line;
+        sub.appendChild(d);
+      }catch(e){}
+    };
+  }
+  /* Cloud pull / backup restore par item ke textile field mehfooz */
+  if(typeof sb2CleanRecord === "function"){
+    var _cleanOrig3 = sb2CleanRecord;
+    sb2CleanRecord = function(coll, o){
+      var out = _cleanOrig3(coll, o);
+      try{
+        if(out && coll === "items" && o){
+          if(o.industry && typeof SB_INDUSTRIES !== "undefined" && SB_INDUSTRIES.indexOf(o.industry) >= 0)
+            out.industry = o.industry;
+          ["cartons","pcs","mts","totalThaak","totalMeter","thaakPerCarton","meterPerCarton"].forEach(function(k){
+            if(o[k] != null && o[k] !== "" && num(o[k]) >= 0) out[k] = (k === "pcs" || k === "totalThaak") ? Math.round(num(o[k])) : num(o[k]);
+          });
+          ["width","design"].forEach(function(k){
+            if(typeof o[k] === "string" && o[k]) out[k] = o[k].slice(0, 120);
+          });
+        }
+      }catch(e){}
+      return out;
+    };
+  }
+})();
+</script>
+<script>
+/* ===== Item Quantity/Yard + Bill Close fix (Sir hukm 2026-12-26) =====
+   1) Item add/edit Textile/Fabric mein Meter upar Carton/Pieces/Meter
+      mein likha jata hai, phir neeche Quantity (opening) mein wahi meter
+      dobara likhna padta tha — confusion. Ab textile mein Quantity/Unit
+      wala hissa chhup jata hai aur opening quantity trio ke Meter/Yard
+      value se khud bhar jati hai (stock hisaab waisa hi: openingQty =
+      meter/yard tadaad, rate per meter/yard). Doosri industry par purana
+      form waisa hi, purani quantity/unit wapas aa jati hai.
+   2) Meter ki jagah Yard bhi, jaisa invoice mein hai (Mts/Yds select,
+      value convert nahi hoti). Jo chuna jaye wahi save (measureUnit +
+      unit meter/yard) aur list/detail mein wahi dikhe.
+   3) Invoice bana kar Close karne par invoice form dobara khul jata tha:
+      bill save par form sheet stack mein reh gaya tha aur Close ne use
+      restore kar diya. Ab bill view ke neeche invoice form ho to woh
+      stack se hata diya jata hai — Close par jahan se aaye thay (bills
+      list) wahi screen aati hai. Bill list se khola gaya bill waisa hi. */
+(function(){
+  function lang(){ try{ return sbUiLang(); }catch(e){ return "en"; } }
+  function meterLbl(){ return {en:"Meter",ur:"میٹر",ar:"متر",ru:"Meter"}[lang()] || "Meter"; }
+  function yardLbl(){ return {en:"Yard",ur:"گز",ar:"ياردة",ru:"Yard"}[lang()] || "Yard"; }
+  function isTextileVal(v){ try{ return sbIndustryOf(v) === "textile"; }catch(e){ return v === "textile"; } }
+  function isYard(it){
+    if(!it) return false;
+    if(it.measureUnit === "Yds") return true;
+    if(it.measureUnit === "Mts") return false;
+    return /yard|yd/i.test(String(it.unit || ""));
+  }
+  var measureStash = "";   /* New Supplier roundtrip par chuna hua Mts/Yds */
+  var measureTouched = false;
+
+  function trioMts(){
+    var trio = document.getElementById("sbCartonTrio");
+    return trio ? trio.querySelector(".sbItemMtsIn") : null;
+  }
+  function measureSel(){ return document.getElementById("itMeasureUnit"); }
+  function curMeasure(existing, draft){
+    var sel = measureSel();
+    if(sel) return sel.value === "Yds" ? "Yds" : "Mts";
+    if(existing) return isYard(existing) ? "Yds" : "Mts";
+    if(draft && (draft.measureUnit === "Yds" || /yard|yd/i.test(String(draft.unit || "")))) return "Yds";
+    return "Mts"; /* naya item hamesha Meter se, Yard sirf chunne par */
+  }
+  function ensureMeasureSelect(existing, draft){
+    var mts = trioMts();
+    if(!mts) return null;
+    var sel = measureSel();
+    if(sel) return sel;
+    var wrap = mts.closest ? (mts.closest(".sbCartonWrap") || mts.parentNode) : mts.parentNode;
+    if(!wrap) return null;
+    var cur = curMeasure(existing, draft);
+    var holder = document.createElement("div");
+    holder.innerHTML = (typeof sbMeasureUnitSelectHtml === "function")
+      ? sbMeasureUnitSelectHtml("itMeasureUnit", cur)
+      : "<select class='f' id='itMeasureUnit'><option value='Mts'>Meter (Mts)</option><option value='Yds'>Yard (Yds)</option></select>";
+    sel = holder.firstChild;
+    sel.className = "f sbItemMeasureUnit";
+    sel.style.cssText = "max-width:130px;margin-top:6px";
+    wrap.appendChild(sel);
+    sel.addEventListener("change", function(){
+      measureTouched = true;
+      measureStash = sel.value;
+      applyLabel();
+      syncQty();
+    });
+    applyLabel();
+    return sel;
+  }
+  function applyLabel(){
+    var mts = trioMts(), sel = measureSel();
+    if(!mts || !sel) return;
+    var wrap = mts.closest ? (mts.closest(".sbCartonWrap") || mts.parentNode) : mts.parentNode;
+    var lb = wrap ? wrap.querySelector("label") : null;
+    if(lb) lb.textContent = sel.value === "Yds" ? yardLbl() : meterLbl();
+  }
+  /* Opening quantity = trio wala Meter/Yard, unit bhi wahi */
+  function syncQty(){
+    try{
+      var indEl = document.getElementById("itIndustry");
+      if(!indEl || !isTextileVal(indEl.value)) return;
+      var mts = trioMts(), sel = measureSel();
+      var qtyEl = document.getElementById("itQty");
+      if(qtyEl && mts) qtyEl.value = String(mts.value || "").trim() === "" ? "0" : mts.value;
+      var unitEl = document.getElementById("itUnit");
+      if(unitEl && sel){
+        var want = sel.value === "Yds" ? "yard" : "meter";
+        var has = Array.prototype.some.call(unitEl.options, function(o){ return o.value === want; });
+        if(!has){
+          var op = document.createElement("option");
+          op.value = want; op.textContent = want === "yard" ? yardLbl() : meterLbl();
+          unitEl.appendChild(op);
+        }
+        unitEl.value = want;
+      }
+    }catch(e){}
+  }
+  function qtyUnitEls(){
+    var qtyEl = document.getElementById("itQty") || document.getElementById("itQtyShow");
+    var unitEl = document.getElementById("itUnit");
+    var grid = unitEl && unitEl.closest ? unitEl.closest(".grid2") : null;
+    var unitWrap = unitEl ? unitEl.parentNode : null;
+    var unitLbl = unitWrap ? unitWrap.querySelector("label") : null;
+    return { qtyEl: qtyEl, qtyWrap: qtyEl ? qtyEl.parentNode : null,
+             unitEl: unitEl, unitLbl: unitLbl, grid: grid };
+  }
+  function apply(existing, draft){
+    try{
+      var indEl = document.getElementById("itIndustry");
+      if(!indEl) return;
+      var els = qtyUnitEls();
+      var sheet = document.getElementById("sheet");
+      if(isTextileVal(indEl.value)){
+        /* Purani quantity/unit yaad rakho, wapas industry badle to wahi aaye */
+        if(sheet && !sheet._sbQtyStash && els.qtyEl){
+          sheet._sbQtyStash = { qty: els.qtyEl.value, unit: els.unitEl ? els.unitEl.value : "" };
+        }
+        ensureMeasureSelect(existing, draft);
+        applyLabel();
+        var p4 = els.grid ? els.grid.querySelector("#sbP4Textile") : null;
+        if(els.grid && !p4) els.grid.style.display = "none";
+        else {
+          if(els.qtyWrap) els.qtyWrap.style.display = "none";
+          if(els.unitLbl) els.unitLbl.style.display = "none";
+          if(els.unitEl) els.unitEl.style.display = "none";
+        }
+        if(sheet) sheet._sbQtyHidden = true;
+        syncQty();
+      } else {
+        if(els.grid) els.grid.style.display = "";
+        if(els.qtyWrap) els.qtyWrap.style.display = "";
+        if(els.unitLbl) els.unitLbl.style.display = "";
+        if(els.unitEl) els.unitEl.style.display = "";
+        if(sheet && sheet._sbQtyHidden && sheet._sbQtyStash){
+          sheet._sbQtyHidden = false;
+          if(els.qtyEl && document.getElementById("itQty")) els.qtyEl.value = sheet._sbQtyStash.qty;
+          if(els.unitEl && sheet._sbQtyStash.unit &&
+             Array.prototype.some.call(els.unitEl.options, function(o){ return o.value === sheet._sbQtyStash.unit; }))
+            els.unitEl.value = sheet._sbQtyStash.unit;
+          sheet._sbQtyStash = null;
+        }
+      }
+    }catch(e){}
+  }
+  function setup(existing, draft){
+    var indEl = document.getElementById("itIndustry");
+    if(!indEl) return;
+    var sheet = document.getElementById("sheet");
+    if(sheet){
+      sheet._sbQtyYardCtx = { existing: existing || null, draft: draft || null };
+      if(sheet._sbQtyFormEl !== indEl){
+        sheet._sbQtyFormEl = indEl;
+        sheet._sbQtyStash = null;
+        sheet._sbQtyHidden = false;
+        /* Form Trading par khula ho to purani quantity/unit pehle se yaad */
+        var els0 = qtyUnitEls();
+        if(!isTextileVal(indEl.value) && els0.qtyEl)
+          sheet._sbQtyStash = { qty: els0.qtyEl.value, unit: els0.unitEl ? els0.unitEl.value : "" };
+      }
+    }
+    measureTouched = false;
+    if(!indEl._sbQtyYard){
+      indEl._sbQtyYard = true;
+      indEl.addEventListener("change", function(){
+        var ctx = sheet && sheet._sbQtyYardCtx || {};
+        setTimeout(function(){ apply(ctx.existing, ctx.draft); }, 120);
+        setTimeout(function(){ apply(ctx.existing, ctx.draft); }, 300);
+      });
+    }
+    var trio = document.getElementById("sbCartonTrio");
+    if(trio && !trio._sbQtySync){
+      trio._sbQtySync = true;
+      trio.addEventListener("input", function(){ syncQty(); });
+    }
+    /* Save snapshot: chuna hua Meter/Yard item ke saath mehfooz */
+    if(sheet && !sheet._sbQtyYardSave){
+      sheet._sbQtyYardSave = true;
+      sheet.addEventListener("click", function(ev){
+        try{
+          if(!ev.target || ev.target.id !== "itSave") return;
+          var ind = document.getElementById("itIndustry");
+          if(!ind || !isTextileVal(ind.value)) return;
+          var sel = measureSel(), mts = trioMts();
+          if(!sel) return;
+          var ctx = sheet._sbQtyYardCtx || {};
+          var snap = {
+            ids: (DB.items || []).map(function(x){ return x.id; }),
+            editId: ctx.existing ? ctx.existing.id : "",
+            measure: sel.value === "Yds" ? "Yds" : "Mts",
+            mts: mts ? String(mts.value || "").trim() : "",
+            touched: measureTouched
+          };
+          measureStash = snap.measure;
+          setTimeout(function(){
+            try{
+              var it = null;
+              if(snap.editId) it = (DB.items || []).filter(function(x){ return x.id === snap.editId; })[0];
+              if(!it) it = (DB.items || []).filter(function(x){ return snap.ids.indexOf(x.id) < 0; }).pop();
+              if(!it) return; /* save nahi hua — kuch mat badlo */
+              it.measureUnit = snap.measure;
+              var meterish = (typeof sbIsMeterUnit === "function") ? sbIsMeterUnit(it.unit) : /meter|yard|mts|yds/i.test(String(it.unit || ""));
+              if(!snap.editId || meterish || snap.touched)
+                it.unit = snap.measure === "Yds" ? "yard" : "meter";
+              if(!snap.editId && snap.mts !== "") it.openingQty = num(snap.mts);
+              save();
+              if(typeof renderStock === "function") renderStock();
+            }catch(e){}
+          }, 70); /* item-textile save (40ms) ke baad */
+        }catch(e){}
+      }, true);
+    }
+    apply(existing, draft);
+    setTimeout(function(){ apply(existing, draft); }, 120);
+    setTimeout(function(){ apply(existing, draft); syncQty(); }, 300);
+  }
+  if(typeof openItemForm === "function"){
+    var _oif3 = openItemForm;
+    openItemForm = function(existing, draft){
+      _oif3(existing, draft);
+      try{ setup(existing, draft); }catch(e){}
+    };
+  }
+  /* Trio baad mein bane (observer) to bhi lag jaye */
+  var pending = false;
+  try{
+    new MutationObserver(function(){
+      if(pending) return;
+      pending = true;
+      setTimeout(function(){
+        pending = false;
+        var indEl = document.getElementById("itIndustry");
+        var trio = document.getElementById("sbCartonTrio");
+        if(indEl && trio && isTextileVal(indEl.value) && !measureSel()){
+          var sheet = document.getElementById("sheet");
+          var ctx = sheet && sheet._sbQtyYardCtx || {};
+          setup(ctx.existing, ctx.draft);
+        }
+      }, 60);
+    }).observe(document.body, { childList:true, subtree:true });
+  }catch(e){}
+  /* List/detail line mein Yard dikhe jab Yard chuna ho */
+  function fixYardLine(scope, it){
+    if(!scope || !isYard(it)) return;
+    var line = scope.querySelector(".sbItemTrioLine");
+    if(!line) return;
+    line.textContent = line.textContent.replace(/(Meter|میٹر|متر) (\d)/, yardLbl() + " $2");
+  }
+  if(typeof renderStock === "function"){
+    var _rs2 = renderStock;
+    renderStock = function(){
+      _rs2();
+      try{
+        document.querySelectorAll("#stockList [data-item]").forEach(function(row){
+          var it = (DB.items || []).filter(function(x){ return x.id === row.getAttribute("data-item"); })[0];
+          fixYardLine(row, it);
+        });
+      }catch(e){}
+    };
+  }
+  if(typeof renderItem === "function"){
+    var _ri2 = renderItem;
+    renderItem = function(){
+      _ri2();
+      try{
+        var it = (DB.items || []).filter(function(x){ return x.id === curItem; })[0];
+        fixYardLine(document.getElementById("itemBody"), it);
+      }catch(e){}
+    };
+  }
+  /* Cloud pull / backup restore par measureUnit mehfooz */
+  if(typeof sb2CleanRecord === "function"){
+    var _cleanOrig4 = sb2CleanRecord;
+    sb2CleanRecord = function(coll, o){
+      var out = _cleanOrig4(coll, o);
+      try{
+        if(out && coll === "items" && o && (o.measureUnit === "Mts" || o.measureUnit === "Yds"))
+          out.measureUnit = o.measureUnit;
+      }catch(e){}
+      return out;
+    };
+  }
+  /* Bill Close: invoice form stack mein na rahe */
+  if(typeof openBillView === "function"){
+    var _obv = openBillView;
+    openBillView = function(b){
+      var sheet = document.getElementById("sheet");
+      var wasOpen = !!(sheet && sheet.classList.contains("open"));
+      var formUnder = wasOpen && !!sheet.querySelector("#blSave, #blLines");
+      var stackBefore = (typeof sbSheetStack !== "undefined") ? sbSheetStack.length : 0;
+      _obv(b);
+      try{
+        if(formUnder && typeof sbSheetStack !== "undefined" && sbSheetStack.length > stackBefore)
+          sbSheetStack.length = stackBefore;
+      }catch(e){}
+    };
+  }
+})();
+</script>
 </body>
 </html>
