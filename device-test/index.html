@@ -23162,5 +23162,352 @@ STAGING TEST BUILD — NOT LIVE<br><span style="font-weight:600;font-size:11px">
   }
 })();
 </script>
+<script>
+/* ===== Item Quantity watchdog (Sir screenshot 2026-12-26 10:55) =====
+   Sir ke phone par item form mein Carton 20 / Pcs 200 / Mts 4600 upar
+   bhara tha, neeche Quantity (opening) khaali dikha, Save par stock
+   quantity zero aayi. Kuch raston par (purana cached form, dukaan
+   textile wala Phase-4 rasta, New Supplier se wapas, sale/purchase se
+   naya item) pichla fix nahi lagta tha.
+   Ye watchdog har raste par lagta hai:
+   - Jahan Carton/Pieces/Meter dikhe, wahan Quantity/Unit na dikhe.
+   - Label saaf: Carton / Pieces / Meter ya Yard (optional nahi).
+   - Opening quantity Meter/Yard wali tadaad se khud bhare; Save par
+     stock quantity wahi aaye, upar bhara ho to zero kabhi nahi.
+   - New Supplier se wapas aane par trio ki value mehfooz rahe.
+   - Sale ke naye item mein "stock kitna" chhupa, Stock Meter/Yard se
+     khud bhare. Purchase line mein Meter likhne par Quantity wahi. */
+(function(){
+  function lang(){ try{ return sbUiLang(); }catch(e){ return "en"; } }
+  function L3(){
+    return { en:["Carton","Pieces","Meter"], ur:["کارٹن","عدد","میٹر"],
+             ar:["كرتون","قطعة","متر"], ru:["Carton","Pieces","Meter"] }[lang()] ||
+           ["Carton","Pieces","Meter"];
+  }
+  function yardLbl(){ return {en:"Yard",ur:"گز",ar:"ياردة",ru:"Yard"}[lang()] || "Yard"; }
+  function isTextileVal(v){ try{ return sbIndustryOf(v) === "textile"; }catch(e){ return v === "textile"; } }
+  function vis(el){ return !!(el && el.offsetParent !== null); }
+  var trioStash = null;      /* New Supplier roundtrip ke liye */
+  var stashName = "";
+
+  function trioEls(){
+    var trio = document.getElementById("sbCartonTrio");
+    return {
+      trio: trio,
+      carton: (trio && trio.querySelector(".sbCartonIn")) || document.getElementById("itCartons"),
+      pcs: trio ? trio.querySelector(".sbItemPcsIn") : null,
+      mts: trio ? trio.querySelector(".sbItemMtsIn") : null
+    };
+  }
+  function measureIsYard(){
+    var sel = document.getElementById("itMeasureUnit");
+    if(sel) return sel.value === "Yds";
+    var unitEl = document.getElementById("itUnit");
+    return !!(unitEl && /yard|yd/i.test(String(unitEl.value || "")));
+  }
+  /* Opening quantity = Meter/Yard tadaad, unit bhi wahi */
+  function syncItemQty(){
+    try{
+      var els = trioEls();
+      if(!els.mts) return;
+      var m = String(els.mts.value || "").trim();
+      var qtyEl = document.getElementById("itQty");
+      if(qtyEl && m !== "") qtyEl.value = m;
+      var unitEl = document.getElementById("itUnit");
+      if(unitEl){
+        var want = measureIsYard() ? "yard" : "meter";
+        if(!Array.prototype.some.call(unitEl.options, function(o){ return o.value === want; })){
+          var op = document.createElement("option");
+          op.value = want; op.textContent = want === "yard" ? yardLbl() : L3()[2];
+          unitEl.appendChild(op);
+        }
+        unitEl.value = want;
+      }
+    }catch(e){}
+  }
+  function enforceItemForm(){
+    try{
+      var indEl = document.getElementById("itIndustry");
+      if(!indEl) return;
+      var els = trioEls();
+      var textile = isTextileVal(indEl.value) || vis(els.trio) ||
+                    !!document.getElementById("itCartons");
+      if(!textile) return;
+      /* Saaf label, optional nahi */
+      var labels = L3();
+      if(els.trio){
+        var wraps = els.trio.querySelectorAll(".sbCartonWrap label");
+        var order = els.trio.querySelector(".sbCartonIn") ? [0,1,2] : [1,2];
+        wraps.forEach(function(lb, i){
+          if(order[i] === 2) lb.textContent = measureIsYard() ? yardLbl() : labels[2];
+          else if(order[i] != null) lb.textContent = labels[order[i]];
+        });
+      }
+      /* Phase-4 dukaan-textile rasta: Cartons label saaf, per-carton
+         wale extra field chhupao (trio hi kaafi hai) */
+      var p4 = document.getElementById("sbP4Textile");
+      if(p4){
+        var p4labels = p4.querySelectorAll("label");
+        if(p4labels[0]) p4labels[0].textContent = labels[0];
+        ["itPerCarton","itMeterCarton"].forEach(function(id){
+          var el = document.getElementById(id);
+          if(el){ el.style.display = "none";
+            var lb = el.previousElementSibling;
+            if(lb && lb.tagName === "LABEL") lb.style.display = "none"; }
+        });
+        var tot = document.getElementById("itTextileTotal");
+        if(tot) tot.style.display = "none";
+      }
+      /* Carton pehla field: trio (aur dukaan-textile p4 carton) industry
+         ke foran baad, Width/Design se pehle. Quantity ki jagah Carton. */
+      var indExtra = document.getElementById("itIndExtra");
+      if(indExtra && indExtra.parentNode){
+        if(p4 && p4.nextElementSibling !== els.trio && p4.parentNode !== indExtra.parentNode)
+          indExtra.parentNode.insertBefore(p4, indExtra);
+        else if(p4 && indExtra.previousElementSibling !== els.trio && p4.parentNode === indExtra.parentNode && els.trio)
+          indExtra.parentNode.insertBefore(p4, els.trio);
+        if(els.trio && indExtra.previousElementSibling !== els.trio)
+          indExtra.parentNode.insertBefore(els.trio, indExtra);
+      }
+      /* Quantity/Unit chhupao — p4 carton usi grid mein hai, woh rahe */
+      var qtyEl = document.getElementById("itQty") || document.getElementById("itQtyShow");
+      if(qtyEl && qtyEl.parentNode) qtyEl.parentNode.style.display = "none";
+      var unitEl = document.getElementById("itUnit");
+      if(unitEl){
+        unitEl.style.display = "none";
+        var uw = unitEl.parentNode;
+        var ul = uw ? uw.querySelector("label") : null;
+        if(ul) ul.style.display = "none";
+      }
+      /* New Supplier se wapas: trio khaali ho aur stash ho to bhar do */
+      var nameEl = document.getElementById("itName");
+      if(trioStash && els.mts && String(els.mts.value || "").trim() === "" &&
+         nameEl && nameEl.value === stashName && trioStash.mts !== ""){
+        if(els.carton && String(els.carton.value || "").trim() === "") els.carton.value = trioStash.carton;
+        if(els.pcs && String(els.pcs.value || "").trim() === "") els.pcs.value = trioStash.pcs;
+        els.mts.value = trioStash.mts;
+        if(els.pcs) els.pcs._sbManual = true;
+        els.mts._sbManual = true;
+      }
+      syncItemQty();
+    }catch(e){}
+  }
+  /* Sale naya item: stock quantity chhupa, Stock Meter/Yard se bhare */
+  function enforceSaleNew(){
+    try{
+      document.querySelectorAll("#blLines .billline").forEach(function(div){
+        var stock = div.querySelector(".blNewStock");
+        var newPcs = div.querySelector(".blNewPcs");
+        var newMts = div.querySelector(".blNewMts");
+        if(!stock || !newMts || newMts.type === "hidden") return;
+        var wrap = stock.closest ? stock.closest(".lf") : stock.parentNode;
+        if(wrap) wrap.style.display = "none";
+        var m = String(newMts.value || "").trim();
+        if(m !== "") stock.value = m;
+        else if(newPcs && String(newPcs.value || "").trim() !== "" && String(stock.value || "").trim() === "")
+          stock.value = String(num(newPcs.value) * 23);
+      });
+    }catch(e){}
+  }
+  /* Sale/purchase line ke trio label bhi saaf, optional nahi */
+  function enforceLineLabels(){
+    try{
+      var labels = L3();
+      document.querySelectorAll(".billline .sbCartonWrap label").forEach(function(lb){
+        var t = lb.textContent;
+        if(/Carton/.test(t)) lb.textContent = labels[0];
+        else if(/Pcs|Pieces/.test(t)) lb.textContent = labels[1];
+        else if(/Mts|Meter/.test(t)) lb.textContent = labels[2];
+      });
+    }catch(e){}
+  }
+  function enforce(){ enforceItemForm(); enforceSaleNew(); enforceLineLabels(); }
+
+  /* Trio mein likhte hi quantity khud bhare + stash */
+  document.addEventListener("input", function(ev){
+    try{
+      var t = ev.target;
+      if(!t || !t.classList) return;
+      if(t.classList.contains("sbCartonIn") || t.classList.contains("sbItemPcsIn") ||
+         t.classList.contains("sbItemMtsIn") || t.id === "itCartons"){
+        var els = trioEls();
+        if(els.mts){
+          trioStash = { carton: els.carton ? els.carton.value : "",
+                        pcs: els.pcs ? els.pcs.value : "", mts: els.mts.value };
+          var nameEl = document.getElementById("itName");
+          stashName = nameEl ? nameEl.value : "";
+        }
+        setTimeout(enforce, 0);
+      }
+      if(t.classList.contains("blNewPcs") || t.classList.contains("blNewMts") ||
+         (t.classList.contains("sbCartonIn") && t.closest && t.closest(".blNewItem")))
+        setTimeout(enforceSaleNew, 0);
+      /* Purchase line: Meter likho to Quantity wahi (rate per meter) */
+      if(t.classList.contains("indF") && t.getAttribute("data-k") === "mts"){
+        var line = t.closest ? t.closest(".billline") : null;
+        var q = line ? line.querySelector(".puQty") : null;
+        if(q && String(t.value || "").trim() !== ""){
+          q.value = t.value;
+          q.dispatchEvent(new Event("input", { bubbles:true }));
+        }
+      }
+    }catch(e){}
+  }, true);
+
+  /* Save se pehle (capture): quantity Meter/Yard se bhar do, taake
+     asal save handler zero na parhe. Save ke baad bhi check: naya
+     item opening zero ho aur upar bhara tha to theek kar do. */
+  document.addEventListener("click", function(ev){
+    try{
+      if(!ev.target) return;
+      if(ev.target.id === "itSave"){
+        enforceItemForm(); syncItemQty();
+        var els = trioEls();
+        var m = els.mts ? num(els.mts.value) : 0;
+        var indEl = document.getElementById("itIndustry");
+        if(m > 0 && indEl && isTextileVal(indEl.value)){
+          var ids = (DB.items || []).map(function(x){ return x.id; });
+          var nameEl = document.getElementById("itName");
+          var nm = nameEl ? nameEl.value.trim() : "";
+          setTimeout(function(){
+            try{
+              var it = (DB.items || []).filter(function(x){ return ids.indexOf(x.id) < 0; }).pop();
+              if(!it && nm) it = (DB.items || []).filter(function(x){ return x.name === nm; }).pop();
+              if(!it) return;
+              var hasMove = (DB.movements || []).some(function(mv){ return mv.itemId === it.id; });
+              if(num(it.openingQty) <= 0 && !hasMove){
+                it.openingQty = m;
+                if(!/meter|yard|mts|yds/i.test(String(it.unit || "")))
+                  it.unit = measureIsYard() ? "yard" : "meter";
+                save();
+                if(typeof renderStock === "function") renderStock();
+                if(typeof render === "function") render();
+              }
+            }catch(e){}
+          }, 120);
+        }
+      }
+      if(ev.target.id === "blSave") enforceSaleNew();
+    }catch(e){}
+  }, true);
+
+  /* Form baad mein bane ya industry badle to bhi lag jaye */
+  var pending = false;
+  try{
+    new MutationObserver(function(){
+      if(pending) return;
+      pending = true;
+      setTimeout(function(){ pending = false; enforce(); }, 50);
+    }).observe(document.body, { childList:true, subtree:true });
+  }catch(e){}
+  document.addEventListener("change", function(ev){
+    if(ev.target && (ev.target.id === "itIndustry" || ev.target.id === "itMeasureUnit"))
+      setTimeout(enforce, 150);
+  }, true);
+  enforce();
+})();
+</script>
+<script>
+/* ===== Textile bill Quantity column hatao (Sir hukm 2026-12-26) =====
+   Sir bill screenshot: QUANTITY 10, CARTON khaali, PCS khaali, MTS 10.
+   "Quantity kyun add kiya, kya faida, samajh nahi aa raha."
+   Textile bill mein pehla column CARTON hoga (Quantity ki jagah),
+   phir DESCRIPTION | PCS | MTS/YDS | RATE | AMOUNT. Alag Quantity
+   nahi, duplicate Carton bhi nahi — ek hi Carton column. Invoice form (aur bill edit) mein bhi textile par
+   Quantity field nahi dikhega; hisaab Meter/Yard se hoga (amount =
+   meter x rate, stock bhi meter se minus — pehle bhi aisa hi tha).
+   Doosri industry ka bill/form bilkul waisa hi. PDF bhi waisa hi
+   (PDF wohi sbInvoiceCols istemaal karta hai). */
+(function(){
+  function isTextile(v){ try{ return sbIndustryOf(v) === "textile"; }catch(e){ return v === "textile"; } }
+
+  /* Bill + PDF columns: textile mein qty column nahi, width desc ko */
+  if(typeof sbInvoiceCols === "function"){
+    var _colsOrig = sbInvoiceCols;
+    sbInvoiceCols = function(industry, measureUnit){
+      var cols = _colsOrig(industry, measureUnit);
+      try{
+        if(isTextile(industry)){
+          var qtyW = 0;
+          var out = cols.filter(function(c){
+            if(c[0] === "qty"){ qtyW = c[2] || 0; return false; }
+            return true;
+          }).map(function(c){
+            return c[0] === "desc" ? [c[0], c[1], c[2] + qtyW] : c;
+          });
+          /* Pehla column CARTON (Quantity ki jagah), ek hi Carton */
+          var carton = out.filter(function(c){ return c[0] === "carton"; });
+          var rest = out.filter(function(c){ return c[0] !== "carton"; });
+          return carton.concat(rest);
+        }
+      }catch(e){}
+      return cols;
+    };
+  }
+
+  /* Invoice / bill-edit form: textile par Quantity field chhupao,
+     andar wali quantity Meter/Yard se khud bharo taake hisaab aur
+     stock minus meter se hi ho. Industry badle to wapas dikhe. */
+  function syncLine(div, qtySel, mtsSel){
+    try{
+      var q = div.querySelector(qtySel);
+      var m = div.querySelector(mtsSel);
+      if(q && m && String(m.value || "").trim() !== "" && num(m.value) > 0){
+        if(q.value !== m.value){
+          q.value = m.value;
+          q.dispatchEvent(new Event("input", { bubbles:true }));
+        }
+      }
+    }catch(e){}
+  }
+  function enforceForm(indId, linesSel, qtySel, mtsSel){
+    try{
+      var indEl = document.getElementById(indId);
+      if(!indEl) return;
+      var textile = isTextile(indEl.value);
+      document.querySelectorAll(linesSel + " .billline").forEach(function(div){
+        var q = div.querySelector(qtySel);
+        if(!q) return;
+        var wrap = q.closest ? q.closest(".lf") : q.parentNode;
+        if(wrap) wrap.style.display = textile ? "none" : "";
+        if(textile) syncLine(div, qtySel, mtsSel);
+      });
+    }catch(e){}
+  }
+  function enforce(){
+    enforceForm("blIndustry", "#blLines", ".blQty", ".blMts");
+    enforceForm("beIndustry", "#beLines", ".beQty", ".indF[data-k='mts']");
+  }
+  document.addEventListener("input", function(ev){
+    try{
+      var t = ev.target;
+      if(!t || !t.classList) return;
+      if(t.classList.contains("blMts") || t.classList.contains("blPcs") ||
+         t.classList.contains("sbCartonIn"))
+        setTimeout(enforce, 0);
+      if(t.classList.contains("indF") && t.getAttribute("data-k") === "mts")
+        setTimeout(enforce, 0);
+    }catch(e){}
+  }, true);
+  document.addEventListener("change", function(ev){
+    if(ev.target && (ev.target.id === "blIndustry" || ev.target.id === "beIndustry" ||
+                     ev.target.classList && ev.target.classList.contains("blItem")))
+      setTimeout(enforce, 150);
+  }, true);
+  /* Save se pehle quantity meter se pakki kar do */
+  document.addEventListener("click", function(ev){
+    if(ev.target && (ev.target.id === "blSave" || ev.target.id === "beSave")) enforce();
+  }, true);
+  var pending = false;
+  try{
+    new MutationObserver(function(){
+      if(pending) return;
+      pending = true;
+      setTimeout(function(){ pending = false; enforce(); }, 50);
+    }).observe(document.body, { childList:true, subtree:true });
+  }catch(e){}
+  enforce();
+})();
+</script>
 </body>
 </html>
